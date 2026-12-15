@@ -20,6 +20,7 @@
 }
 .article-admin-filters {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: 25px;
   align-items: end;
@@ -29,6 +30,7 @@
   display: flex;
   gap: 5px;
   flex-wrap: wrap;
+  margin-right: auto;
 }
 .article-admin-filters button {
   background: white;
@@ -45,6 +47,12 @@
   font-size: 11px;
   max-width: 280px;
   flex: 1;
+  min-width: 180px;
+}
+.article-admin-filters select,
+.article-admin-filters input {
+  display: block;
+  margin-top: 6px;
 }
 .article-admin-item {
   display: grid;
@@ -98,6 +106,7 @@
   max-width: 330px;
 }
 .article-admin-item__copy small {
+  display: block;
   font-size: 10px;
   color: var(--muted);
 }

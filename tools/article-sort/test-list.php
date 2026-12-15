@@ -1,0 +1,68 @@
+<?php
+if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
+// Isolated SQL adapter: no project config, network, or persistent database.
+define('NWD_PANEL', true);
+$db = new PDO('sqlite::memory:');
+$db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+$db->sqliteCreateFunction('JSON_EXTRACT', function($json,$path) { return json_decode($json,true)[substr($path,2)] ?? null; }, 2);
+$db->sqliteCreateFunction('JSON_UNQUOTE', function($value) { return $value; }, 1);
+$db->sqliteCreateFunction('LOCATE', function($needle,$text) { $position=mb_stripos($text,$needle);return $position===false ? 0 : $position+1; }, 2);
+function panelTable($name) { return '`'.$name.'`'; }
+function panelRows($sql,array $values=array()) {
+    global $db;
+    if (!preg_match('/^SELECT /',$sql)) { throw new RuntimeException('Unexpected write'); }
+    $statement=$db->prepare($sql);$statement->execute($values);
+    return $statement->fetchAll(PDO::FETCH_ASSOC);
+}
+function panelRow($sql,array $values=array()) { return panelRows($sql,$values)[0] ?? null; }
+require dirname(__DIR__,2).'/redaktsiya/lib/scheduling.php';
+require dirname(__DIR__,2).'/redaktsiya/lib/articles.php';
+$db->exec('CREATE TABLE panel_article (id TEXT PRIMARY KEY,title TEXT,slug TEXT,category TEXT,status TEXT,revision INTEGER,created_at INTEGER,updated_at INTEGER,published_at INTEGER,payload TEXT,deleted INTEGER)');
+$db->exec('CREATE TABLE panel_schedule (article_id TEXT PRIMARY KEY,token TEXT,scheduled_at INTEGER,state TEXT,created_at INTEGER,started_at INTEGER,finished_at INTEGER,error TEXT)');
+$insert=$db->prepare('INSERT INTO panel_article VALUES (?,?,?,?,?,?,?,?,?,?,?)');
+$published=array();$scheduled=array();
+for ($i=1;$i<=70;$i++) {
+    $id=sprintf('p%03d',$i);$published[]=$id;
+    $insert->execute(array($id,'Article '.$i,$id,'General','published',7,1700000000-$i,1900000000-$i,1700000000+$i*3600,'{"image":"","imageAlt":""}',0));
+}
+$plan=$db->prepare('INSERT INTO panel_schedule VALUES (?,?,?,?,?,?,?,?)');
+for ($i=1;$i<=30;$i++) {
+    $id=sprintf('s%03d',$i);$scheduled[]=$id;
+    $insert->execute(array($id,'Planned '.$i,$id,'Plan','scheduled',3,1700000000-$i,1950000000-$i,$i===3?1690000000:null,'{"image":"","imageAlt":""}',0));
+    $plan->execute(array($id,$id,1800000000+$i*3600,'scheduled',1700000000,null,null,''));
+}
+// Null dates and drafts with cancelled schedules or historical publication dates.
+foreach (array('d1','d2','d3') as $id) { $insert->execute(array($id,'Draft',$id,'Draft','draft',2,1700000000,1990000000,$id==='d3'?2000000000:null,'{}',0)); }
+$plan->execute(array('d3','cancelled',2100000000,'cancelled',1700000000,null,null,''));
+$insert->execute(array('missing','No date','missing','Other','published',1,1600000000,1990000000,null,'{}',0));
+$insert->execute(array('removed','Deleted','removed','Other','published',1,1700000000,1990000000,2200000000,'{}',1));
+$checks=0;
+function checkSort($condition,$name) { global $checks;if (!$condition) { throw new RuntimeException($name); }$checks++; }
+function allIds($query) {
+    $first=panelArticleList($query);$ids=array_column($first['articles'],'id');
+    for ($page=2;$page<=$first['pages'];$page++) { $query['page']=$page;$ids=array_merge($ids,array_column(panelArticleList($query)['articles'],'id')); }
+    checkSort(count($ids)===$first['total'],'pagination total');
+    checkSort(count(array_unique($ids))===count($ids),'no duplicates across pages');
+    return $ids;
+}
+$undated=array('d1','d2','d3','missing');
+checkSort(allIds(array())===array_merge(array_reverse($scheduled),array_reverse($published),$undated),'default publication order including scheduled');
+checkSort(allIds(array('sort'=>'publication-asc'))===array_merge($published,$scheduled,$undated),'ascending publication order with undated last');
+checkSort(allIds(array('status'=>'published'))===array_merge(array_reverse($published),array('missing')),'published by publication date');
+checkSort(allIds(array('status'=>'scheduled','sort'=>'publication-asc'))===$scheduled,'scheduled by planned date');
+checkSort(allIds(array('status'=>'scheduled'))===array_reverse($scheduled),'scheduled descending');
+checkSort(allIds(array('status'=>'draft','sort'=>'publication-asc'))===array('d1','d2','d3'),'drafts keep stable creation order');
+checkSort(allIds(array('q'=>'Planned','category'=>'Plan','sort'=>'publication-asc'))===$scheduled,'search and category retained');
+$before=allIds(array());$db->exec("UPDATE panel_article SET updated_at=2500000000 WHERE id='p001'");
+checkSort(allIds(array())===$before,'editing does not reorder publication list');
+checkSort(panelArticleList(array('sort'=>'DESC; DROP TABLE panel_article'))['sort']==='publication-desc','invalid sort allowlist');
+checkSort(panelArticleList(array('sort'=>array('publication-asc')))['sort']==='publication-desc','array sort allowlist');
+checkSort(panelArticleList(array('page'=>999))['page']===5,'page bounds');
+checkSort(panelArticleList(array('q'=>'not found'))['total']===0,'empty search');
+// Matching timestamps are stable by creation date, then ID.
+$db->exec("UPDATE panel_article SET published_at=1700003600 WHERE id='p002'");
+checkSort(array_slice(allIds(array('status'=>'published','sort'=>'publication-asc')),0,2)===array('p001','p002'),'equal dates stable');
+$db->exec("UPDATE panel_schedule SET scheduled_at=1800111600 WHERE article_id='s001'");
+checkSort(allIds(array('status'=>'scheduled','sort'=>'publication-asc'))[29]==='s001','rescheduled date takes effect');
+checkSort(!isset(panelArticleList(array())['articles'][0]['publication_date']),'internal sort key not exposed');
+echo 'ARTICLE_SORT_SQLITE_OK='.$checks.PHP_EOL;

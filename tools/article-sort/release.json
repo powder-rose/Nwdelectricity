@@ -1,0 +1,104 @@
+{
+  "feature": "article-sort",
+  "baseline": "d6cae31b0474af9e7085c7bfe9f11bbffe261bb8",
+  "files": [
+    {
+      "path": "redaktsiya/lib/articles.php",
+      "text": true,
+      "live": true,
+      "base": "f3417aecb9335598ed65c487d99d41f16ac1ad8d8669bd3e636ccc0cfc8f0d2d",
+      "sha256": "1158efed6ecfe3f888bb2246ad6c08b7d051f2b89f3f1531a2c60c294bf39c74"
+    },
+    {
+      "path": "redaktsiya/assets/editor.css",
+      "text": true,
+      "live": true,
+      "base": "8016e4b9e27b6dbf84edcbec5097284c0fee465492a3f18aba444707261b2897",
+      "sha256": "fe69369c2b90821f9675b675cec6d623b36944e57f4daaece9a81c3a0933c5bd"
+    },
+    {
+      "path": "redaktsiya/assets/editor.js",
+      "text": true,
+      "live": true,
+      "base": "8ab544c43a69dddbe01021e7a6c28aef18c201e8858833aef8856b3c652ada92",
+      "sha256": "27002d8222fe93b8713d1828f9d5db59b809af5286c4015533f743bba4de5703"
+    },
+    {
+      "path": "redaktsiya/index.php",
+      "text": true,
+      "live": true,
+      "base": "d21bb295ba7a254698b83f36fbd378d975486ab3e0992532486abe2c22a1a097",
+      "sha256": "1890d490886e52912e9b930df55210b7116fad0f56e9d9746a492cfb8f6fad2e"
+    },
+    {
+      "path": "tools/panel-editor/src/components/admin/articles/ArticlesList.tsx",
+      "text": true,
+      "live": false,
+      "base": "7b3bc452afe64424ab1b09a21706597d2c6184cbeb86fc9bb327e25f5436cc9b",
+      "sha256": "f21131c994bcfa6210954da373c8a34900993f16c32187b9d33ac6a82da5bf63"
+    },
+    {
+      "path": "tools/panel-editor/src/components/admin/articles/useArticleList.ts",
+      "text": true,
+      "live": false,
+      "base": "ff629cf5b39a1da984c34cab692dab289f2468f94dda37b14e4f11c0e9104f0d",
+      "sha256": "98a0718bc7b1541a1171bed5cc7ca1efb084765c4a6018fa9f8763e3155879f8"
+    },
+    {
+      "path": "tools/panel-editor/src/features/articles/listing.ts",
+      "text": true,
+      "live": false,
+      "base": "6bc17368edfc68733eb65a4444ce5b6c7ce3b580662263bac1df520a13c55b64",
+      "sha256": "dbafb83dc6010befb97a08a933a3830e7502d885bf3a31d96a38cd931b2f63d1"
+    },
+    {
+      "path": "tools/panel-editor/src/styles/admin-articles.css",
+      "text": true,
+      "live": false,
+      "base": "a3199711825830b712a2a51bf78bdc56b0fbd87551139c7e71ec3182af2c301c",
+      "sha256": "fced7451b26db369dbf1e4ed8358a26ee6bae594862a5da48c2587ff70ac79de"
+    },
+    {
+      "path": "docs/ARTICLE_SORT.md",
+      "text": true,
+      "live": false,
+      "base": null,
+      "sha256": "14f13547e9839cc7f92daf678b5a5f8e2aa30c2a78b36e1bb53966ff0d01eaa0"
+    },
+    {
+      "path": "scripts/check-article-sort.php",
+      "text": true,
+      "live": false,
+      "base": null,
+      "sha256": "618bd2416b9079f0d4aeebd6940b291a6ecfc5f0831bda9701369f97b813de04"
+    },
+    {
+      "path": "tools/article-sort/test-list.php",
+      "text": true,
+      "live": false,
+      "base": null,
+      "sha256": "2adf5e813d5f98a7a2e6933baa58c9cc52dd4363dc7dad5139c6d613f85401b9"
+    },
+    {
+      "path": "tools/article-sort/files.php",
+      "text": true,
+      "live": false,
+      "base": null,
+      "sha256": "ec737bb843b4c942ccbfe2ba3e2187a598464514db93487a39de4f19cba79c0d"
+    },
+    {
+      "path": "tools/article-sort/deploy-beget.sh",
+      "text": true,
+      "live": false,
+      "base": null,
+      "sha256": "4866ec4e98ae8750ee3a4783c4c580b88b3be004d2ce64b68552a38d02b71782"
+    },
+    {
+      "path": "tools/article-sort/publish-github.ps1",
+      "text": true,
+      "live": false,
+      "base": null,
+      "sha256": "3ffbc68e5ff08e3618f7b5f3e08a1454a7d7da0f68801d71b32dab03798f668f"
+    }
+  ]
+}

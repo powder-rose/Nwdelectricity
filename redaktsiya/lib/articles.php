@@ -29,23 +29,28 @@ function panelCategories() {
 
 function panelArticleList(array $query) {
     $table=panelTable('panel_article');
-    $where='deleted=0'; $params=array();
+    $schedule=panelTable('panel_schedule');
+    $where='a.deleted=0'; $params=array();
     $status=isset($query['status']) ? $query['status'] : 'all';
-    if (in_array($status,array('draft','published','scheduled'),true)) { $where.=' AND status=?';$params[]=$status; }
+    if (in_array($status,array('draft','published','scheduled'),true)) { $where.=' AND a.status=?';$params[]=$status; }
+    $sort=($query['sort'] ?? '')==='publication-asc' ? 'publication-asc' : 'publication-desc';
+    $direction=$sort==='publication-asc' ? 'ASC' : 'DESC';
     $search=mb_substr((string)($query['q'] ?? ''),0,100);
-    if ($search!=='') { $where.=" AND (LOCATE(?,title)>0 OR LOCATE(?,category)>0)";$params[]=$search;$params[]=$search; }
-    if (!empty($query['category'])) { $where.=' AND category=?';$params[]=$query['category']; }
-    $total=(int)panelRow("SELECT COUNT(*) AS n FROM $table WHERE $where",$params)['n'];
+    if ($search!=='') { $where.=" AND (LOCATE(?,a.title)>0 OR LOCATE(?,a.category)>0)";$params[]=$search;$params[]=$search; }
+    if (!empty($query['category'])) { $where.=' AND a.category=?';$params[]=$query['category']; }
+    $total=(int)panelRow("SELECT COUNT(*) AS n FROM $table a WHERE $where",$params)['n'];
     $pages=max(1,(int)ceil($total/25));
     $page=max(1,min($pages,(int)($query['page'] ?? 1)));
-    $rows=panelRows("SELECT id,title,slug,category,status,revision,created_at,updated_at,published_at, JSON_UNQUOTE(JSON_EXTRACT(payload,'$.image')) AS image, JSON_UNQUOTE(JSON_EXTRACT(payload,'$.imageAlt')) AS imageAlt FROM $table WHERE $where ORDER BY updated_at DESC,id LIMIT 25 OFFSET ".(($page-1)*25),$params);
+    $date="CASE WHEN a.status='scheduled' THEN NULLIF(s.scheduled_at,0) WHEN a.status='published' THEN NULLIF(a.published_at,0) ELSE NULL END";
+    $rows=panelRows("SELECT a.id,a.title,a.slug,a.category,a.status,a.revision,a.created_at,a.updated_at,a.published_at, JSON_UNQUOTE(JSON_EXTRACT(a.payload,'$.image')) AS image, JSON_UNQUOTE(JSON_EXTRACT(a.payload,'$.imageAlt')) AS imageAlt, $date AS publication_date FROM $table a LEFT JOIN $schedule s ON s.article_id=a.id WHERE $where ORDER BY publication_date IS NULL,publication_date $direction,a.created_at DESC,a.id LIMIT 25 OFFSET ".(($page-1)*25),$params);
     foreach ($rows as &$row) {
+        unset($row['publication_date']);
         $row['revision']=(int)$row['revision'];
         $row['publicationSchedule']=panelScheduleRecord(panelScheduleRow($row['id']));
         $row['scheduledAt']=$row['publicationSchedule']['at'] ?? null;
         foreach (array('created','updated','published') as $key) { $row[$key.'At']=$row[$key.'_at']?gmdate('c',(int)$row[$key.'_at']):null; unset($row[$key.'_at']); }
     }
-    return array('articles'=>$rows,'categories'=>panelCategories(),'total'=>$total,'pages'=>$pages,'page'=>$page,'pageSize'=>25,'status'=>$status,'search'=>$search);
+    return array('articles'=>$rows,'categories'=>panelCategories(),'total'=>$total,'pages'=>$pages,'page'=>$page,'pageSize'=>25,'status'=>$status,'search'=>$search,'sort'=>$sort);
 }
 
 function panelSave(array $input, $id = null, $delete = false) {

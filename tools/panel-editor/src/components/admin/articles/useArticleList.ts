@@ -1,20 +1,21 @@
 import { useEffect, useState } from 'react';
 import {
-  initialArticleQuery,
+  initialAdminArticleQuery,
   articlePageSize,
   articleListParams,
   type ArticleListing,
   type AdminArticleSummary,
   type ArticleQuery,
+  type ArticleSort,
 } from '@/features/articles/listing';
 import { articleRequest } from './api';
 
 export function useArticleList() {
-  const [query, setQuery] = useState(initialArticleQuery);
+  const [query, setQuery] = useState(initialAdminArticleQuery);
   const [search, setSearch] = useState('');
   const [version, setVersion] = useState(0);
   const [listing, setListing] = useState<ArticleListing<AdminArticleSummary>>({
-    ...initialArticleQuery,
+    ...initialAdminArticleQuery,
     articles: [],
     categories: [],
     total: 0,
@@ -71,6 +72,9 @@ export function useArticleList() {
     filter: query.status,
     setFilter: (status: ArticleQuery['status']) =>
       setQuery((previous) => ({ ...previous, status, page: 1 })),
+    sort: query.sort,
+    setSort: (sort: ArticleSort) =>
+      setQuery((previous) => ({ ...previous, sort, page: 1 })),
     go: (page: number) => setQuery((previous) => ({ ...previous, page })),
     refresh: () => setVersion((value) => value + 1),
   };

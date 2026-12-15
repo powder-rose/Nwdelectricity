@@ -10,12 +10,13 @@ import { createRequestId } from '@/lib/request-id';
 import type {
   AdminArticleSummary,
   ArticleQuery,
+  ArticleSort,
 } from '@/features/articles/listing';
 import { useArticleList } from './useArticleList';
 
 export default function ArticlesList() {
   const list = useArticleList();
-  const { loading, error, setError, search, setSearch, filter, setFilter } =
+  const { loading, error, setError, search, setSearch, filter, setFilter, sort, setSort } =
     list;
   const { articles, categories } = list.listing;
   const [pending, setPending] = useState('');
@@ -102,6 +103,17 @@ export default function ArticlesList() {
           ))}
         </div>
         <label>
+          Дата публикации
+          <select
+            disabled={!!pending}
+            value={sort}
+            onChange={(event) => setSort(event.target.value as ArticleSort)}
+          >
+            <option value="publication-desc">Сначала новые</option>
+            <option value="publication-asc">Сначала ранние</option>
+          </select>
+        </label>
+        <label>
           Поиск по статьям
           <input
             type="search"
@@ -178,7 +190,8 @@ export default function ArticlesList() {
                       }}
                     />
                   </label>
-                  {article.status === 'scheduled' && article.scheduledAt && <small className="nwd-article-scheduled">Выход · {publicationDate(article.scheduledAt)} МСК</small>}
+                  {article.status === 'published' && article.publishedAt && <small>Опубликовано: {publicationDate(article.publishedAt, { year: 'numeric' })} МСК</small>}
+                  {article.status === 'scheduled' && article.scheduledAt && <small className="nwd-article-scheduled">Выход · {publicationDate(article.scheduledAt, { year: 'numeric' })} МСК</small>}
                   <small>Создано: {articleDate(article.createdAt)}</small>
                 </div>
                 <div className="article-admin-item__actions">
