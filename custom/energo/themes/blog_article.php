@@ -11,8 +11,13 @@ $form=$article['form'];$body=NwdAuthorBlog::body($form['content']);$cover=NwdAut
     <?php if($cover): ?><figure class="nwd-blog-article__cover"><img src="<?=NwdAuthorBlog::h($cover)?>" alt="<?=NwdAuthorBlog::h($form['imageAlt'])?>" <?php if($coverSize): ?>width="<?=$coverSize['width']?>" height="<?=$coverSize['height']?>"<?php endif ?> fetchpriority="high" decoding="async"></figure><?php endif ?>
     <div class="nwd-blog-prose"><?=$body['html']?></div>
     </div>
-    <aside class="nwd-blog-reading-side" aria-label="Автор и содержание">
+    <aside class="nwd-blog-reading-side<?=$body['firstDocumentId'] ? ' nwd-blog-reading-side--with-documents' : ''?>" aria-label="Автор и содержание">
       <div class="nwd-blog-mini-author"><div class="nwd-blog-mini-author__image"><img src="<?=NwdAuthorBlog::AUTHOR_IMAGE?>" alt="" width="300" height="450" loading="lazy" decoding="async"></div><span class="nwd-blog-eyebrow">Автор материала</span><a href="/articles/#nikolay-boykov">Николай Бойков</a><p><?=NwdAuthorBlog::h(NwdAuthorBlog::role())?>.</p></div>
+      <?php if($body['firstDocumentId']): ?>
+        <a class="nwd-blog-documents-link" href="#<?=NwdAuthorBlog::h($body['firstDocumentId'])?>">
+          К образцам документов <span aria-hidden="true">↓</span>
+        </a>
+      <?php endif ?>
       <?php if($body['toc']): ?><details class="nwd-blog-toc" open><summary>В этой статье <span aria-hidden="true">↘</span></summary><nav aria-label="Содержание статьи"><ol><?php foreach($body['toc'] as $heading): ?><li><a href="#<?=NwdAuthorBlog::h($heading['id'])?>"><?=NwdAuthorBlog::h($heading['text'])?></a></li><?php endforeach ?></ol></nav></details><?php endif ?>
       <a class="nwd-blog-side-cta" href="#modal" data-fancybox data-src="#modal">Задать вопрос по объекту <span aria-hidden="true">↗</span></a>
     </aside>

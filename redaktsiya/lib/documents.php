@@ -35,7 +35,8 @@ function panelDocumentTitle(DOMElement $node){
     $title=$node->getAttribute('data-title') ?: panelLegacyDocumentTitle($node->textContent);
     return mb_substr(trim($title),0,160,'UTF-8') ?: 'Образец документа';
 }
-function panelRenderDocuments($html,$copyAllowed=false){
+function panelRenderDocuments($html,$copyAllowed=false,&$firstDocumentId=null){
+    $firstDocumentId=null;
     if(strpos($html,'data-nwd-document')===false && stripos($html,'<blockquote')===false){return $html;}
     $doc=panelUtf8Document($html);$nodes=array();
     foreach($doc->getElementsByTagName('*') as $node){if(panelIsDocumentNode($node) && !panelInsideDocument($node)){$nodes[]=$node;}}
@@ -43,8 +44,9 @@ function panelRenderDocuments($html,$copyAllowed=false){
     foreach($nodes as $index=>$node){
         $title=panelDocumentTitle($node);
         $body=panelDocumentBodyNode($node);$inside='';foreach($body->childNodes as $child){$inside.=$doc->saveHTML($child);}
+        $documentId='nwd-document-'.($index+1);
         $id='nwd-document-title-'.($index+1);$label=panelHtml($title);
-        $card='<section class="nwd-document" id="nwd-document-'.($index+1).'" data-nwd-document="1" data-document-index="'.($index+1).'" data-document-access="'.($copyAllowed?'editor':'visitor').'" data-title="'.$label.'" aria-labelledby="'.$id.'">'
+        $card='<section class="nwd-document" id="'.$documentId.'" data-nwd-document="1" data-document-index="'.($index+1).'" data-document-access="'.($copyAllowed?'editor':'visitor').'" data-title="'.$label.'" aria-labelledby="'.$id.'">'
             .'<header class="nwd-document__head"><span class="nwd-document__icon" aria-hidden="true"></span><div><span class="nwd-document__eyebrow">Образец документа</span><p class="nwd-document__title" id="'.$id.'">'.$label.'</p></div>'
             .'<a class="nwd-document__request" href="/kontakty/" data-document-request'.($copyAllowed?' hidden':'').'>Запросить документ <span aria-hidden="true">↗</span></a>'
             .'<button type="button" class="nwd-document__copy" data-document-copy'.($copyAllowed?'':' hidden').'>Скопировать образец</button></header>'
@@ -52,6 +54,7 @@ function panelRenderDocuments($html,$copyAllowed=false){
             .'<div class="nwd-document__body" data-nwd-document-body="1">'.$inside.'</div></details><p class="nwd-document__status" role="status" aria-live="polite"></p></section>';
         $rendered=panelUtf8Document($card)->getElementsByTagName('body')->item(0)->firstChild;
         $node->parentNode->replaceChild($doc->importNode($rendered,true),$node);
+        if($index===0){$firstDocumentId=$documentId;}
     }
     $result='';foreach($doc->getElementsByTagName('body')->item(0)->childNodes as $node){$result.=$doc->saveHTML($node);}
     return $result;
