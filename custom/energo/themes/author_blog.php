@@ -99,7 +99,8 @@ final class NwdAuthorBlog {
             if(count($toc)<12 && !panelInsideDocument($heading)) { $toc[]=array('id'=>$id,'text'=>$heading->textContent); }
         }
         $result='';foreach($doc->getElementsByTagName('body')->item(0)->childNodes as $node){$result.=$doc->saveHTML($node);}
-        return array('html'=>panelRenderDocuments($result),'toc'=>$toc);
+        $html=panelRenderDocuments($result,false,$firstDocumentId);
+        return array('html'=>$html,'toc'=>$toc,'firstDocumentId'=>$firstDocumentId);
     }
     public static function related($id,$category) {
         return panelRows('SELECT '.self::fields().' FROM '.self::tables().' WHERE '.self::visible().' AND a.id<>? ORDER BY (a.category=?) DESC,a.published_at DESC,a.id LIMIT 3',array($id,$category));
