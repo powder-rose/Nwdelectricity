@@ -41,10 +41,12 @@ function panelArticleList(array $query) {
     $total=(int)panelRow("SELECT COUNT(*) AS n FROM $table a WHERE $where",$params)['n'];
     $pages=max(1,(int)ceil($total/25));
     $page=max(1,min($pages,(int)($query['page'] ?? 1)));
-    $date="CASE WHEN a.status='scheduled' THEN NULLIF(s.scheduled_at,0) WHEN a.status='published' THEN NULLIF(a.published_at,0) ELSE NULL END";
-    $rows=panelRows("SELECT a.id,a.title,a.slug,a.category,a.status,a.revision,a.created_at,a.updated_at,a.published_at, JSON_UNQUOTE(JSON_EXTRACT(a.payload,'$.image')) AS image, JSON_UNQUOTE(JSON_EXTRACT(a.payload,'$.imageAlt')) AS imageAlt, $date AS publication_date FROM $table a LEFT JOIN $schedule s ON s.article_id=a.id WHERE $where ORDER BY publication_date IS NULL,publication_date $direction,a.created_at DESC,a.id LIMIT 25 OFFSET ".(($page-1)*25),$params);
+    $sortDate=$status==='draft'
+        ? 'NULLIF(a.created_at,0)'
+        : "CASE WHEN a.status='scheduled' THEN NULLIF(s.scheduled_at,0) WHEN a.status='published' THEN NULLIF(a.published_at,0) ELSE NULL END";
+    $rows=panelRows("SELECT a.id,a.title,a.slug,a.category,a.status,a.revision,a.created_at,a.updated_at,a.published_at, JSON_UNQUOTE(JSON_EXTRACT(a.payload,'$.image')) AS image, JSON_UNQUOTE(JSON_EXTRACT(a.payload,'$.imageAlt')) AS imageAlt, $sortDate AS sort_date FROM $table a LEFT JOIN $schedule s ON s.article_id=a.id WHERE $where ORDER BY sort_date IS NULL,sort_date $direction,a.created_at DESC,a.id LIMIT 25 OFFSET ".(($page-1)*25),$params);
     foreach ($rows as &$row) {
-        unset($row['publication_date']);
+        unset($row['sort_date']);
         $row['revision']=(int)$row['revision'];
         $row['publicationSchedule']=panelScheduleRecord(panelScheduleRow($row['id']));
         $row['scheduledAt']=$row['publicationSchedule']['at'] ?? null;

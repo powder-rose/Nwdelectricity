@@ -32,7 +32,9 @@ for ($i=1;$i<=30;$i++) {
     $plan->execute(array($id,$id,1800000000+$i*3600,'scheduled',1700000000,null,null,''));
 }
 // Null dates and drafts with cancelled schedules or historical publication dates.
-foreach (array('d1','d2','d3') as $id) { $insert->execute(array($id,'Draft',$id,'Draft','draft',2,1700000000,1990000000,$id==='d3'?2000000000:null,'{}',0)); }
+foreach (array('d1'=>1700000000,'d2'=>1699990000,'d3'=>1700010000) as $id=>$created) {
+    $insert->execute(array($id,'Draft',$id,'Draft','draft',2,$created,3500000000-$created,$id==='d3'?2000000000:null,'{}',0));
+}
 $plan->execute(array('d3','cancelled',2100000000,'cancelled',1700000000,null,null,''));
 $insert->execute(array('missing','No date','missing','Other','published',1,1600000000,1990000000,null,'{}',0));
 $insert->execute(array('removed','Deleted','removed','Other','published',1,1700000000,1990000000,2200000000,'{}',1));
@@ -45,13 +47,14 @@ function allIds($query) {
     checkSort(count(array_unique($ids))===count($ids),'no duplicates across pages');
     return $ids;
 }
-$undated=array('d1','d2','d3','missing');
+$undated=array('d3','d1','d2','missing');
 checkSort(allIds(array())===array_merge(array_reverse($scheduled),array_reverse($published),$undated),'default publication order including scheduled');
 checkSort(allIds(array('sort'=>'publication-asc'))===array_merge($published,$scheduled,$undated),'ascending publication order with undated last');
 checkSort(allIds(array('status'=>'published'))===array_merge(array_reverse($published),array('missing')),'published by publication date');
 checkSort(allIds(array('status'=>'scheduled','sort'=>'publication-asc'))===$scheduled,'scheduled by planned date');
 checkSort(allIds(array('status'=>'scheduled'))===array_reverse($scheduled),'scheduled descending');
-checkSort(allIds(array('status'=>'draft','sort'=>'publication-asc'))===array('d1','d2','d3'),'drafts keep stable creation order');
+checkSort(allIds(array('status'=>'draft'))===array('d3','d1','d2'),'drafts newest by creation date');
+checkSort(allIds(array('status'=>'draft','sort'=>'publication-asc'))===array('d2','d1','d3'),'drafts oldest by creation date');
 checkSort(allIds(array('q'=>'Planned','category'=>'Plan','sort'=>'publication-asc'))===$scheduled,'search and category retained');
 $before=allIds(array());$db->exec("UPDATE panel_article SET updated_at=2500000000 WHERE id='p001'");
 checkSort(allIds(array())===$before,'editing does not reorder publication list');
@@ -64,5 +67,13 @@ $db->exec("UPDATE panel_article SET published_at=1700003600 WHERE id='p002'");
 checkSort(array_slice(allIds(array('status'=>'published','sort'=>'publication-asc')),0,2)===array('p001','p002'),'equal dates stable');
 $db->exec("UPDATE panel_schedule SET scheduled_at=1800111600 WHERE article_id='s001'");
 checkSort(allIds(array('status'=>'scheduled','sort'=>'publication-asc'))[29]==='s001','rescheduled date takes effect');
-checkSort(!isset(panelArticleList(array())['articles'][0]['publication_date']),'internal sort key not exposed');
+checkSort(!array_key_exists('sort_date',panelArticleList(array())['articles'][0]),'internal sort key not exposed');
+$moreDrafts=array();
+for ($i=1;$i<=28;$i++) {
+    $id=sprintf('extra-draft-%02d',$i);$moreDrafts[]=$id;
+    $insert->execute(array($id,'Extra draft',$id,'Draft','draft',1,1800000000+$i*3600,1990000000,null,'{}',0));
+}
+$insert->execute(array('draft-without-date','Draft without date','draft-without-date','Draft','draft',1,0,1990000000,null,'{}',0));
+checkSort(allIds(array('status'=>'draft','sort'=>'publication-asc'))===array_merge(array('d2','d1','d3'),$moreDrafts,array('draft-without-date')),'oldest drafts across pages, undated last');
+checkSort(allIds(array('status'=>'draft'))===array_merge(array_reverse($moreDrafts),array('d3','d1','d2','draft-without-date')),'newest drafts across pages, undated last');
 echo 'ARTICLE_SORT_SQLITE_OK='.$checks.PHP_EOL;
