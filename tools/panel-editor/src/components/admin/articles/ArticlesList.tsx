@@ -103,7 +103,7 @@ export default function ArticlesList() {
           ))}
         </div>
         <label>
-          Дата публикации
+          {filter === 'draft' ? 'Дата создания' : 'Дата публикации'}
           <select
             disabled={!!pending}
             value={sort}

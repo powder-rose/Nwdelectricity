@@ -1,13 +1,14 @@
 # Admin article publication sorting
 
-The article list in `/redaktsiya/index.php` has a **Дата публикации** selector:
-**Сначала новые** (default) or **Сначала ранние**. The public article list and public
-assets are not part of this release.
+The article list in `/redaktsiya/index.php` has a date selector with **Сначала новые**
+(default) and **Сначала ранние**. The label is **Дата создания** for drafts and
+**Дата публикации** for the other tabs.
 
 - Published articles use `panel_article.published_at`.
 - Scheduled articles use `panel_schedule.scheduled_at`, including in the All tab.
-- Drafts and records without a publication date follow dated records in both
-  directions. They use creation time descending, then ID for a stable order.
+- The Drafts tab uses `panel_article.created_at` in the selected direction.
+- In the All tab, drafts and records without a publication date follow dated
+  records in both directions. They use creation time descending, then ID.
 - Matching publication timestamps use creation time descending, then ID.
 - Sorting runs in SQL before the existing 25-item pagination. Search, category
   filtering and status tabs remain available. Changing the sort resets page to 1.
@@ -15,7 +16,7 @@ assets are not part of this release.
 - Saving an edit does not affect the publication order. No date, revision,
   schedule, draft content or CMS setting is rewritten by this release.
 
-## Local installation and release
+## Original publication sorting release
 
 Apply the delivered archive using its `apply.ps1` with PowerShell
 `-NoProfile -ExecutionPolicy Bypass -File`. The installer verifies baseline hashes,

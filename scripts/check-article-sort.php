@@ -24,9 +24,11 @@ try {
                 if (($list['sort'] ?? null)!==$sort) { throw new RuntimeException('Sort parameter is not active'); }
                 if ($list['page']!==$page) { break; }
                 foreach ($list['articles'] as $row) {
-                    $date=$row['status']==='scheduled' ? $row['scheduledAt'] : ($row['status']==='published' ? $row['publishedAt'] : null);
+                    $date=$status==='draft'
+                        ? $row['createdAt']
+                        : ($row['status']==='scheduled' ? $row['scheduledAt'] : ($row['status']==='published' ? $row['publishedAt'] : null));
                     $stamp=$date ? strtotime($date) : null;
-                    if (isset($seen[$row['id']]) || ($undated && $stamp!==null) || ($stamp!==null && $previous!==null && ($sort==='publication-asc' ? $stamp<$previous : $stamp>$previous))) { throw new RuntimeException('Publication order mismatch'); }
+                    if (isset($seen[$row['id']]) || ($undated && $stamp!==null) || ($stamp!==null && $previous!==null && ($sort==='publication-asc' ? $stamp<$previous : $stamp>$previous))) { throw new RuntimeException('Article date order mismatch: '.$status.' / '.$sort); }
                     $seen[$row['id']]=true;$undated=$undated || $stamp===null;
                     if ($stamp!==null) { $previous=$stamp; }
                 }
