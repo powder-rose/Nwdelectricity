@@ -6,6 +6,8 @@ export default function EditorToolbar({
   onLink,
   onLinks,
   onImage,
+  onBank,
+  bankOpen,
   onDocument,
   disabled,
 }: {
@@ -15,6 +17,8 @@ export default function EditorToolbar({
   onLink: () => void;
   onLinks: () => void;
   onImage: (file: File) => void;
+  onBank: () => void;
+  bankOpen: boolean;
   onDocument: () => void;
   disabled: boolean;
 }) {
@@ -169,6 +173,10 @@ export default function EditorToolbar({
           }}
         />
       </label>
+      <button type="button" disabled={disabled} aria-expanded={bankOpen}
+        onMouseDown={(event) => event.preventDefault()} onClick={onBank}>
+        Взять из фотобанка
+      </button>
       <button
         type="button"
         title="Отменить"
