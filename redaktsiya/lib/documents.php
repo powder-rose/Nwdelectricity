@@ -85,6 +85,9 @@ function panelDocumentTitle(DOMElement $node){
     $title=$node->getAttribute('data-title') ?: panelLegacyDocumentTitle($node->textContent);
     return mb_substr(trim($title),0,160,'UTF-8') ?: 'Образец документа';
 }
+function panelDocumentViewMarkup($article,$document){
+    return '<span class="nwd-document-view-count" data-document-view-count data-document-view-article="'.panelHtml($article).'" data-document-view-id="'.panelHtml($document).'" hidden><span class="nwd-document-view-eye" aria-hidden="true"></span><span data-document-view-number></span></span>';
+}
 function panelRenderDocuments($html,$copyAllowed=false,&$firstDocumentId=null){
     $firstDocumentId=null;
     if(strpos($html,'data-nwd-document')===false && stripos($html,'<blockquote')===false){return $html;}
@@ -100,7 +103,7 @@ function panelRenderDocuments($html,$copyAllowed=false,&$firstDocumentId=null){
             .'<header class="nwd-document__head"><span class="nwd-document__icon" aria-hidden="true"></span><div><span class="nwd-document__eyebrow">Образец документа</span><p class="nwd-document__title" id="'.$id.'">'.$label.'</p></div>'
             .'<a class="nwd-document__request" href="/kontakty/" data-document-request'.($copyAllowed?' hidden':'').'>Запросить документ <span aria-hidden="true">↗</span></a>'
             .'<button type="button" class="nwd-document__copy" data-document-copy'.($copyAllowed?'':' hidden').'>Скопировать образец</button></header>'
-            .'<details class="nwd-document__details"><summary><span class="nwd-document__show">Открыть образец</span><span class="nwd-document__hide">Скрыть образец</span><i aria-hidden="true">+</i></summary>'
+            .'<details class="nwd-document__details"><summary><span class="nwd-document__show">Открыть образец</span><span class="nwd-document__hide">Скрыть образец</span>'.panelDocumentViewMarkup('',$node->getAttribute('data-nwd-id')).'<i aria-hidden="true">+</i></summary>'
             .'<div class="nwd-document__body" data-nwd-document-body="1">'.$inside.'</div></details><p class="nwd-document__status" role="status" aria-live="polite"></p></section>';
         $rendered=panelUtf8Document($card)->getElementsByTagName('body')->item(0)->firstChild;
         $node->parentNode->replaceChild($doc->importNode($rendered,true),$node);

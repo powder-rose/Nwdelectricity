@@ -1,0 +1,22 @@
+/* Quiet secondary metadata; the established lime opening control stays dominant. */
+.nwd-document-view-count {
+  display:inline-flex; align-items:center; gap:6px; align-self:flex-start;
+  color:#626c5a; font-size:12px; font-weight:400; line-height:1.35;
+  letter-spacing:0; white-space:nowrap; font-variant-numeric:tabular-nums;
+}
+.nwd-document-view-count[hidden] { display:none !important; }
+/* Symmetric vector outline; the mask inherits the surrounding metadata color. */
+.nwd-document-view-eye {
+  display:block; flex:0 0 18px; width:18px; height:14px;
+  --nwd-eye-shape:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2018%2014%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.25%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M1%207C3.3%203.8%205.8%202%209%202S14.7%203.8%2017%207C14.7%2010.2%2012.2%2012%209%2012S3.3%2010.2%201%207Z%22%2F%3E%3Ccircle%20cx%3D%229%22%20cy%3D%227%22%20r%3D%222.55%22%2F%3E%3C%2Fsvg%3E");
+  background-color:currentColor;
+  -webkit-mask:var(--nwd-eye-shape) center / contain no-repeat;
+  mask:var(--nwd-eye-shape) center / contain no-repeat;
+}
+.nwd-document .nwd-document__details > summary > .nwd-document-view-count {
+  margin-left:auto; align-self:center; color:#30441e; font-weight:500;
+}
+@media (max-width:600px) {
+  .nwd-document .nwd-document__details > summary { gap:10px; }
+  .nwd-document .nwd-document__details > summary > .nwd-document-view-count { gap:4px; }
+}

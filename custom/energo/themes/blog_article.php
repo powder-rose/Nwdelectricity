@@ -11,7 +11,7 @@ try {
 } catch(Throwable $e){error_log('NWD article library: '.get_class($e));}
 $cover=NwdAuthorBlog::image($form['image']);$coverSize=$cover?NwdAuthorBlog::imageSize($cover):array();
 ?>
-<article class="nwd-blog-article container" data-document-article="<?=(int)$article['site_id']?>">
+<article class="nwd-blog-article container" data-document-article="<?=(int)$article['site_id']?>" data-document-view-owner="<?=NwdAuthorBlog::h($article['id'])?>">
   <nav class="nwd-blog-breadcrumb" aria-label="Хлебные крошки"><a href="/">Главная</a><span aria-hidden="true">/</span><a href="/articles/">Блог Николая Бойкова</a></nav>
   <header class="nwd-blog-article__head"><div class="nwd-blog-meta"><a href="<?=NwdAuthorBlog::h(NwdAuthorBlog::query(array('category'=>$article['category']),array()))?>"><?=NwdAuthorBlog::h($article['category'] ?: 'Практика')?></a><time datetime="<?=NwdAuthorBlog::h(NwdAuthorBlog::date($article['published_at'],'iso'))?>"><?=NwdAuthorBlog::h(NwdAuthorBlog::date($article['published_at']))?></time><span><?=NwdAuthorBlog::reading($form['content'])?> мин. чтения</span></div>
     <h1><?=NwdAuthorBlog::h($form['title'])?></h1><p class="nwd-blog-byline">Николай Бойков<span>Авторский блог об электрохозяйстве</span></p>
@@ -45,3 +45,6 @@ $cover=NwdAuthorBlog::image($form['image']);$coverSize=$cover?NwdAuthorBlog::ima
 <script type="module" src="/redaktsiya/assets/documents.js?v=document-request-v1"></script>
 
 <script defer src="/custom/energo/js/document-library.js?v=<?=filemtime(ABSOLUTE_PATH.'custom/energo/js/document-library.js')?>"></script>
+
+<link rel="stylesheet" href="/redaktsiya/assets/document-views.css?v=<?=filemtime(ABSOLUTE_PATH.'redaktsiya/assets/document-views.css')?>">
+<script defer src="/redaktsiya/assets/document-views.js?v=<?=filemtime(ABSOLUTE_PATH.'redaktsiya/assets/document-views.js')?>"></script>

@@ -21,6 +21,8 @@ function panelInstall($statisticsOnly = false) {
         panelDb()->query('CREATE TABLE IF NOT EXISTS '.panelTable($name)." ($definition) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
     }
     if ($statisticsOnly) { return; }
+    require_once __DIR__.'/document_views.php';
+    panelDocumentViewsInstall();
     foreach (array('site','rewrite','map_index','redirect','site_parents') as $name) {
         $row = panelRow('SELECT ENGINE AS engine FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=?',array(DB_PREFIX.$name));
         if (!$row || strtoupper($row['engine']) !== 'INNODB') { panelFail('Для публикации нужна таблица InnoDB '. $name .'.', 503); }

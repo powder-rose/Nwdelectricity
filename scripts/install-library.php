@@ -42,8 +42,7 @@ function libraryRoute($lang){
     $s=librarySnapshot((int)$route['element_id']);$page=$s['site'];
     if(!$page || $page['theme']!=='panel_library.php' || $page['trash']!=='0' || $page['act'.$lang]!=='1' ||
        $page['access']!=='0' || $page['noindex']!=='0' || $page['name'.$lang]!=='Библиотека' ||
-       $page['title_meta'.$lang]!==panelHtml(NwdDocumentLibrary::SEO_TITLE) ||
-       $page['descr'.$lang]!==panelHtml(NwdDocumentLibrary::DESCRIPTION) || $page['canonical'.$lang]!=='biblioteka/' ||
+       !NwdDocumentLibrary::metadataRevision($page['title_meta'.$lang],$page['descr'.$lang]) || $page['canonical'.$lang]!=='biblioteka/' ||
        count($s['rewrite'])!==1 || count($s['map'])!==1 || $s['map'][0]['url']!=='bibliotekaROUTE_END'){
         throw new RuntimeException('Existing library differs: refusing to overwrite the native record');
     }
@@ -70,6 +69,14 @@ try{
                 }
                 panelQuery('DELETE FROM '.panelTable('site').' WHERE id=?',array($id));
             }
+        }elseif(!empty($saved['metadata_before'])){
+            $id=(int)$saved['id'];$now=librarySnapshot($id);
+            $before=$saved['metadata_before'];$after=$saved['after'];
+            if($now!==$before){
+                if($now!==$after || (int)($saved['language']??0)!==$lang){throw new RuntimeException('Library changed since metadata update; manual rollback required');}
+                panelQuery('UPDATE '.panelTable('site')." SET title_meta$lang=?,descr$lang=? WHERE id=?",array($before['site']['title_meta'.$lang],$before['site']['descr'.$lang],$id));
+                if(librarySnapshot($id)!==$before){throw new RuntimeException('Metadata rollback verification failed');}
+            }
         }
         $db->commit();libraryClear($root);echo "LIBRARY_ROLLBACK_OK\n";exit;
     }
@@ -79,9 +86,16 @@ try{
     foreach(NwdDocumentLibrary::TYPES as $type=>$name){echo 'LIBRARY_'.strtoupper($type).'='.count(array_filter($docs,function($d)use($type){return $d['type']===$type;}))."\n";}
     if(isset($options['check'])){$db->rollback();echo "LIBRARY_PREFLIGHT_OK\n";exit;}
     if(empty($options['backup'])){throw new RuntimeException('Private --backup file is required');}
-    $stage='create';$backup=libraryPrivate($options['backup'],$root);
+    $stage='create';$backup=libraryPrivate($options['backup'],$root);$metadataBefore=null;
     if($existing){
         $id=(int)$existing['site']['id'];$created=false;$after=$existing;
+        if(NwdDocumentLibrary::metadataRevision($existing['site']['title_meta'.$lang],$existing['site']['descr'.$lang])==='legacy'){
+            $metadataBefore=$existing;
+            panelQuery('UPDATE '.panelTable('site')." SET title_meta$lang=?,descr$lang=? WHERE id=?",array(panelHtml(NwdDocumentLibrary::SEO_TITLE),panelHtml(NwdDocumentLibrary::DESCRIPTION),$id));
+            $after=libraryRoute($lang);
+            if(!$after || NwdDocumentLibrary::metadataRevision($after['site']['title_meta'.$lang],$after['site']['descr'.$lang])!=='current'){throw new RuntimeException('Metadata update verification failed');}
+            echo "LIBRARY_METADATA_UPDATED\n";
+        }
     }else{
         $now=time();$created=true;
         panelQuery('INSERT INTO '.panelTable('site')." SET parent_id=0,theme='panel_library.php',name$lang=?,title_meta$lang=?,descr$lang=?,text$lang='',act$lang='1',canonical$lang='biblioteka/',noindex='0',map_no_show='0',timeedit=?,changefreq='weekly'",
@@ -91,7 +105,7 @@ try{
         panelQuery('INSERT INTO '.panelTable('map_index')." (url,module_name,element_id,element_type,timeedit,changefreq,priority,date_start,date_finish) VALUES ('bibliotekaROUTE_END','site',?,'element',?,'weekly','0.7',0,0)",array($id,$now));
         $after=libraryRoute($lang);
     }
-    $stage='backup';$record=panelJson(array('feature'=>'document-library','created'=>$created,'id'=>$id,'after'=>$after));
+    $stage='backup';$record=panelJson(array('feature'=>'document-library','created'=>$created,'id'=>$id,'after'=>$after,'metadata_before'=>$metadataBefore,'language'=>$lang));
     $handle=fopen($backup,'x');if(!$handle){throw new RuntimeException('Cannot create private rollback record');}
     chmod($backup,0600);$written=fwrite($handle,$record);fclose($handle);
     if($written!==strlen($record)){throw new RuntimeException('Incomplete rollback record');}

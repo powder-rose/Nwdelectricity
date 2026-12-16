@@ -7,7 +7,7 @@ $state=$library['state'];$h=array('NwdDocumentLibrary','h');$url=array('NwdDocum
     <h1>Документы по электробезопасности<br class="nwd-library-break"> и <span>эксплуатации электроустановок</span></h1>
     <div class="nwd-library-hero__grid">
       <div class="nwd-library-intro">
-        <p>В библиотеке собраны образцы документов по электробезопасности, организации электрохозяйства и эксплуатации электроустановок. Здесь представлены инструкции по охране труда и должностные инструкции для предприятий и организаций.</p>
+        <p>В библиотеке собраны образцы документов по электробезопасности, организации электрохозяйства и эксплуатации электроустановок. В каталоге выделены разделы: инструкции по охране труда, должностные и производственные инструкции, протоколы, журналы и приказы.</p>
         <p>Материалы предназначены для ответственных за электрохозяйство, энергетиков, инженеров, специалистов по охране труда и электротехнического персонала. Образцы доступны для бесплатного просмотра. При необходимости можно запросить документ для последующей адаптации под условия конкретной организации.</p>
       </div>
       <form class="nwd-library-search" method="get" action="/biblioteka/" role="search">
@@ -21,7 +21,7 @@ $state=$library['state'];$h=array('NwdDocumentLibrary','h');$url=array('NwdDocum
     </div>
   </div>
 </section>
-<section class="container nwd-library-results" id="nwd-library-results" aria-label="Каталог инструкций">
+<section class="container nwd-library-results" id="nwd-library-results" aria-label="Каталог документов">
   <aside class="nwd-library-sidebar">
     <details class="nwd-library-filters" open>
     <summary><span class="nwd-library-filter-desktop">Виды документов</span><span class="nwd-library-filter-mobile">Фильтры: <?=$h(NwdDocumentLibrary::TYPES[$state['type']] ?? 'Все документы')?></span><span class="nwd-library-filter-mobile" aria-hidden="true">⌄</span></summary>
@@ -46,7 +46,7 @@ $state=$library['state'];$h=array('NwdDocumentLibrary','h');$url=array('NwdDocum
       </form>
     </div>
     <?php if(!$library['items']): ?>
-      <div class="nwd-library-empty"><h3><?=$state['q']!=='' || $state['type']!==''?'Инструкции не найдены':'В библиотеке пока нет опубликованных инструкций'?></h3>
+      <div class="nwd-library-empty"><h3><?=$state['q']!=='' || $state['type']!==''?'Документы не найдены':'В библиотеке пока нет опубликованных документов'?></h3>
       <?php if($state['q']!=='' || $state['type']!==''): ?><p>Попробуйте изменить запрос или выбрать другой вид документов.</p><a href="/biblioteka/">Показать все документы ↗</a><?php endif ?></div>
     <?php else:
     $duplicates=array_count_values(array_column($library['items'],'title')); ?>
@@ -55,7 +55,8 @@ $state=$library['state'];$h=array('NwdDocumentLibrary','h');$url=array('NwdDocum
       <li><a class="nwd-library-document" data-library-document href="<?=$h($item['url'])?>">
         <span class="nwd-library-paper" aria-hidden="true"><span class="nwd-library-paper__sheet"><i></i><i></i><i></i></span></span>
         <span class="nwd-library-document__text"><strong><?=$h($item['title'])?></strong>
-        <?php if($duplicates[$item['title']]>1): ?><small><?=$h($item['articleTitle'])?></small><?php endif ?></span>
+        <?php if($duplicates[$item['title']]>1): ?><small><?=$h($item['articleTitle'])?></small><?php endif ?>
+        <?=panelDocumentViewMarkup($item['article'],substr((string)parse_url($item['url'],PHP_URL_FRAGMENT),4))?></span>
         <span class="nwd-library-document__action" aria-hidden="true"><span>Открыть</span><span class="nwd-library-document__arrow">↗</span></span>
       </a></li>
       <?php endforeach ?>
@@ -68,5 +69,8 @@ $state=$library['state'];$h=array('NwdDocumentLibrary','h');$url=array('NwdDocum
     </nav><?php endif ?>
   </div>
 </section>
-<section class="container nwd-library-contact"><div><h2>Нужны документы для вашей организации?</h2><p>Обсудим вашу задачу и необходимые инструкции.</p></div><a href="#modal" data-fancybox data-src="#modal">Заказать разработку документов <span aria-hidden="true">↗</span></a></section>
+<section class="container nwd-library-contact"><div><h2>Нужны документы для вашей организации?</h2><p>Обсудим вашу задачу и необходимые документы.</p></div><a href="#modal" data-fancybox data-src="#modal">Заказать разработку документов <span aria-hidden="true">↗</span></a></section>
 <script defer src="/custom/energo/js/document-library.js?v=<?=filemtime(ABSOLUTE_PATH.'custom/energo/js/document-library.js')?>"></script>
+
+<link rel="stylesheet" href="/redaktsiya/assets/document-views.css?v=<?=filemtime(ABSOLUTE_PATH.'redaktsiya/assets/document-views.css')?>">
+<script defer src="/redaktsiya/assets/document-views.js?v=<?=filemtime(ABSOLUTE_PATH.'redaktsiya/assets/document-views.js')?>"></script>

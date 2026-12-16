@@ -5,40 +5,67 @@ require_once __DIR__.'/author_blog.php';
 final class NwdDocumentLibrary {
     const PATH='/biblioteka/';
     const TITLE='Документы по электробезопасности и эксплуатации электроустановок';
-    const SEO_TITLE='Документы по электробезопасности — образцы инструкций';
-    const DESCRIPTION='Образцы документов по электробезопасности и эксплуатации электроустановок. Инструкции по охране труда и должностные инструкции для предприятий и организаций.';
-    const TYPES=array('iot'=>'Инструкции по охране труда','job'=>'Должностные инструкции');
+    const LEGACY_SEO_TITLE='Документы по электробезопасности — образцы инструкций';
+    const LEGACY_DESCRIPTION='Образцы документов по электробезопасности и эксплуатации электроустановок. Инструкции по охране труда и должностные инструкции для предприятий и организаций.';
+    const SEO_TITLE='Документы по электробезопасности — образцы и инструкции';
+    const DESCRIPTION='Образцы документов по электробезопасности и эксплуатации электроустановок: инструкции по охране труда, должностные и производственные инструкции, протоколы, журналы, приказы.';
+    const TYPES=array('iot'=>'Инструкции по охране труда','job'=>'Должностные инструкции','production'=>'Производственные инструкции','protocol'=>'Протоколы','journal'=>'Журналы','order'=>'Приказы');
     const PAGE_SIZE=30;
 
     public static function h($s) { return NwdAuthorBlog::h($s); }
+    // Accept only the exact old and new native metadata pairs, not custom edits.
+    public static function metadataRevision($title,$description) {
+        if($title===panelHtml(self::SEO_TITLE) && $description===panelHtml(self::DESCRIPTION)){return 'current';}
+        if($title===panelHtml(self::LEGACY_SEO_TITLE) && $description===panelHtml(self::LEGACY_DESCRIPTION)){return 'legacy';}
+        return '';
+    }
     public static function normalize($s) {
         return trim(preg_replace('/[^\p{L}\p{N}]+/u',' ',str_replace('ё','е',mb_strtolower($s,'UTF-8'))));
     }
-    public static function type($title) {
+    /** Ignore template-prefix words, but preserve the main document noun. */
+    private static function titleCore($title) {
         $s=self::normalize($title);
-        if(preg_match('/^(?:образец )?(?:журнал|приказ|протокол|акт|программ|перечень|положени)/u',$s)){return '';}
+        return trim(preg_replace('/^(?:(?:готовый|заполненный|примерный|типовой|типовая|типовое|примерная|примерное|образец|шаблон|пример|бланк|форма|заполнения|заполненного|заполненной|оформления|ведения|приведен|приведена|документа)(?: +|$))+/u','',$s));
+    }
+    public static function type($title) {
+        $s=self::titleCore($title);
+        // The actual document kind wins over references to other samples in its title.
+        if(preg_match('/^протокол(?:а|ы|ов|у|ом|е)?(?: |$)/u',$s)){return 'protocol';}
+        if(preg_match('/^журнал(?:а|ы|ов|у|ом|е)?(?: |$)/u',$s)){return 'journal';}
+        if(preg_match('/^приказ(?:а|ы|ов|у|ом|е)?(?: |$)/u',$s)){return 'order';}
+        if(preg_match('/^(?:акт|программ|перечень|положени)/u',$s)){return '';}
+        if(preg_match('/^(?:производственн\p{L}* инструкц\p{L}*|инструкц\p{L}* производственн\p{L}*)(?: |$)/u',$s)){return 'production';}
         if(preg_match('/(?:^| )должностн\p{L}* инструкц\p{L}*(?: |$)|(?:^| )ди(?: |$)/u',$s)){return 'job';}
         if(preg_match('/(?:^| )инструкц\p{L}* по (?:охране труда|от)(?: |$)|(?:^| )иот(?: |$)/u',$s)){return 'iot';}
         return '';
     }
+    private static function generic($title) {
+        return in_array(self::titleCore($title),array('','образец','документ','документа','образец документа','шаблон','инструкция','инструкции','должностная инструкция','должностной инструкции','инструкция по охране труда','инструкции по охране труда','иот','ди','производственная инструкция','производственной инструкции','протокол','протокола','журнал','журнала','приказ','приказа'),true);
+    }
     public static function label(DOMElement $node) {
         $title=panelDocumentTitle($node);
-        // Generic labels are replaced only by an actual instruction heading in the sample.
-        if(!in_array(self::normalize($title),array('образец документа','инструкция','должностная инструкция','инструкция по охране труда'),true)){return $title;}
-        $body=panelDocumentBodyNode($node);$n=0;
+        if(!self::generic($title)){return $title;}
+        $body=panelDocumentBodyNode($node);$n=0;$expected=self::type($title);$fallback='';
         foreach($body->getElementsByTagName('*') as $line){
-            if(!in_array($line->tagName,array('p','h1','h2','h3'),true)){continue;}
+            if(!in_array($line->tagName,array('p','h1','h2','h3','h4'),true)){continue;}
             if(++$n>20){break;}
             $value=trim(preg_replace('/\s+/u',' ',$line->textContent));
-            if(self::type($value) && mb_strlen($value,'UTF-8')<=220 &&
-                preg_match('/^(?:должностн|инструкц|иот\b|ди\b)/iu',$value)){
-                return $value;
+            $type=self::type($value);
+            if($fallback!=='' && !$type && mb_strlen($fallback.' '.$value,'UTF-8')<=220 &&
+                preg_match('/^(?:о |об |по |для |учета |регистрации |проверки |испытаний |измерений |осмотра )/u',self::normalize($value))){
+                return $fallback.' '.$value;
             }
+            if(!$type || ($expected && $expected!==$type) || mb_strlen($value,'UTF-8')>220){continue;}
+            // Only heading-like prefixes qualify, not a sentence mentioning an instruction.
+            if(!preg_match('/^(?:должностн|инструкц|производственн|протокол|журнал|приказ|иот(?: |$)|ди(?: |$))/u',self::titleCore($value))){continue;}
+            if(!self::generic($value)){return $value;}
+            if($fallback===''){$fallback=$value;$expected=$type;}
         }
-        return $title;
+        return $fallback!==''?$fallback:$title;
     }
     public static function terms($title,$type) {
-        $s=self::normalize($title.' '.self::TYPES[$type].' '.($type==='iot'?'иот':'ди'));
+        $aliases=array('iot'=>'иот','job'=>'ди','production'=>'','protocol'=>'протокол','journal'=>'журнал','order'=>'приказ');
+        $s=self::normalize($title.' '.self::TYPES[$type].' '.$aliases[$type]);
         $extra=array();
         if(preg_match('/(?:^| )ушм(?: |$)|углов\p{L}* шлифов|болгарк/u',$s)){$extra[]='болгарка ушм угловая шлифовальная машина электроинструмент';}
         if(preg_match('/перчат(?:к|ок)/u',$s)){$extra[]='перчатки перчаток';}
@@ -155,7 +182,7 @@ final class NwdDocumentLibrary {
         if(!$cards){return $html;}
         $category=count(array_unique(array_column($owned,'type')))===1?$owned[0]['type']:'';
         $before='<div class="nwd-library-in-article"><span>В этой статье: '.count($owned).' '.(count($owned)===1?'образец':(count($owned)>=2 && count($owned)<=4?'образца':'образцов')).'</span><a href="/biblioteka/">Все документы сайта ('.(int)$total.') ↗</a></div>';
-        $after='<section class="nwd-library-related" aria-labelledby="nwd-library-related-title"><h2 id="nwd-library-related-title">'.($related?'Другие инструкции по теме':'Библиотека документов').'</h2>';
+        $after='<section class="nwd-library-related" aria-labelledby="nwd-library-related-title"><h2 id="nwd-library-related-title">'.($related?'Другие документы по теме':'Библиотека документов').'</h2>';
         if($related){
             $after.='<ul>';
             foreach($related as $item){$after.='<li><a href="'.self::h($item['url']).'">'.self::h($item['title']).' <span aria-hidden="true">↗</span></a></li>';}
@@ -186,7 +213,7 @@ final class NwdDocumentLibrary {
                 if($source['type']!==$doc['type']){continue;}
                 $weight=1;
                 foreach(self::words($source['title']) as $word){
-                    if(mb_strlen($word,'UTF-8')>=5 && !preg_match('/^(?:инструкц|должност|охран|труд)/u',$word)){
+                    if(mb_strlen($word,'UTF-8')>=5 && !preg_match('/^(?:инструкц|должност|производствен|охран|труд|протокол|журнал|приказ)/u',$word)){
                         $weight+=self::score($doc,$word);
                     }
                 }

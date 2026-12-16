@@ -69,10 +69,28 @@ function nwdLibraryValidatePublicResponse($mode,$html,$fragment=''){
     publicCheck($searchInput->getAttribute('id')==='nwd-library-q' && strtolower($searchInput->getAttribute('type'))==='search' && !$searchInput->hasAttribute('disabled') && !$searchInput->hasAttribute('hidden'),'Library search field is not usable');
     $results=$xp->query('//*[@id="nwd-library-results"]');
     publicCheck($results->length===1,'Library results missing or duplicated');
+    $categories=$xp->query('.//aside//nav[@aria-label="Виды документов"]/a',$results->item(0));
+    $categoryNames=array_values(array(''=>'Все документы')+NwdDocumentLibrary::TYPES);
+    publicCheck($categories->length===count($categoryNames),'Document categories missing');
+    foreach($categories as $i=>$link){
+        $label=$xp->query('./span',$link);$count=$xp->query('./b',$link);
+        publicCheck($label->length===1 && trim($label->item(0)->textContent)===$categoryNames[$i] && $count->length===1 && preg_match('/^\d+$/D',trim($count->item(0)->textContent)),'Invalid category entry');
+    }
     $sortForms=$xp->query('.//form[contains(concat(" ",normalize-space(@class)," ")," nwd-library-sort ")]',$results->item(0));
     publicCheck($sortForms->length===1,'Library sort form missing or duplicated');
     $sortForm=$sortForms->item(0);
     publicCheck($xp->query('.//select[@name="sort" and @id="nwd-library-sort"]',$sortForm)->length===1,'Library sort control missing');
+    if($mode==='filtered' && $fragment!==''){
+        publicCheck(isset(NwdDocumentLibrary::TYPES[$fragment]),'Unknown expected category');
+        $active=$xp->query('.//aside//nav[@aria-label="Виды документов"]/a[@aria-current="page"]',$results->item(0));
+        publicCheck($active->length===1,'Selected category missing');
+        parse_str((string)parse_url($active->item(0)->getAttribute('href'),PHP_URL_QUERY),$activeState);
+        publicCheck(($activeState['type']??'')===$fragment,'Selected category mismatch');
+        foreach(array($searchForm,$sortForm) as $form){
+            $types=$xp->query('.//input[@name="type" and @type="hidden"]',$form);
+            publicCheck($types->length===1 && $types->item(0)->getAttribute('value')===$fragment,'Category not retained by form');
+        }
+    }
     $sortQueries=$xp->query('.//input[@name="q"]',$sortForm);
     $query=$searchInput->getAttribute('value');
     if($query!==''){
@@ -82,7 +100,7 @@ function nwdLibraryValidatePublicResponse($mode,$html,$fragment=''){
     }
     if($mode==='main'){
         $links=$xp->query('//a[@data-library-document]');
-        publicCheck($links->length>0,'No published instructions found');
+        publicCheck($links->length>0,'No published documents found');
         $url=$links->item(0)->getAttribute('href');
         publicCheck((bool)preg_match('~^/articles/[a-z0-9-]+/#doc-[a-f0-9]{32}$~D',$url),'Unexpected document link');
         return $url;

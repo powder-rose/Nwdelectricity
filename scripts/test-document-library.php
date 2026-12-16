@@ -12,10 +12,10 @@ function row($id,$slug,$content,$date=100){
 }
 $a=block('Инструкция по охране труда при работе с УШМ');
 $b=block('Должностная инструкция электромонтёра');
-$c=block('Журнал учёта');
+$c=block('Акт обследования');
 $d=block('Образец документа','ИНСТРУКЦИЯ ПО ОХРАНЕ ТРУДА для инженера');
 $docs=NwdDocumentLibrary::collect(array(row('1','article-one',$a.$b.$c,200),row('2','article-two',$d,100)));
-libCheck(count($docs)===3,'only instructions included');
+libCheck(count($docs)===3,'excluded unrequested act');
 libCheck($docs[0]['type']==='iot' && $docs[1]['type']==='job','types');
 libCheck(strpos($docs[2]['title'],'ИНСТРУКЦИЯ ПО ОХРАНЕ ТРУДА')===0,'generic label resolved');
 libCheck(NwdDocumentLibrary::listing($docs,array('q'=>'болгарка'))['total']===1,'synonym');
@@ -45,7 +45,7 @@ libCheck($pages['pages']===2 && count($pages['items'])===5 && $pages['total']===
 libCheck(NwdDocumentLibrary::url(array('q'=>'УШМ','type'=>'iot','sort'=>'new','p'=>1))==='/biblioteka/?q=%D0%A3%D0%A8%D0%9C&type=iot&sort=new','query link');
 $library=NwdDocumentLibrary::listing($docs,array());ob_start();include ABSOLUTE_PATH.'custom/energo/themes/library_content.php';$view=ob_get_clean();
 libCheck(substr_count($view,'data-library-document')===3 && strpos($view,'Текст образца')===false,'catalog does not duplicate content');
-libCheck(strpos($view,'Журнал учёта')===false && strpos($view,'name="q"')!==false,'catalog taxonomy and GET search');
+libCheck(strpos($view,'Акт обследования')===false && strpos($view,'name="q"')!==false,'catalog taxonomy and GET search');
 $searchView=panelUtf8Document($view);$searchXpath=new DOMXPath($searchView);
 $searchForm=$searchXpath->query('//form[@role="search"]')->item(0);
 libCheck($searchForm && $searchForm->getAttribute('method')==='get' && $searchForm->getAttribute('action')==='/biblioteka/','search GET fallback');
@@ -61,15 +61,15 @@ $library=NwdDocumentLibrary::listing(array(),array());ob_start();include ABSOLUT
 $emptyDoc=panelUtf8Document($emptyView);$emptyXpath=new DOMXPath($emptyDoc);
 // The sidebar retains the approved taxonomy, even with no documents.
 $categoryLinks=$emptyXpath->query('//aside//nav[@aria-label="Виды документов"]/a');
-libCheck($categoryLinks->length===3,'both supported categories persist in empty catalog');
-$expectedCategories=array('Все документы','Инструкции по охране труда','Должностные инструкции');
+libCheck($categoryLinks->length===7,'all six categories persist in empty catalog');
+$expectedCategories=array('Все документы','Инструкции по охране труда','Должностные инструкции','Производственные инструкции','Протоколы','Журналы','Приказы');
 foreach($categoryLinks as $i=>$link){
     libCheck(trim($link->getElementsByTagName('span')->item(0)->textContent)===$expectedCategories[$i] && trim($link->getElementsByTagName('b')->item(0)->textContent)==='0','empty category '.$i);
 }
 libCheck($categoryLinks->item(0)->getAttribute('aria-current')==='page' && $categoryLinks->item(1)->getAttribute('href')==='/biblioteka/?type=iot' && $categoryLinks->item(2)->getAttribute('href')==='/biblioteka/?type=job','empty category navigation');
 libCheck(trim($emptyXpath->query('//div[@class="nwd-library-count"]/h2')->item(0)->textContent)==='0 документов' && $emptyXpath->query('//a[@data-library-document]')->length===0,'truthful empty count and no fake records');
 $populatedLinks=$searchXpath->query('//aside//nav[@aria-label="Виды документов"]/a');
-libCheck(array_map(function($i)use($populatedLinks){return trim($populatedLinks->item($i)->getElementsByTagName('b')->item(0)->textContent);},array(0,1,2))===array('3','2','1'),'populated counts');
+libCheck(array_map(function($i)use($populatedLinks){return trim($populatedLinks->item($i)->getElementsByTagName('b')->item(0)->textContent);},range(0,6))===array('3','2','1','0','0','0','0'),'populated counts');
 libCheck(trim($searchXpath->query('//div[@class="nwd-library-count"]/h2')->item(0)->textContent)==='3 документа','populated count label');
 libCheck(NwdDocumentLibrary::countLabel(1)==='1 документ' && NwdDocumentLibrary::countLabel(11)==='11 документов' && NwdDocumentLibrary::countLabel(21)==='21 документ' && NwdDocumentLibrary::countLabel(24)==='24 документа','Russian plural forms');
 libCheck($searchXpath->query('//a[@data-library-document]//span[@class="nwd-library-document__action"]/span[normalize-space(.)="Открыть"]')->length===3 && $searchXpath->query('//span[@class="nwd-library-document__type"]')->length===0,'approved compact document rows');
@@ -89,6 +89,53 @@ libCheck(strpos($surrounded,'nwd-library-in-article')<strpos($surrounded,'id="nw
 libCheck(strpos($surrounded,'nwd-library-related')>strpos($surrounded,'id="nwd-document-2"') && strpos($surrounded,'nwd-library-related')<strpos($surrounded,'После'),'recommendations after last');
 libCheck(strpos($surrounded,'data-document-copy hidden')!==false,'surround retains access');
 libCheck(NwdDocumentLibrary::score(array('title'=>'Инструкция по охране труда при использовании диэлектрических перчаток','terms'=>NwdDocumentLibrary::terms('Инструкция по охране труда при использовании диэлектрических перчаток','iot')),'перчатки')>0,'gloves inflection');
+
+// New catalog categories: main document type, not a referenced sample in its heading.
+$examplesByType=array(
+ 'protocol'=>array('Протокол проверки знаний','Образец заполнения протокола испытаний','ПРОТОКОЛ № 12','Шаблон протокола комиссии'),
+ 'journal'=>array('Журнал учёта инструкций по охране труда','Образец заполненного журнала учёта','ЖУРНАЛ регистрации работ','Форма журнала осмотров'),
+ 'order'=>array('Приказ об утверждении производственной инструкции','Образец приказа о назначении ответственного','ПРИКАЗ № 123','Пример оформления приказа'),
+ 'production'=>array('Производственная инструкция по эксплуатации','Образец производственной инструкции электромонтёра','Типовая производственная инструкция','Инструкция производственная по эксплуатации'),
+ 'iot'=>array('Образец инструкции по охране труда при ведении журнала','ИОТ для электромонтёра'),
+ 'job'=>array('Должностная инструкция ответственного за ведение журнала','Образец ДИ инженера')
+);
+foreach($examplesByType as $type=>$names){
+    foreach($names as $name){libCheck(NwdDocumentLibrary::type($name)===$type,'classification: '.$name);}
+}
+foreach(array('Акт проверки','Образец заполнения акта','Положение о порядке утверждения инструкций по охране труда','Перечень инструкций по охране труда','Обычный текст о приказе') as $name){
+    libCheck(NwdDocumentLibrary::type($name)==='','unsupported title: '.$name);
+}
+$expandedHtml=block('Образец документа','ПРОТОКОЛ проверки знаний электробезопасности')
+    .block('Журнал учёта инструкций по охране труда')
+    .block('Образец приказа','ПРИКАЗ о назначении ответственного')
+    .block('Производственная инструкция по эксплуатации электроустановок')
+    .block('Образец документа','ЖУРНАЛ</p><p>учёта работ по нарядам')
+    .block('Акт проверки')
+    .'<p>Упоминание приказа, журнала и протокола вне образца</p>';
+$expanded=NwdDocumentLibrary::collect(array(row('3','expanded-article',$expandedHtml,300)));
+libCheck(array_column($expanded,'type')===array('protocol','journal','order','production','journal'),'expanded catalog exact types');
+libCheck($expanded[0]['title']==='ПРОТОКОЛ проверки знаний электробезопасности','generic protocol title');
+libCheck($expanded[2]['title']==='ПРИКАЗ о назначении ответственного','generic order title');
+libCheck($expanded[4]['title']==='ЖУРНАЛ учёта работ по нарядам','split heading title');
+$expandedGuest=panelRenderDocuments($expandedHtml);
+foreach($expanded as $entry){libCheck(strpos($expandedGuest,'id="'.parse_url($entry['url'],PHP_URL_FRAGMENT).'"')!==false,'expanded link targets real rendered sample');}
+$combined=array_merge($docs,$expanded);$ext=NwdDocumentLibrary::listing($combined,array());
+libCheck($ext['counts']===array(''=>8,'iot'=>2,'job'=>1,'production'=>1,'protocol'=>1,'journal'=>2,'order'=>1),'six category counts');
+foreach(array('production'=>1,'protocol'=>1,'journal'=>2,'order'=>1) as $type=>$count){
+    $filteredList=NwdDocumentLibrary::listing($combined,array('type'=>$type,'sort'=>'alpha'));
+    libCheck($filteredList['total']===$count && $filteredList['state']['type']===$type && count(array_unique(array_column($filteredList['items'],'type')))===1,'category filter: '.$type);
+}
+libCheck(NwdDocumentLibrary::listing($combined,array('q'=>'журнал','type'=>'journal'))['total']===2,'journal search with category');
+libCheck(NwdDocumentLibrary::listing($combined,array('q'=>'производственные инструкции','type'=>'production'))['total']===1,'production search');
+libCheck(NwdDocumentLibrary::listing($combined,array('q'=>'протоколы','type'=>'protocol'))['total']===1,'protocol plural search');
+libCheck(NwdDocumentLibrary::listing($combined,array('q'=>'приказы','type'=>'order'))['total']===1,'order plural search');
+$legacy='<blockquote><p>УТВЕРЖДАЮ</p><p>ПРИКАЗ № 1</p><p>'.str_repeat('Текст документа для примера. ',12).'</p></blockquote>';
+$legacyDoc=NwdDocumentLibrary::collect(array(row('4','legacy-order',$legacy)));
+libCheck(count($legacyDoc)===1 && $legacyDoc[0]['type']==='order' && strpos(panelRenderDocuments($legacy),'id="'.parse_url($legacyDoc[0]['url'],PHP_URL_FRAGMENT).'"')!==false,'recognized legacy order and stable anchor');
+libCheck(NwdDocumentLibrary::metadataRevision(panelHtml(NwdDocumentLibrary::LEGACY_SEO_TITLE),panelHtml(NwdDocumentLibrary::LEGACY_DESCRIPTION))==='legacy','accept existing metadata');
+libCheck(NwdDocumentLibrary::metadataRevision(panelHtml(NwdDocumentLibrary::SEO_TITLE),panelHtml(NwdDocumentLibrary::DESCRIPTION))==='current','accept upgraded metadata');
+libCheck(NwdDocumentLibrary::metadataRevision('Custom title',panelHtml(NwdDocumentLibrary::LEGACY_DESCRIPTION))==='' && NwdDocumentLibrary::metadataRevision(panelHtml(NwdDocumentLibrary::LEGACY_SEO_TITLE),panelHtml(NwdDocumentLibrary::DESCRIPTION))==='','reject unrelated or mixed metadata');
+
 echo "LIBRARY_BEHAVIOR_OK=$checks\n";
 
 // Deployment gate regression: the real library content and shared-head
@@ -172,5 +219,13 @@ foreach($articleCases as $case){
     ++$gateChecks;
 }
 if(nwdLibraryValidatePublicResponse('blog','<!doctype html><html><body><a class="nwd-library-entry" href="/biblioteka/">Библиотека</a></body></html>')!=='LIBRARY_PUBLIC_BLOG_OK'){throw new RuntimeException('Blog gate failed');}
+++$gateChecks;
+$categoryLibrary=NwdDocumentLibrary::listing($combined,array('type'=>'journal'));
+$library=$categoryLibrary;ob_start();include ABSOLUTE_PATH.'custom/energo/themes/library_content.php';$journalView=ob_get_clean();
+$journalPage=str_replace(array('content="all"','<main>'.$view.'</main>'),array('content="noindex, follow"','<main>'.$journalView.'</main>'),$withPixel);
+if(nwdLibraryValidatePublicResponse('filtered',$journalPage,'journal')!=='LIBRARY_PUBLIC_FILTERED_OK'){throw new RuntimeException('Journal public filter failed');}
+++$gateChecks;
+$wrong=false;try{nwdLibraryValidatePublicResponse('filtered',$journalPage,'order');}catch(RuntimeException $e){$wrong=true;}
+if(!$wrong){throw new RuntimeException('Public filter accepted wrong category');}
 ++$gateChecks;
 echo "LIBRARY_PUBLIC_BEHAVIOR_OK=$gateChecks\n";
