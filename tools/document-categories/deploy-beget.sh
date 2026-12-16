@@ -43,6 +43,7 @@ while IFS= read -r path; do "$phpbin" -n -l "$source/$path"; done < <("$phpbin" 
 step=php-checks
 "$phpbin" "$source/scripts/test-document-views.php"
 "$phpbin" "$source/scripts/test-document-library.php"
+"$phpbin" "$source/scripts/test-document-library-index.php"
 "$phpbin" "$source/scripts/test-document-request.php"
 step=database
 # Additive tables only. Retain them during file rollback, including any genuine views.
