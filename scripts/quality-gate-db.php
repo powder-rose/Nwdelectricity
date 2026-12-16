@@ -1,0 +1,91 @@
+<?php
+/** Seed a disposable, empty MySQL database for the CI integration checks. */
+if (PHP_SAPI !== 'cli') {
+	http_response_code(404);
+	exit;
+}
+$root = dirname(__DIR__);
+$url = parse_url((string) getenv('NWD_DB_URL'));
+$config = $root.'/config.php';
+$example = $root.'/config.example.php';
+
+// No application database is allowed. A fixture is never an updater or cleanup tool.
+if (getenv('NWD_QUALITY_DB') !== '1' || getenv('NWD_LOCAL') !== '1'
+    || !is_array($url) || ($url['scheme'] ?? '') !== 'mysqli'
+    || ($url['host'] ?? '') !== '127.0.0.1' || ($url['user'] ?? '') !== 'nwd_quality'
+    || ($url['path'] ?? '') !== '/nwd_quality_gate' || empty($url['port'])
+    || empty($url['pass']) || isset($url['query']) || isset($url['fragment'])
+    || !is_file($config) || is_link($config)
+    || hash_file('sha256', $config) !== hash_file('sha256', $example)) {
+	fwrite(STDERR, "QUALITY_DB_REFUSED: use the disposable quality-gate service and unmodified example config.\n");
+	exit(2);
+}
+
+define('DIAFAN', true);
+define('NWD_PANEL', true);
+define('ABSOLUTE_PATH', $root.'/');
+require_once ABSOLUTE_PATH.'redaktsiya/lib/db.php';
+require_once ABSOLUTE_PATH.'custom/energo/themes/document_library.php';
+
+try {
+	$db = panelDb();
+	if (panelRow('SELECT DATABASE() AS name')['name'] !== 'nwd_quality_gate'
+	    || DB_PREFIX !== 'diafan_' || panelRows('SHOW TABLES')) {
+		throw new RuntimeException('Fixture must start in an empty nwd_quality_gate database.');
+	}
+	// Deliberately minimal native-schema fixture, not a copy of the site database.
+	$db->query('CREATE TABLE '.panelTable('languages').' (id INT PRIMARY KEY, base_site TINYINT NOT NULL) ENGINE=InnoDB');
+	$db->query('CREATE TABLE '.panelTable('site').' (
+	    id INT PRIMARY KEY, act1 TINYINT NOT NULL, trash TINYINT NOT NULL,
+	    access INT NOT NULL, date_start INT NOT NULL, date_finish INT NOT NULL
+	) ENGINE=InnoDB');
+	$db->query('CREATE TABLE '.panelTable('rewrite').' (
+	    element_id INT NOT NULL, module_name VARCHAR(32) NOT NULL,
+	    element_type VARCHAR(32) NOT NULL, rewrite VARCHAR(255) NOT NULL
+	) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
+	$db->query('CREATE TABLE '.panelTable('panel_article').' (
+	    id CHAR(36) PRIMARY KEY, site_id INT NOT NULL, slug VARCHAR(75) NOT NULL,
+	    title VARCHAR(240) NOT NULL, status VARCHAR(12) NOT NULL,
+	    deleted TINYINT NOT NULL, revision INT NOT NULL, updated_at INT NOT NULL,
+	    published_at INT NOT NULL, payload MEDIUMTEXT NOT NULL
+	) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
+	panelQuery('INSERT INTO '.panelTable('languages').' VALUES (1,1)');
+	$now = time();
+	// Two public articles; four exclusion cases and an article without a route.
+	$rows = array(
+		array('iot', 'Инструкция по охране труда для электромонтёра', 'published', 1, 0, 0, 0, 0, true),
+		array('job', 'Должностная инструкция электромонтёра', 'published', 1, 0, 0, 0, 0, true),
+		array('restricted', 'Инструкция по охране труда закрытая', 'published', 1, 0, 1, 0, 0, true),
+		array('draft', 'Инструкция по охране труда черновик', 'draft', 1, 0, 0, 0, 0, true),
+		array('hidden', 'Инструкция по охране труда скрытая', 'published', 0, 0, 0, 0, 0, true),
+		array('expired', 'Инструкция по охране труда просроченная', 'published', 1, 0, 0, 0, $now-60, true),
+		array('route-missing', 'Инструкция по охране труда без адреса', 'published', 1, 0, 0, 0, 0, false),
+		array('future', 'Инструкция по охране труда будущая', 'published', 1, 0, 0, $now+3600, 0, true),
+	);
+	foreach ($rows as $i => $row) {
+		list($slug, $title, $status, $active, $trash, $access, $start, $finish, $route) = $row;
+		$id = $i + 1;
+		$article = sprintf('00000000-0000-4000-8000-%012d', $id);
+		$document = sprintf('%032x', $id);
+		$content = '<section data-nwd-document="1" data-nwd-id="'.$document.'" data-title="'.panelHtml($title).'"><p>Синтетический образец.</p></section>';
+		panelQuery('INSERT INTO '.panelTable('site').' VALUES (?,?,?,?,?,?)',
+		    array($id, $active, $trash, $access, $start, $finish));
+		panelQuery('INSERT INTO '.panelTable('panel_article').' VALUES (?,?,?,?,?,?,?,?,?,?)',
+		    array($article, $id, $slug, $title, $status, 0, 1, $now-60, $now-60+$i, panelJson(array('content'=>$content))));
+		if ($route) {
+			panelQuery('INSERT INTO '.panelTable('rewrite').' VALUES (?, ?, ?, ?)',
+			    array($id, 'site', 'element', 'articles/'.$slug));
+		}
+	}
+	$documents = NwdDocumentLibrary::all();
+	$types = array_column($documents, 'type');
+	sort($types);
+	if ($types !== array('iot', 'job')) {
+		throw new RuntimeException('Expected exactly two public fixture documents.');
+	}
+	echo "QUALITY_DB_FIXTURE_OK=2\n";
+} catch (Throwable $e) {
+	// No config, database connection string or SQL payload in CI logs.
+	fwrite(STDERR, 'QUALITY_DB_FIXTURE_FAILED: '.get_class($e).' code='.(int)$e->getCode()."\n");
+	exit(1);
+}
