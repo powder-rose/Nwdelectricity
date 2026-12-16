@@ -90,3 +90,54 @@ libCheck(strpos($surrounded,'nwd-library-related')>strpos($surrounded,'id="nwd-d
 libCheck(strpos($surrounded,'data-document-copy hidden')!==false,'surround retains access');
 libCheck(NwdDocumentLibrary::score(array('title'=>'Инструкция по охране труда при использовании диэлектрических перчаток','terms'=>NwdDocumentLibrary::terms('Инструкция по охране труда при использовании диэлектрических перчаток','iot')),'перчатки')>0,'gloves inflection');
 echo "LIBRARY_BEHAVIOR_OK=$checks\n";
+
+// Deployment gate regression: the real library content and shared-head
+// tracking-pixel shape, without making HTTP requests or using the database.
+define('NWD_LIBRARY_PUBLIC_TEST',true);
+require __DIR__.'/check-library-public.php';
+$head='<head><meta charset="utf-8"><title>'.NwdDocumentLibrary::h(NwdDocumentLibrary::SEO_TITLE).'</title><meta name="description" content="'.NwdDocumentLibrary::h(NwdDocumentLibrary::DESCRIPTION).'"><link href="https://nwdelectricity.ru/biblioteka/" rel="canonical"><meta name="robots" content="all"></head>';
+$body='<body class="page-inn page-editorial nwd-library-page"><header><a href="/biblioteka/">Библиотека</a></header><main>'.$view.'</main><footer><a href="/biblioteka/">Библиотека</a></footer><a class="nwd-service-callback" href="#modal">Заказать звонок</a></body>';
+$catalog='<!doctype html><html lang="ru">'.$head.$body.'</html>';
+$pixel='<noscript><img src="/tracking-pixel.gif" alt=""></noscript>';
+$withPixel=str_replace('</head>',$pixel.'</head>',$catalog);
+$filtered=str_replace('content="all"','content="noindex, follow"',$withPixel);
+$cases=array(
+    array('clean catalog','main',$catalog,true),
+    array('production head pixel','main',$withPixel,true),
+    array('head div pixel','main',str_replace('</head>','<div><img src="/tracking.gif" alt=""></div></head>',$catalog),true),
+    array('body shown in script','main',str_replace('</head>','<script>var markup="<body class=example>";</script></head>',$withPixel),true),
+    array('body shown in comment','main',str_replace('</head>','<!-- <body class="example"> --></head>',$withPixel),true),
+    array('filtered noindex','filtered',$filtered,true),
+    array('main cannot be noindexed','main',$filtered,false),
+    array('filtered must be noindexed','filtered',$withPixel,false),
+    array('wrong body class','main',str_replace('nwd-library-page','page-old',$withPixel),false),
+    array('partial body class','main',str_replace('nwd-library-page','nwd-library-page-old',$withPixel),false),
+    array('diagnostic body style','main',str_replace('<body class=','<body style="color:red" class=',$withPixel),false),
+    array('duplicate body','main',str_replace('</body>','</body><body class="nwd-library-page"></body>',$withPixel),false),
+    array('duplicate main','main',str_replace('</main>','</main><main></main>',$withPixel),false),
+    array('missing body with fake comment','main',preg_replace('~<body\\b[^>]*>~','<!-- <body class="nwd-library-page"> -->',$withPixel,1),false),
+    array('missing body with fake script','main',preg_replace('~<body\\b[^>]*>~','<script>var markup="<body class=nwd-library-page>";</script>',$withPixel,1),false),
+    array('CMS error','main',$withPixel.'[ERROR#4]',false),
+    array('raw PHP','main',$withPixel.'<?php echo 1; ?>',false),
+    array('wrong heading','main',preg_replace('~<h1\\b[^>]*>.*?</h1>~is','<h1>Wrong</h1>',$withPixel,1),false),
+    array('missing SEO title','main',preg_replace('~<title>.*?</title>~is','',$withPixel,1),false),
+    array('wrong canonical','main',str_replace('rel="canonical"','rel="alternate"',$withPixel),false),
+    array('missing callback','main',str_replace('nwd-service-callback','old-callback',$withPixel),false),
+    array('missing documents','main',str_replace('data-library-document','data-other-document',$withPixel),false),
+    array('missing search','main',str_replace('name="q"','name="other"',$withPixel),false),
+);
+$gateChecks=0;
+foreach($cases as $case){
+    $accepted=true;
+    try{nwdLibraryValidatePublicResponse($case[1],$case[2]);}catch(RuntimeException $e){$accepted=false;}
+    if($accepted!==$case[3]){throw new RuntimeException('Library public gate failed: '.$case[0]);}
+    ++$gateChecks;
+}
+$actualLink=nwdLibraryValidatePublicResponse('main',$withPixel);
+if($actualLink!==$docs[0]['url']){throw new RuntimeException('Public gate must return first real sample link');}
+++$gateChecks;
+if(nwdLibraryValidatePublicResponse('article','<!doctype html><html><body>'.$guest.'</body></html>',parse_url($docs[0]['url'],PHP_URL_FRAGMENT))!=='LIBRARY_PUBLIC_ARTICLE_OK'){throw new RuntimeException('Article gate failed');}
+++$gateChecks;
+if(nwdLibraryValidatePublicResponse('blog','<!doctype html><html><body><a class="nwd-library-entry" href="/biblioteka/">Библиотека</a></body></html>')!=='LIBRARY_PUBLIC_BLOG_OK'){throw new RuntimeException('Blog gate failed');}
+++$gateChecks;
+echo "LIBRARY_PUBLIC_BEHAVIOR_OK=$gateChecks\n";
