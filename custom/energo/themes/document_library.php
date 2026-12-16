@@ -97,13 +97,110 @@ final class NwdDocumentLibrary {
         }
         return $docs;
     }
+    // Cache only the derived public catalog, never article HTML or view counts.
+    // Increase the version when extraction, classification or identity rules change.
+    const INDEX_VERSION=1;
+    const INDEX_MAX_AGE=3600;
+    private static function indexSignature(array $row) {
+        return hash('sha256',panelJson(array(
+            (string)$row['id'],(string)$row['revision'],(string)$row['updated_at'],
+            (string)$row['slug'],(string)$row['title'],(string)$row['published_at']
+        )));
+    }
+    private static function indexRead($path) {
+        if(!is_file($path) || is_link($path)){return array();}
+        // Bound memory use, and regard truncated or malformed cache as a miss.
+        $raw=@file_get_contents($path,false,null,0,8388609);
+        if($raw===false || strlen($raw)>8388608){return array();}
+        $data=json_decode($raw,true);
+        return is_array($data) && ($data['version']??null)===self::INDEX_VERSION &&
+            is_array($data['entries']??null)?$data['entries']:array();
+    }
+    private static function indexWrite($path,array $entries) {
+        // Keep the temporary file under the same protected *.txt rule as the
+        // final cache. Atomic rename permits simultaneous readers and writers.
+        if(!is_dir(dirname($path)) || is_link(dirname($path)) || is_link($path)){return;}
+        $tmp=null;
+        try{
+            $json=panelJson(array('version'=>self::INDEX_VERSION,'entries'=>$entries));
+            if(strlen($json)>8388608){return;}
+            $tmp=$path.'.'.bin2hex(random_bytes(8)).'.txt';
+            if(@file_put_contents($tmp,$json,LOCK_EX)!==strlen($json)){return;}
+            @rename($tmp,$path);
+        }catch(Throwable $e){
+            // A disabled or full cache directory must never break the catalog.
+        }finally{
+            if($tmp!==null && is_file($tmp)){@unlink($tmp);}
+        }
+    }
+    private static function indexEntryValid($entry,array $row,$now) {
+        if(!is_array($entry) || ($entry['signature']??null)!==self::indexSignature($row) ||
+            !is_int($entry['built']??null) || $entry['built']>$now ||
+            $now-$entry['built']>=self::INDEX_MAX_AGE || !is_array($entry['docs']??null)){return false;}
+        foreach($entry['docs'] as $doc){
+            if(!is_array($doc) || ($doc['article']??null)!==(string)$row['id'] ||
+                ($doc['articleTitle']??null)!==$row['title'] || ($doc['published']??null)!==(int)$row['published_at'] ||
+                !is_string($doc['title']??null) || !is_string($doc['terms']??null) ||
+                !is_string($doc['type']??null) || !isset(self::TYPES[$doc['type']]) ||
+                !is_string($doc['url']??null) ||
+                !preg_match('~^'.preg_quote(NwdAuthorBlog::url($row['slug']),'~').'#doc-[a-f0-9]{32}$~D',$doc['url'])){return false;}
+        }
+        return true;
+    }
+    /** Reconcile with the live public metadata on every request.
+     * The loader rechecks the same visibility predicate for missing revisions.
+     * The cache is disposable; a missing entry never implies a missing article. */
+    public static function indexedCollect(array $metadata,callable $load,$path,$now) {
+        $old=self::indexRead($path);$next=array();$missing=array();$order=array();
+        foreach($metadata as $row){
+            $id=(string)$row['id'];
+            if(isset($order[$id])){continue;}
+            $order[$id]=true;
+            if(self::indexEntryValid($old[$id]??null,$row,$now)){
+                $next[$id]=$old[$id];
+            }else{
+                $missing[]=$id;
+            }
+        }
+        // Fetch only articles which are new, changed or expired, in bounded
+        // batches. Missing rows may have become private during this request.
+        foreach(array_chunk($missing,20) as $ids){
+            $wanted=array_fill_keys($ids,true);
+            foreach($load($ids) as $row){
+                $id=(string)$row['id'];
+                if(!isset($wanted[$id]) || isset($next[$id])){continue;}
+                $next[$id]=array('signature'=>self::indexSignature($row),'built'=>$now,'docs'=>self::collect(array($row)));
+            }
+        }
+        $entries=array();$docs=array();
+        foreach($order as $id=>$unused){
+            if(!isset($next[$id])){continue;}
+            $entries[$id]=$next[$id];
+            foreach($next[$id]['docs'] as $doc){$docs[]=$doc;}
+        }
+        // Discard entries outside the current public list, including deleted,
+        // restricted and not-yet-published articles. Avoid writes on warm hits.
+        if($entries!==$old){self::indexWrite($path,$entries);}
+        return $docs;
+    }
     public static function all() {
         static $docs=null;
         if($docs===null){
-            $rows=panelRows('SELECT a.id,a.slug,a.title,a.published_at,a.payload FROM '.NwdAuthorBlog::tables().
+            // CLI callers must load DB_PREFIX before constructing table names.
+            panelDb();
+            $now=time();
+            $fields='a.id,a.slug,a.title,a.published_at,a.revision,a.updated_at';
+            $source=NwdAuthorBlog::tables().
                 " JOIN ".panelTable('rewrite')." r ON r.element_id=s.id AND r.module_name='site' AND r.element_type='element' AND r.rewrite=CONCAT('articles/',a.slug) WHERE ".
-                NwdAuthorBlog::visible()." AND s.access='0' AND (s.date_start=0 OR s.date_start<=?) AND (s.date_finish=0 OR s.date_finish>=?) AND a.published_at<=? ORDER BY a.published_at DESC,a.id",array(time(),time(),time()));
-            $docs=self::collect($rows);
+                NwdAuthorBlog::visible()." AND s.access='0' AND (s.date_start=0 OR s.date_start<=?) AND (s.date_finish=0 OR s.date_finish>=?) AND a.published_at<=?";
+            $values=array($now,$now,$now);
+            // No payloads transferred to PHP on a warm request.
+            $metadata=panelRows('SELECT '.$fields.' FROM '.$source.' ORDER BY a.published_at DESC,a.id',$values);
+            $load=function(array $ids)use($fields,$source,$values){
+                return panelRows('SELECT '.$fields.',a.payload FROM '.$source.' AND a.id IN ('.
+                    implode(',',array_fill(0,count($ids),'?')).')',array_merge($values,$ids));
+            };
+            $docs=self::indexedCollect($metadata,$load,ABSOLUTE_PATH.'cache/nwd-document-library-index-v1.txt',$now);
         }
         return $docs;
     }

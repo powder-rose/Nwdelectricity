@@ -17,7 +17,11 @@
       "path": "custom/energo/themes/document_library.php",
       "live": true,
       "base": "4624a4c14d5d72306b4ccafcb615254a58c99db59aaf67ecc8b9a73af5512454",
-      "sha256": "8b198f15ffec604d65e89722de66b9960a9235ac05933cf46bd9e25deda90088"
+      "sha256": "42b2a9725d43a758d822180c9036251825197703243d6ea88ea2c71cb71858be",
+      "previous": [
+        "8b198f15ffec604d65e89722de66b9960a9235ac05933cf46bd9e25deda90088",
+        "737bf63ab30e4c00bf8f366dd38d5d02e6ab256ea0af301417690343a1d18ed5"
+      ]
     },
     {
       "path": "custom/energo/themes/library_content.php",
@@ -32,7 +36,7 @@
       "path": "docs/DOCUMENT_LIBRARY.md",
       "live": false,
       "base": "0f08b721dd1fbadac632494099a8f41cd6a71a26e27a719cacad23570b45f8b8",
-      "sha256": "660341d966d057538458cd85c7d1940d4d8302d940506b50173af12e7385e604"
+      "sha256": "2c76bcd64e20dbe38a43f2368ded7a52eebfa72286e30062f9ff6b2977b69eda"
     },
     {
       "path": "docs/DOCUMENT_VIEWS.md",
@@ -79,7 +83,10 @@
       "path": "redaktsiya/lib/documents.php",
       "live": true,
       "base": "f7ea4bd20c6e483839bd8f4529280ac6ed1ee1a0ea829409944404660696c7c3",
-      "sha256": "b160af8239d74efe4d5f5c7411397f9f6c47f3d250e118aebe702412307b2eec"
+      "sha256": "91e4285e230ba969e732eb032fbd8ac48b1d1ecf7bf655682499f7c967af00f9",
+      "previous": [
+        "b160af8239d74efe4d5f5c7411397f9f6c47f3d250e118aebe702412307b2eec"
+      ]
     },
     {
       "path": "redaktsiya/lib/schema.php",
@@ -112,6 +119,12 @@
       "sha256": "ae866ee3a93a70d7983347ae0a2290212c3af8e5ef181bd108748ba8dc39c967"
     },
     {
+      "path": "scripts/test-document-library-index.php",
+      "live": false,
+      "base": null,
+      "sha256": "eed1feaae9d16c3510dda5f66d4ea8cf4c41a9b880e8f3f2ccde4324c5b92542"
+    },
+    {
       "path": "scripts/test-document-library.php",
       "live": false,
       "base": "cc93d61f5f3c42385b73c714ef8ce114c2712d169de20cfa8cacd548811d4ace",
@@ -133,7 +146,7 @@
       "path": "tools/document-categories/deploy-beget.sh",
       "live": false,
       "base": null,
-      "sha256": "3939e7a9a56e996d1a5e9ea554036982920f9ccd59e9e9a9ec2e8a244c0adaff"
+      "sha256": "ecba003b3fbe22b69f517f50183167ea9af97593093d8be73a099e87240fd109"
     },
     {
       "path": "tools/document-categories/files.php",

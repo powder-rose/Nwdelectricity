@@ -26,7 +26,11 @@ function panelDocumentBodyNode(DOMElement $node){
  * Existing ordinal anchors and request indices are deliberately not changed. */
 function panelDocumentNodes(DOMDocument $doc){
     $nodes=array();
-    foreach($doc->getElementsByTagName('*') as $node){
+    // Only inspect candidate blocks; traversing the live all-elements list
+    // repeatedly is expensive in long instructions on older libxml builds.
+    // XPath union preserves document order for stable legacy IDs.
+    $xpath=new DOMXPath($doc);
+    foreach($xpath->query('//section[@data-nwd-document="1"] | //blockquote') as $node){
         if(panelIsDocumentNode($node) && !panelInsideDocument($node)){$nodes[]=$node;}
     }
     return $nodes;
