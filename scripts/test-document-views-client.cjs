@@ -13,7 +13,15 @@ function marker(id, article = '') {
 const first = marker(d);
 let markers = [first], details = { open: false }, observer, selected = first;
 const summary = { parentElement: details, querySelector() { return selected; } };
-class Element { closest() { return summary; } }
+const link = { querySelector() { return selected; } };
+class Element {
+  constructor(kind = 'summary') { this.kind = kind; }
+  closest(selector) {
+    if (selector === 'a[data-library-document]') return this.kind === 'link' ? link : null;
+    if (selector === '.nwd-document__details > summary') return this.kind === 'summary' ? summary : null;
+    return null;
+  }
+}
 const calls = [], handlers = {}, server = { [a + ':' + d]: 0, [a + ':' + second]: 7 };
 const windows = new Map();
 let now = 100000;
@@ -34,6 +42,7 @@ async function fetch(url, opt) {
     assert.equal(item.viewer, undefined);
     return { ok: true, json: async () => ({counts: Object.fromEntries(item.documents.map(p => [p.article + ':' + p.document, server[p.article + ':' + p.document] || 0]))}) };
   }
+  assert.equal(opt.keepalive, true);
   assert.match(item.viewer, /^[a-f0-9]{32}$/);
   const id = item.article + ':' + item.document;
   const windowKey = id + ':' + item.viewer;
@@ -52,10 +61,15 @@ function boot() {
 }
 boot();
 function click(openAfter, trusted = true, prevented = false) {
-  handlers.click({ target: new Element(), isTrusted: trusted, defaultPrevented: prevented });
+  handlers.click({ target: new Element(), button: 0, isTrusted: trusted, defaultPrevented: prevented });
   details.open = openAfter;
 }
 function opens() { return calls.filter(p=>p.action==='open'); }
+function libraryClick({type='click', button=0, trusted=true, prevented=false, kind='link', ...modifiers} = {}) {
+  const event={target:new Element(kind),button,isTrusted:trusted,defaultPrevented:prevented,...modifiers,
+    preventDefault(){throw new Error('Navigation must not be prevented');}};
+  handlers[type](event);
+}
 (async () => {
   await flush(); assert.equal(first.number.textContent,'0'); assert.equal(first.hidden,false);
   details.open=true; await flush(); assert.equal(opens().length,0); // direct automatic open
@@ -91,5 +105,53 @@ function opens() { return calls.filter(p=>p.action==='open'); }
   window.navigator.doNotTrack='0';
   server[a+':'+d]=4;
   handlers.pageshow({persisted:true}); await flush(); assert.equal(first.number.textContent,'4');
+  // A fresh visitor clicks in the library. Assert that the request has
+  // already started before the click handler returns (before navigation).
+  window.localStorage=persistentStorage();
+  markers=[first]; selected=first;
+  const before=opens().length;
+  libraryClick({trusted:false});
+  libraryClick({prevented:true});
+  libraryClick({kind:'filter'});
+  libraryClick({altKey:true});
+  libraryClick({type:'auxclick',button:2});
+  assert.equal(opens().length,before);
+  libraryClick();
+  assert.equal(opens().length,before+1);
+  const libraryViewer=opens()[before].viewer;
+  await flush(); assert.equal(first.number.textContent,'5');
+  // Landing in the article automatically expands the sample, but doesn't
+  // generate another event. A subsequent manual reopening uses the same ID.
+  details.open=true; boot(); await flush();
+  assert.equal(opens().length,before+1);
+  click(false); await flush(); click(true); await flush();
+  assert.equal(opens().length,before+2);
+  assert.equal(opens()[before+1].viewer,libraryViewer);
+  assert.equal(first.number.textContent,'5');
+  // Returning to the library, ctrl/cmd + click and middle click obey
+  // the same cooldown. At precisely 30 min one additional view is counted.
+  libraryClick({ctrlKey:true}); await flush();
+  assert.equal(first.number.textContent,'5');
+  now+=1799; libraryClick({type:'auxclick',button:1}); await flush();
+  assert.equal(first.number.textContent,'5');
+  now++; libraryClick({type:'auxclick',button:1}); await flush();
+  assert.equal(first.number.textContent,'6');
+  // Dynamically replaced search results have the same delegated handler.
+  markers=[added];selected=added;
+  observer([{addedNodes:[{nodeType:1,matches:()=>true}]}]); await flush();
+  libraryClick({metaKey:true}); await flush();
+  assert.equal(added.number.textContent,'9');
+  assert.equal(opens().at(-1).viewer,libraryViewer);
+  // A subsequent article reopening of that second sample is also deduped.
+  details.open=false; click(true); await flush();
+  assert.equal(added.number.textContent,'9');
+  const last=opens().length;
+  window.navigator.globalPrivacyControl=true; libraryClick();
+  window.navigator.globalPrivacyControl=false;
+  window.navigator.doNotTrack='1'; libraryClick();
+  window.navigator.doNotTrack='0';
+  window.localStorage={getItem(){throw new Error('Storage disabled');}};
+  libraryClick(); await flush(); assert.equal(opens().length,last);
   console.log('DOCUMENT_VIEWS_CLIENT_OK=17');
+  console.log('DOCUMENT_LIBRARY_CLICKS_OK');
 })().catch(err=>{console.error(err);process.exitCode=1;});

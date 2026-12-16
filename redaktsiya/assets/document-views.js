@@ -76,9 +76,13 @@
       return validViewer(id) ? id : null;
     } catch (_) { return null; }
   }
+  function countingAllowed() {
+    const nav = window.navigator;
+    return !(nav && (nav.doNotTrack === '1' || nav.globalPrivacyControl === true));
+  }
   async function viewerId() {
     const nav = window.navigator;
-    if (nav && (nav.doNotTrack === '1' || nav.globalPrivacyControl === true)) return null;
+    if (!countingAllowed()) return null;
     // Serialize first-time token creation across tabs when Web Locks is available.
     if (nav && nav.locks && typeof nav.locks.request === 'function') {
       try { return await nav.locks.request(viewerStorageKey, storedViewer); }
@@ -86,8 +90,32 @@
     }
     return storedViewer();
   }
+  async function recordOpen(item, viewer) {
+    const id = eventId();
+    if (!id || !viewer) return;
+    const payload = { action: 'open', article: item.article, document: item.document, event: id, viewer: viewer };
+    try {
+      const result = await request(payload);
+      if (result) { remember(key(item), result.count); paint(); }
+    } catch (_) { /* No optimistic or invented increase. */ }
+  }
+  function recordLibraryOpen(event, link) {
+    if (event.defaultPrevented || event.altKey || !countingAllowed()) return;
+    const marker = link.querySelector(selector);
+    const item = marker && pair(marker);
+    if (!item) return;
+    // The catalog link navigates immediately. Do not await a Web Lock or a
+    // response before sending: start the keepalive fetch during the click.
+    // The same persistent viewer is used in the destination article.
+    recordOpen(item, storedViewer());
+  }
   document.addEventListener('click', function (event) {
-    if (!event.isTrusted || !(event.target instanceof Element)) return;
+    if (!event.isTrusted || event.defaultPrevented || !(event.target instanceof Element)) return;
+    const link = event.target.closest('a[data-library-document]');
+    if (link) {
+      if (event.button === 0) recordLibraryOpen(event, link);
+      return;
+    }
     const summary = event.target.closest('.nwd-document__details > summary');
     if (!summary || summary.parentElement.open) return;
     const marker = summary.querySelector(selector);
@@ -96,15 +124,14 @@
     // Wait until native details activation has happened. Script/hash-driven auto-open and closing do not emit this click.
     setTimeout(async function () {
       if (event.defaultPrevented || !summary.parentElement.open) return;
-      const viewer = await viewerId();
-      const id = eventId();
-      if (!id || !viewer) return;
-      const payload = { action: 'open', article: item.article, document: item.document, event: id, viewer: viewer };
-      try {
-        const result = await request(payload);
-        if (result) { remember(key(item), result.count); paint(); }
-      } catch (_) { /* No optimistic or invented increase. */ }
+      await recordOpen(item, await viewerId());
     }, 0);
+  });
+  document.addEventListener('auxclick', function (event) {
+    // A middle click opens a document in another tab; right clicks do not.
+    if (!event.isTrusted || event.button !== 1 || !(event.target instanceof Element)) return;
+    const link = event.target.closest('a[data-library-document]');
+    if (link) recordLibraryOpen(event, link);
   });
   const results = document.getElementById('nwd-library-results');
   if (results && typeof MutationObserver !== 'undefined') {

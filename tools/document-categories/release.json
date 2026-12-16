@@ -38,7 +38,7 @@
       "path": "docs/DOCUMENT_VIEWS.md",
       "live": false,
       "base": null,
-      "sha256": "272c520f7581a97a815d1155badf72c24478057a90dbcc8a3087d2d1b52da689"
+      "sha256": "f0127f23b39c9ec5592517eceec2a7b29ed81adb1918b88132bd98a7e3e9b0eb"
     },
     {
       "path": "redaktsiya/assets/document-views.css",
@@ -54,9 +54,10 @@
       "path": "redaktsiya/assets/document-views.js",
       "live": true,
       "base": null,
-      "sha256": "1122cec52b1212c778afbdb39e8796876c2affa23c10b6518ea4d1e18c4b5a8a",
+      "sha256": "741e266854822cfc8716ebac78d6d9ee6f1848cbd7c3e7556357a26be4371f3b",
       "previous": [
-        "d8cc3c8b985cb3bb38a9d9469d7813b2862244a5f1feb964e8a6edd34416dfd8"
+        "d8cc3c8b985cb3bb38a9d9469d7813b2862244a5f1feb964e8a6edd34416dfd8",
+        "1122cec52b1212c778afbdb39e8796876c2affa23c10b6518ea4d1e18c4b5a8a"
       ]
     },
     {
@@ -120,7 +121,7 @@
       "path": "scripts/test-document-views-client.cjs",
       "live": false,
       "base": null,
-      "sha256": "3d7f7bf195047fe2ae7f2bdac27b239a83d0af0539cc0695a3ffcc80520fb6ef"
+      "sha256": "dfeb17d0c5b8d76a86fafeb90ebf53a4e243055a28c6476ea391954c6556a01a"
     },
     {
       "path": "scripts/test-document-views.php",
