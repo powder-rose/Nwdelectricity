@@ -32,3 +32,94 @@ jobs:
           tools: none
       - name: Lint tracked PHP files without running the site
         run: php scripts/lint-php.php
+
+  quality-tooling:
+    name: Quality gate tooling and release syntax
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - run: python3 scripts/test-quality-gate.py
+      - run: python3 scripts/quality-gate.py --suite shell
+
+  php-behavior:
+    name: PHP 7.3 offline regression suite
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: '7.3'
+          extensions: dom, mbstring, pdo_sqlite, mysqli
+          coverage: none
+          tools: none
+      - run: python3 scripts/quality-gate.py --suite php
+
+  editor:
+    name: Editor and public JavaScript
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+      - run: npm ci --prefix tools/panel-editor
+      - run: python3 scripts/quality-gate.py --suite frontend
+
+  mysql-fixture:
+    name: MySQL 5.7 isolated integration
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      mysql:
+        image: mysql:5.7.44
+        env:
+          MYSQL_ROOT_PASSWORD: quality-root-fixture-only
+          MYSQL_DATABASE: nwd_quality_gate
+          MYSQL_USER: nwd_quality
+          MYSQL_PASSWORD: quality-fixture-only
+        ports:
+          - 3306/tcp
+        options: >-
+          --health-cmd="mysqladmin ping --silent"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: '7.3'
+          extensions: dom, mbstring, mysqli
+          coverage: none
+          tools: none
+      - name: Seed synthetic records and verify real SQL
+        env:
+          NWD_LOCAL: '1'
+          NWD_QUALITY_DB: '1'
+          NWD_QUALITY_DB_PORT: ${{ job.services.mysql.ports[3306] }}
+          NWD_QUALITY_DB_PASSWORD: quality-fixture-only
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          umask 077
+          # Never replace an existing config or use a production credential.
+          if [[ -e config.php || -L config.php ]]; then
+            echo "QUALITY_DB_REFUSED: config.php already exists" >&2
+            exit 1
+          fi
+          cp config.example.php config.php
+          trap 'rm -f -- config.php' EXIT
+          scheme='mysqli://'
+          export NWD_DB_URL="${scheme}nwd_quality:${NWD_QUALITY_DB_PASSWORD}@127.0.0.1:${NWD_QUALITY_DB_PORT}/nwd_quality_gate"
+          logs=$(mktemp -d)
+          trap 'rm -f -- config.php; rm -rf -- "$logs"' EXIT
+          php -d display_errors=stderr -d log_errors=0 scripts/quality-gate-db.php | tee "$logs/fixture"
+          grep -Fx 'QUALITY_DB_FIXTURE_OK=2' "$logs/fixture"
+          php -d display_errors=stderr -d log_errors=0 scripts/test-document-views.php --database | tee "$logs/views"
+          grep -Ex 'DOCUMENT_VIEWS_SQL_OK=[1-9][0-9]*' "$logs/views"
+          php -d display_errors=stderr -d log_errors=0 scripts/test-document-library-index.php --database | tee "$logs/library"
+          grep -Fx 'LIBRARY_INDEX_DATABASE_OK' "$logs/library"
+          grep -Fx 'LIBRARY_INDEX_DATABASE_DOCUMENTS=2' "$logs/library"
