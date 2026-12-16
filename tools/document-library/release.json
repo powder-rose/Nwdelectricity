@@ -161,7 +161,7 @@
       "text": true,
       "live": false,
       "base": null,
-      "sha256": "53ef958ce3ac5d80d15f228a9ae3a4a0ffe1df51ce4d63e3f6174656e6352752"
+      "sha256": "7f4104f171eb12833a61f0bcc1b60894b303f17ae6325d908e9747f97afb5ebd"
     },
     {
       "path": "scripts/install-library.php",
@@ -175,7 +175,7 @@
       "text": true,
       "live": false,
       "base": null,
-      "sha256": "1a16ceb2f128222c36bbaae520b46aa4e435b0f30f7f4eb1bfff50559b9d49b3"
+      "sha256": "cc93d61f5f3c42385b73c714ef8ce114c2712d169de20cfa8cacd548811d4ace"
     },
     {
       "path": "tools/document-library/deploy-beget.sh",
