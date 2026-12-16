@@ -1,0 +1,95 @@
+{
+  "feature": "document-views",
+  "files": [
+    {
+      "path": "custom/energo/themes/blog_article.php",
+      "live": true,
+      "base": "db6eea1450163e3a05d6d52e137483e28c60046313bdeb16a88d0e32cce8a5e0",
+      "sha256": "acd3da5ebeb05ff981a2f3b45d6f6a6f18d792f356f92cea0dc2280541736234"
+    },
+    {
+      "path": "custom/energo/themes/library_content.php",
+      "live": true,
+      "base": "219b3b74ef736c17e1349e380c5e622779758f153212d28708613b218de9e64a",
+      "sha256": "3eedf083bee010eb8aae33dd9f6b9b92279e217e9094188f93895b6f821b8d1d"
+    },
+    {
+      "path": "docs/DOCUMENT_VIEWS.md",
+      "live": false,
+      "base": null,
+      "sha256": "795c5253525e841525131ad985b3359285181ce5b6e3e5db87726c6aff80d9f9"
+    },
+    {
+      "path": "redaktsiya/assets/document-views.css",
+      "live": true,
+      "base": null,
+      "sha256": "e1a695fdd09bf500ed216ede11f9aa02f90d4ae32ee8d9426537fc2b880c4a3f"
+    },
+    {
+      "path": "redaktsiya/assets/document-views.js",
+      "live": true,
+      "base": null,
+      "sha256": "d8cc3c8b985cb3bb38a9d9469d7813b2862244a5f1feb964e8a6edd34416dfd8"
+    },
+    {
+      "path": "redaktsiya/document-views.php",
+      "live": true,
+      "base": null,
+      "sha256": "6d9cad57545a3d1821a0ef6b0cdbc7a62ca6fe3eca2d5fd0990e7032d015d021"
+    },
+    {
+      "path": "redaktsiya/lib/document_views.php",
+      "live": true,
+      "base": null,
+      "sha256": "da8a2444969623547d5fab86faa479ef4b707ae2a31ad9fe24763e80d03d9063"
+    },
+    {
+      "path": "redaktsiya/lib/documents.php",
+      "live": true,
+      "base": "f7ea4bd20c6e483839bd8f4529280ac6ed1ee1a0ea829409944404660696c7c3",
+      "sha256": "b160af8239d74efe4d5f5c7411397f9f6c47f3d250e118aebe702412307b2eec"
+    },
+    {
+      "path": "redaktsiya/lib/schema.php",
+      "live": true,
+      "base": "eab6eaa4fe479bdc2bc075c616cb944593f9360841e6bc4cbfde947a287f95c9",
+      "sha256": "dca4d5c5b4a4ed28689a02a6f443b1367b0623c0d965f21ad97f030afedb0e8e"
+    },
+    {
+      "path": "scripts/check-document-views-public.php",
+      "live": false,
+      "base": null,
+      "sha256": "9de2f46607dd1f2e630f5207fbee35ec2156b881ad6d4ab2d4603c58820037bc"
+    },
+    {
+      "path": "scripts/install-document-views.php",
+      "live": false,
+      "base": null,
+      "sha256": "d2ceecba95dda41235fadfa48e15e096423f5dd569ff1056e8a8885073f92cbf"
+    },
+    {
+      "path": "scripts/test-document-views-client.cjs",
+      "live": false,
+      "base": null,
+      "sha256": "19cd87c15375636174170198c4504a09dbddb0099c8839fc5a76ad298da23f9c"
+    },
+    {
+      "path": "scripts/test-document-views.php",
+      "live": false,
+      "base": null,
+      "sha256": "45e031f370c219785f09c798d3e8e016fbd8fc78e66c74d8a9a0e53d18dc5192"
+    },
+    {
+      "path": "tools/document-views/deploy-beget.sh",
+      "live": false,
+      "base": null,
+      "sha256": "50795dfce6cf61f4d0ce4e339fac27d3bda607db1c91472764bab25994500e4f"
+    },
+    {
+      "path": "tools/document-views/files.php",
+      "live": false,
+      "base": null,
+      "sha256": "11e0e0cb353a6215af75b3e4e74a2845138e83365a7a08a231d7ae594cbe338e"
+    }
+  ]
+}

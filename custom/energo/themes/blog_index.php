@@ -17,7 +17,7 @@
 </section>
 <section class="nwd-blog-materials container" id="materials" aria-labelledby="materials-title">
   <div class="nwd-blog-section-heading"><div><span class="nwd-blog-eyebrow">Материалы и разборы</span><h2 id="materials-title">Опыт, которым делюсь<span>.</span></h2></div><p><?=NwdAuthorBlog::h(NwdAuthorBlog::countLabel($blog['total']))?></p></div>
-  <a class="nwd-library-entry" href="/biblioteka/"><span class="nwd-library-entry__copy"><strong>Библиотека документов</strong><small>Все инструкции по охране труда и должностные инструкции в одном месте.</small></span><span class="nwd-library-entry__action">Перейти в библиотеку <span aria-hidden="true">↗</span></span></a>
+  <a class="nwd-library-entry" href="/biblioteka/"><span class="nwd-library-entry__copy"><strong>Библиотека документов</strong><small>Инструкции, протоколы, журналы и приказы в одном месте.</small></span><span class="nwd-library-entry__action">Перейти в библиотеку <span aria-hidden="true">↗</span></span></a>
   <div class="nwd-blog-toolbar">
     <nav class="nwd-blog-categories" aria-label="Темы статей">
       <a href="<?=NwdAuthorBlog::h(NwdAuthorBlog::query(array('category'=>'','page'=>1),$blog))?>" <?=$blog['category']===''?'aria-current="page"':''?>>Все темы</a>
