@@ -41,6 +41,12 @@ if (!$canonical && $isLanding && !$this->diafan->_route->page && !$this->diafan-
     $canonical = $pageUrl;
 }
 if ($rewrite === 'services/elektroizmeritelnaya-laboratoriya') { $canonical = $pageUrl; }
+$libraryFiltered=false;
+if ($rewrite==='biblioteka') {
+    $libraryFiltered=isset($_GET['q']) || isset($_GET['type']) || isset($_GET['sort']);
+    $p=is_scalar($_GET['p'] ?? null)?max(1,(int)$_GET['p']):1;
+    $canonical=$pageUrl.(!$libraryFiltered && $p>1?'?p='.$p:'');
+}
 if ($canonical) {
     echo "\n" . '<link href="' . htmlspecialchars($canonical, ENT_QUOTES, 'UTF-8') . '" rel="canonical">';
 }
@@ -72,7 +78,9 @@ if (!IS_MOBILE && ($this->diafan->configmodules('use_animation') || $this->diafa
 }
 
 echo "\n" . '<meta name="robots" content="';
-if ($this->diafan->_site->noindex) {
+if ($libraryFiltered) {
+    echo 'noindex, follow';
+} elseif ($this->diafan->_site->noindex) {
 	echo 'noindex';
 } else {
 	echo 'all';

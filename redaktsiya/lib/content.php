@@ -64,6 +64,8 @@ function panelForm(array $raw, array &$images, $preview = false) {
         $images[$id]=true;
     }
     $doc=panelUtf8Document($form['content']);
+    // Do not change the digest of a save retry originating from a pre-library editor.
+    if(strpos($form['content'],'data-nwd-id')!==false){panelDocumentIds($doc);}
     $html='';
     foreach ($doc->getElementsByTagName('body')->item(0)->childNodes as $node) { $html.=panelCleanNode($node,$images); }
     $form['content']=$html;

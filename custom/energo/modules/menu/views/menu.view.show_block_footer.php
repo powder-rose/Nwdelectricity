@@ -33,7 +33,8 @@ foreach ($result["rows"][$result["parent_id"]] as $row)
 	if (!NwdServiceNavigation::isVisible($row)) {
 		continue;
 	}
-	$isServices = NwdServiceNavigation::isRoot($row);
+	if (NwdServiceNavigation::path($row)==='biblioteka') { continue; }
+    $isServices = NwdServiceNavigation::isRoot($row);
 
 	echo '<li class="footer-menu__item">';
 
@@ -91,5 +92,6 @@ foreach ($result["rows"][$result["parent_id"]] as $row)
 
 	echo '</li>';
 }
+echo '<li class="footer-menu__item"><a class="footer-menu__link" href="/biblioteka/">Библиотека</a></li>';
 echo '</ul>';
 

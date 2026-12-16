@@ -8,6 +8,7 @@ function panelUuid() {
 
 function panelRecord($row) {
     $item=json_decode($row['payload'],true,512,JSON_THROW_ON_ERROR);
+    $item['content']=panelDocumentEditorHtml($item['content'],true);
     foreach (array('created','updated','published') as $key) {
         $stamp=$row[$key.'_at']; $item[$key.'At']=$stamp ? gmdate('c',(int)$stamp) : null;
     }

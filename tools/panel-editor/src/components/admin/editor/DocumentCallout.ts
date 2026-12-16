@@ -1,10 +1,40 @@
 import { Node, type Editor } from '@tiptap/core';
-import { NodeSelection } from '@tiptap/pm/state';
+import { NodeSelection, Plugin } from '@tiptap/pm/state';
+import { Fragment, Slice, type Node as ProseNode } from '@tiptap/pm/model';
+
+const newDocumentId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), n => n.toString(16).padStart(2, '0')).join('');
 
 export const DocumentCallout = Node.create({
   name: 'documentCallout', group: 'block', content: 'block+', defining: true,
   addAttributes() {
-    return { title: { default: 'Образец документа', parseHTML: element => element.getAttribute('data-title') || 'Образец документа', renderHTML: attrs => ({ 'data-title': attrs.title }) } };
+    return { documentId: { default: null, parseHTML: e => e.getAttribute('data-nwd-id'), renderHTML: a => /^[a-f0-9]{32}$/.test(a.documentId || '') ? { 'data-nwd-id': a.documentId } : {} }, title: { default: 'Образец документа', parseHTML: element => element.getAttribute('data-title') || 'Образец документа', renderHTML: attrs => ({ 'data-title': attrs.title }) } };
+  },
+  addProseMirrorPlugins() {
+    return [new Plugin({
+      props: {
+        transformPasted: (slice, view) => {
+          const existing = new Set<string>();
+          view.state.doc.descendants(node => {
+            if (node.type.name === 'documentCallout' && node.attrs.documentId) existing.add(node.attrs.documentId);
+          });
+          const map = (fragment: Fragment): Fragment => {
+            const nodes: ProseNode[] = [];
+            fragment.forEach(node => {
+              let next = node.isLeaf ? node : node.copy(map(node.content));
+              if (next.type.name === 'documentCallout') {
+                const original = next.attrs.documentId;
+                const id = !original || existing.has(original) ? newDocumentId() : original;
+                existing.add(id);
+                next = next.type.create({ ...next.attrs, documentId: id }, next.content, next.marks);
+              }
+              nodes.push(next);
+            });
+            return Fragment.fromArray(nodes);
+          };
+          return new Slice(map(slice.content), slice.openStart, slice.openEnd);
+        },
+      },
+    })];
   },
   parseHTML() {
     return [{ tag: 'section[data-nwd-document="1"]', contentElement: element => (element.querySelector(':scope > details > [data-nwd-document-body]') || element) as HTMLElement }];
@@ -25,10 +55,11 @@ export function documentTarget(editor: Editor): DocumentTarget | undefined {
   }
 }
 export function applyDocument(editor: Editor, title: string, selection: { from: number; to: number }, target?: DocumentTarget) {
-  const attrs = { title: title.trim().slice(0, 160) || 'Образец документа' };
+  const attrs = { documentId: newDocumentId(), title: title.trim().slice(0, 160) || 'Образец документа' };
   if (target) {
     const node = editor.state.doc.nodeAt(target.from);
     if (!node || node.type.name !== target.kind) return false;
+    if (node.attrs.documentId) attrs.documentId = node.attrs.documentId;
     return editor.chain().focus().insertContentAt({ from: target.from, to: target.to }, { type: 'documentCallout', attrs, content: node.toJSON().content }).run();
   }
   if (selection.from !== selection.to) return editor.chain().focus().setTextSelection(selection).wrapIn('documentCallout', attrs).run();

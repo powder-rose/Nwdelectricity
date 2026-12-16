@@ -1,0 +1,202 @@
+{
+  "feature": "document-library",
+  "baseline": "edf2e21568a79367570a81166e99d1f1c2f93c45",
+  "files": [
+    {
+      "path": "custom/energo/css/document-library.css",
+      "text": true,
+      "live": true,
+      "base": null,
+      "sha256": "d494ba49d1bd467ac226989dd25a8839ef9aec632ad207a793536aa4539730cc"
+    },
+    {
+      "path": "custom/energo/css/service-navigation.css",
+      "text": true,
+      "live": true,
+      "base": "9f72d485f4a519403f146197673c9e92669af08ddce55342e13b9c04e44eeb3f",
+      "sha256": "91dd45779a045f48a9f80241b337160fd3d57ccd04c3dca335ccb976d137a65f"
+    },
+    {
+      "path": "custom/energo/js/document-library.js",
+      "text": true,
+      "live": true,
+      "base": null,
+      "sha256": "3ff1187564b99d14572fc660ae0be66ef7a803aa5949a27cad5b7ba0ea57bb51"
+    },
+    {
+      "path": "custom/energo/modules/menu/views/menu.view.show_block_footer.php",
+      "text": true,
+      "live": true,
+      "base": "3a13229291efa2b0a9f1cf6ae8ac7e4fb196022e3fa81c534493ac4402081a78",
+      "sha256": "4443e25815a714c6a470de49ecd9bdf5d0b093df30593c000da72ab6102ad898"
+    },
+    {
+      "path": "custom/energo/modules/menu/views/menu.view.show_block_header.php",
+      "text": true,
+      "live": true,
+      "base": "e2e01fc02c3f53be899eef58725b06dbac41587f49e3473341e593145f3eb947",
+      "sha256": "633a6296dcb057765bef8691cec1eacd97ee6bd8d898b2b220848236bc318534"
+    },
+    {
+      "path": "custom/energo/modules/menu/views/menu.view.show_block_mob.php",
+      "text": true,
+      "live": true,
+      "base": "44bacaf049e89ce7a7f7a48760a1f6f13c04df001efdb4032827b090058c6be2",
+      "sha256": "b1bbd50f8f45bee76ad81235e64d5d18c1600216cea4085a6d1ce1f8316fd4cb"
+    },
+    {
+      "path": "custom/energo/themes/author_blog.php",
+      "text": true,
+      "live": true,
+      "base": "f5ad7ed92274efb1d240c47304f033260fd046a9a83cee2c8c05802889d9ae9d",
+      "sha256": "b0e13342f987857ea9b63efe102d100a39897ebf8570f77bbb9cceb4348e9a5d"
+    },
+    {
+      "path": "custom/energo/themes/blocks/head.php",
+      "text": true,
+      "live": true,
+      "base": "29dfa1abb21810162e755d45bc5e1e0fbe62d9fe2406de498c199aae827814a3",
+      "sha256": "2338a57b2dfec6e3ecca239d67f18aac56da0f956a7dce519e3d50bce106290f"
+    },
+    {
+      "path": "custom/energo/themes/blog_article.php",
+      "text": true,
+      "live": true,
+      "base": "2de3a070b0c91062a3dc73dbe91d311728324a609d898bcf58436084d6ac0b3a",
+      "sha256": "db6eea1450163e3a05d6d52e137483e28c60046313bdeb16a88d0e32cce8a5e0"
+    },
+    {
+      "path": "custom/energo/themes/blog_index.php",
+      "text": true,
+      "live": true,
+      "base": "29bed3774c8cd923d485ecf9d7a683d2c5d4c264caff7b79173cfcdbf6fd6dcc",
+      "sha256": "c400c607a519ce673e28329b7a204572b2e19ce984861dd434a5b9034abf8070"
+    },
+    {
+      "path": "custom/energo/themes/document_library.php",
+      "text": true,
+      "live": true,
+      "base": null,
+      "sha256": "4624a4c14d5d72306b4ccafcb615254a58c99db59aaf67ecc8b9a73af5512454"
+    },
+    {
+      "path": "custom/energo/themes/editorial_pages.php",
+      "text": true,
+      "live": true,
+      "base": "97a84be374bc572aa8e9bbddf5ab08ecda86eced46e982002c3287a7f11a597d",
+      "sha256": "97c3dd8c1b5eae5a48325b86eae791bfdddfe822017372681509081cdc52900f"
+    },
+    {
+      "path": "custom/energo/themes/functions/show_head.php",
+      "text": true,
+      "live": true,
+      "base": "fa03acb81b07e1745a7ec9bb39594f24a210bc95c9de5b3f490a809c770fbe9d",
+      "sha256": "c230ca73eeee8c4c5f1b4d6df11b7519a0580705ff0e496d90bb36884e245dc0"
+    },
+    {
+      "path": "custom/energo/themes/functions/show_panel_library.php",
+      "text": true,
+      "live": true,
+      "base": null,
+      "sha256": "5230ae80711521a5ae5403bf8da3c955848d2812c9185a25068cf5295f1340a5"
+    },
+    {
+      "path": "custom/energo/themes/library_content.php",
+      "text": true,
+      "live": true,
+      "base": null,
+      "sha256": "219b3b74ef736c17e1349e380c5e622779758f153212d28708613b218de9e64a"
+    },
+    {
+      "path": "custom/energo/themes/panel_library.php",
+      "text": true,
+      "live": true,
+      "base": null,
+      "sha256": "5e2ad849a761743159b788b7bc4e0e79224c94c58608b31d69e5c7cf7ee0f6c9"
+    },
+    {
+      "path": "docs/DOCUMENT_LIBRARY.md",
+      "text": true,
+      "live": false,
+      "base": null,
+      "sha256": "0f08b721dd1fbadac632494099a8f41cd6a71a26e27a719cacad23570b45f8b8"
+    },
+    {
+      "path": "redaktsiya/assets/editor.js",
+      "text": true,
+      "live": true,
+      "base": "937c510d1d731a5faab35747fbe0cd94db045423f17f7edc3d01b6927af279d3",
+      "sha256": "329cb8dea59e26c6d1081bf96209e05847eb813bb1e769625f50db5057017463"
+    },
+    {
+      "path": "redaktsiya/index.php",
+      "text": true,
+      "live": true,
+      "base": "0146e635b47ede79d09ef9101df4da827734251eb93842b34cc3894a127e6cf6",
+      "sha256": "6e0dc6d8dab2981b77fdf70437d0e78dcb88c35566e0f3a655f3a14e533110d9"
+    },
+    {
+      "path": "redaktsiya/lib/articles.php",
+      "text": true,
+      "live": true,
+      "base": "f8d0c5bcda199435f67770763493ba9adcf5c946d7ba892910b57302108b3be3",
+      "sha256": "fae52dd7e34d9643134d1d9128439e4ac6f6581039cffc7ea6aedb57de0aef34"
+    },
+    {
+      "path": "redaktsiya/lib/content.php",
+      "text": true,
+      "live": true,
+      "base": "dd789501151d168fa9f85f21ad49e582970234e97a5acd6783deb2b5488fed29",
+      "sha256": "70a58137e7ba76369d1ae2a330e8893412021173200162ab62e6a3edcfd993f0"
+    },
+    {
+      "path": "redaktsiya/lib/documents.php",
+      "text": true,
+      "live": true,
+      "base": "61135b7d90741f7802ba7eb38c47e841121c7976962bc8b4d402328de03cd5ce",
+      "sha256": "f7ea4bd20c6e483839bd8f4529280ac6ed1ee1a0ea829409944404660696c7c3"
+    },
+    {
+      "path": "scripts/check-library-public.php",
+      "text": true,
+      "live": false,
+      "base": null,
+      "sha256": "c977214f7176b4b56011a67095710a172cc485d9ce61e8f94e68aad2c0a28db3"
+    },
+    {
+      "path": "scripts/install-library.php",
+      "text": true,
+      "live": false,
+      "base": null,
+      "sha256": "105213777a92ecc9ecbdb8b26745f20e53524c6c34c17131f79f38328e79a227"
+    },
+    {
+      "path": "scripts/test-document-library.php",
+      "text": true,
+      "live": false,
+      "base": null,
+      "sha256": "a1f5a748c5174c17d6fdd972560947f3a170cb3729e7d36c5e6aa172c7f75918"
+    },
+    {
+      "path": "tools/document-library/deploy-beget.sh",
+      "text": true,
+      "live": false,
+      "base": null,
+      "sha256": "22972e14012debe69fe9daa319573439089f72f8a5fa9e66ddeab5790333c691"
+    },
+    {
+      "path": "tools/document-library/files.php",
+      "text": true,
+      "live": false,
+      "base": null,
+      "sha256": "033822c2762a8efd3fe734079ecb2c5648de753f357b071be0f437a2ba9c6a42"
+    },
+    {
+      "path": "tools/panel-editor/src/components/admin/editor/DocumentCallout.ts",
+      "text": true,
+      "live": false,
+      "base": "35e9e0e6b43767a9ee780ee316aaaae33ebdae4cc6cf052d629eb372139eea8a",
+      "sha256": "f485e43f6fd1e6a9cc137fcbf99dd394bec48d03f089c49c539740ebd8f60bb3"
+    }
+  ]
+}
