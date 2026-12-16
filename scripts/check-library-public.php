@@ -12,9 +12,18 @@ function nwdLibraryValidatePublicResponse($mode,$html,$fragment=''){
     $xp=new DOMXPath($doc);
     if($mode==='article'){
         publicCheck((bool)preg_match('/^doc-[a-f0-9]{32}$/D',$fragment),'Invalid test anchor');
-        publicCheck($xp->query('//*[@id="'.$fragment.'"]/ancestor::section[@data-document-access="visitor"]')->length===1,'Article document anchor missing');
-        publicCheck($xp->query('//*[@id="'.$fragment.'"]/ancestor::section//details[contains(@class,"nwd-document__details")]')->length===1,'Details missing');
-        publicCheck(strpos($html,'data-document-copy hidden')!==false && strpos($html,'data-document-request')!==false,'Public document controls');
+        $anchors=$xp->query('//*[@id="'.$fragment.'"]');
+        publicCheck($anchors->length===1,'Article document anchor missing or duplicated');
+        $cards=$xp->query('ancestor::section[@data-document-access="visitor"]',$anchors->item(0));
+        publicCheck($cards->length===1,'Article document access mismatch');
+        $card=$cards->item(0);
+        publicCheck($xp->query('.//details[contains(concat(" ",normalize-space(@class)," ")," nwd-document__details ")]',$card)->length===1,'Details missing');
+        // Validate controls on the linked document itself, regardless of how
+        // the HTML parser serializes boolean attributes or attribute order.
+        $copies=$xp->query('.//button[@data-document-copy]',$card);
+        $requests=$xp->query('.//a[@data-document-request]',$card);
+        publicCheck($copies->length===1 && $copies->item(0)->hasAttribute('hidden') &&
+            $requests->length===1 && !$requests->item(0)->hasAttribute('hidden'),'Public document controls');
         return 'LIBRARY_PUBLIC_ARTICLE_OK';
     }
     if($mode==='blog'){
@@ -47,7 +56,30 @@ function nwdLibraryValidatePublicResponse($mode,$html,$fragment=''){
     publicCheck($mode==='filtered'?$noindex:!$noindex,'Wrong robots directive');
     publicCheck($xp->query('//a[contains(@class,"nwd-service-callback")]')->length===1,'Callback missing or duplicated');
     publicCheck($xp->query('//a[@href="/biblioteka/" and normalize-space(.)="Библиотека"]')->length>=2,'Navigation links missing');
-    publicCheck($xp->query('//input[@name="q"]')->length===1 && $xp->query('//*[@id="nwd-library-results"]')->length===1,'Search or results missing');
+    // The sort form deliberately carries a second, hidden q when searching.
+    // Verify the visible search field and the sort state within their own
+    // forms, not the number of inputs sharing a GET parameter on the page.
+    $searchForms=$xp->query('//main//form[contains(concat(" ",normalize-space(@class)," ")," nwd-library-search ")]');
+    publicCheck($searchForms->length===1,'Library search form missing or duplicated');
+    $searchForm=$searchForms->item(0);
+    publicCheck(strtolower($searchForm->getAttribute('method'))==='get' && $searchForm->getAttribute('action')==='/biblioteka/' && $searchForm->getAttribute('role')==='search','Invalid library search form');
+    $searchInputs=$xp->query('.//input[@name="q"]',$searchForm);
+    publicCheck($searchInputs->length===1 && $xp->query('//*[@id="nwd-library-q"]')->length===1,'Library search field missing or duplicated');
+    $searchInput=$searchInputs->item(0);
+    publicCheck($searchInput->getAttribute('id')==='nwd-library-q' && strtolower($searchInput->getAttribute('type'))==='search' && !$searchInput->hasAttribute('disabled') && !$searchInput->hasAttribute('hidden'),'Library search field is not usable');
+    $results=$xp->query('//*[@id="nwd-library-results"]');
+    publicCheck($results->length===1,'Library results missing or duplicated');
+    $sortForms=$xp->query('.//form[contains(concat(" ",normalize-space(@class)," ")," nwd-library-sort ")]',$results->item(0));
+    publicCheck($sortForms->length===1,'Library sort form missing or duplicated');
+    $sortForm=$sortForms->item(0);
+    publicCheck($xp->query('.//select[@name="sort" and @id="nwd-library-sort"]',$sortForm)->length===1,'Library sort control missing');
+    $sortQueries=$xp->query('.//input[@name="q"]',$sortForm);
+    $query=$searchInput->getAttribute('value');
+    if($query!==''){
+        publicCheck($sortQueries->length===1 && strtolower($sortQueries->item(0)->getAttribute('type'))==='hidden' && !$sortQueries->item(0)->hasAttribute('disabled') && $sortQueries->item(0)->getAttribute('value')===$query,'Search query not retained by sorting');
+    }else{
+        publicCheck($sortQueries->length===0,'Unexpected sort search query');
+    }
     if($mode==='main'){
         $links=$xp->query('//a[@data-library-document]');
         publicCheck($links->length>0,'No published instructions found');

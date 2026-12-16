@@ -100,14 +100,33 @@ $body='<body class="page-inn page-editorial nwd-library-page"><header><a href="/
 $catalog='<!doctype html><html lang="ru">'.$head.$body.'</html>';
 $pixel='<noscript><img src="/tracking-pixel.gif" alt=""></noscript>';
 $withPixel=str_replace('</head>',$pixel.'</head>',$catalog);
-$filtered=str_replace('content="all"','content="noindex, follow"',$withPixel);
+// Exercise the actual filtered page, including its independent sort form.
+$filtered=str_replace(array('content="all"','<main>'.$view.'</main>'),array('content="noindex, follow"','<main>'.$searched.'</main>'),$withPixel);
+$filteredDoc=panelUtf8Document($filtered);$filteredXp=new DOMXPath($filteredDoc);
+if($filteredXp->query('//input[@name="q"]')->length!==2){throw new RuntimeException('Filtered fixture must reproduce both production q fields');}
+$library=NwdDocumentLibrary::listing($docs,array('type'=>'iot'));ob_start();include ABSOLUTE_PATH.'custom/energo/themes/library_content.php';$categoryView=ob_get_clean();
+$library=NwdDocumentLibrary::listing($docs,array('q'=>'несуществующая инструкция'));ob_start();include ABSOLUTE_PATH.'custom/energo/themes/library_content.php';$noResultsView=ob_get_clean();
+$categoryPage=str_replace('<main>'.$searched.'</main>','<main>'.$categoryView.'</main>',$filtered);
+$noResultsPage=str_replace('<main>'.$searched.'</main>','<main>'.$noResultsView.'</main>',$filtered);
+
 $cases=array(
     array('clean catalog','main',$catalog,true),
     array('production head pixel','main',$withPixel,true),
     array('head div pixel','main',str_replace('</head>','<div><img src="/tracking.gif" alt=""></div></head>',$catalog),true),
     array('body shown in script','main',str_replace('</head>','<script>var markup="<body class=example>";</script></head>',$withPixel),true),
     array('body shown in comment','main',str_replace('</head>','<!-- <body class="example"> --></head>',$withPixel),true),
-    array('filtered noindex','filtered',$filtered,true),
+    array('real filtered query with hidden sort q','filtered',$filtered,true),
+    array('category-only filter, no hidden q','filtered',$categoryPage,true),
+    array('valid empty search results','filtered',$noResultsPage,true),
+    array('hidden q must not substitute for search input','filtered',str_replace('type="search" name="q"','type="hidden" name="q"',$filtered),false),
+    array('missing visible query, hidden remains','filtered',str_replace('type="search" name="q"','type="search" name="other"',$filtered),false),
+    array('missing hidden sort query','filtered',str_replace('type="hidden" name="q"','type="hidden" name="other"',$filtered),false),
+    array('wrong hidden search query','filtered',preg_replace('~(type="hidden" name="q" value=")[^"]*(")~u','$1wrong$2',$filtered,1),false),
+    array('disabled visible search','filtered',str_replace('type="search" name="q"','type="search" name="q" disabled',$filtered),false),
+    array('duplicate visible search','filtered',str_replace('<input type="search" name="q"','<input type="search" name="q"><input type="search" name="q"',$filtered),false),
+    array('missing results container','filtered',str_replace('id="nwd-library-results"','id="old-results"',$filtered),false),
+    array('wrong search method','filtered',str_replace('class="nwd-library-search" method="get"','class="nwd-library-search" method="post"',$filtered),false),
+    array('missing sort control','filtered',str_replace('id="nwd-library-sort" name="sort"','id="old-sort" name="sort"',$filtered),false),
     array('main cannot be noindexed','main',$filtered,false),
     array('filtered must be noindexed','filtered',$withPixel,false),
     array('wrong body class','main',str_replace('nwd-library-page','page-old',$withPixel),false),
@@ -125,6 +144,7 @@ $cases=array(
     array('missing callback','main',str_replace('nwd-service-callback','old-callback',$withPixel),false),
     array('missing documents','main',str_replace('data-library-document','data-other-document',$withPixel),false),
     array('missing search','main',str_replace('name="q"','name="other"',$withPixel),false),
+    array('missing results','main',str_replace('id="nwd-library-results"','id="old-results"',$withPixel),false),
 );
 $gateChecks=0;
 foreach($cases as $case){
@@ -136,8 +156,21 @@ foreach($cases as $case){
 $actualLink=nwdLibraryValidatePublicResponse('main',$withPixel);
 if($actualLink!==$docs[0]['url']){throw new RuntimeException('Public gate must return first real sample link');}
 ++$gateChecks;
-if(nwdLibraryValidatePublicResponse('article','<!doctype html><html><body>'.$guest.'</body></html>',parse_url($docs[0]['url'],PHP_URL_FRAGMENT))!=='LIBRARY_PUBLIC_ARTICLE_OK'){throw new RuntimeException('Article gate failed');}
+$fragment=parse_url($docs[0]['url'],PHP_URL_FRAGMENT);
+$articleHtml='<!doctype html><html><body>'.$surrounded.'</body></html>';
+if(nwdLibraryValidatePublicResponse('article',$articleHtml,$fragment)!=='LIBRARY_PUBLIC_ARTICLE_OK'){throw new RuntimeException('Article gate failed');}
 ++$gateChecks;
+$articleCases=array(
+    array('explicit hidden attribute',str_replace('data-document-copy hidden','data-document-copy="" hidden="hidden"',$articleHtml),true),
+    array('visible copy on linked card',preg_replace('~data-document-copy hidden~','data-document-copy', $articleHtml,1),false),
+    array('missing request on linked card',preg_replace('~data-document-request~','data-other-request', $articleHtml,1),false),
+);
+foreach($articleCases as $case){
+    $accepted=true;
+    try{nwdLibraryValidatePublicResponse('article',$case[1],$fragment);}catch(RuntimeException $e){$accepted=false;}
+    if($accepted!==$case[2]){throw new RuntimeException('Article public gate failed: '.$case[0]);}
+    ++$gateChecks;
+}
 if(nwdLibraryValidatePublicResponse('blog','<!doctype html><html><body><a class="nwd-library-entry" href="/biblioteka/">Библиотека</a></body></html>')!=='LIBRARY_PUBLIC_BLOG_OK'){throw new RuntimeException('Blog gate failed');}
 ++$gateChecks;
 echo "LIBRARY_PUBLIC_BEHAVIOR_OK=$gateChecks\n";
