@@ -1,3 +1,5 @@
+import PhotoPicker from './PhotoPicker';
+import '@/styles/photo-bank.css';
 import { useEffect, useReducer, useState } from 'react';
 import { EditorContent, useEditor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
@@ -30,6 +32,7 @@ export default function RichTextEditor({
   disabled?: boolean;
 }) {
   const [, refresh] = useReducer((value) => value + 1, 0);
+  const [bankOpen, setBankOpen] = useState(false);
   const [linksOpen, setLinksOpen] = useState(false);
   const [link, setLink] = useState<{
     href: string;
@@ -130,6 +133,8 @@ export default function RichTextEditor({
         onLink={editLink}
         onLinks={() => setLinksOpen(!linksOpen)}
         onImage={addImage}
+        bankOpen={bankOpen}
+        onBank={() => setBankOpen((open) => !open)}
         onDocument={() => setDocumentDialog({ from: editor.state.selection.from, to: editor.state.selection.to, target: documentTarget(editor) })}
         disabled={disabled || uploading}
       />
@@ -148,6 +153,7 @@ export default function RichTextEditor({
           }
         />
       )}
+      {bankOpen && !disabled && <PhotoPicker editor={editor} />}
       <EditorContent editor={editor} className="article-editor-content" />
       {documentDialog && <EditorDocumentDialog title={documentDialog.target?.title || 'Образец документа'} editing={documentDialog.target?.kind === 'documentCallout'} onClose={() => setDocumentDialog(undefined)} onSave={title => { const ok = applyDocument(editor, title, documentDialog, documentDialog.target); if (ok) setDocumentDialog(undefined); return ok; }} onRemove={documentDialog.target?.kind === 'documentCallout' ? () => { if (unwrapDocument(editor, documentDialog.target!)) setDocumentDialog(undefined); } : undefined} />}
       {uploading && <p role="status">Загрузка изображения…</p>}
