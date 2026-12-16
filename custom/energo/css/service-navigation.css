@@ -106,3 +106,10 @@
 @media (prefers-reduced-motion: reduce) {
   .nwd-service-dropdown .nwd-service-link { transition: none; }
 }
+
+/* Accommodate the additional top-level library item without changing the mobile menu. */
+@media(min-width:1200px) {
+  .main-menu.nwd-library-nav>.main-menu__item:not(:last-child),
+  .page-editorial .main-menu.nwd-library-nav>.main-menu__item:not(:last-child) { margin-right:clamp(10px,1.35vw,24px); }
+}
+.nwd-library-menu a[aria-current="page"] { text-decoration:underline; text-decoration-color:#8ecf37; text-underline-offset:5px; }

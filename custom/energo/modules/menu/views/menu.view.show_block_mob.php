@@ -29,13 +29,16 @@ require_once dirname(__DIR__) . '/service_navigation.php';
 
 echo '<div id="mobMenu">';
 	$nwdHasArticles=false;
+$nwdLibraryCurrent=trim((string)parse_url($_SERVER['REQUEST_URI'] ?? '',PHP_URL_PATH),'/')==='biblioteka';
+$nwdLibraryLink='<li class="main-menu__item nwd-library-menu"><a class="main-menu__link" href="/biblioteka/"'.($nwdLibraryCurrent?' aria-current="page"':'').'>Библиотека</a></li>';
 echo '<ul class="main-menu main-menu__page-header">';
 		foreach ($result["rows"][$result["parent_id"]] as $row)
 		{
 			if (!NwdServiceNavigation::isVisible($row)) {
 				continue;
 			}
-			$isServices = NwdServiceNavigation::isRoot($row);
+			if (NwdServiceNavigation::path($row)==='biblioteka') { continue; }
+        $isServices = NwdServiceNavigation::isRoot($row);
         if (NwdServiceNavigation::path($row)==='articles') { $nwdHasArticles=true; $row['name']='Статьи'; }
 
 			echo '<li>';
@@ -93,10 +96,12 @@ echo '<ul class="main-menu main-menu__page-header">';
 			}
 
 			echo '</li>';
+        if (NwdServiceNavigation::path($row)==='articles') { echo $nwdLibraryLink; }
 		}
 	if (!$nwdHasArticles) {
     $nwdBlogCurrent=(bool)preg_match('~^/articles(?:/|$)~',(string)parse_url($_SERVER['REQUEST_URI'] ?? '',PHP_URL_PATH));
     echo '<li class="main-menu__item nwd-blog-menu-item"><a class="main-menu__link" href="/articles/"'.($nwdBlogCurrent?' aria-current="page"':'').'>Статьи</a></li>';
+    echo $nwdLibraryLink;
 }
 echo '</ul>';
 echo '</div>';

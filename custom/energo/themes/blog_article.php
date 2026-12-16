@@ -1,10 +1,24 @@
 <?php if (!defined('DIAFAN')) { exit; }
-$form=$article['form'];$body=NwdAuthorBlog::body($form['content']);$cover=NwdAuthorBlog::image($form['image']);$coverSize=$cover?NwdAuthorBlog::imageSize($cover):array();
+require_once __DIR__.'/document_library.php';
+$form=$article['form'];$body=NwdAuthorBlog::body($form['content']);
+$libraryTotal=null;
+try {
+    $libraryAll=NwdDocumentLibrary::all();$libraryTotal=count($libraryAll);
+    if($body['firstDocumentId']){
+        $owned=array_values(array_filter($libraryAll,function($item)use($article){return $item['article']===(string)$article['id'];}));
+        if($owned){$body['html']=NwdDocumentLibrary::surround($body['html'],$owned,NwdDocumentLibrary::related($article['id'],$form['content']),$libraryTotal);}
+    }
+} catch(Throwable $e){error_log('NWD article library: '.get_class($e));}
+$cover=NwdAuthorBlog::image($form['image']);$coverSize=$cover?NwdAuthorBlog::imageSize($cover):array();
 ?>
 <article class="nwd-blog-article container" data-document-article="<?=(int)$article['site_id']?>">
   <nav class="nwd-blog-breadcrumb" aria-label="Хлебные крошки"><a href="/">Главная</a><span aria-hidden="true">/</span><a href="/articles/">Блог Николая Бойкова</a></nav>
   <header class="nwd-blog-article__head"><div class="nwd-blog-meta"><a href="<?=NwdAuthorBlog::h(NwdAuthorBlog::query(array('category'=>$article['category']),array()))?>"><?=NwdAuthorBlog::h($article['category'] ?: 'Практика')?></a><time datetime="<?=NwdAuthorBlog::h(NwdAuthorBlog::date($article['published_at'],'iso'))?>"><?=NwdAuthorBlog::h(NwdAuthorBlog::date($article['published_at']))?></time><span><?=NwdAuthorBlog::reading($form['content'])?> мин. чтения</span></div>
     <h1><?=NwdAuthorBlog::h($form['title'])?></h1><p class="nwd-blog-byline">Николай Бойков<span>Авторский блог об электрохозяйстве</span></p>
+    <div class="nwd-library-mobile">
+      <?php if($body['firstDocumentId']): ?><a class="nwd-blog-documents-link" href="#<?=NwdAuthorBlog::h($body['firstDocumentId'])?>">К образцам документов <span aria-hidden="true">↓</span></a><?php endif ?>
+      <a class="nwd-library-side" href="/biblioteka/">Все документы сайта<?=$libraryTotal!==null?' ('.$libraryTotal.')':''?> <span aria-hidden="true">↗</span></a>
+    </div>
   </header>
   <div class="nwd-blog-reading-layout">
     <div class="nwd-blog-reading-main">
@@ -18,6 +32,7 @@ $form=$article['form'];$body=NwdAuthorBlog::body($form['content']);$cover=NwdAut
           К образцам документов <span aria-hidden="true">↓</span>
         </a>
       <?php endif ?>
+      <a class="nwd-library-side" href="/biblioteka/">Все документы сайта<?=$libraryTotal!==null?' ('.$libraryTotal.')':''?> <span aria-hidden="true">↗</span></a>
       <?php if($body['toc']): ?><details class="nwd-blog-toc" open><summary>В этой статье <span aria-hidden="true">↘</span></summary><nav aria-label="Содержание статьи"><ol><?php foreach($body['toc'] as $heading): ?><li><a href="#<?=NwdAuthorBlog::h($heading['id'])?>"><?=NwdAuthorBlog::h($heading['text'])?></a></li><?php endforeach ?></ol></nav></details><?php endif ?>
       <a class="nwd-blog-side-cta" href="#modal" data-fancybox data-src="#modal">Задать вопрос по объекту <span aria-hidden="true">↗</span></a>
     </aside>
@@ -28,3 +43,5 @@ $form=$article['form'];$body=NwdAuthorBlog::body($form['content']);$cover=NwdAut
 <?php NwdAuthorBlog::jsonld(array('@context'=>'https://schema.org','@type'=>'BlogPosting','headline'=>$form['title'],'mainEntityOfPage'=>'https://nwdelectricity.ru'.NwdAuthorBlog::url($article['slug']),'datePublished'=>gmdate('c',(int)$article['published_at']),'dateModified'=>gmdate('c',(int)$article['updated_at']),'author'=>array('@type'=>'Person','@id'=>'https://nwdelectricity.ru/articles/#nikolay-boykov','name'=>'Николай Бойков','jobTitle'=>NwdAuthorBlog::role(),'url'=>'https://nwdelectricity.ru/articles/'),'publisher'=>array('@type'=>'Organization','name'=>'Спецэнергоразвитие','url'=>'https://nwdelectricity.ru/'))); ?>
 <link rel="stylesheet" href="/redaktsiya/assets/documents.css?v=author-polish">
 <script type="module" src="/redaktsiya/assets/documents.js?v=document-request-v1"></script>
+
+<script defer src="/custom/energo/js/document-library.js?v=<?=filemtime(ABSOLUTE_PATH.'custom/energo/js/document-library.js')?>"></script>
