@@ -88,6 +88,21 @@ $surrounded=NwdDocumentLibrary::surround($real['html'],$selected,array($docs[2])
 libCheck(strpos($surrounded,'nwd-library-in-article')<strpos($surrounded,'id="nwd-document-1"'),'navigation before first');
 libCheck(strpos($surrounded,'nwd-library-related')>strpos($surrounded,'id="nwd-document-2"') && strpos($surrounded,'nwd-library-related')<strpos($surrounded,'После'),'recommendations after last');
 libCheck(strpos($surrounded,'data-document-copy hidden')!==false,'surround retains access');
+// A related link must carry the destination UUID and stable document ID, without adding a visible counter.
+$targetArticle='d5d9c752-512c-4f90-bd4a-9f4f20006003';
+$targetDocs=NwdDocumentLibrary::collect(array(row($targetArticle,'related-target',block('Должностная инструкция инженера'),300)));
+libCheck(count($targetDocs)===1,'related target fixture');
+$relatedView=NwdDocumentLibrary::surround($real['html'],$selected,$targetDocs,3);
+$relatedXp=new DOMXPath(panelUtf8Document($relatedView));
+$relatedLinks=$relatedXp->query('//section[contains(concat(" ",normalize-space(@class)," ")," nwd-library-related ")]//a[@data-document-view-link]');
+libCheck($relatedLinks->length===1,'one related document link tracked');
+$relatedLink=$relatedLinks->item(0);
+libCheck($relatedLink->getAttribute('data-document-view-article')===$targetArticle
+    && $relatedLink->getAttribute('data-document-view-id')===substr(parse_url($targetDocs[0]['url'],PHP_URL_FRAGMENT),4)
+    && $relatedLink->getAttribute('href')===$targetDocs[0]['url'],'related link carries destination identity and original anchor');
+libCheck($relatedXp->query('.//*[@data-document-view-count]',$relatedLink)->length===0,'related link has no extra visible counter');
+libCheck($relatedXp->query('//section[@class="nwd-library-related"]/a[not(@data-document-view-link)]')->length===1,'category link is not a document view');
+
 libCheck(NwdDocumentLibrary::score(array('title'=>'Инструкция по охране труда при использовании диэлектрических перчаток','terms'=>NwdDocumentLibrary::terms('Инструкция по охране труда при использовании диэлектрических перчаток','iot')),'перчатки')>0,'gloves inflection');
 
 // New catalog categories: main document type, not a referenced sample in its heading.

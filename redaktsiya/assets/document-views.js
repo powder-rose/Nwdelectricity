@@ -1,6 +1,7 @@
 (function () {
   'use strict';
   const selector = '[data-document-view-count]';
+  const linkSelector = 'a[data-library-document], a[data-document-view-link]';
   const endpoint = '/redaktsiya/document-views.php';
   const counts = new Map();
   const numberFormat = new Intl.NumberFormat('ru-RU');
@@ -99,21 +100,25 @@
       if (result) { remember(key(item), result.count); paint(); }
     } catch (_) { /* No optimistic or invented increase. */ }
   }
-  function recordLibraryOpen(event, link) {
+  function recordDocumentLinkOpen(event, link) {
     if (event.defaultPrevented || event.altKey || !countingAllowed()) return;
-    const marker = link.querySelector(selector);
-    const item = marker && pair(marker);
+    // Related links have their own target identity and no visible counter.
+    // Never fall back to the source article's owner for a recommendation.
+    const related = link.hasAttribute('data-document-view-link');
+    const marker = related ? link : link.querySelector(selector);
+    if (!marker || (related && !marker.dataset.documentViewArticle)) return;
+    const item = pair(marker);
     if (!item) return;
-    // The catalog link navigates immediately. Do not await a Web Lock or a
+    // A document link navigates immediately. Do not await a Web Lock or a
     // response before sending: start the keepalive fetch during the click.
     // The same persistent viewer is used in the destination article.
     recordOpen(item, storedViewer());
   }
   document.addEventListener('click', function (event) {
     if (!event.isTrusted || event.defaultPrevented || !(event.target instanceof Element)) return;
-    const link = event.target.closest('a[data-library-document]');
+    const link = event.target.closest(linkSelector);
     if (link) {
-      if (event.button === 0) recordLibraryOpen(event, link);
+      if (event.button === 0) recordDocumentLinkOpen(event, link);
       return;
     }
     const summary = event.target.closest('.nwd-document__details > summary');
@@ -130,8 +135,8 @@
   document.addEventListener('auxclick', function (event) {
     // A middle click opens a document in another tab; right clicks do not.
     if (!event.isTrusted || event.button !== 1 || !(event.target instanceof Element)) return;
-    const link = event.target.closest('a[data-library-document]');
-    if (link) recordLibraryOpen(event, link);
+    const link = event.target.closest(linkSelector);
+    if (link) recordDocumentLinkOpen(event, link);
   });
   const results = document.getElementById('nwd-library-results');
   if (results && typeof MutationObserver !== 'undefined') {
