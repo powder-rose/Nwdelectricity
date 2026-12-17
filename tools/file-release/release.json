@@ -1,15 +1,13 @@
 {
-  "base": "5ce021af713331ba9f1925ab2ad8f57ef543c7ae",
+  "base": "42719d4f3ee094ac50a7a2c61318bce824aedc83",
   "files": [
-    "custom/energo/css/lead-forms.css",
-    "custom/energo/themes/blocks/modal.php",
-    "custom/energo/js/scripts.js",
-    "custom/energo/themes/blocks/scripts.php"
+    "redaktsiya/assets/document-views.js",
+    "custom/energo/themes/document_library.php"
   ],
   "check": {
     "type": "http",
-    "path": "/",
+    "path": "/redaktsiya/assets/document-views.js",
     "status": 200,
-    "contains": "id=\"nwd-feedback-confirmation-title\""
+    "contains": "data-document-view-link"
   }
 }

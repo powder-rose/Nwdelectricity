@@ -13,11 +13,20 @@ function marker(id, article = '') {
 const first = marker(d);
 let markers = [first], details = { open: false }, observer, selected = first;
 const summary = { parentElement: details, querySelector() { return selected; } };
-const link = { querySelector() { return selected; } };
+const link = { hasAttribute() { return false; }, querySelector() { return selected; } };
+const relatedArticle = 'd5d9c752-512c-4f90-bd4a-9f4f20006003';
+// Deliberately reuse the first document ID in another article to verify that
+// the recommendation uses the destination article, not the owner of the source page.
+const relatedLink = {
+  dataset: { documentViewArticle: relatedArticle, documentViewId: d },
+  hasAttribute(name) { return name === 'data-document-view-link'; },
+  closest() { return owner; },
+  querySelector() { throw new Error('Related links have no visible counter'); }
+};
 class Element {
   constructor(kind = 'summary') { this.kind = kind; }
   closest(selector) {
-    if (selector === 'a[data-library-document]') return this.kind === 'link' ? link : null;
+    if (selector === 'a[data-library-document], a[data-document-view-link]') return this.kind === 'link' ? link : (this.kind === 'related' ? relatedLink : null);
     if (selector === '.nwd-document__details > summary') return this.kind === 'summary' ? summary : null;
     return null;
   }
@@ -152,6 +161,42 @@ function libraryClick({type='click', button=0, trusted=true, prevented=false, ki
   window.navigator.doNotTrack='0';
   window.localStorage={getItem(){throw new Error('Storage disabled');}};
   libraryClick(); await flush(); assert.equal(opens().length,last);
+  // Recommendations send the same keepalive request without interrupting navigation.
+  window.localStorage=persistentStorage();
+  const relatedClick = (options = {}) => libraryClick({kind:'related',...options});
+  const relatedKey=relatedArticle+':'+d;
+  server[relatedKey]=10; markers=[first]; selected=first; details.open=false;
+  const sourceCount=server[a+':'+d], relatedBefore=opens().length;
+  relatedClick({trusted:false}); relatedClick({prevented:true}); relatedClick({altKey:true});
+  relatedClick({type:'auxclick',button:2}); libraryClick({kind:'filter'});
+  relatedLink.dataset.documentViewArticle=''; relatedClick();
+  relatedLink.dataset.documentViewArticle=relatedArticle;
+  relatedLink.dataset.documentViewId='invalid'; relatedClick();
+  relatedLink.dataset.documentViewId=d;
+  assert.equal(opens().length,relatedBefore);
+  relatedClick(); assert.equal(opens().length,relatedBefore+1);
+  const target=opens()[relatedBefore];
+  assert.equal(target.article,relatedArticle); assert.equal(target.document,d);
+  await flush(); assert.equal(server[relatedKey],11); assert.equal(server[a+':'+d],sourceCount);
+  // The destination is opened via an anchor, with no second event. Its counter is read normally.
+  const destination=marker(d,relatedArticle); markers=[destination]; selected=destination;
+  details.open=true; boot(); await flush();
+  assert.equal(opens().length,relatedBefore+1); assert.equal(destination.number.textContent,'11');
+  click(false); await flush(); click(true); await flush();
+  assert.equal(opens().at(-1).viewer,target.viewer); assert.equal(destination.number.textContent,'11');
+  // Both modified clicks and middle clicks use the very same cooldown.
+  relatedClick({ctrlKey:true}); await flush(); relatedClick({metaKey:true}); await flush();
+  assert.equal(server[relatedKey],11);
+  now+=1799; relatedClick({type:'auxclick',button:1}); await flush(); assert.equal(server[relatedKey],11);
+  now++; relatedClick({type:'auxclick',button:1}); await flush();
+  assert.equal(server[relatedKey],12); assert.equal(destination.number.textContent,'12');
+  assert.equal(server[a+':'+d],sourceCount);
+  const relatedLast=opens().length;
+  window.navigator.globalPrivacyControl=true; relatedClick(); window.navigator.globalPrivacyControl=false;
+  window.navigator.doNotTrack='1'; relatedClick(); window.navigator.doNotTrack='0';
+  window.localStorage={getItem(){throw new Error('Storage disabled');}};
+  relatedClick(); await flush(); assert.equal(opens().length,relatedLast);
+  console.log('DOCUMENT_RELATED_CLICKS_OK');
   console.log('DOCUMENT_VIEWS_CLIENT_OK=17');
   console.log('DOCUMENT_LIBRARY_CLICKS_OK');
 })().catch(err=>{console.error(err);process.exitCode=1;});

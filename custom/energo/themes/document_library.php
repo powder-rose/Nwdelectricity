@@ -279,7 +279,11 @@ final class NwdDocumentLibrary {
         $after='<section class="nwd-library-related" aria-labelledby="nwd-library-related-title"><h2 id="nwd-library-related-title">'.($related?'Другие документы по теме':'Библиотека документов').'</h2>';
         if($related){
             $after.='<ul>';
-            foreach($related as $item){$after.='<li><a href="'.self::h($item['url']).'">'.self::h($item['title']).' <span aria-hidden="true">↗</span></a></li>';}
+            foreach($related as $item){
+                // The recommendation belongs to the target article, not the current article.
+                $document=substr((string)parse_url($item['url'],PHP_URL_FRAGMENT),4);
+                $after.='<li><a data-document-view-link data-document-view-article="'.self::h($item['article']).'" data-document-view-id="'.self::h($document).'" href="'.self::h($item['url']).'">'.self::h($item['title']).' <span aria-hidden="true">↗</span></a></li>';
+            }
             $after.='</ul>';
         }
         $after.='<a href="'.self::h(self::url(array('type'=>$category))).'">'.($category?self::h(self::TYPES[$category]):'Все документы в библиотеке').' ↗</a></section>';
