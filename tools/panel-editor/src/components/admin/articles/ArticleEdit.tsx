@@ -35,7 +35,7 @@ export default function ArticleEdit({ id }: { id?: string }) {
     }
   }
   if (editor.loading) return <p role="status">Загрузка статьи…</p>;
-  if (id && !editor.record)
+  if (editor.invalidRecovery || !editor.hasForm)
     return (
       <div>
         <a className="text-link" href="/redaktsiya/index.php">
@@ -44,6 +44,7 @@ export default function ArticleEdit({ id }: { id?: string }) {
         <p className="form-error" role="alert">
           {editor.error || 'Статья не найдена.'}
         </p>
+        {!editor.invalidRecovery && <button className="article-retry" type="button" disabled={editor.pending} onClick={() => editor.check()}>Повторить загрузку</button>}
       </div>
     );
   return (
@@ -53,11 +54,11 @@ export default function ArticleEdit({ id }: { id?: string }) {
       </a>
       <div className="article-admin-heading">
         <div>
-          <h1>{id ? 'Редактирование статьи' : 'Новая статья'}</h1>
+          <h1>{editor.articleId ? 'Редактирование статьи' : 'Новая статья'}</h1>
         </div>
-        {!id && <p role="status">{editor.draftStatus}</p>}
+        {editor.draftStatus && <p className={editor.storageFailed ? 'form-error' : ''} role="status">{editor.draftStatus}</p>}
       </div>
-      {editor.record?.status === 'published' && (
+      {editor.record?.status === 'published' && editor.articleId === editor.record.id && (
         <aside className="article-published-notice">
           <div>
             <strong>Статья опубликована на сайте</strong>
@@ -75,13 +76,28 @@ export default function ArticleEdit({ id }: { id?: string }) {
           </a>
         </aside>
       )}
+      {editor.state !== 'ready' && (
+        <section className="article-recovery" aria-label="Восстановление сохранения">
+          <h2>{editor.state === 'conflict' ? 'Найдена другая версия на сервере' : 'Нужно проверить сохранение'}</h2>
+          <p>{editor.state === 'conflict'
+            ? 'Ваш текст сохранён отдельно от серверной версии. Сравните их перед следующим сохранением. Автоматической перезаписи не будет.'
+            : 'Локальные изменения остаются в редакторе. Проверьте состояние на сервере, чтобы избежать повторной публикации или перезаписи чужих правок.'}</p>
+          <div className="article-recovery-links">
+            {editor.state === 'conflict' && editor.record && <>
+              <a href={'/redaktsiya/index.php?edit=' + editor.record.id} target="_blank" rel="noopener noreferrer">Открыть серверную версию ↗</a>
+              <button type="button" disabled={editor.pending} onClick={editor.acceptServerBase}>Использовать мои правки после сверки</button>
+            </>}
+            <button type="button" disabled={editor.pending} onClick={() => editor.check()}>{editor.pending ? 'Проверяем…' : 'Проверить состояние'}</button>
+          </div>
+        </section>
+      )}
       <div className="article-admin-workspace">
         <div>
           <ArticleFields
             form={editor.form}
             onChange={editor.change}
             categories={categories}
-            editing={!!id}
+            editing={!!editor.articleId}
             disabled={editor.pending}
           />
         </div>
@@ -94,7 +110,7 @@ export default function ArticleEdit({ id }: { id?: string }) {
           <button type="button" disabled={editor.pending} onClick={preview}>
             Предпросмотр статьи
           </button>
-          <button type="button" disabled={editor.pending} onClick={editor.save}>
+          <button type="button" disabled={editor.pending || editor.state !== 'ready'} onClick={editor.save}>
             {editor.pending ? 'Сохранение…' : editor.form.status === 'scheduled' ? editor.record?.status === 'scheduled' ? 'Сохранить расписание' : 'Запланировать' : editor.form.status === 'published' ? editor.record?.status === 'published' ? 'Сохранить изменения' : 'Опубликовать сейчас' : 'Сохранить черновик'}
           </button>
           {editor.record?.status === 'published' && (
@@ -106,6 +122,7 @@ export default function ArticleEdit({ id }: { id?: string }) {
               Открыть на сайте ↗
             </a>
           )}
+          <button type="button" onClick={editor.download}>Скачать резервную копию</button>
           {(editor.error || previewError) && (
             <p className="form-error" role="alert">
               {editor.error || previewError}

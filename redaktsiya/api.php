@@ -20,6 +20,7 @@ try {
         if (!is_array($input)) { panelFail('Не удалось прочитать поля статьи.'); }
     }
     if ($resource==='photo-bank') { $result=panelPhotoBank($method,$id,$input); }
+    elseif ($resource==='article-save-status' && $method==='GET') { $result=array('article'=>panelArticleByRequest($id)); }
     elseif ($resource==='article-images' && $method==='POST') { $result=panelUpload(); }
     elseif ($resource==='article-schedules' && $method==='GET' && $id==='') { $result=panelScheduleList(); }
     elseif ($resource==='article-schedules' && $method==='POST' && is_string($id) && preg_match('/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/D',$id)) { $result=panelScheduleAction($id,$input); }

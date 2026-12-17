@@ -1,4 +1,5 @@
 [
+  {"path": "scripts/test-article-recovery.php", "args": [], "markers": ["ARTICLE_RECOVERY_OK="]},
   {"path": "scripts/test-author-role.php", "args": [], "markers": ["AUTHOR_ROLE_TEXT_OK="]},
   {"path": "scripts/test-avr-page.php", "args": [], "markers": ["AVR_PAGE_OK="]},
   {"path": "scripts/test-avr-public.php", "args": [], "markers": ["AVR_PUBLIC_BEHAVIOR_OK="]},

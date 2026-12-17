@@ -24,6 +24,16 @@ function panelLoad($id,$lock=false) {
     return $row;
 }
 
+// Read-only reconciliation for a creation whose HTTP response was lost.
+// Never lookup by title/slug: only the original idempotency key is authoritative.
+function panelArticleByRequest($requestId) {
+	if (!is_string($requestId) || !preg_match('/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/D', $requestId)) {
+		panelFail('Не указан идентификатор сохранения.');
+	}
+	$row = panelRow('SELECT * FROM '.panelTable('panel_article').' WHERE request_id=? AND deleted=0', array($requestId));
+	return $row ? panelRecord($row) : null;
+}
+
 function panelCategories() {
     return array_column(panelRows('SELECT DISTINCT category FROM '.panelTable('panel_article')." WHERE deleted=0 AND category<>'' ORDER BY category"),'category');
 }

@@ -13,6 +13,7 @@ import type {
   ArticleSort,
 } from '@/features/articles/listing';
 import { useArticleList } from './useArticleList';
+import RecoveryList from './RecoveryList';
 
 export default function ArticlesList() {
   const list = useArticleList();
@@ -83,6 +84,7 @@ export default function ArticlesList() {
           Создать статью ↗
         </a>
       </div>
+      <RecoveryList />
       <div className="article-admin-filters">
         <div role="group" aria-label="Статус статьи">
           {[
