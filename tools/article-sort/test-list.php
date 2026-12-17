@@ -4,12 +4,14 @@ if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 define('NWD_PANEL', true);
 $db = new PDO('sqlite::memory:');
 $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+$queryCount = 0;
 $db->sqliteCreateFunction('JSON_EXTRACT', function($json,$path) { return json_decode($json,true)[substr($path,2)] ?? null; }, 2);
 $db->sqliteCreateFunction('JSON_UNQUOTE', function($value) { return $value; }, 1);
 $db->sqliteCreateFunction('LOCATE', function($needle,$text) { $position=mb_stripos($text,$needle);return $position===false ? 0 : $position+1; }, 2);
 function panelTable($name) { return '`'.$name.'`'; }
 function panelRows($sql,array $values=array()) {
-    global $db;
+    global $db, $queryCount;
+    $queryCount++;
     if (!preg_match('/^SELECT /',$sql)) { throw new RuntimeException('Unexpected write'); }
     $statement=$db->prepare($sql);$statement->execute($values);
     return $statement->fetchAll(PDO::FETCH_ASSOC);
@@ -36,6 +38,8 @@ foreach (array('d1'=>1700000000,'d2'=>1699990000,'d3'=>1700010000) as $id=>$crea
     $insert->execute(array($id,'Draft',$id,'Draft','draft',2,$created,3500000000-$created,$id==='d3'?2000000000:null,'{}',0));
 }
 $plan->execute(array('d3','cancelled',2100000000,'cancelled',1700000000,null,null,''));
+$plan->execute(array('p001','success',1700003600,'success',1700000000,1700003600,1700003610,''));
+$plan->execute(array('p002','error',1700007200,'error',1700000000,1700007200,1700007210,'Fixture cache failure'));
 $insert->execute(array('missing','No date','missing','Other','published',1,1600000000,1990000000,null,'{}',0));
 $insert->execute(array('removed','Deleted','removed','Other','published',1,1700000000,1990000000,2200000000,'{}',1));
 $checks=0;
@@ -76,4 +80,23 @@ for ($i=1;$i<=28;$i++) {
 $insert->execute(array('draft-without-date','Draft without date','draft-without-date','Draft','draft',1,0,1990000000,null,'{}',0));
 checkSort(allIds(array('status'=>'draft','sort'=>'publication-asc'))===array_merge(array('d2','d1','d3'),$moreDrafts,array('draft-without-date')),'oldest drafts across pages, undated last');
 checkSort(allIds(array('status'=>'draft'))===array_merge(array_reverse($moreDrafts),array('d3','d1','d2','draft-without-date')),'newest drafts across pages, undated last');
+// Compare the joined schedules with the existing single-record path and
+// count actual SQL calls, not elapsed time on the synthetic SQLite fixture.
+foreach (array(array('status'=>'published','sort'=>'publication-asc'), array('status'=>'scheduled'), array('status'=>'draft','page'=>2), array('q'=>'not found')) as $query) {
+    $before = $queryCount;
+    $result = panelArticleList($query);
+    checkSort($queryCount-$before===3,'one count, one page and one categories query');
+    $expected = array_map(function ($article) {
+        return panelScheduleRecord(panelScheduleRow($article['id']));
+    }, $result['articles']);
+    checkSort(array_column($result['articles'],'publicationSchedule')===$expected,'schedule response parity');
+    foreach ($result['articles'] as $article) {
+        if (array_filter(array_keys($article),function ($key) { return strpos($key,'schedule_')===0; })) {
+            throw new RuntimeException('Internal schedule projection leaked to response');
+        }
+        if ($article['scheduledAt']!==($article['publicationSchedule']['at'] ?? null)) {
+            throw new RuntimeException('Scheduled date differs from schedule response');
+        }
+    }
+}
 echo 'ARTICLE_SORT_SQLITE_OK='.$checks.PHP_EOL;
