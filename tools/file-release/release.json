@@ -1,0 +1,8 @@
+{
+  "base": "594148a53f4ce690179c31d383c7c69d29b5d566",
+  "files": [
+    "redaktsiya/lib/article_repository.php",
+    "redaktsiya/lib/articles.php"
+  ],
+  "check": {"type": "article-list"}
+}
