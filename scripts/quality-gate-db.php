@@ -25,6 +25,7 @@ define('DIAFAN', true);
 define('NWD_PANEL', true);
 define('ABSOLUTE_PATH', $root.'/');
 require_once ABSOLUTE_PATH.'redaktsiya/lib/db.php';
+require_once ABSOLUTE_PATH.'redaktsiya/lib/document_views.php';
 require_once ABSOLUTE_PATH.'custom/energo/themes/document_library.php';
 
 try {
@@ -51,7 +52,7 @@ try {
 	) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
 	panelQuery('INSERT INTO '.panelTable('languages').' VALUES (1,1)');
 	$now = time();
-	// Two public articles; four exclusion cases and an article without a route.
+	// Two public articles; the others must stay outside the document catalog and view API.
 	$rows = array(
 		array('iot', 'Инструкция по охране труда для электромонтёра', 'published', 1, 0, 0, 0, 0, true),
 		array('job', 'Должностная инструкция электромонтёра', 'published', 1, 0, 0, 0, 0, true),
@@ -61,6 +62,10 @@ try {
 		array('expired', 'Инструкция по охране труда просроченная', 'published', 1, 0, 0, 0, $now-60, true),
 		array('route-missing', 'Инструкция по охране труда без адреса', 'published', 1, 0, 0, 0, 0, false),
 		array('future', 'Инструкция по охране труда будущая', 'published', 1, 0, 0, $now+3600, 0, true),
+		array('trashed', 'Инструкция по охране труда в корзине CMS', 'published', 1, 1, 0, 0, 0, true),
+		array('deleted', 'Инструкция по охране труда удалённая из редакции', 'published', 1, 0, 0, 0, 0, true),
+		array('future-published', 'Инструкция по охране труда с будущей датой публикации', 'published', 1, 0, 0, 0, 0, true),
+		array('wrong-route', 'Инструкция по охране труда с неверным адресом', 'published', 1, 0, 0, 0, 0, true),
 	);
 	foreach ($rows as $i => $row) {
 		list($slug, $title, $status, $active, $trash, $access, $start, $finish, $route) = $row;
@@ -71,10 +76,10 @@ try {
 		panelQuery('INSERT INTO '.panelTable('site').' VALUES (?,?,?,?,?,?)',
 		    array($id, $active, $trash, $access, $start, $finish));
 		panelQuery('INSERT INTO '.panelTable('panel_article').' VALUES (?,?,?,?,?,?,?,?,?,?)',
-		    array($article, $id, $slug, $title, $status, 0, 1, $now-60, $now-60+$i, panelJson(array('content'=>$content))));
+		    array($article, $id, $slug, $title, $status, $slug==='deleted'?1:0, 1, $now-60, $slug==='future-published'?$now+3600:$now-60+$i, panelJson(array('content'=>$content))));
 		if ($route) {
 			panelQuery('INSERT INTO '.panelTable('rewrite').' VALUES (?, ?, ?, ?)',
-			    array($id, 'site', 'element', 'articles/'.$slug));
+			    array($id, 'site', 'element', $slug==='wrong-route'?'legacy/'.$slug:'articles/'.$slug));
 		}
 	}
 	$documents = NwdDocumentLibrary::all();
@@ -82,6 +87,14 @@ try {
 	sort($types);
 	if ($types !== array('iot', 'job')) {
 		throw new RuntimeException('Expected exactly two public fixture documents.');
+	}
+	foreach ($rows as $i => $row) {
+		$id = $i + 1;
+		$pair = array('article'=>sprintf('00000000-0000-4000-8000-%012d', $id), 'document'=>sprintf('%032x', $id));
+		$expected = in_array($row[0], array('iot', 'job'), true);
+		if (panelDocumentViewsIsPublic($pair, $now) !== $expected) {
+			throw new RuntimeException('Unexpected document visibility in the view API.');
+		}
 	}
 	echo "QUALITY_DB_FIXTURE_OK=2\n";
 } catch (Throwable $e) {
