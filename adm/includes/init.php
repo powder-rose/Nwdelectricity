@@ -42,6 +42,12 @@ class Init_admin extends Core
 	 */
 	public $_frame;
 
+	/** @var Session */
+	public $_session;
+
+	/** @var array|null */
+	public $get_nav_params;
+
 	private $destruct = false;
 
 	/**

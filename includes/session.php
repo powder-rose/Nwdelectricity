@@ -25,7 +25,7 @@ if (! defined('DIAFAN'))
  *
  * Работа с сессиями в пользовательской части
  */
-class Session extends Diafan
+class Session extends Diafan implements SessionHandlerInterface
 {
 	/*
 	 * @var string название сессии
@@ -56,8 +56,8 @@ class Session extends Diafan
 		//$this->name = 'SESS'.md5(getenv('HTTP_HOST').REVATIVE_PATH);
 		$this->name = 'SESS'.md5( $this->HTTP_HOST() . REVATIVE_PATH );
 		session_name($this->name);
-		session_set_save_handler(array(&$this, 'open'), array(&$this, 'close'), array(&$this, 'read'),
-		                         array(&$this, 'write'), array(&$this, 'destroy'), array(&$this, 'gc'));
+		// read() registers the existing CMS shutdown callback.
+		session_set_save_handler($this, false);
 		$this->duration();
 		session_start();
 		$this->id = session_id();
@@ -68,7 +68,7 @@ class Session extends Diafan
 	 *
 	 * @return boolean true
 	 */
-	public function open()
+	public function open($path = '', $name = ''): bool
 	{
 		return true;
 	}
@@ -78,7 +78,7 @@ class Session extends Diafan
 	 *
 	 * @return boolean true
 	 */
-	public function close()
+	public function close(): bool
 	{
 		return true;
 	}
@@ -89,7 +89,7 @@ class Session extends Diafan
 	 * @param string $key идентификатор сессии
 	 * @return string
 	 */
-	public function read($key)
+	public function read($key): string
 	{
 		Dev::register_shutdown_function('session_write_close');
 
@@ -104,13 +104,13 @@ class Session extends Diafan
 		if ($user && $user->id > 0)
 		{
 			$this->diafan->_users->set($user);
-			return $user->session;
+			return (string) $user->session;
 		}
 		else
 		{
 			$session = DB::query_result("SELECT session FROM {sessions} WHERE session_id='%s' AND user_agent='%s' LIMIT 1",
 				$key, getenv('HTTP_USER_AGENT'));
-			return ($session ? $session : '');
+			return ($session ? (string) $session : '');
 		}
 		return '';
 	}
@@ -122,7 +122,7 @@ class Session extends Diafan
 	 * @param string $value серилизованные данные сессии
 	 * @return return true
 	 */
-	public function write($key, $value)
+	public function write($key, $value): bool
 	{
 		$row = DB::query_fetch_array("SELECT session_id, user_agent FROM {sessions} WHERE session_id='%s'", $key);
 
@@ -154,15 +154,15 @@ class Session extends Diafan
 	}
 
 	/**
-	 * Чистит мусор - удаляет сессии старше $lifetime
-	 * @return void
+	 * Чистит мусор - удаляет сессии старше 7 дней
+	 * @return int
 	 */
-	public function gc()
+	public function gc($max_lifetime = 0): int
 	{
 		//$lifetime = 1209600; // 2 weeks
 		$lifetime = 604800; // 1 weeks
 		DB::query("DELETE FROM {sessions} WHERE timestamp<%d", time() - $lifetime);
-		return true;
+		return (int) DB::affected_rows();
 	}
 
 	/**
@@ -170,7 +170,7 @@ class Session extends Diafan
 	 * @param string $key идентификатор сессии
 	 * @return void
 	 */
-	public function destroy($key = '')
+	public function destroy($key = ''): bool
 	{
 		if(! $key)
 		{
@@ -209,7 +209,7 @@ class Session extends Diafan
 
 	public function prepare($config = '')
 	{
-		if($confg)
+		if($config)
 		{
 			return $config;
 		}

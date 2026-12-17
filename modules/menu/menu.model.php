@@ -64,6 +64,7 @@ class Menu_model extends Model
 				return false;
 			}
 			
+			$this->result = array();
 			$this->result['menu_category_site_rel'] = DB::query_fetch_value("SELECT site_id FROM {menu_category_site_rel} WHERE element_id=%d", $id, "site_id");
 
 			if ($row_menu["show_title"])

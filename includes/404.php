@@ -9,6 +9,17 @@
  * @copyright  Copyright (c) 2003-2018 OOO «Диафан» (http://www.diafan.ru/)
  */
 
+// The administration bootstrap does not initialize public-theme constants.
+// Do not invoke the public page renderer for an invalid admin route.
+if(defined('DIAFAN') && defined('IS_ADMIN') && IS_ADMIN)
+{
+	http_response_code(404);
+	header('Content-Type: text/plain; charset=utf-8');
+	header('Cache-Control: no-store');
+	echo '404 Not Found';
+	exit;
+}
+
 if(! defined('DIAFAN'))
 {
 	$_GET["rewrite"] = '404';

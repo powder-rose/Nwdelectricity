@@ -3,6 +3,117 @@ if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 
 const NWD_FILE_RELEASE_MANIFEST = 'tools/file-release/release.json';
 
+// One-time migration: only the reviewed, existing files and exact baseline are allowed.
+const NWD_PHP84_BASE = '7576613aa930919b6c52b51d4f57498d653f740c';
+const NWD_PHP84_FILES = array(
+	'adm/htmleditor/tinymce/plugins/filemanager/uploader/jupload.php',
+	'adm/includes/init.php',
+	'includes/404.php',
+	'includes/cache/cache.files.php',
+	'includes/core.php',
+	'includes/database/database.mysqli.php',
+	'includes/developer.php',
+	'includes/image.php',
+	'includes/init.php',
+	'includes/session.php',
+	'modules/addons/admin/addons.admin.php',
+	'modules/languages/languages.inc.php',
+	'modules/menu/menu.model.php',
+	'modules/site/site.inc.php',
+	'plugins/PHPExcel.php',
+	'plugins/PHPExcel/Calculation.php',
+	'plugins/PHPExcel/Calculation/Engineering.php',
+	'plugins/PHPExcel/Calculation/FormulaParser.php',
+	'plugins/PHPExcel/Calculation/Functions.php',
+	'plugins/PHPExcel/Calculation/LookupRef.php',
+	'plugins/PHPExcel/Calculation/TextData.php',
+	'plugins/PHPExcel/Cell.php',
+	'plugins/PHPExcel/Cell/DefaultValueBinder.php',
+	'plugins/PHPExcel/Chart.php',
+	'plugins/PHPExcel/Chart/Legend.php',
+	'plugins/PHPExcel/Chart/PlotArea.php',
+	'plugins/PHPExcel/Chart/Title.php',
+	'plugins/PHPExcel/HashTable.php',
+	'plugins/PHPExcel/NamedRange.php',
+	'plugins/PHPExcel/Reader/Excel2003XML.php',
+	'plugins/PHPExcel/Reader/Excel5.php',
+	'plugins/PHPExcel/Reader/Excel5/Escher.php',
+	'plugins/PHPExcel/Reader/SYLK.php',
+	'plugins/PHPExcel/ReferenceHelper.php',
+	'plugins/PHPExcel/RichText.php',
+	'plugins/PHPExcel/RichText/Run.php',
+	'plugins/PHPExcel/Shared/Drawing.php',
+	'plugins/PHPExcel/Shared/Font.php',
+	'plugins/PHPExcel/Shared/OLE.php',
+	'plugins/PHPExcel/Shared/OLE/PPS/Root.php',
+	'plugins/PHPExcel/Shared/OLERead.php',
+	'plugins/PHPExcel/Shared/String.php',
+	'plugins/PHPExcel/Shared/ZipStreamWrapper.php',
+	'plugins/PHPExcel/Shared/trend/trendClass.php',
+	'plugins/PHPExcel/Style/Border.php',
+	'plugins/PHPExcel/Style/Conditional.php',
+	'plugins/PHPExcel/Style/Fill.php',
+	'plugins/PHPExcel/Style/Font.php',
+	'plugins/PHPExcel/Worksheet.php',
+	'plugins/PHPExcel/Worksheet/AutoFilter.php',
+	'plugins/PHPExcel/Worksheet/AutoFilter/Column.php',
+	'plugins/PHPExcel/Worksheet/AutoFilter/Column/Rule.php',
+	'plugins/PHPExcel/Worksheet/BaseDrawing.php',
+	'plugins/PHPExcel/Worksheet/Column.php',
+	'plugins/PHPExcel/Worksheet/ColumnCellIterator.php',
+	'plugins/PHPExcel/Worksheet/ColumnIterator.php',
+	'plugins/PHPExcel/Worksheet/Drawing/Shadow.php',
+	'plugins/PHPExcel/Worksheet/HeaderFooter.php',
+	'plugins/PHPExcel/Worksheet/Row.php',
+	'plugins/PHPExcel/Worksheet/RowCellIterator.php',
+	'plugins/PHPExcel/WorksheetIterator.php',
+	'plugins/PHPExcel/Writer/Excel2007.php',
+	'plugins/PHPExcel/Writer/Excel2007/Chart.php',
+	'plugins/PHPExcel/Writer/Excel2007/Comments.php',
+	'plugins/PHPExcel/Writer/Excel2007/ContentTypes.php',
+	'plugins/PHPExcel/Writer/Excel2007/DocProps.php',
+	'plugins/PHPExcel/Writer/Excel2007/Drawing.php',
+	'plugins/PHPExcel/Writer/Excel2007/Rels.php',
+	'plugins/PHPExcel/Writer/Excel2007/RelsRibbon.php',
+	'plugins/PHPExcel/Writer/Excel2007/RelsVBA.php',
+	'plugins/PHPExcel/Writer/Excel2007/StringTable.php',
+	'plugins/PHPExcel/Writer/Excel2007/Style.php',
+	'plugins/PHPExcel/Writer/Excel2007/Theme.php',
+	'plugins/PHPExcel/Writer/Excel2007/Workbook.php',
+	'plugins/PHPExcel/Writer/Excel2007/Worksheet.php',
+	'plugins/PHPExcel/Writer/Excel2007/WriterPart.php',
+	'plugins/PHPExcel/Writer/Excel5.php',
+	'plugins/PHPExcel/Writer/Excel5/Font.php',
+	'plugins/PHPExcel/Writer/Excel5/Parser.php',
+	'plugins/PHPExcel/Writer/Excel5/Workbook.php',
+	'plugins/PHPExcel/Writer/Excel5/Worksheet.php',
+	'plugins/PHPExcel/Writer/Excel5/Xf.php',
+	'plugins/PHPExcel/Writer/OpenDocument.php',
+	'plugins/PHPExcel/Writer/OpenDocument/Content.php',
+	'plugins/PHPExcel/Writer/OpenDocument/Meta.php',
+	'plugins/PHPExcel/Writer/OpenDocument/MetaInf.php',
+	'plugins/PHPExcel/Writer/OpenDocument/Mimetype.php',
+	'plugins/PHPExcel/Writer/OpenDocument/Settings.php',
+	'plugins/PHPExcel/Writer/OpenDocument/Styles.php',
+	'plugins/PHPExcel/Writer/OpenDocument/Thumbnails.php',
+	'plugins/httprequest/httprequest.php',
+	'plugins/idna.php',
+	'plugins/kcaptcha/kcaptcha.php',
+	'plugins/mobile_detect.php',
+);
+const NWD_PHP84_REVIEW_FILES = array(
+	'scripts/check-phpexcel-runtime.php',
+	'scripts/quality-gate-tests.json',
+	'scripts/test-cms-admin-error.php',
+	'scripts/test-cms-runtime-compatibility.php',
+	'scripts/test-cms-session-runtime.php',
+	'scripts/test-developer-runtime-syntax.php',
+	'scripts/test-file-release.php',
+	'tools/file-release/deploy-beget.sh',
+	'tools/file-release/release.json',
+	'tools/file-release/release.php',
+);
+
 function releaseRequire($condition, $message) {
 	if (!$condition) { throw new RuntimeException($message); }
 }
@@ -34,17 +145,21 @@ function releasePathAllowed($path) {
 function releaseManifest($value) {
 	releaseRequire(is_array($value) && count($value) === 3 && releaseSha($value['base'] ?? null), 'Invalid release manifest/base');
 	$files = $value['files'] ?? null;
-	releaseRequire(is_array($files) && count($files) >= 1 && count($files) <= 40 && array_keys($files) === range(0,count($files)-1), 'Invalid ordered file list');
-	$seen = array();
-	foreach ($files as $path) {
-		releaseRequire(releasePathAllowed($path), 'Path outside file-release allowlist');
-		releaseRequire(!isset($seen[$path]), 'Duplicate release path');
-		$seen[$path] = true;
-	}
 	$check = $value['check'] ?? null;
 	releaseRequire(is_array($check), 'Missing read-only smoke check');
 	$type = $check['type'] ?? '';
-	if ($type === 'article-list') {
+	$php84 = $type === 'php-compatibility';
+	$limit = $php84 ? count(NWD_PHP84_FILES) : 40;
+	releaseRequire(is_array($files) && count($files) >= 1 && count($files) <= $limit && array_keys($files) === range(0,count($files)-1), 'Invalid ordered file list');
+	$seen = array();
+	foreach ($files as $path) {
+		releaseRequire($php84 ? in_array($path,NWD_PHP84_FILES,true) : releasePathAllowed($path), 'Path outside file-release allowlist');
+		releaseRequire(!isset($seen[$path]), 'Duplicate release path');
+		$seen[$path] = true;
+	}
+	if ($php84) {
+		releaseRequire(count($check) === 1 && $value['base'] === NWD_PHP84_BASE && $files === NWD_PHP84_FILES, 'Invalid PHP 8.4 release scope');
+	} elseif ($type === 'article-list') {
 		releaseRequire(count($check) === 1, 'Invalid article-list check');
 	} elseif ($type === 'http') {
 		$path = $check['path'] ?? null;
@@ -79,19 +194,28 @@ function releasePlan(array $manifest, array $comparison) {
 	$base = $manifest['base'];
 	releaseRequire(($comparison['status'] ?? null) === 'ahead' && ($comparison['base_commit']['sha'] ?? null) === $base && ($comparison['merge_base_commit']['sha'] ?? null) === $base, 'Release base is not an ancestor');
 	$changed = array_column($comparison['files'] ?? array(), null, 'filename');
+	$php84 = $manifest['check']['type'] === 'php-compatibility';
+	if ($php84) {
+		$actual = array_keys($changed);
+		$expected = array_merge(NWD_PHP84_FILES,NWD_PHP84_REVIEW_FILES);
+		sort($actual,SORT_STRING);
+		sort($expected,SORT_STRING);
+		releaseRequire($actual === $expected, 'PHP 8.4 comparison has missing or unrelated files');
+	}
 	$plan = array();
 	foreach ($manifest['files'] as $path) {
 		$file = $changed[$path] ?? array();
 		$status = $file['status'] ?? '';
 		$sha = $file['sha'] ?? null;
-		releaseRequire(in_array($status,array('added','modified'),true) && releaseSha($sha), 'Not an added or modified file: '.$path);
+		releaseRequire(($php84 ? $status === 'modified' : in_array($status,array('added','modified'),true)) && releaseSha($sha), 'Not an added or modified file: '.$path);
 		$plan[] = array('path'=>$path,'status'=>$status,'blob'=>$sha);
 	}
 	return $plan;
 }
 
 function releaseLivePath($root, $path) {
-	releaseRequire(releasePathAllowed($path), 'Unsafe live path');
+	// Validated migration journals need the same narrow allowlist during rollback.
+	releaseRequire(releasePathAllowed($path) || in_array($path,NWD_PHP84_FILES,true), 'Unsafe live path');
 	$parts = explode('/',$path);
 	foreach ($parts as $i=>$part) {
 		$root .= '/'.$part;

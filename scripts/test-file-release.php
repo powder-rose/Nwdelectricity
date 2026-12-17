@@ -63,6 +63,59 @@ try {
 	releaseRollback($site,$backup);
 	releaseCheck(file_get_contents($site.'/'.$first)==='old' && file_get_contents($site.'/'.$second)==='independent edit','rollback preserves unrelated edit');
 	releaseCheck(releaseRejected(function () use ($site,$backup,$plan) { releasePreflight($site,$backup,$plan); },'SOURCE_CONFLICT'),'preflight refuses independent edits');
+	// The PHP 8.4 release is a single, exact, reviewed migration, not a general core-file allowlist.
+	$migration = array('base'=>NWD_PHP84_BASE,'files'=>NWD_PHP84_FILES,'check'=>array('type'=>'php-compatibility'));
+	$migrationSite = $root.'/migration-site';
+	$migrationBackup = $root.'/migration-backup';
+	$migrationComparison = array('status'=>'ahead','base_commit'=>array('sha'=>NWD_PHP84_BASE),'merge_base_commit'=>array('sha'=>NWD_PHP84_BASE),'files'=>array());
+	foreach (NWD_PHP84_FILES as $path) {
+		fixtureWrite($migrationSite.'/'.$path,'old');
+		fixtureWrite($migrationBackup.'/base/'.$path,'old');
+		fixtureWrite($migrationBackup.'/source/'.$path,'new');
+		$migrationComparison['files'][] = array('filename'=>$path,'status'=>'modified','sha'=>sha1("blob 3\0new"));
+	}
+	foreach (NWD_PHP84_REVIEW_FILES as $path) {
+		$migrationComparison['files'][] = array('filename'=>$path,'status'=>'modified','sha'=>str_repeat('c',40));
+	}
+	releaseCheck(count(NWD_PHP84_FILES)===94,'explicit runtime file count');
+	releaseCheck(releaseRejected(function () use ($manifest) {
+		$manifest['files']=array('includes/core.php'); releaseManifest($manifest);
+	},'allowlist'),'ordinary releases still reject CMS core');
+	releaseCheck(releaseRejected(function () use ($migration) {
+		$migration['base']=str_repeat('d',40); releaseManifest($migration);
+	},'scope'),'migration pins baseline');
+	releaseCheck(releaseRejected(function () use ($migration) {
+		array_pop($migration['files']); releaseManifest($migration);
+	},'scope'),'migration rejects a partial file set');
+	releaseCheck(releaseRejected(function () use ($migration) {
+		$migration['files'][0]='config.php'; releaseManifest($migration);
+	},'allowlist'),'migration rejects configuration');
+	releaseCheck(releaseRejected(function () use ($migration,$migrationComparison) {
+		$migrationComparison['files'][]=array('filename'=>'custom/energo/themes/extra.php','status'=>'modified','sha'=>str_repeat('c',40));
+		releasePlan($migration,$migrationComparison);
+	},'unrelated'),'migration rejects extra changes');
+	releaseCheck(releaseRejected(function () use ($migration,$migrationComparison) {
+		array_pop($migrationComparison['files']); releasePlan($migration,$migrationComparison);
+	},'missing'),'migration rejects missing changes');
+	releaseCheck(releaseRejected(function () use ($migration,$migrationComparison) {
+		$migrationComparison['files'][0]['status']='added'; releasePlan($migration,$migrationComparison);
+	},'Not an added or modified file'),'migration cannot add core files');
+	$migrationPlan=releasePlan($migration,$migrationComparison);
+	releaseCheck(array_column($migrationPlan,'path')===NWD_PHP84_FILES,'exact migration plan');
+	releasePreflight($migrationSite,$migrationBackup,$migrationPlan);
+	foreach (NWD_PHP84_FILES as $path) {
+		if (file_get_contents($migrationSite.'/'.$path)!=='old') { throw new RuntimeException('Migration preflight changed a file'); }
+	}
+	ob_start();
+	try { releaseActivate($migrationSite,$migrationBackup); } finally { ob_end_clean(); }
+	foreach (NWD_PHP84_FILES as $path) {
+		if (file_get_contents($migrationSite.'/'.$path)!=='new') { throw new RuntimeException('Migration activation failed'); }
+	}
+	releaseRollback($migrationSite,$migrationBackup);
+	foreach (NWD_PHP84_FILES as $path) {
+		if (file_get_contents($migrationSite.'/'.$path)!=='old') { throw new RuntimeException('Migration rollback failed'); }
+	}
+	releaseCheck(true,'full migration backup activation and rollback');
 	echo 'FILE_RELEASE_BEHAVIOR_OK='.$checks.PHP_EOL;
 } finally {
 	if (is_dir($root)) {

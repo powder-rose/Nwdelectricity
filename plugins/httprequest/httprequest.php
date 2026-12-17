@@ -204,7 +204,7 @@ class DHttpRequest
      *
      * @return \DHttpRequest
      */
-    public function setConnectionFactory(DHttpConnectionFactory $connectionFactory = null)
+    public function setConnectionFactory(?DHttpConnectionFactory $connectionFactory = null)
     {
 	if ($connectionFactory == null)
 	{
@@ -461,7 +461,7 @@ class DHttpRequest
      * @param array $headers
      * @return \DHttpRequest  либо array
      */
-    public function headers(Array $headers = null)
+    public function headers(?Array $headers = null)
     {
 	if ($headers == null)
 	{

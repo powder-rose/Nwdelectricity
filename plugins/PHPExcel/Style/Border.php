@@ -27,6 +27,9 @@
  */
 class PHPExcel_Style_Border extends PHPExcel_Style_Supervisor implements PHPExcel_IComparable
 {
+    /** Legacy state fields, formerly created dynamically. */
+    public $colorIndex;
+
     /* Border style */
     const BORDER_NONE             = 'none';
     const BORDER_DASHDOT          = 'dashDot';
@@ -249,7 +252,7 @@ class PHPExcel_Style_Border extends PHPExcel_Style_Supervisor implements PHPExce
      * @throws    PHPExcel_Exception
      * @return PHPExcel_Style_Border
      */
-    public function setColor(PHPExcel_Style_Color $pValue = null)
+    public function setColor(?PHPExcel_Style_Color $pValue = null)
     {
         // make sure parameter is a real color and not a supervisor
         $color = $pValue->getIsSupervisor() ? $pValue->getSharedComponent() : $pValue;

@@ -151,6 +151,9 @@ class Site_inc extends Model
 	 */
 	public $nozip = false;
 
+	/** @var array идентификаторы обрабатываемых блоков */
+	public $block_ids = array();
+
 	/**
 	 * Доступ к свойствам текущей страницы
 	 *
@@ -238,7 +241,7 @@ class Site_inc extends Model
 			{
 				$l["page_act"] = $current_page["act".$l["id"]];
 			}
-			$this->diafan->_languages->all = $langs;
+			$this->diafan->_languages->set_page_languages($langs);
 		}
 		else
 		{

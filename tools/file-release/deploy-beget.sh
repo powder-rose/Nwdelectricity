@@ -64,7 +64,7 @@ trap 'exit 143' TERM
 download() { curl -fsSL --retry 2 --max-time 90 "$1" -o "$2"; }
 download "$api/git/ref/heads/main" "$backup/main.json"
 download "$api/commits/$commit/check-runs?per_page=100&filter=latest" "$backup/checks.json"
-download "$api/commits/$commit?per_page=100" "$backup/commit.json"
+download "$api/commits/$commit" "$backup/commit.json"
 php_release github "$commit" "$backup/main.json" "$backup/checks.json" "$backup/commit.json"
 echo 'GITHUB_CHECKS_OK'
 
@@ -88,6 +88,10 @@ php_release preflight "$site" "$backup"
 echo 'FILE_RELEASE_PREFLIGHT_OK'
 if [[ ${2:-} == --preflight ]]; then exit 0; fi
 
+step=main-recheck
+download "$api/git/ref/heads/main" "$backup/main-before-activate.json"
+php_release github "$commit" "$backup/main-before-activate.json" "$backup/checks.json" "$backup/commit.json"
+
 step=activate
 active=1
 php_release activate "$site" "$backup"
@@ -96,6 +100,25 @@ check=$(php_release check "$backup/release.json")
 IFS=$'\t' read -r type path expected marker <<< "$check"
 case "$type" in
     article-list) php_release article-list "$site" ;;
+    php-compatibility)
+        # Read-only checks on the existing PHP runtime; no configuration or DB migrations.
+        php_release article-list "$site"
+        for route in / /redaktsiya/index.php; do
+            if [[ "$route" == / ]]; then response="$backup/smoke-home.html"; else response="$backup/smoke-editor.html"; fi
+            code=$(curl -sS --max-time 45 -o "$response" -w '%{http_code}' "https://nwdelectricity.ru${route}?nwd_release=$commit")
+            [[ "$code" == 200 && -s "$response" ]]
+            grep -Eiq '<html([[:space:]>])' "$response"
+            if grep -Eiq 'DIAFAN\.CMS Fatal Error|Fatal error|Parse error|Uncaught (Error|TypeError|Exception)|\[ERROR#[0-9]+\]' "$response"; then
+                echo "PHP_COMPATIBILITY_SMOKE_FAILED=$route"
+                exit 1
+            fi
+            if [[ "$route" == /redaktsiya/index.php ]]; then
+                grep -Fq 'name="password"' "$response"
+                grep -Fq 'name="csrf"' "$response"
+            fi
+            echo "PHP_COMPATIBILITY_HTTP_OK=$route"
+        done
+        ;;
     http)
         separator='?'; [[ "$path" != *\?* ]] || separator='&'
         code=$(curl -sS --max-time 45 -o "$backup/smoke-response" -w '%{http_code}' "https://nwdelectricity.ru${path}${separator}nwd_release=$commit")
