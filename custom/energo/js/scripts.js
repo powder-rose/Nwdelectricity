@@ -1,16 +1,13 @@
 diafan_ajax.success["feedback_add"] = function (form, response) {
-   if (response.result) {
+   if (response.result === "success" && $("#gratitude").length) {
       $.fancybox.close();
       setTimeout(function () {
          $.fancybox.open({
             src: "#gratitude",
-            type: "inline"
+            type: "inline",
+            opts: { smallBtn: false, toolbar: false, infobar: false, touch: false }
          });
       }, 200);
-
-      setTimeout(function () {
-         $.fancybox.close();
-      }, 3000);
    }
 };
 
