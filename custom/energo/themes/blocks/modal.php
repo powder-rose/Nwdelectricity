@@ -42,13 +42,11 @@ if (NwdEditorialPages::isEditorial($this->diafan) && in_array($nwdCallbackPath, 
 
 	<insert name="show_form" module="feedback" site_id="27" template="popup" />
 
-	<div id="gratitude" class="modal gratitude">
-		<div class="gratitude__wrapper">
-			<div class="modal__content">
-				<p class="gratitude__title">Спасибо за сообщение</p>
-				<p class="gratitude__description">мы свяжемся с Вами в ближайшее время.</p>
-			</div>
-		</div>
+	<div id="gratitude" class="modal gratitude nwd-feedback-confirmation" role="group" aria-labelledby="nwd-feedback-confirmation-title" aria-describedby="nwd-feedback-confirmation-description">
+		<span class="nwd-feedback-confirmation__mark" aria-hidden="true"></span>
+		<h2 class="nwd-feedback-confirmation__title" id="nwd-feedback-confirmation-title">Заявка отправлена</h2>
+		<p class="nwd-feedback-confirmation__description" id="nwd-feedback-confirmation-description">Спасибо! Мы свяжемся с вами в ближайшее время.</p>
+		<button type="button" class="nwd-feedback-confirmation__close" data-fancybox-close>Закрыть</button>
 	</div>
 
 </div>

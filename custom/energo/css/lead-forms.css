@@ -25,3 +25,96 @@ form[aria-busy="true"] input[type="submit"] {
 }
 .nwd-form-consent a { color: inherit; text-underline-offset: 3px; }
 .nwd-lead-success { margin: 16px 0 0; color: inherit; font-size: 14px; line-height: 1.6; }
+
+@font-face {
+  font-family: 'Nwd Inter';
+  src: url('../fonts/inter-variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+/* Shared successful-submission dialog; separate from form and error styles. */
+#gratitude.nwd-feedback-confirmation {
+  box-sizing: border-box;
+  width: 480px;
+  max-width: 100%;
+  margin: 0;
+  padding: clamp(24px, 5vw, 36px);
+  border: 1px solid #d8d5ce;
+  border-radius: 0;
+  background: #fff;
+  color: #151515;
+  box-shadow: none;
+  font-family: 'Nwd Inter', Arial, sans-serif;
+  text-align: left;
+  overflow: hidden;
+}
+#gratitude .nwd-feedback-confirmation__mark {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 48px;
+  height: 48px;
+  margin: 0 0 24px;
+  background: #b4eb49;
+  color: #151515;
+}
+#gratitude .nwd-feedback-confirmation__mark::before {
+  content: '';
+  box-sizing: border-box;
+  width: 12px;
+  height: 21px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+#gratitude .nwd-feedback-confirmation__title {
+  margin: 0 0 12px;
+  padding: 0;
+  font-family: inherit;
+  font-size: clamp(25px, 4vw, 32px);
+  font-weight: 500;
+  letter-spacing: -.035em;
+  line-height: 1.18;
+  text-align: left;
+  color: #151515;
+}
+#gratitude .nwd-feedback-confirmation__description {
+  max-width: 38ch;
+  margin: 0;
+  color: #60635b;
+  font-size: 15px;
+  line-height: 1.65;
+}
+#gratitude .nwd-feedback-confirmation__close {
+  display: inline-flex;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  min-width: 144px;
+  min-height: 48px;
+  margin: 28px 0 0;
+  padding: 12px 24px;
+  border: 1px solid #151515;
+  border-radius: 0;
+  background: #151515;
+  color: #fff;
+  font: 500 14px/1.4 'Nwd Inter', Arial, sans-serif;
+  cursor: pointer;
+  transition: background-color .18s ease, color .18s ease, border-color .18s ease;
+}
+#gratitude .nwd-feedback-confirmation__close:hover {
+  border-color: #b4eb49;
+  background: #b4eb49;
+  color: #151515;
+}
+#gratitude .nwd-feedback-confirmation__close:focus-visible {
+  outline: 2px solid #55723c;
+  outline-offset: 3px;
+}
+@media (max-width: 480px) {
+  #gratitude .nwd-feedback-confirmation__close { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #gratitude .nwd-feedback-confirmation__close { transition: none; }
+}

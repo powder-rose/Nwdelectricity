@@ -17,7 +17,7 @@ if (! defined('DIAFAN'))
 ?>
 
 <insert name="show_js">
-<link rel="stylesheet" href="/custom/energo/css/lead-forms.css?v=consent">
+<link rel="stylesheet" href="/custom/energo/css/lead-forms.css?v=confirmation-20261217">
 <script src="/custom/energo/js/lead-forms.js?v=consent"></script>
 
 
