@@ -173,7 +173,7 @@ class ImageHelper
         $this->setImageFactory();
     }
 
-    public function setImageFactory(ImageFactory $factory = null) {
+    public function setImageFactory(?ImageFactory $factory = null) {
         if ($factory == null) {
             $this->factory = new DEFAULT_IMAGE_FACTORY();
         } else {

@@ -104,6 +104,14 @@ class Languages_inc extends Model
 	}
 
 	/**
+	 * Сохраняет признаки доступности языков текущей страницы.
+	 */
+	public function set_page_languages(array $languages)
+	{
+		$this->cache["fields"]["all"] = $languages;
+	}
+
+	/**
 	 * Отдает значение перевода строки
 	 *
 	 * @param string $name текст для перевода

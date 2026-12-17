@@ -32,6 +32,9 @@ class DB_mysqli implements DB_interface
 	 */
 	private $connect;
 
+	/** @var mysqli */
+	public $connection;
+
 	/**
 	 * Пробует подключиться к базе данных
 	 *

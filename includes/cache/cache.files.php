@@ -214,7 +214,7 @@ class Cache_files implements Cache_interface
 			$d = dir(ABSOLUTE_PATH.$this->dir_path.($module ? '/'.$module : ''));
 			while($str = $d->read())
 			{
-				if($str{0} != '.')
+				if($str[0] != '.')
 				{
 					if(! is_dir(ABSOLUTE_PATH.$this->dir_path.($module ? '/'.$module : '').'/'.$str))
 					{

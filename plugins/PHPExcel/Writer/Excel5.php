@@ -27,6 +27,10 @@
  */
 class PHPExcel_Writer_Excel5 extends PHPExcel_Writer_Abstract implements PHPExcel_Writer_IWriter
 {
+    /** Legacy state fields, formerly created dynamically. */
+    public $writerWorkbook;
+    public $writerWorksheets;
+
     /**
      * PHPExcel object
      *

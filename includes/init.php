@@ -59,6 +59,9 @@ class Init extends Core
 	 */
 	public $diafan;
 
+	/** @var Session */
+	public $_session;
+
 	/**
 	 * @var object исполняемый модуль
 	 */

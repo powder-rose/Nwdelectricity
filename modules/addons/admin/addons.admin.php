@@ -592,11 +592,11 @@ class Addons_admin extends Frame_admin
 	public function list_row_after($row)
 	{
 		$result = '';
+		static $rows_count = null;
+		static $row_num = 0;
 		if($this->is_first_page() || $this->is_more_page())
 		{
-			static $rows_count = null;
 			if(is_null($rows_count)) $rows_count = count($this->diafan->rows);
-			static $row_num = 0;
 			$row_num++;
 			if($row_num == $rows_count)
 			{
@@ -605,9 +605,7 @@ class Addons_admin extends Frame_admin
 		}
 		else
 		{
-			static $rows_count = null;
 			if(is_null($rows_count)) $rows_count = count($this->diafan->rows);
-			static $row_num = 0;
 			$row_num++;
 			if($row_num == $rows_count)
 			{
