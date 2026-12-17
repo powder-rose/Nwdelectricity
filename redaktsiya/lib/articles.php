@@ -53,7 +53,7 @@ function panelArticleList(array $query) {
 	foreach ($rows as &$row) {
 		unset($row['sort_date']);
 		$row['revision'] = (int)$row['revision'];
-		$row['publicationSchedule'] = panelScheduleRecord(panelScheduleRow($row['id']));
+		$row['publicationSchedule'] = panelScheduleRecord($page['schedules'][$row['id']] ?? null);
 		$row['scheduledAt'] = $row['publicationSchedule']['at'] ?? null;
 		foreach (array('created','updated','published') as $key) {
 			$row[$key.'At'] = $row[$key.'_at'] ? gmdate('c',(int)$row[$key.'_at']) : null;

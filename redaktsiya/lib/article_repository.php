@@ -40,8 +40,34 @@ function panelArticleListPage($status, $sort, $search, $category, $requestedPage
 	$sortDate = $status === 'draft'
 		? 'NULLIF(a.created_at,0)'
 		: "CASE WHEN a.status='scheduled' THEN NULLIF(s.scheduled_at,0) WHEN a.status='published' THEN NULLIF(a.published_at,0) ELSE NULL END";
-	$rows = panelRows("SELECT a.id,a.title,a.slug,a.category,a.status,a.revision,a.created_at,a.updated_at,a.published_at, JSON_UNQUOTE(JSON_EXTRACT(a.payload,'$.image')) AS image, JSON_UNQUOTE(JSON_EXTRACT(a.payload,'$.imageAlt')) AS imageAlt, $sortDate AS sort_date FROM $table a LEFT JOIN $schedule s ON s.article_id=a.id WHERE $where ORDER BY sort_date IS NULL,sort_date $direction,a.created_at DESC,a.id LIMIT 25 OFFSET ".(($page-1)*25), $params);
-	return array('rows'=>$rows, 'total'=>$total, 'pages'=>$pages, 'page'=>$page);
+	// The schedule is already joined for sorting. Fetch its display fields in
+	// the same query instead of loading each article's schedule separately.
+	$scheduleFields = array('token','state','scheduled_at','created_at','started_at','finished_at','error');
+	$scheduleColumns = implode(',', array_map(function ($field) {
+		return 's.'.$field.' AS schedule_'.$field;
+	}, $scheduleFields));
+	$sql = "SELECT a.id,a.title,a.slug,a.category,a.status,a.revision,a.created_at,a.updated_at,a.published_at,
+		JSON_UNQUOTE(JSON_EXTRACT(a.payload,'$.image')) AS image,
+		JSON_UNQUOTE(JSON_EXTRACT(a.payload,'$.imageAlt')) AS imageAlt,
+		$sortDate AS sort_date, $scheduleColumns
+		FROM $table a LEFT JOIN $schedule s ON s.article_id=a.id
+		WHERE $where ORDER BY sort_date IS NULL,sort_date $direction,a.created_at DESC,a.id
+		LIMIT 25 OFFSET ".(($page-1)*25);
+	$rows = panelRows($sql, $params);
+	$schedules = array();
+	foreach ($rows as &$row) {
+		$record = array();
+		foreach ($scheduleFields as $field) {
+			$record[$field] = $row['schedule_'.$field];
+			unset($row['schedule_'.$field]);
+		}
+		// A missing joined row has a NULL token; real schedule tokens are NOT NULL.
+		if ($record['token'] !== null) {
+			$schedules[$row['id']] = $record;
+		}
+	}
+	unset($row);
+	return array('rows'=>$rows, 'total'=>$total, 'pages'=>$pages, 'page'=>$page, 'schedules'=>$schedules);
 }
 
 function panelArticleLockState() {
