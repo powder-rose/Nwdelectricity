@@ -162,6 +162,7 @@ def run_frontend() -> bool:
         run_command("Document views client", ["node", "scripts/test-document-views-client.cjs"],
                     ("DOCUMENT_LIBRARY_CLICKS_OK", "DOCUMENT_VIEWS_CLIENT_OK=")),
         run_command("Editor photo bank", ["node", "--test", "tools/panel-editor/tests/photo-lab.test.mjs"]),
+        run_command("Article recovery", ["node", "--test", "tools/panel-editor/tests/article-recovery.test.mjs"]),
         run_command("Editor build (no writes)", ["node", "tools/panel-editor/build.mjs", "--check"],
                     ("EDITOR_BUILD_CHECK_OK",), timeout=180),
     ]
