@@ -1,5 +1,6 @@
 <?php
 if (!defined('NWD_PANEL')) { http_response_code(404); exit; }
+require_once __DIR__.'/article_visibility.php';
 const NWD_DOCUMENT_VIEW_WINDOW_SECONDS=1800;
 
 function panelDocumentViewsPair($value) {
@@ -61,36 +62,29 @@ function panelDocumentViewsCheck() {
     panelQuery('SELECT event_id,created_at FROM '.panelTable('panel_document_view_event').' LIMIT 0');
     panelQuery('SELECT viewer_document,counted_at FROM '.panelTable('panel_document_view_window').' LIMIT 0');
 }
-function panelDocumentViewsPublicSource() {
-    panelDb();
-    require_once ABSOLUTE_PATH.'custom/energo/themes/author_blog.php';
-    return NwdAuthorBlog::tables()." JOIN ".panelTable('rewrite')." r ON r.element_id=s.id AND r.module_name='site' AND r.element_type='element' AND r.rewrite=CONCAT('articles/',a.slug)";
-}
-function panelDocumentViewsPublicWhere() {
-    return NwdAuthorBlog::visible()." AND s.access='0' AND (s.date_start=0 OR s.date_start<=?) AND (s.date_finish=0 OR s.date_finish>=?) AND a.published_at<=?";
-}
 function panelDocumentViewsContains($html,$document) {
+    require_once __DIR__.'/content.php';
     foreach (panelDocumentIds(panelUtf8Document(panelRestoreUtf8Html($html))) as $node) {
         if ($node->getAttribute('data-nwd-id')===$document) { return true; }
     }
     return false;
 }
 function panelDocumentViewsIsPublic(array $pair,$now) {
-    $source=panelDocumentViewsPublicSource();
-    $row=panelRow('SELECT a.payload FROM '.$source.' WHERE '.panelDocumentViewsPublicWhere().' AND a.id=? LIMIT 1',array($now,$now,$now,$pair['article']));
+    $scope=panelArticleDocumentScope($now);
+    $row=panelRow('SELECT a.payload FROM '.$scope['from'].' WHERE '.$scope['where'].' AND a.id=? LIMIT 1',array_merge($scope['values'],array($pair['article'])));
     if (!$row) { return false; }
     $form=json_decode($row['payload'],true);
     return is_array($form) && is_string($form['content'] ?? null) && panelDocumentViewsContains($form['content'],$pair['document']);
 }
 function panelDocumentViewsCounts(array $pairs,$now) {
-    $source=panelDocumentViewsPublicSource();
+    $scope=panelArticleDocumentScope($now);
     $counts=array_fill_keys(array_keys($pairs),0);
-    $conditions=array();$values=array($now,$now,$now);
+    $conditions=array();$values=$scope['values'];
     foreach ($pairs as $pair) {
         $conditions[]='(v.article_id=? AND v.document_id=UNHEX(?))';
         $values[]=$pair['article'];$values[]=$pair['document'];
     }
-    $rows=panelRows('SELECT v.article_id,LOWER(HEX(v.document_id)) AS document_id,v.views FROM '.$source.' JOIN '.panelTable('panel_document_view_total').' v ON v.article_id=a.id WHERE '.panelDocumentViewsPublicWhere().' AND ('.implode(' OR ',$conditions).')',$values);
+    $rows=panelRows('SELECT v.article_id,LOWER(HEX(v.document_id)) AS document_id,v.views FROM '.$scope['from'].' JOIN '.panelTable('panel_document_view_total').' v ON v.article_id=a.id WHERE '.$scope['where'].' AND ('.implode(' OR ',$conditions).')',$values);
     foreach ($rows as $row) {
         $key=$row['article_id'].':'.$row['document_id'];
         if (isset($counts[$key])) { $counts[$key]=(int)$row['views']; }

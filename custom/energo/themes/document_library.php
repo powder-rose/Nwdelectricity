@@ -186,14 +186,11 @@ final class NwdDocumentLibrary {
     public static function all() {
         static $docs=null;
         if($docs===null){
-            // CLI callers must load DB_PREFIX before constructing table names.
-            panelDb();
             $now=time();
+            $scope=panelArticleDocumentScope($now);
             $fields='a.id,a.slug,a.title,a.published_at,a.revision,a.updated_at';
-            $source=NwdAuthorBlog::tables().
-                " JOIN ".panelTable('rewrite')." r ON r.element_id=s.id AND r.module_name='site' AND r.element_type='element' AND r.rewrite=CONCAT('articles/',a.slug) WHERE ".
-                NwdAuthorBlog::visible()." AND s.access='0' AND (s.date_start=0 OR s.date_start<=?) AND (s.date_finish=0 OR s.date_finish>=?) AND a.published_at<=?";
-            $values=array($now,$now,$now);
+            $source=$scope['from'].' WHERE '.$scope['where'];
+            $values=$scope['values'];
             // No payloads transferred to PHP on a warm request.
             $metadata=panelRows('SELECT '.$fields.' FROM '.$source.' ORDER BY a.published_at DESC,a.id',$values);
             $load=function(array $ids)use($fields,$source,$values){

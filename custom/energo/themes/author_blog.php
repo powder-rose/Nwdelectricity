@@ -2,6 +2,7 @@
 if (!defined('DIAFAN')) { http_response_code(404); exit; }
 if (!defined('NWD_PANEL')) { define('NWD_PANEL',true); }
 require_once ABSOLUTE_PATH.'redaktsiya/lib/db.php';
+require_once ABSOLUTE_PATH.'redaktsiya/lib/article_visibility.php';
 require_once ABSOLUTE_PATH.'redaktsiya/lib/content.php';
 require_once ABSOLUTE_PATH.'redaktsiya/lib/author-role.php';
 
@@ -10,13 +11,12 @@ final class NwdAuthorBlog {
     public static function role() { return NWD_AUTHOR_ROLE; }
     public static function h($value) { return htmlspecialchars((string)$value,ENT_QUOTES | ENT_SUBSTITUTE,'UTF-8'); }
     public static function visible() {
-        $language=panelLanguage();
-        return "a.status='published' AND a.deleted=0 AND s.trash='0' AND s.act".$language."='1'";
+        return panelArticleCmsWhere(panelLanguage());
     }
     public static function fields() {
         return "a.id,a.site_id,a.title,a.slug,a.category,a.published_at,a.updated_at,JSON_UNQUOTE(JSON_EXTRACT(a.payload,'$.image')) AS image,JSON_UNQUOTE(JSON_EXTRACT(a.payload,'$.imageAlt')) AS image_alt,LEFT(JSON_UNQUOTE(JSON_EXTRACT(a.payload,'$.content')),2800) AS intro";
     }
-    public static function tables() { return panelTable('panel_article').' a JOIN '.panelTable('site').' s ON s.id=a.site_id'; }
+    public static function tables() { return panelArticleCmsTables(); }
     public static function listing(array $query) {
         panelDb();
         $search=is_string($query['q'] ?? null) ? mb_substr(trim($query['q']),0,100,'UTF-8') : '';
