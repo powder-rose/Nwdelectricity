@@ -123,3 +123,49 @@ jobs:
           php -d display_errors=stderr -d log_errors=0 scripts/test-document-library-index.php --database | tee "$logs/library"
           grep -Fx 'LIBRARY_INDEX_DATABASE_OK' "$logs/library"
           grep -Fx 'LIBRARY_INDEX_DATABASE_DOCUMENTS=2' "$logs/library"
+
+  mysql-installer-fixture:
+    name: Installer MySQL 5.7 isolated integration
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      mysql:
+        image: mysql:5.7.44
+        env:
+          MYSQL_ROOT_PASSWORD: fixture-installer-ci-root-only
+          MYSQL_DATABASE: nwd_installer_fixture
+          MYSQL_USER: nwd_installer_fixture
+          MYSQL_PASSWORD: fixture-installer-ci-only
+        ports:
+          - 3306/tcp
+        options: >-
+          --health-cmd="mysqladmin ping --protocol=tcp -h127.0.0.1 --silent"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: '7.3'
+          extensions: dom, mbstring, mysqli
+          coverage: none
+          tools: none
+      - name: Install, repeat, and rollback native fixture pages
+        env:
+          NWD_LOCAL: '1'
+          NWD_INSTALLER_FIXTURE: '1'
+          NWD_INSTALLER_DB_HOST: '127.0.0.1'
+          NWD_INSTALLER_DB_PORT: ${{ job.services.mysql.ports[3306] }}
+          NWD_INSTALLER_DB_PASSWORD: fixture-installer-ci-only
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          umask 077
+          report=$(mktemp)
+          trap 'rm -f -- "$report"' EXIT
+          php -d display_errors=stderr -d log_errors=0 scripts/integration/installer-fixture.php | tee "$report"
+          grep -Fx 'INSTALLER_SCHEMA_INTEGRATION_OK' "$report"
+          grep -Fx 'INSTALLER_SERVICE_INTEGRATION_OK' "$report"
+          grep -Fx 'INSTALLER_LIBRARY_INTEGRATION_OK' "$report"
+          grep -Ex 'INSTALLER_INTEGRATION_OK=[1-9][0-9]*' "$report"

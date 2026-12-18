@@ -1,0 +1,17 @@
+[
+  "scripts/install-phase-neutral.php",
+  "scripts/phase-neutral-schema.php",
+  "scripts/install-library.php",
+  "scripts/installer-runtime.php",
+  "scripts/installer-backup.php",
+  "scripts/installer-filesystem.php",
+  "custom/energo/themes/phase_neutral_content.php",
+  "custom/energo/themes/document_library.php",
+  "custom/energo/themes/author_blog.php",
+  "redaktsiya/lib/db.php",
+  "redaktsiya/lib/article_visibility.php",
+  "redaktsiya/lib/content.php",
+  "redaktsiya/lib/encoding.php",
+  "redaktsiya/lib/documents.php",
+  "redaktsiya/lib/author-role.php"
+]

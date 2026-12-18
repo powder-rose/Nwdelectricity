@@ -146,3 +146,65 @@ Node-тест фотобанка выполняет локальную логи�
 - Статический анализ PHP/TypeScript, реальные browser smoke-тесты и контроль
   совпадения сгенерированных файлов будут отдельными этапами. Не считать
   текущий gate их заменой.
+
+## Изолированная интеграция установщиков (этап 7.4)
+
+Offline-реестр остаётся прежним: 114 запусков. SQL-сценарий не включён в
+`scripts/test-*.php` и не ослабляет ограничения offline Quality Gate.
+В CI добавлена отдельная обязательная для приёмки проверка
+**Installer MySQL 5.7 isolated integration** (PHP 7.3 и чистый MySQL 5.7.44).
+Существующий job проверки библиотеки и счётчиков не изменён.
+
+Локально, из корня проекта после `git apply --index`, на уже собранном
+образе PHP 8.4 (Docker Desktop должен быть запущен):
+
+```powershell
+python scripts/integration/run-installers.py --php-image nwd-php84-lab-web
+```
+
+Для проверки исходного PHP 7.3 используйте образ существующего local web,
+но не сам контейнер:
+
+```powershell
+$phpImage = (docker compose --env-file .local/docker.env -f compose.local.yaml images -q web | Select-Object -First 1)
+if (!$phpImage) { throw "LOCAL_PHP_IMAGE_NOT_FOUND" }
+python scripts/integration/run-installers.py --php-image $phpImage.Trim()
+```
+
+Нужны локальные образы `mysql:5.7.44` и PHP с mysqli/json/mbstring.
+Runner не скачивает и не пересобирает образы; при отсутствии образа
+остановится. Выбранный образ идентифицируется по SHA. Временная DB
+потребует отдельные ресурсы Docker; существующие стенды и их тома
+не останавливаются и не изменяются. В live lab не нужно синхронизировать
+файлы: fixture читает проверенный Git index, а не .local/php84-lab/site.
+
+Маркеры успешного завершения локального прогона:
+
+```text
+INSTALLER_SCHEMA_INTEGRATION_OK
+INSTALLER_SERVICE_INTEGRATION_OK
+INSTALLER_LIBRARY_INTEGRATION_OK
+INSTALLER_INTEGRATION_OK=<число утверждений>
+INSTALLER_INTEGRATION_CLEANUP_OK
+```
+
+Данные fixture создаются в пустой БД `nwd_installer_fixture` под
+одноимённым непривилегированным пользователем. PHP-сценарий откажется
+при другом адресе/имени/пользователе, версии MySQL не 5.7, отсутствии
+явного флага или непустой БД. Не задавайте fixture-переменные для
+подключения к существующему стенду: штатный runner сам задаёт временные
+доступы. Для CI используются отдельные строго тестовые значения.
+
+При обычном сбое runner удаляет только созданные им контейнеры и сеть.
+При аварийном завершении Docker/ПК или ошибке cleanup не запускать
+глобальный prune. Ресурсы fixture имеют имя `nwd-installer-it-*` и
+метку `nwd.installer.fixture`; проверить их можно через
+`docker ps -a --filter label=nwd.installer.fixture` и
+`docker network ls --filter label=nwd.installer.fixture`. Удалять только
+идентифицированные ресурсы прерванного прогона. Повторный запуск
+использует новый пустой MySQL и новый случайный идентификатор.
+
+Этот этап не меняет production PHP, SQL установщиков, схему сайта или
+релизные манифесты. На Beget не запускать тестовый SQL и не переносить
+fixture. Полные проверки CMS и миграций на реальном дампе остаются отдельной
+задачей.
