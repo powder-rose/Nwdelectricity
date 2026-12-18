@@ -3,6 +3,8 @@ if (!defined('NWD_PANEL')) { http_response_code(404); exit; }
 
 class PanelError extends RuntimeException {}
 
+require_once __DIR__.'/diagnostics.php';
+
 function panelFail($message, $status = 400) {
     throw new PanelError($message, $status);
 }
@@ -79,12 +81,14 @@ function panelHeaders() {
     header('X-Frame-Options: SAMEORIGIN');
 }
 
-function panelErrorResponse($error) {
+function panelErrorResponse($error, $operation = 'panel.unknown') {
     if ($error instanceof PanelError) {
-        http_response_code($error->getCode());
+        $status = $error->getCode();
+        http_response_code($status);
+        nwdPanelDiagnosticReport($operation, $status, $error);
         return $error->getMessage();
     }
     http_response_code(503);
-    error_log('NWD panel: '.get_class($error).' ('.(int)$error->getCode().')');
+    nwdPanelDiagnosticReport($operation, 503, $error);
     return 'Панель временно недоступна. Проверьте подключение к базе и установку панели.';
 }
