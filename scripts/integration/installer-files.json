@@ -9,6 +9,7 @@
   "custom/energo/themes/document_library.php",
   "custom/energo/themes/author_blog.php",
   "redaktsiya/lib/db.php",
+  "redaktsiya/lib/diagnostics.php",
   "redaktsiya/lib/article_visibility.php",
   "redaktsiya/lib/content.php",
   "redaktsiya/lib/encoding.php",

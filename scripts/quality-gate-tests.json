@@ -75,6 +75,7 @@
   {"path": "scripts/test-lightning-shell.php", "args": [], "markers": ["LIGHTNING_SHELL_OK=desktop"]},
   {"path": "scripts/test-lightning-shell.php", "args": ["--mobile"], "markers": ["LIGHTNING_SHELL_OK=mobile"]},
   {"path": "scripts/test-lightning.php", "args": [], "markers": ["LIGHTNING_BEHAVIOR_OK="]},
+  {"path": "scripts/test-panel-diagnostics.php", "args": [], "markers": ["PANEL_DIAGNOSTICS_OK="]},
   {"path": "scripts/test-phase-neutral-render.php", "args": [], "markers": ["PHASE_NEUTRAL_RENDER_OK="]},
   {"path": "scripts/test-phase-neutral-schema.php", "args": [], "markers": ["PHASE_NEUTRAL_SCHEMA_TEST_OK="]},
   {"path": "scripts/test-phase-neutral.php", "args": [], "markers": ["PHASE_NEUTRAL_BEHAVIOR_OK="]},

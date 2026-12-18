@@ -1,13 +1,16 @@
 {
-  "base": "42719d4f3ee094ac50a7a2c61318bce824aedc83",
+  "base": "71c0a55ea182801e802d5892b222e4ddeecb8ab3",
   "files": [
-    "redaktsiya/assets/document-views.js",
-    "custom/energo/themes/document_library.php"
+    "redaktsiya/lib/diagnostics.php",
+    "redaktsiya/lib/db.php",
+    "redaktsiya/api.php",
+    "redaktsiya/index.php",
+    "redaktsiya/image.php"
   ],
   "check": {
     "type": "http",
-    "path": "/redaktsiya/assets/document-views.js",
+    "path": "/redaktsiya/index.php",
     "status": 200,
-    "contains": "data-document-view-link"
+    "contains": "Вход в редакцию"
   }
 }

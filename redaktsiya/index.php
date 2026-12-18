@@ -16,7 +16,7 @@ try {
     $authorized=panelAuthorized();$csrf=$_SESSION['csrf'];
     $tab=in_array($_GET['tab'] ?? '',array('leads','visits','plan'),true)?$_GET['tab']:'articles';
     session_write_close();
-} catch (Throwable $e) { $error=panelErrorResponse($e);$csrf=$_SESSION['csrf'] ?? ''; }
+} catch (Throwable $e) { $error=panelErrorResponse($e,'page.session');$csrf=$_SESSION['csrf'] ?? ''; }
 ?>
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1"><meta name="nwd-csrf" content="<?=panelHtml($csrf)?>">
@@ -48,6 +48,6 @@ try {
             require __DIR__.'/lib/statistics.php';
             panelShowStatistics($_GET['days'] ?? 30);
         }
-    } catch (Throwable $e) { echo '<p role="alert">'.panelHtml(panelErrorResponse($e)).'</p>'; }
+    } catch (Throwable $e) { echo '<p role="alert">'.panelHtml(panelErrorResponse($e,'page.reports')).'</p>'; }
 endif ?></main>
 <?php endif ?></body></html>

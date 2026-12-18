@@ -17,4 +17,4 @@ try {
     if (($_SERVER['HTTP_IF_NONE_MATCH'] ?? '')===$tag) { http_response_code(304);exit; }
     header('Content-Length: '.$row['size']);
     if ($_SERVER['REQUEST_METHOD']!=='HEAD') { echo panelRow("SELECT bytes FROM $imgs WHERE id=?",array($id))['bytes']; }
-} catch (Throwable $e) { panelHeaders(); echo panelErrorResponse($e); }
+} catch (Throwable $e) { panelHeaders(); echo panelErrorResponse($e,'image.read'); }
