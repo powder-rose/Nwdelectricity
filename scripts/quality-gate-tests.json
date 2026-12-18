@@ -2,6 +2,8 @@
   {"path": "scripts/test-about-page.php", "args": [], "markers": ["ABOUT_PAGE_OK="]},
   {"path": "scripts/test-article-recovery.php", "args": [], "markers": ["ARTICLE_RECOVERY_OK="]},
   {"path": "scripts/test-article-service.php", "args": [], "markers": ["ARTICLE_SERVICE_OK="]},
+  {"path": "scripts/test-author-profile.php", "args": [], "markers": ["AUTHOR_PROFILE_PAGE_OK="]},
+  {"path": "scripts/test-author-profile-installer.php", "args": [], "markers": ["AUTHOR_PROFILE_INSTALLER_OK="]},
   {"path": "scripts/test-author-role.php", "args": [], "markers": ["AUTHOR_ROLE_TEXT_OK="]},
   {"path": "scripts/test-avr-page.php", "args": [], "markers": ["AVR_PAGE_OK="]},
   {"path": "scripts/test-avr-public.php", "args": [], "markers": ["AVR_PUBLIC_BEHAVIOR_OK="]},

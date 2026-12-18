@@ -7,6 +7,7 @@ require_once ABSOLUTE_PATH.'redaktsiya/lib/content.php';
 require_once ABSOLUTE_PATH.'redaktsiya/lib/author-role.php';
 
 final class NwdAuthorBlog {
+    const PROFILE_URL='/author/nikolay-boykov/';
     const AUTHOR_IMAGE='/custom/energo/images/blog/nikolai-boykov-blog.webp';
     public static function role() { return NWD_AUTHOR_ROLE; }
     public static function h($value) { return htmlspecialchars((string)$value,ENT_QUOTES | ENT_SUBSTITUTE,'UTF-8'); }
@@ -29,6 +30,11 @@ final class NwdAuthorBlog {
         $rows=panelRows('SELECT '.self::fields().' FROM '.self::tables().' WHERE '.$where.' ORDER BY a.published_at DESC,a.id LIMIT 10 OFFSET '.(($page-1)*10),$values);
         $categories=panelRows('SELECT DISTINCT a.category FROM '.self::tables().' WHERE '.self::visible()." AND a.category<>'' ORDER BY a.category");
         return array('articles'=>$rows,'categories'=>array_column($categories,'category'),'total'=>$total,'pages'=>$pages,'page'=>$page,'search'=>$search,'category'=>$category);
+    }
+    /** Only anonymously available and already published articles with native routes. */
+    public static function recentForProfile() {
+        $scope=panelArticleDocumentScope(time());
+        return panelRows('SELECT '.self::fields().' FROM '.$scope['from'].' WHERE '.$scope['where'].' ORDER BY a.published_at DESC,a.id LIMIT 6',$scope['values']);
     }
     public static function url($slug) { return '/articles/'.rawurlencode($slug).'/'; }
     public static function query(array $changes, array $current) {
