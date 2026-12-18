@@ -53,6 +53,7 @@
   {"path": "scripts/test-grounding-shell.php", "args": [], "markers": ["GROUNDING_SHELL_OK=desktop"]},
   {"path": "scripts/test-grounding-shell.php", "args": ["--mobile"], "markers": ["GROUNDING_SHELL_OK=mobile"]},
   {"path": "scripts/test-grounding.php", "args": [], "markers": ["GROUNDING_BEHAVIOR_OK="]},
+  {"path": "scripts/test-installer-filesystem.php", "args": [], "markers": ["INSTALLER_CLI_OK=", "INSTALLER_FILESYSTEM_OK="]},
   {"path": "scripts/test-insulation-page.php", "args": [], "markers": ["INSULATION_PAGE_OK="]},
   {"path": "scripts/test-insulation-public.php", "args": [], "markers": ["INSULATION_PUBLIC_BEHAVIOR_OK="]},
   {"path": "scripts/test-insulation-render.php", "args": [], "markers": ["INSULATION_RENDER_OK="]},
