@@ -1,13 +1,10 @@
 {
-  "base": "28d137e6ab6cc5d93695aacadfe1843760cbd8f8",
+  "base": "294cf3a52149680fbedae6285def08cf63de6de1",
   "files": [
-    "redaktsiya/lib/article_form.php",
-    "redaktsiya/lib/content.php"
+    "redaktsiya/lib/schedule_repository.php",
+    "redaktsiya/lib/scheduling.php"
   ],
   "check": {
-    "type": "http",
-    "path": "/redaktsiya/api.php?resource=articles",
-    "status": 401,
-    "contains": "\"error\":\"Войдите в панель.\""
+    "type": "article-list"
   }
 }
