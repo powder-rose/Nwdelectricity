@@ -217,9 +217,19 @@ class NwdBackupFixtureResult { function free() {} }
 class NwdBackupFixtureDb {
     public $begun=false;
     function trace($message) { file_put_contents(ABSOLUTE_PATH.'transaction.trace',$message."\n",FILE_APPEND); }
-    function begin_transaction() { $this->begun=true; $this->trace('BEGIN'); }
-    function rollback() { $this->trace('ROLLBACK'); $this->begun=false; }
-    function commit() { $this->trace('COMMIT'); throw new RuntimeException('Unexpected fixture commit'); }
+    function begin_transaction() { $this->begun=true; $this->trace('BEGIN'); return true; }
+    function rollback() {
+        $this->trace('ROLLBACK');
+        if (is_file(ABSOLUTE_PATH.'fail-rollback')) { return false; }
+        $this->begun=false;
+        return true;
+    }
+    function commit() {
+        $this->trace('COMMIT');
+        if (!is_file(ABSOLUTE_PATH.'allow-commit')) { throw new RuntimeException('Unexpected fixture commit'); }
+        $this->begun=false;
+        return true;
+    }
     function query($sql) {
         if ($this->begun || strpos($sql,'SELECT ')!==0 || substr($sql,-8)!==' LIMIT 0') {
             throw new RuntimeException('Unexpected fixture query');
@@ -228,7 +238,10 @@ class NwdBackupFixtureDb {
     }
 }
 function panelDb() { static $db; if (!$db) { $db=new NwdBackupFixtureDb(); } return $db; }
-function panelLanguage() { return 1; }
+function panelLanguage() {
+    if (is_file(ABSOLUTE_PATH.'fail-language')) { throw new RuntimeException('Fixture language unavailable'); }
+    return 1;
+}
 function panelTable($name) { return 'fixture_'.$name; }
 function panelRow($sql,$args=array()) {
     if (panelDb()->begun || $sql!=="SELECT id FROM fixture_site WHERE id=27 AND module_name='feedback' AND trash='0'") {
@@ -257,6 +270,56 @@ STUB
     foreach ($installers as $name) {
         backupCliReject($site,$name,$wrong,$cliBase);
     }
+    // Bootstrap must fail before loading a database adapter for an invalid root.
+    $missing=$fixture.'/missing-root';
+    $cmd=array_merge($cliBase,array(__DIR__.'/install-avr.php','--root='.$missing,'--rollback='.$wrong));
+    list($status,$stdout,$stderr)=backupCliRun($cmd);
+    backupCheck($status===1 && $stdout==='' && $stderr==="AVR_FAILED=Site config not found\n",
+        'Missing root preserves the CLI failure contract');
+    $incomplete=$fixture.'/incomplete-site';
+    backupFixtureWrite($incomplete.'/config.php','<?php // inert fixture');
+    $cmd=array_merge($cliBase,array(__DIR__.'/install-avr.php','--root='.$incomplete,'--rollback='.$wrong));
+    list($status,$stdout,$stderr)=backupCliRun($cmd);
+    backupCheck($status===1 && $stdout==='' && $stderr==="AVR_FAILED=Site database adapter not found\n",
+        'Missing adapter is rejected before use');
+
+    // The common lifecycle must not rollback a transaction that never began.
+    $trace=$site.'/transaction.trace';
+    backupFixtureWrite($trace,'');
+    backupFixtureWrite($site.'/fail-language','fixture');
+    $cmd=array_merge($cliBase,array(__DIR__.'/install-avr.php','--root='.$site,'--rollback='.$wrong));
+    list($status,$stdout,$stderr)=backupCliRun($cmd);
+    backupCheck($status===1 && $stdout==='' && $stderr==="AVR_FAILED=Fixture language unavailable STAGE=initialization\n",
+        'Connection/setup failure preserves the original message');
+    backupCheck(file_get_contents($trace)==='', 'No rollback before successful begin');
+    unlink($site.'/fail-language');
+
+    // A failed rollback is visible without masking the original failure.
+    backupFixtureWrite($site.'/fail-rollback','fixture');
+    list($status,$stdout,$stderr)=backupCliRun($cmd);
+    backupCheck($status===1 && $stdout==='' &&
+        $stderr==="AVR_FAILED=Invalid rollback record STAGE=initialization\nINSTALLER_TRANSACTION_ROLLBACK_FAILED=1\n",
+        'Rollback failure preserves primary error and reports cleanup failure');
+    backupCheck(file_get_contents($trace)==="BEGIN\nROLLBACK\n",'Failed cleanup is attempted only once');
+    unlink($site.'/fail-rollback');
+
+    // The library has a valid no-op rollback record for an unchanged page.
+    // This exercises its commit, cache and CLI success path without any SQL.
+    $valid=$private.'/library-noop.json';
+    backupFixtureWrite($valid,json_encode(array('feature'=>'document-library','id'=>1,
+        'created'=>false,'metadata_before'=>null)));
+    backupFixtureWrite($site.'/allow-commit','fixture');
+    backupFixtureWrite($trace,'');
+    backupFixtureWrite($site.'/index.html','homepage fixture');
+    $cmd=array_merge($cliBase,array(__DIR__.'/install-library.php','--root='.$site,'--rollback='.$valid));
+    list($status,$stdout,$stderr)=backupCliRun($cmd);
+    backupCheck($status===0 && $stdout==="LIBRARY_ROLLBACK_OK\n" && $stderr==='',
+        'Valid library rollback preserves CLI success contract');
+    backupCheck(file_get_contents($trace)==="BEGIN\nCOMMIT\n",'Successful restore commits without rollback');
+    backupCheck(!file_exists($site.'/cache/preserve.php') && !file_exists($site.'/index.html'),
+        'Library cache and homepage clear after commit');
+    backupCheck(is_file($valid),'Valid rollback record retained');
+
     echo 'INSTALLER_BACKUP_CLI_OK='.count($installers).PHP_EOL;
     echo 'INSTALLER_BACKUP_OK='.$checks.PHP_EOL;
 } finally {

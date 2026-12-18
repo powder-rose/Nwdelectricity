@@ -3,10 +3,8 @@
 if(PHP_SAPI!=='cli'){http_response_code(404);exit;}
 error_reporting(E_ALL & ~E_DEPRECATED);
 $options=getopt('',array('root:','check','backup:','rollback:','clear-cache'));
-$root=realpath($options['root'] ?? dirname(__DIR__));
-if(!$root || !is_file($root.'/config.php')){fwrite(STDERR,"LIBRARY_FAILED=Site config not found\n");exit(1);}
-define('DIAFAN',true);define('NWD_PANEL',true);define('ABSOLUTE_PATH',$root.'/');
-require_once ABSOLUTE_PATH.'redaktsiya/lib/db.php';
+require_once __DIR__.'/installer-runtime.php';
+$root=nwdInstallerBootstrap($options['root'] ?? dirname(__DIR__),'LIBRARY');
 require_once __DIR__.'/installer-backup.php';
 function libraryClear($root){
     foreach(array('cache','tmp/cache') as $dir){
@@ -45,12 +43,13 @@ function libraryRoute($lang){
     return $s;
 }
 $db=null;$stage='initialization';
+$transaction=new NwdInstallerTransaction();
 try{
     $db=panelDb();$lang=panelLanguage();
     if(defined('CACHE_MEMCACHED') && CACHE_MEMCACHED){throw new RuntimeException('Native cache reset is required with Memcached');}
     if(isset($options['clear-cache'])){libraryClear($root);echo "LIBRARY_CACHE_OK\n";exit;}
     require_once ABSOLUTE_PATH.'custom/energo/themes/document_library.php';
-    $db->begin_transaction();
+    $transaction->begin($db);
     if(isset($options['rollback'])){
         $stage='rollback';$saved=nwdInstallerReadBackup($options['rollback'],$root,'feature','document-library');
         if(!empty($saved['created'])){
@@ -73,13 +72,13 @@ try{
                 if(librarySnapshot($id)!==$before){throw new RuntimeException('Metadata rollback verification failed');}
             }
         }
-        $db->commit();libraryClear($root);echo "LIBRARY_ROLLBACK_OK\n";exit;
+        $transaction->commit();libraryClear($root);echo "LIBRARY_ROLLBACK_OK\n";exit;
     }
     $stage='route-preflight';$existing=libraryRoute($lang);
     $stage='catalog-preflight';$docs=NwdDocumentLibrary::all();
     echo 'LIBRARY_DOCUMENTS='.count($docs)."\n";
     foreach(NwdDocumentLibrary::TYPES as $type=>$name){echo 'LIBRARY_'.strtoupper($type).'='.count(array_filter($docs,function($d)use($type){return $d['type']===$type;}))."\n";}
-    if(isset($options['check'])){$db->rollback();echo "LIBRARY_PREFLIGHT_OK\n";exit;}
+    if(isset($options['check'])){$transaction->rollback();echo "LIBRARY_PREFLIGHT_OK\n";exit;}
     if(empty($options['backup'])){throw new RuntimeException('Private --backup file is required');}
     $stage='create';$backup=nwdInstallerPrivateBackupPath($options['backup'],$root);$metadataBefore=null;
     if($existing){
@@ -102,10 +101,8 @@ try{
     }
     $stage='backup';$record=array('feature'=>'document-library','created'=>$created,'id'=>$id,'after'=>$after,'metadata_before'=>$metadataBefore,'language'=>$lang);
     nwdInstallerWriteBackup($backup,$root,$record,'feature','document-library',JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-    $db->commit();$stage='cache';libraryClear($root);
+    $transaction->commit();$stage='cache';libraryClear($root);
     echo "LIBRARY_PAGE_ID=$id\nLIBRARY_DATABASE_OK\n";
 }catch(Throwable $e){
-    if($db){try{$db->rollback();}catch(Throwable $ignored){}}
-    $message=$e instanceof mysqli_sql_exception?'Database operation failed MYSQL_CODE='.(int)$e->getCode():$e->getMessage();
-    fwrite(STDERR,'LIBRARY_FAILED='.$message.' STAGE='.$stage."\n");exit(1);
+    nwdInstallerFail('LIBRARY',$stage,$e,$transaction);
 }

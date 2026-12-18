@@ -3,10 +3,8 @@
 if (PHP_SAPI!=='cli') { http_response_code(404);exit; }
 error_reporting(E_ALL & ~E_DEPRECATED);
 $options=getopt('',array('root:','check','backup:','rollback:','clear-cache','prepare-local-forms'));
-$root=realpath($options['root'] ?? dirname(__DIR__));
-if (!$root || !is_file($root.'/config.php')) { fwrite(STDERR,"PHASE_NEUTRAL_FAILED=Site config not found\n");exit(1); }
-define('DIAFAN',true);define('NWD_PANEL',true);define('ABSOLUTE_PATH',$root.'/');
-require_once $root.'/redaktsiya/lib/db.php';
+require_once __DIR__.'/installer-runtime.php';
+$root=nwdInstallerBootstrap($options['root'] ?? dirname(__DIR__),'PHASE_NEUTRAL');
 $copy=require dirname(__DIR__).'/custom/energo/themes/phase_neutral_content.php';
 require_once __DIR__.'/phase-neutral-schema.php';
 $stage='initialization';
@@ -16,6 +14,7 @@ function fnPageFingerprint(array $row, $lang) {
     return hash('sha256',json_encode($values,JSON_UNESCAPED_UNICODE));
 }
 require_once __DIR__.'/installer-backup.php';
+$transaction=new NwdInstallerTransaction();
 try {
     if (isset($options['clear-cache'])) { nwdInstallerClearCache($root);echo "PHASE_NEUTRAL_CACHE_OK\n";exit; }
     $stage='database-connection';$db=panelDb();
@@ -32,7 +31,7 @@ try {
     foreach (array('text','phone','email','textarea') as $type) { if (!in_array($type,array_column($types,'type'),true)) { throw new RuntimeException('Native feedback form 27 requires '.$type); } }
     if (!$form) { throw new RuntimeException('Native feedback form 27 not found'); }
     if (defined('CACHE_MEMCACHED') && CACHE_MEMCACHED) { throw new RuntimeException('Memcached is enabled; use the native cache reset before installation'); }
-    $db->begin_transaction();
+    $transaction->begin($db);
     if (isset($options['rollback'])) {
         $saved=nwdInstallerReadBackup($options['rollback'],$root,'path',$copy['path']);
         if (!empty($saved['created'])) {
@@ -43,7 +42,7 @@ try {
             panelQuery('DELETE FROM '.panelTable('site_parents').' WHERE element_id=?',array($id));
             panelQuery('DELETE FROM '.panelTable('site').' WHERE id=?',array($id));
         }
-        $db->commit();nwdInstallerClearCache($root);echo "PHASE_NEUTRAL_ROLLBACK_OK\n";exit;
+        $transaction->commit();nwdInstallerClearCache($root);echo "PHASE_NEUTRAL_ROLLBACK_OK\n";exit;
     }
     $stage='route-preflight';
     $parent=panelRow('SELECT s.id FROM '.panelTable('site').' s JOIN '.panelTable('rewrite')." r ON r.element_id=s.id AND r.module_name='site' AND r.element_type='element' WHERE r.rewrite='services' AND s.trash='0' FOR UPDATE");
@@ -52,7 +51,7 @@ try {
     $redirect=panelRow('SELECT id FROM '.panelTable('redirect').' WHERE redirect IN (?,?) LIMIT 1',array($copy['path'],$copy['path'].'/'));
     if ($redirect) { throw new RuntimeException('Route conflicts with an existing redirect'); }
     if ($existing && ($existing['theme']!=='phase_neutral.php' || $existing['element_type']!=='element' || $existing['trash']!=='0' || $existing['name'.$lang]!==panelHtml($copy['name']) || $existing['title_meta'.$lang]!==panelHtml($copy['seoTitle']) || $existing['descr'.$lang]!==panelHtml($copy['description']) || $existing['act'.$lang]!=='1' || $existing['canonical'.$lang]!==$copy['path'].'/' || $existing['noindex']!=='0' || $existing['map_no_show']!=='0' || $existing['access']!=='0')) { throw new RuntimeException('Route is occupied or page was edited in DIAFAN'); }
-    if (isset($options['check'])) { $db->rollback();echo "PHASE_NEUTRAL_PREFLIGHT_OK\n";exit; }
+    if (isset($options['check'])) { $transaction->rollback();echo "PHASE_NEUTRAL_PREFLIGHT_OK\n";exit; }
     if (empty($options['backup'])) { throw new RuntimeException('Private --backup file is required'); }
     $backup=nwdInstallerPrivateBackupPath($options['backup'],$root);
     if (file_exists($backup)) { throw new RuntimeException('Backup file already exists'); }
@@ -72,11 +71,8 @@ try {
     $registered=panelRow('SELECT * FROM '.panelTable('site').' WHERE id=?',array($id));
     $record=array('path'=>$copy['path'],'id'=>$id,'created'=>!$existing,'fingerprint'=>fnPageFingerprint($registered,$lang),'created_at'=>gmdate('c'));
     nwdInstallerWriteBackup($backup,$root,$record,'path',$copy['path']);
-    $db->commit();$stage='cache';nwdInstallerClearCache($root);
+    $transaction->commit();$stage='cache';nwdInstallerClearCache($root);
     echo 'PHASE_NEUTRAL_PAGE_ID='.$id."\nPHASE_NEUTRAL_DATABASE_OK\n";
 } catch (Throwable $error) {
-    if (isset($db)) { try { $db->rollback(); } catch (Throwable $ignored) {} }
-    // Keep DSNs, credentials and SQL details out of console output.
-    $message=$error instanceof mysqli_sql_exception ? 'Database operation failed MYSQL_CODE='.(int)$error->getCode() : $error->getMessage();
-    fwrite(STDERR,'PHASE_NEUTRAL_FAILED='.$message.' STAGE='.$stage."\n");exit(1);
+    nwdInstallerFail('PHASE_NEUTRAL',$stage,$error,$transaction);
 }
