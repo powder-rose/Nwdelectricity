@@ -1,15 +1,13 @@
 {
-  "base": "03ebf72500f05c1bd91b78a468900f136259a71c",
+  "base": "28d137e6ab6cc5d93695aacadfe1843760cbd8f8",
   "files": [
-    "redaktsiya/lib/document_identity.php",
-    "redaktsiya/lib/documents.php",
-    "redaktsiya/lib/document_views.php",
-    "custom/energo/modules/feedback/document-request.php"
+    "redaktsiya/lib/article_form.php",
+    "redaktsiya/lib/content.php"
   ],
   "check": {
     "type": "http",
-    "path": "/biblioteka/",
-    "status": 200,
-    "contains": "data-library-document"
+    "path": "/redaktsiya/api.php?resource=articles",
+    "status": 401,
+    "contains": "\"error\":\"Войдите в панель.\""
   }
 }
