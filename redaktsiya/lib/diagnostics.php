@@ -106,6 +106,7 @@ function nwdComponentDiagnosticEvent($operation, $status, Throwable $error) {
 		'articles.post_commit_cache' => 'articles',
 		'articles.post_commit_schedule' => 'articles',
 		'articles.post_commit_read' => 'articles',
+		'journal.profile_recent' => 'journal',
 		'library.article_related' => 'library',
 		'library.cache_write' => 'library',
 		'views.after_increment' => 'views',

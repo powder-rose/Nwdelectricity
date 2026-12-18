@@ -12,7 +12,7 @@ class NwdEditorialPages
 
 	public static function isEditorial($diafan)
 	{
-		return self::isLibrary($diafan) || self::isAbout($diafan) || self::isPrices($diafan) || self::isContacts($diafan) || self::isResponsible($diafan) || self::isBlog($diafan) || self::isMaintenance($diafan) || self::isServices($diafan) || self::isPhaseNeutral($diafan) || self::isRcd($diafan) || self::isPowerTools($diafan) || self::isLaboratory($diafan) || self::isInsulation($diafan) || self::isGrounding($diafan) || self::isBreakers($diafan) || self::isCables($diafan) || self::isCommissioning($diafan) || self::isTehotchet($diafan) || self::isContinuity($diafan) || self::isLightning($diafan) || self::isCablefault($diafan) || self::isAvr($diafan) || self::isRelay($diafan) || self::isPhasing($diafan) || self::isThermal($diafan);
+		return self::isLibrary($diafan) || self::isAuthorProfile($diafan) || self::isAbout($diafan) || self::isPrices($diafan) || self::isContacts($diafan) || self::isResponsible($diafan) || self::isBlog($diafan) || self::isMaintenance($diafan) || self::isServices($diafan) || self::isPhaseNeutral($diafan) || self::isRcd($diafan) || self::isPowerTools($diafan) || self::isLaboratory($diafan) || self::isInsulation($diafan) || self::isGrounding($diafan) || self::isBreakers($diafan) || self::isCables($diafan) || self::isCommissioning($diafan) || self::isTehotchet($diafan) || self::isContinuity($diafan) || self::isLightning($diafan) || self::isCablefault($diafan) || self::isAvr($diafan) || self::isRelay($diafan) || self::isPhasing($diafan) || self::isThermal($diafan);
 	}
 
     public static function isLibrary($diafan)
@@ -175,6 +175,12 @@ class NwdEditorialPages
 		$link = $diafan->_route->link((int) $diafan->_site->id);
 		return trim((string) parse_url($link, PHP_URL_PATH), '/') === 'kontakty';
 	}
+
+    public static function isAuthorProfile($diafan)
+    {
+        $link = $diafan->_route->link((int)$diafan->_site->id);
+        return trim((string)parse_url($link, PHP_URL_PATH), '/') === 'author/nikolay-boykov';
+    }
 
 	public static function isAbout($diafan)
 	{
