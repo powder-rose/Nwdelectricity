@@ -99,4 +99,39 @@ foreach (array(array('status'=>'published','sort'=>'publication-asc'), array('st
         }
     }
 }
+// Real schedule repository reads on the same isolated database: due cutoff,
+// stable order, deleted/status filtering, and the worker/list response.
+$db->exec("UPDATE panel_schedule SET scheduled_at=1800010800 WHERE article_id='s005'");
+$db->exec("UPDATE panel_schedule SET state='cancelled' WHERE article_id='s004'");
+$plan->execute(array('p003','wrong-status',1800000000,'scheduled',1700000000,null,null,''));
+$insert->execute(array('removed-scheduled','Deleted planned','removed-scheduled','Plan','scheduled',1,1700000000,1900000000,null,'{}',1));
+$plan->execute(array('removed-scheduled','deleted',1800000000,'scheduled',1700000000,null,null,''));
+$due = panelScheduleDueRows(1800018000);
+checkSort(array_column($due,'article_id') === array('s002','s003','s005'),'due cutoff, status and deleted filters, equal-date ID order');
+checkSort(array_column($due,'token') === array('s002','s003','s005') && array_keys($due[0]) === array('article_id','token'),'due projection');
+$db->exec("UPDATE panel_schedule SET state='publishing' WHERE article_id IN ('p001','d3')");
+$plan->execute(array('removed','deleted-publishing',1800000000,'publishing',1700000000,null,null,''));
+checkSort(panelSchedulePendingRows() === array(array('article_id'=>'p001','token'=>'success')),'only committed public jobs pending');
+checkSort(panelSchedulePendingRows('p001') === panelSchedulePendingRows() && panelSchedulePendingRows('p002') === array(),'pending filter by article');
+$db->exec('CREATE TABLE panel_schedule_worker (id INTEGER PRIMARY KEY,checked_at INTEGER,error TEXT)');
+$checked = time();
+$db->prepare('INSERT INTO panel_schedule_worker VALUES (?,?,?)')->execute(array(1,$checked,'Fixture worker error'));
+$planList = panelScheduleList();
+$planIds = array_column($planList['schedules'],'id');
+checkSort(count($planIds) === 34 && array_slice($planIds,0,3) === array('p001','p002','p003'),'schedule list order and exclusion of deleted articles');
+checkSort(in_array('d3',$planIds,true) && !in_array('removed',$planIds,true) && !in_array('removed-scheduled',$planIds,true),'schedule list includes historical rows but not deleted articles');
+checkSort($planList['schedules'][0]['schedule']['id'] === 'success' && $planList['schedules'][0]['schedule']['state'] === 'publishing' && !array_key_exists('payload',$planList['schedules'][0]),'schedule list response contract');
+checkSort($planList['scheduler'] === array('enabled'=>true,'lastCheckedAt'=>gmdate('c',$checked),'lastError'=>'Fixture worker error','intervalMs'=>15000,'timeZone'=>'Europe/Moscow'),'worker heartbeat response');
+$db->exec('UPDATE panel_schedule_worker SET checked_at=1');
+checkSort(panelScheduleList()['scheduler']['enabled'] === false,'stale heartbeat disabled');
+$db->exec('DELETE FROM panel_schedule_worker');
+checkSort(panelScheduleList()['scheduler'] === array('enabled'=>false,'lastCheckedAt'=>null,'lastError'=>null,'intervalMs'=>15000,'timeZone'=>'Europe/Moscow'),'missing heartbeat response');
+$batchIds = array();
+for ($i=1;$i<=105;$i++) {
+	$id = sprintf('batch%03d',$i);
+	$batchIds[] = $id;
+	$insert->execute(array($id,'Batch '.$i,$id,'Plan','scheduled',1,1700000000,1900000000,null,'{}',0));
+	$plan->execute(array($id,$id,1800000000,'scheduled',1700000000,null,null,''));
+}
+checkSort(array_column(panelScheduleDueRows(1800000000),'article_id') === array_slice($batchIds,0,100),'due limit and deterministic tie-breaker');
 echo 'ARTICLE_SORT_SQLITE_OK='.$checks.PHP_EOL;
