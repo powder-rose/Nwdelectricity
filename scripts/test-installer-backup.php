@@ -37,16 +37,7 @@ function backupNoTemps($dir) {
     return glob($dir.'/.nwd-rollback-*.tmp') === array();
 }
 
-function backupCliReject($site, $feature, $badBackup) {
-    $trace = $site.'/transaction.trace';
-    backupFixtureWrite($trace,'');
-    $cmd = array(
-        PHP_BINARY, '-n', '-d', 'display_errors=stderr', '-d', 'log_errors=0',
-        '-d', 'allow_url_fopen=0',
-        '-d', 'disable_functions=mail,curl_exec,curl_multi_exec,fsockopen,pfsockopen,stream_socket_client,socket_connect,mysqli_connect,mysqli_real_connect',
-        '-d', 'disable_classes=mysqli',
-        __DIR__.'/install-'.$feature.'.php', '--root='.$site, '--rollback='.$badBackup
-    );
+function backupCliRun(array $cmd) {
     // The string form also works on PHP 7.3.
     $process = proc_open(implode(' ', array_map('escapeshellarg',$cmd)),
         array(0=>array('pipe','r'),1=>array('pipe','w'),2=>array('pipe','w')), $pipes);
@@ -54,11 +45,41 @@ function backupCliReject($site, $feature, $badBackup) {
     fclose($pipes[0]);
     $stdout=stream_get_contents($pipes[1]); fclose($pipes[1]);
     $stderr=stream_get_contents($pipes[2]); fclose($pipes[2]);
-    $status=proc_close($process);
+    return array(proc_close($process),$stdout,$stderr);
+}
+
+function backupCliBase() {
+    $cmd = array(
+        PHP_BINARY, '-n', '-d', 'display_errors=stderr', '-d', 'log_errors=0',
+        '-d', 'allow_url_fopen=0',
+        '-d', 'disable_functions=mail,curl_exec,curl_multi_exec,fsockopen,pfsockopen,stream_socket_client,socket_connect,mysqli_connect,mysqli_real_connect',
+        '-d', 'disable_classes=mysqli'
+    );
+    // JSON was an optional shared extension on PHP 7.3. On PHP 8 it is
+    // built in. Keep -n (no application php.ini), load only JSON if needed.
+    $probe = array('-r', 'echo extension_loaded("json") && defined("JSON_THROW_ON_ERROR") ? "JSON_OK" : "JSON_MISSING";');
+    list($status,$stdout,$stderr)=backupCliRun(array_merge($cmd,$probe));
+    if ($status===0 && $stdout==='JSON_MISSING' && $stderr==='') {
+        $cmd=array_merge($cmd,array('-d','extension_dir='.ini_get('extension_dir'),'-d','extension=json'));
+        list($status,$stdout,$stderr)=backupCliRun(array_merge($cmd,$probe));
+    }
+    backupCheck($status===0 && $stdout==='JSON_OK' && $stderr==='',
+        'Fixture PHP JSON unavailable: exit='.$status.' stdout='.substr($stdout,0,500).' stderr='.substr($stderr,0,500));
+    return $cmd;
+}
+
+function backupCliReject($site, $feature, $badBackup, array $base) {
+    $trace = $site.'/transaction.trace';
+    backupFixtureWrite($trace,'');
+    $cmd = array_merge($base,array(
+        __DIR__.'/install-'.$feature.'.php', '--root='.$site, '--rollback='.$badBackup
+    ));
+    list($status,$stdout,$stderr)=backupCliRun($cmd);
     $prefix=strtoupper(str_replace('-','_',$feature));
     backupCheck($status===1 && $stdout==='' &&
         strpos($stderr,$prefix.'_FAILED=Invalid rollback record STAGE=')===0,
-        'Installer must reject an unrelated rollback record: '.$feature);
+        'Installer must reject an unrelated rollback record: '.$feature.
+        ' exit='.$status.' stdout='.substr($stdout,0,500).' stderr='.substr($stderr,0,500));
     backupCheck(file_get_contents($trace)==="BEGIN\nROLLBACK\n",
         'Transaction was not rolled back without commit: '.$feature);
     backupCheck(is_file($site.'/cache/preserve.php'), 'Rejected restore must not clear caches');
@@ -232,8 +253,9 @@ STUB
     $installers=array('avr','breakers','cablefault','cables','commissioning','continuity','grounding',
         'insulation','laboratory','library','lightning','phase-neutral','phasing','power-tools',
         'rcd','relay','tehotchet','thermal');
+    $cliBase=backupCliBase();
     foreach ($installers as $name) {
-        backupCliReject($site,$name,$wrong);
+        backupCliReject($site,$name,$wrong,$cliBase);
     }
     echo 'INSTALLER_BACKUP_CLI_OK='.count($installers).PHP_EOL;
     echo 'INSTALLER_BACKUP_OK='.$checks.PHP_EOL;
