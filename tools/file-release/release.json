@@ -1,26 +1,12 @@
 {
-  "base": "7c6f5b6787776475630255ac89dca6413c6a4c8e",
+  "base": "e559007aae9896c303919550ee9f5b70343adc9e",
   "files": [
-    "custom/energo/images/about-final-boykov.webp",
-    "custom/energo/images/about-final-hero.webp",
-    "custom/energo/images/about-final-laboratory.webp",
-    "custom/energo/images/about-final-maintenance.webp",
-    "custom/energo/images/about-final-mounting.webp",
-    "custom/energo/images/about-final-responsible.jpg",
-    "custom/energo/modules/feedback/about-form.php",
-    "custom/energo/modules/feedback/views/feedback.view.form_about.php",
-    "custom/energo/themes/about_content.php",
-    "custom/energo/css/about-editorial.css",
-    "custom/energo/js/about-editorial.js",
-    "custom/energo/modules/feedback/feedback.action.php",
-    "custom/energo/themes/functions/show_about_content.php",
-    "custom/energo/themes/blocks/head.php",
-    "custom/energo/themes/site_and_order.php"
+    "custom/energo/modules/feedback/boykov-hub.php"
   ],
   "check": {
     "type": "http",
     "path": "/o-nas/",
     "status": 200,
-    "contains": "id=\"nwd-about\""
+    "contains": "id=\"nwd-about-form\""
   }
 }

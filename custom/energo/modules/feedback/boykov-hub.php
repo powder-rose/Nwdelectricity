@@ -41,7 +41,8 @@ function nwdHubEnqueue(array $lead, $requestId = '') {
     $json = nwdHubEncode($payload);
     $hash = hash('sha256', $json);
     // No network request belongs in the public form's database transaction.
-    DB::query("INSERT IGNORE INTO {boykov_lead_outbox} (event_id,payload,payload_hash,queued_at) VALUES ('%s','%s','%s',%d)", $payload['eventId'], $json, $hash, time());
+    // The %b placeholder quotes and escapes JSON backslashes for MySQL.
+    DB::query("INSERT IGNORE INTO {boykov_lead_outbox} (event_id,payload,payload_hash,queued_at) VALUES ('%s',%b,'%s',%d)", $payload['eventId'], $json, $hash, time());
     $saved = DB::query_fetch_array("SELECT payload_hash FROM {boykov_lead_outbox} WHERE event_id='%s'", $payload['eventId']);
     if (!$saved || !hash_equals($saved['payload_hash'], $hash)) throw new RuntimeException('HUB_OUTBOX_NOT_SAVED');
 }
