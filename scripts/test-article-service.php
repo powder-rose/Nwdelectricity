@@ -12,7 +12,8 @@ $db->exec('CREATE TABLE panel_state (id INTEGER PRIMARY KEY, journal_id INTEGER)
 	CREATE TABLE panel_image_ref (image_id TEXT, article_id TEXT, PRIMARY KEY(image_id,article_id));
 	INSERT INTO panel_image VALUES ("image-fixture");');
 
-function panelFail($message, $code = 400) { throw new RuntimeException($message,$code); }
+class PanelError extends RuntimeException {}
+function panelFail($message, $code = 400) { throw new PanelError($message,$code); }
 function panelTable($name) { return '`'.$name.'`'; }
 function panelJson($value) { return json_encode($value,JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR); }
 function panelQuery($sql, array $values = array()) {
@@ -110,6 +111,11 @@ function route($method, $id = '', array $input = array(), $resource = 'articles'
 	return panelApiDispatch($method,array('resource'=>$resource,'id'=>$id)+$query,$input);
 }
 
+// Route all diagnostic records to a disposable, process-local file.
+$diagnosticLog = tempnam(sys_get_temp_dir(),'nwd-article-diag-');
+if ($diagnosticLog === false || ini_set('error_log',$diagnosticLog) === false) { throw new RuntimeException('Cannot redirect diagnostic log'); }
+register_shutdown_function(function() use ($diagnosticLog) { unlink($diagnosticLog); });
+
 $form = array('title'=>'Example article','slug'=>'','content'=>'<p>Text</p>','category'=>'Test','status'=>'draft');
 $request = array('form'=>$form,'requestId'=>fixtureRequestId(1));
 $created = route('POST','',$request);
@@ -153,4 +159,18 @@ serviceFailure(function() use ($id) { route('GET',$id); },404,'Статья не
 serviceFailure(function() { route('GET','',array(),'unknown'); },404,'Адрес не найден.');
 serviceFailure(function() use ($second) { route('PATCH',$second['id']); },405,'Метод недоступен.');
 
+$logText = file_get_contents($diagnosticLog);
+preg_match_all('/NWD_DIAGNOSTIC (\{[^\r\n]+\})/', $logText, $matches);
+$events = array_map(function ($line) {
+    return json_decode($line,true,512,JSON_THROW_ON_ERROR);
+}, $matches[1]);
+serviceCheck(array_column($events,'operation') === array('articles.transaction','articles.post_commit_cache'),
+    'Only transaction and confirmed post-commit failures are logged, not expected 4xx');
+foreach ($events as $event) {
+    serviceCheck($event['event'] === 'operation.failure' && $event['component'] === 'articles' &&
+        $event['status'] === null && $event['kind'] === 'runtime' && $event['dbCode'] === null,
+        'Article failures do not imply an HTTP status or confirmed rollback');
+}
+serviceCheck(strpos($logText,'journal fixture failure') === false && strpos($logText,'cache fixture failure') === false,
+    'Original exception messages are absent from actual log');
 echo 'ARTICLE_SERVICE_OK='.$checks.PHP_EOL;

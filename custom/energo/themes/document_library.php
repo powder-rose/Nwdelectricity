@@ -129,6 +129,7 @@ final class NwdDocumentLibrary {
             @rename($tmp,$path);
         }catch(Throwable $e){
             // A disabled or full cache directory must never break the catalog.
+            nwdComponentDiagnosticReport('library.cache_write', null, $e);
         }finally{
             if($tmp!==null && is_file($tmp)){@unlink($tmp);}
         }

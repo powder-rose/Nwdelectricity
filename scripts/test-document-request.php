@@ -56,7 +56,17 @@ $hub=json_decode(array_values(DB::$outbox)[0]['payload'],true);check($hub['form'
 $a=action($valid);check(($a->result['result'] ?? '')==='success' && DB::$writes===1 && !$a->diafan->_postman->mails,'retry does not duplicate lead or mail');
 // The rejected replay intentionally logs a server error; keep that expected log out of test output.
 $log=tempnam(sys_get_temp_dir(),'nwd-document-test-');$previousLog=ini_set('error_log',$log);
-try { $a=action(array_merge($valid,array('nwd_document_index'=>'2'))); }
+try {
+    $a=action(array_merge($valid,array('nwd_document_index'=>'2')));
+    $logText=file_get_contents($log);
+    preg_match_all('/NWD_DIAGNOSTIC (\{[^\r\n]+\})/', $logText, $matches);
+    $expected=array('v'=>1,'event'=>'operation.failure','component'=>'feedback','operation'=>'feedback.transaction',
+        'status'=>null,'kind'=>'runtime','dbCode'=>null);
+    check(count($matches[1])===1 && json_decode($matches[1][0],true) === $expected,'safe transaction diagnostic');
+    foreach (array($valid['p8'],$valid['p19'],$valid['p42'],$valid['nwd_request_id'],'Request data changed') as $private) {
+        check(strpos($logText,$private)===false,'no private data in feedback diagnostic');
+    }
+}
 finally { ini_set('error_log',$previousLog);unlink($log); }
 check(!empty($a->result['errors']) && DB::$writes===1,'same request id with changed document rejected');
 echo 'DOCUMENT_BEHAVIOR_OK='.$checks."\n";

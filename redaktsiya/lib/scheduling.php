@@ -1,5 +1,6 @@
 <?php
 if (!defined('NWD_PANEL')) { http_response_code(404); exit; }
+require_once __DIR__.'/diagnostics.php';
 
 function panelScheduleInstant($value) {
     if (!is_string($value) || !preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/D', $value)) { return null; }
@@ -87,10 +88,13 @@ function panelScheduleFinish($id = null) {
     $where = $id ? ' AND s.article_id=?' : '';
     $rows = panelRows('SELECT s.article_id,s.token FROM '.panelTable('panel_schedule').' s JOIN '.panelTable('panel_article')." a ON a.id=s.article_id WHERE s.state='publishing' AND a.status='published' AND a.deleted=0".$where,$id ? array($id) : array());
     if (!$rows) { return; }
+    $operation = 'schedule.post_commit_cache';
     try {
         panelScheduleCache();
+        $operation = 'schedule.post_commit_settle';
         foreach ($rows as $row) { panelScheduleSettle($row['article_id'],$row['token']); }
     } catch (Throwable $e) {
+        nwdComponentDiagnosticReport($operation, null, $e);
         foreach ($rows as $row) { panelScheduleSettle($row['article_id'],$row['token'],'Не удалось обновить публичную версию. Повторите публикацию.'); }
         throw $e;
     }
@@ -124,6 +128,7 @@ function panelScheduleTick() {
     panelScheduleFinish();
     $due = panelRows('SELECT s.article_id,s.token FROM '.panelTable('panel_schedule').' s JOIN '.panelTable('panel_article')." a ON a.id=s.article_id WHERE s.state='scheduled' AND a.status='scheduled' AND a.deleted=0 AND s.scheduled_at<=? ORDER BY s.scheduled_at,s.article_id LIMIT 100",array(time()));
     foreach ($due as $job) {
+        $operation = 'schedule.publish_transaction';
         try {
             $published = panelTransaction(function() use ($job) {
                 $state = panelRow('SELECT journal_id FROM '.panelTable('panel_state').' WHERE id=1 FOR UPDATE');
@@ -142,8 +147,10 @@ function panelScheduleTick() {
                 panelRefreshJournal(panelRow('SELECT journal_id FROM '.panelTable('panel_state').' WHERE id=1')['journal_id']);
                 return true;
             });
+            $operation = 'schedule.post_commit';
             if ($published) { panelScheduleFinish($job['article_id']); }
         } catch (Throwable $e) {
+            nwdComponentDiagnosticReport($operation, null, $e);
             // Store a safe, actionable error; never expose connection details.
             $message = $e instanceof PanelError ? $e->getMessage() : 'Не удалось опубликовать статью. Проверьте её и повторите публикацию.';
             panelTransaction(function() use ($job,$message) {

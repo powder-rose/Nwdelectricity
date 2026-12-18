@@ -1,6 +1,7 @@
 <?php
 if (!defined('NWD_PANEL')) { http_response_code(404); exit; }
 require_once __DIR__.'/article_repository.php';
+require_once __DIR__.'/diagnostics.php';
 
 // Existing article service entry points are shared by API, scheduler and CLI.
 function panelUuid() {
@@ -95,70 +96,86 @@ function panelSave(array $input, $id = null, $delete = false) {
 	}
 
 	// Serialize mutations with the same locks and ordering as the scheduler.
-	$result = panelTransaction(function() use ($input,$id,$delete,$form,$images,$key) {
-		$state = panelArticleLockState();
-		if (!$state) {
-			panelFail('Панель ещё не установлена.',503);
-		}
-		$digest = hash('sha256',panelJson($form));
-		$old = null;
-		if ($id) {
-			$old = panelLoad($id,true);
-			if ((int)($input['revision'] ?? 0) !== (int)$old['revision']) {
-				panelFail('Статья уже изменена. Откройте актуальную версию в другой вкладке.',409);
+	try {
+		$result = panelTransaction(function() use ($input,$id,$delete,$form,$images,$key) {
+			$state = panelArticleLockState();
+			if (!$state) {
+				panelFail('Панель ещё не установлена.',503);
 			}
-		} else {
-			$retry = panelArticleFindByRequest($key,true);
-			if ($retry) {
-				if ((int)$retry['deleted'] || !hash_equals($retry['request_hash'],$digest)) {
-					panelFail('Данные повторного сохранения изменились.',409);
+			$digest = hash('sha256',panelJson($form));
+			$old = null;
+			if ($id) {
+				$old = panelLoad($id,true);
+				if ((int)($input['revision'] ?? 0) !== (int)$old['revision']) {
+					panelFail('Статья уже изменена. Откройте актуальную версию в другой вкладке.',409);
 				}
-				return panelRecord($retry);
+			} else {
+				$retry = panelArticleFindByRequest($key,true);
+				if ($retry) {
+					if ((int)$retry['deleted'] || !hash_equals($retry['request_hash'],$digest)) {
+						panelFail('Данные повторного сохранения изменились.',409);
+					}
+					return panelRecord($retry);
+				}
+				$id = panelUuid();
 			}
-			$id = panelUuid();
-		}
-		if ($delete) {
-			$form = json_decode($old['payload'],true);
-			$form['status'] = 'draft';
-		}
-		$schedule = panelScheduleNext($form,$old,$delete,$input);
-		$form['slug'] = panelArticleResolveSlug($form,$old,$id);
-		$imageIds = array_keys($images);
-		foreach ($imageIds as $image) {
-			if (!panelArticleImageExists($image)) {
-				panelFail('Загруженное изображение не найдено.');
+			if ($delete) {
+				$form = json_decode($old['payload'],true);
+				$form['status'] = 'draft';
 			}
+			$schedule = panelScheduleNext($form,$old,$delete,$input);
+			$form['slug'] = panelArticleResolveSlug($form,$old,$id);
+			$imageIds = array_keys($images);
+			foreach ($imageIds as $image) {
+				if (!panelArticleImageExists($image)) {
+					panelFail('Загруженное изображение не найдено.');
+				}
+			}
+			$now = time();
+			$published = $old['published_at'] ?? ($form['status'] === 'published' ? $now : null);
+			$siteId = panelPublish($form,$old['site_id'] ?? null,$published,$state);
+			panelArticleStore($id,$form,array(
+				'siteId'=>$siteId,
+				'updatedAt'=>$now,
+				'publishedAt'=>$published,
+				'deleted'=>$delete,
+				'requestId'=>$key,
+				'requestHash'=>$digest,
+			), !$old);
+			if (!$old || $old['slug'] !== $form['slug']) {
+				panelArticleRememberSlug($form['slug'],$id);
+			}
+			panelScheduleStore($id,$schedule);
+			panelArticleReplaceImages($id,$imageIds);
+			if ($siteId) {
+				panelRefreshJournal(panelArticleJournalId());
+			}
+			return $delete ? null : panelRecord(panelLoad($id));
+		});
+	} catch (Throwable $error) {
+		// A thrown commit does not prove that the database rolled back.
+		if (!($error instanceof PanelError) || $error->getCode() >= 500) {
+			nwdComponentDiagnosticReport('articles.transaction', null, $error);
 		}
-		$now = time();
-		$published = $old['published_at'] ?? ($form['status'] === 'published' ? $now : null);
-		$siteId = panelPublish($form,$old['site_id'] ?? null,$published,$state);
-		panelArticleStore($id,$form,array(
-			'siteId'=>$siteId,
-			'updatedAt'=>$now,
-			'publishedAt'=>$published,
-			'deleted'=>$delete,
-			'requestId'=>$key,
-			'requestHash'=>$digest,
-		), !$old);
-		if (!$old || $old['slug'] !== $form['slug']) {
-			panelArticleRememberSlug($form['slug'],$id);
-		}
-		panelScheduleStore($id,$schedule);
-		panelArticleReplaceImages($id,$imageIds);
-		if ($siteId) {
-			panelRefreshJournal(panelArticleJournalId());
-		}
-		return $delete ? null : panelRecord(panelLoad($id));
-	});
+		throw $error;
+	}
 
 	// Keep cache invalidation and schedule completion outside the transaction.
 	// An unconfirmed HTTP response can still mean the record was committed.
-	$affectedId = $id ?: ($result['id'] ?? null);
-	if ($affectedId) {
-		if (panelArticleHasSitePage($affectedId)) {
-			panelScheduleCache();
+	$operation = 'articles.post_commit_cache';
+	try {
+		$affectedId = $id ?: ($result['id'] ?? null);
+		if ($affectedId) {
+			if (panelArticleHasSitePage($affectedId)) {
+				panelScheduleCache();
+			}
+			$operation = 'articles.post_commit_schedule';
+			panelScheduleFinish($affectedId);
 		}
-		panelScheduleFinish($affectedId);
+		$operation = 'articles.post_commit_read';
+		return $delete ? null : panelRecord(panelLoad($affectedId));
+	} catch (Throwable $error) {
+		nwdComponentDiagnosticReport($operation, null, $error);
+		throw $error;
 	}
-	return $delete ? null : panelRecord(panelLoad($affectedId));
 }

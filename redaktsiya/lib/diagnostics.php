@@ -1,5 +1,5 @@
 <?php
-if (!defined('NWD_PANEL')) {
+if (!defined('NWD_PANEL') && !defined('DIAFAN')) {
 	http_response_code(404);
 	exit;
 }
@@ -19,6 +19,11 @@ function nwdPanelDiagnosticEvent($operation, $status, Throwable $error) {
 		$operation = 'panel.unknown';
 	}
 
+	return nwdDiagnosticBuildEvent('http.failure', 'panel', $operation, $status, $error);
+}
+
+// Internal builder: callers must select their operation from a fixed allowlist.
+function nwdDiagnosticBuildEvent($event, $component, $operation, $status, Throwable $error) {
 	$dbCode = null;
 	if ($error instanceof PanelError) {
 		$kind = 'service';
@@ -46,8 +51,8 @@ function nwdPanelDiagnosticEvent($operation, $status, Throwable $error) {
 
 	return array(
 		'v' => 1,
-		'event' => 'http.failure',
-		'component' => 'panel',
+		'event' => $event,
+		'component' => $component,
 		'operation' => $operation,
 		'status' => $status,
 		'kind' => $kind,
@@ -60,7 +65,14 @@ function nwdPanelDiagnosticEvent($operation, $status, Throwable $error) {
 // normal callers always use PHP's configured destination.
 function nwdPanelDiagnosticReport($operation, $status, Throwable $error, ?callable $writer = null) {
 	try {
-		$event = nwdPanelDiagnosticEvent($operation, $status, $error);
+		return nwdDiagnosticWrite(nwdPanelDiagnosticEvent($operation, $status, $error), $writer);
+	} catch (Throwable $loggingError) {
+		return false;
+	}
+}
+
+function nwdDiagnosticWrite($event, ?callable $writer = null) {
+	try {
 		if ($event === null) {
 			return false;
 		}
@@ -68,6 +80,66 @@ function nwdPanelDiagnosticReport($operation, $status, Throwable $error, ?callab
 		return $writer === null ? @error_log($line) : $writer($line) === true;
 	} catch (Throwable $loggingError) {
 		// Best effort only: no recursion, raw error fallback or response output.
+		return false;
+	}
+}
+
+// Additional NWD boundaries. Mode and component are fixed by the operation,
+// never by a URL, a request field, a CRM response or exception details.
+// A non-HTTP operation has status=null: it says nothing about the response.
+function nwdComponentDiagnosticEvent($operation, $status, Throwable $error) {
+	$http = array(
+		'journal.article' => 'journal',
+		'journal.list' => 'journal',
+		'library.list' => 'library',
+		'views.input' => 'views',
+		'views.counts' => 'views',
+		'views.visibility' => 'views',
+		'views.increment' => 'views',
+		'views.after_increment_response' => 'views',
+		'traffic.input' => 'traffic',
+		'traffic.record' => 'traffic',
+		'traffic.after_record' => 'traffic',
+	);
+	$operations = array(
+		'articles.transaction' => 'articles',
+		'articles.post_commit_cache' => 'articles',
+		'articles.post_commit_schedule' => 'articles',
+		'articles.post_commit_read' => 'articles',
+		'library.article_related' => 'library',
+		'library.cache_write' => 'library',
+		'views.after_increment' => 'views',
+		'schedule.publish_transaction' => 'schedule',
+		'schedule.post_commit' => 'schedule',
+		'schedule.post_commit_cache' => 'schedule',
+		'schedule.post_commit_settle' => 'schedule',
+		'schedule.tick' => 'schedule',
+		'schedule.worker' => 'schedule',
+		'feedback.document_validation' => 'feedback',
+		'feedback.service_validation' => 'feedback',
+		'feedback.transaction' => 'feedback',
+		'feedback.rollback' => 'feedback',
+		'feedback.post_commit_mail' => 'feedback',
+		'feedback.post_commit_crm_rejected' => 'feedback',
+		'feedback.post_commit_crm' => 'feedback',
+		'feedback.post_commit_sms' => 'feedback',
+	);
+	if (!is_string($operation)) {
+		return null;
+	}
+	if ($status === null && isset($operations[$operation])) {
+		return nwdDiagnosticBuildEvent('operation.failure', $operations[$operation], $operation, null, $error);
+	}
+	if (is_int($status) && $status >= 500 && $status <= 599 && isset($http[$operation])) {
+		return nwdDiagnosticBuildEvent('http.failure', $http[$operation], $operation, $status, $error);
+	}
+	return null;
+}
+
+function nwdComponentDiagnosticReport($operation, $status, Throwable $error, ?callable $writer = null) {
+	try {
+		return nwdDiagnosticWrite(nwdComponentDiagnosticEvent($operation, $status, $error), $writer);
+	} catch (Throwable $loggingError) {
 		return false;
 	}
 }
