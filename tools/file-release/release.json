@@ -1,24 +1,26 @@
 {
-  "base": "3fb83cdec187a9c2dc943e23beba74cc0c68647a",
+  "base": "7c6f5b6787776475630255ac89dca6413c6a4c8e",
   "files": [
-    "redaktsiya/lib/diagnostics.php",
-    "redaktsiya/lib/articles.php",
-    "redaktsiya/lib/scheduling.php",
-    "redaktsiya/schedule.php",
-    "redaktsiya/document-views.php",
-    "redaktsiya/traffic.php",
-    "custom/energo/themes/document_library.php",
-    "custom/energo/themes/blog_article.php",
-    "custom/energo/themes/functions/show_panel_article.php",
-    "custom/energo/themes/functions/show_panel_journal.php",
-    "custom/energo/themes/functions/show_panel_library.php",
-    "custom/energo/modules/feedback/lead.php",
-    "custom/energo/modules/feedback/feedback.action.php"
+    "custom/energo/images/about-final-boykov.webp",
+    "custom/energo/images/about-final-hero.webp",
+    "custom/energo/images/about-final-laboratory.webp",
+    "custom/energo/images/about-final-maintenance.webp",
+    "custom/energo/images/about-final-mounting.webp",
+    "custom/energo/images/about-final-responsible.jpg",
+    "custom/energo/modules/feedback/about-form.php",
+    "custom/energo/modules/feedback/views/feedback.view.form_about.php",
+    "custom/energo/themes/about_content.php",
+    "custom/energo/css/about-editorial.css",
+    "custom/energo/js/about-editorial.js",
+    "custom/energo/modules/feedback/feedback.action.php",
+    "custom/energo/themes/functions/show_about_content.php",
+    "custom/energo/themes/blocks/head.php",
+    "custom/energo/themes/site_and_order.php"
   ],
   "check": {
     "type": "http",
-    "path": "/redaktsiya/index.php",
+    "path": "/o-nas/",
     "status": 200,
-    "contains": "Вход в редакцию"
+    "contains": "id=\"nwd-about\""
   }
 }

@@ -61,6 +61,14 @@ class Feedback_action extends Action
 			$this->check_captcha();
 		}
 		$params = $this->model->get_params(array("module" => "feedback", "where" => "site_id=".$this->site_id));
+        if (array_key_exists('nwd_about_service', $_POST)) {
+            require_once __DIR__.'/about-form.php';
+            if (!nwdAboutAppendService($params, $_POST, $this->site_id)) {
+                $this->result['errors'][0] = 'Проверьте телефон и выбранное направление или обновите страницу.';
+                return;
+            }
+        }
+
         $documentContext=null;
         if (isset($_POST['nwd_document_request'])) {
             if ($_POST['nwd_document_request']!=='1' || (int)$this->site_id!==27) {

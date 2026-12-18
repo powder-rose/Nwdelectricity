@@ -44,21 +44,24 @@ _tmr.push({id: "3232969", type: "pageView", start: (new Date()).getTime()});
 
 				<insert name="show_breadcrumb" current="true" />
 
-				<div class="container"<?php if (!$nwdAboutPage) { echo ' style="padding-bottom: 50px;"'; } ?>>
-					<?php echo $nwdAboutPage ? '<insert name="show_about_content" />' : '<insert name="show_text" />'; ?>
-				</div>
-
-				<insert name="show_block" module="site" id="15" />
-
-				<!--noindex-->
-				<div class="container">
-
-					<insert name="show_block" module="site" id="9" />
-
-					<?php if (!$nwdAboutPage) { echo '<insert name="show_block" module="menu" id="5" template="clients" />'; } ?>
-
-				</div>
-				<!--/noindex-->
+				<?php
+				// DIAFAN evaluates each PHP block independently before resolving inserts.
+				if ($nwdAboutPage) {
+					echo '<insert name="show_about_content" />';
+				} else {
+					echo '
+					<div class="container" style="padding-bottom: 50px;">
+						<insert name="show_text" />
+					</div>
+					<insert name="show_block" module="site" id="15" />
+					<!--noindex-->
+					<div class="container">
+						<insert name="show_block" module="site" id="9" />
+						<insert name="show_block" module="menu" id="5" template="clients" />
+					</div>
+					<!--/noindex-->';
+				}
+				?>
 
 			</div>
 
@@ -84,7 +87,7 @@ if ($nwdAboutPage) {
 
 
 	<insert name="show_include" file="scripts" />
-<?php if ($nwdAboutPage) { echo '<script src="/custom/energo/js/editorial-pages.js" defer></script>'; } ?>
+<?php if ($nwdAboutPage) { echo '<script src="/custom/energo/js/about-editorial.js?v=' . filemtime(ABSOLUTE_PATH . 'custom/energo/js/about-editorial.js') . '" defer></script>'; } ?>
 <script src="//cdn.callibri.ru/callibri.js" type="text/javascript" charset="utf-8"></script>
 </body>
 
