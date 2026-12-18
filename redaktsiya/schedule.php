@@ -22,7 +22,7 @@ try {
         do {
             $error = '';
             try { panelScheduleTick(); }
-            catch (Throwable $e) { $error = 'Не удалось проверить расписание. Следующая проверка выполнится автоматически.'; }
+            catch (Throwable $e) { nwdComponentDiagnosticReport('schedule.tick', null, $e); $error = 'Не удалось проверить расписание. Следующая проверка выполнится автоматически.'; }
             panelQuery('INSERT INTO '.panelTable('panel_schedule_worker').' (id,checked_at,error) VALUES (1,?,?) ON DUPLICATE KEY UPDATE checked_at=VALUES(checked_at),error=VALUES(error)',array(time(),$error));
             if ($error) { fwrite(STDERR,"SCHEDULE_CHECK_FAILED\n"); }
             if (!$worker || microtime(true)-$start >= 44) { break; }
@@ -31,5 +31,6 @@ try {
         echo $error ? "SCHEDULE_CHECK_ERROR\n" : "SCHEDULE_CHECK_OK\n";
     } finally { panelQuery('SELECT RELEASE_LOCK(?)',array($lock)); }
 } catch (Throwable $e) {
-    fwrite(STDERR,"SCHEDULE_WORKER_FAILED=".get_class($e).' '.(int)$e->getCode()."\n"); exit(1);
+    nwdComponentDiagnosticReport('schedule.worker', null, $e);
+    fwrite(STDERR,"SCHEDULE_WORKER_FAILED=1\n"); exit(1);
 }

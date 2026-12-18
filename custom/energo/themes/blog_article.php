@@ -8,7 +8,7 @@ try {
         $owned=array_values(array_filter($libraryAll,function($item)use($article){return $item['article']===(string)$article['id'];}));
         if($owned){$body['html']=NwdDocumentLibrary::surround($body['html'],$owned,NwdDocumentLibrary::related($article['id'],$form['content']),$libraryTotal);}
     }
-} catch(Throwable $e){error_log('NWD article library: '.get_class($e));}
+} catch(Throwable $e){nwdComponentDiagnosticReport('library.article_related', null, $e);}
 $cover=NwdAuthorBlog::image($form['image']);$coverSize=$cover?NwdAuthorBlog::imageSize($cover):array();
 ?>
 <article class="nwd-blog-article container" data-document-article="<?=(int)$article['site_id']?>" data-document-view-owner="<?=NwdAuthorBlog::h($article['id'])?>">

@@ -21,6 +21,8 @@ if (! defined('DIAFAN'))
 	include $path.'/includes/404.php';
 }
 
+require_once ABSOLUTE_PATH.'redaktsiya/lib/diagnostics.php';
+
 class Feedback_action extends Action
 {	
 	/**
@@ -67,7 +69,7 @@ class Feedback_action extends Action
             require_once ABSOLUTE_PATH.'custom/energo/modules/feedback/document-request.php';
             $errors=array();
             try { $documentContext=nwdDocumentRequestValidate($params,$_POST,$errors); }
-            catch (Throwable $error) { $errors[0]='Не удалось проверить документ. Обновите статью и попробуйте ещё раз.'; }
+            catch (Throwable $error) { nwdComponentDiagnosticReport('feedback.document_validation', null, $error); $errors[0]='Не удалось проверить документ. Обновите статью и попробуйте ещё раз.'; }
             if ($errors) { $this->result['errors']=$errors;return; }
         }
         $serviceContext=null;
@@ -161,7 +163,7 @@ class Feedback_action extends Action
                     elseif ($_POST['nwd_service']==='rcd') { $serviceContext=nwdRcdValidate($params,$_POST,$errors); }
                     else { $serviceContext=nwdPhaseNeutralValidate($params,$_POST,$errors); }
                 }
-                catch (Throwable $error) { $errors[0]=$serviceCopy['errors']['failure']; }
+                catch (Throwable $error) { nwdComponentDiagnosticReport('feedback.service_validation', null, $error); $errors[0]=$serviceCopy['errors']['failure']; }
             }
             if ($errors) { $this->result['errors']=$errors;return; }
         }
@@ -217,17 +219,25 @@ class Feedback_action extends Action
             nwdHubEnqueue($lead, $requestId);
             DB::query('COMMIT');
         } catch (Throwable $error) {
-            DB::query('ROLLBACK');
-            error_log('NWD feedback: could not save lead and mail notification ('.get_class($error).').');
+            nwdComponentDiagnosticReport('feedback.transaction', null, $error);
+            try { DB::query('ROLLBACK'); }
+            catch (Throwable $rollbackError) {
+                nwdComponentDiagnosticReport('feedback.rollback', null, $rollbackError);
+                throw $rollbackError;
+            }
             $this->result["errors"][0] = $serviceContext ? $serviceCopy['errors']['failure'] : 'Не удалось отправить заявку. Попробуйте ещё раз или позвоните нам.';
             return;
         }
         if (!$repeated) {
             // The durable mail queue retains the notification if delivery needs a retry.
             try { if (getenv('NWD_LOCAL') !== '1') { $this->diafan->_postman->message_send($mailId); } }
-            catch (Throwable $error) { error_log('NWD feedback: mail notification remains in the delivery queue.'); }
+            catch (Throwable $error) { nwdComponentDiagnosticReport('feedback.post_commit_mail', null, $error); }
             nwdFeedbackCrm($lead);
-            $this->send_sms();
+            try { $this->send_sms(); }
+            catch (Throwable $error) {
+                nwdComponentDiagnosticReport('feedback.post_commit_sms', null, $error);
+                throw $error;
+            }
         }
 
 		$mes = $serviceContext ? $serviceCopy['errors']['success'] : $this->diafan->configmodules('add_message', 'feedback', $this->site_id, _LANG);

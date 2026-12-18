@@ -1,11 +1,19 @@
 {
-  "base": "71c0a55ea182801e802d5892b222e4ddeecb8ab3",
+  "base": "3fb83cdec187a9c2dc943e23beba74cc0c68647a",
   "files": [
     "redaktsiya/lib/diagnostics.php",
-    "redaktsiya/lib/db.php",
-    "redaktsiya/api.php",
-    "redaktsiya/index.php",
-    "redaktsiya/image.php"
+    "redaktsiya/lib/articles.php",
+    "redaktsiya/lib/scheduling.php",
+    "redaktsiya/schedule.php",
+    "redaktsiya/document-views.php",
+    "redaktsiya/traffic.php",
+    "custom/energo/themes/document_library.php",
+    "custom/energo/themes/blog_article.php",
+    "custom/energo/themes/functions/show_panel_article.php",
+    "custom/energo/themes/functions/show_panel_journal.php",
+    "custom/energo/themes/functions/show_panel_library.php",
+    "custom/energo/modules/feedback/lead.php",
+    "custom/energo/modules/feedback/feedback.action.php"
   ],
   "check": {
     "type": "http",

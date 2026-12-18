@@ -20,15 +20,19 @@ if (($_SERVER['HTTP_DNT'] ?? '') === '1' || ($_SERVER['HTTP_SEC_GPC'] ?? '') ===
 }
 $raw = file_get_contents('php://input', false, null, 0, 1537);
 if ($raw === false || strlen($raw) > 1536) { http_response_code(413); exit; }
+$operation = 'traffic.input';
 try {
     $event = panelTrafficInput(json_decode($raw, true, 5));
     $now = time();
+    $operation = 'traffic.record';
     panelTrafficRecord($event, $now);
+    $operation = 'traffic.after_record';
     if (random_int(1,64) === 1) { panelTrafficCleanup($now); }
     http_response_code(204);
 } catch (PanelError $e) {
     http_response_code($e->getCode());
+    nwdComponentDiagnosticReport($operation, $e->getCode(), $e);
 } catch (Throwable $e) {
     http_response_code(503);
-    error_log('NWD traffic: '.get_class($e).' ('.(int)$e->getCode().')');
+    nwdComponentDiagnosticReport($operation, 503, $e);
 }

@@ -2,6 +2,7 @@
 if (!defined('DIAFAN')) { http_response_code(404); exit; }
 
 require_once __DIR__.'/document-request.php';
+require_once dirname(__DIR__, 4).'/redaktsiya/lib/diagnostics.php';
 
 function nwdFeedbackText($value) {
     return html_entity_decode(strip_tags(preg_replace('~<br\s*/?>(?:\r?\n)?~i', "\n", (string)$value)), ENT_QUOTES | ENT_HTML5, 'UTF-8');
@@ -94,7 +95,7 @@ function nwdFeedbackCrm(array $lead) {
         require_once $file;
         $result=sendToBitrix24('crm.lead.add',array('fields'=>$person));
         if ($result['httpCode']!==200 || empty($result['response']['result'])) {
-            error_log('NWD feedback: CRM did not accept lead #'.(int)$lead['id']);
+            nwdComponentDiagnosticReport('feedback.post_commit_crm_rejected', null, new RuntimeException());
         }
-    } catch (Throwable $error) { error_log('NWD feedback: CRM unavailable for lead #'.(int)$lead['id']); }
+    } catch (Throwable $error) { nwdComponentDiagnosticReport('feedback.post_commit_crm', null, $error); }
 }
