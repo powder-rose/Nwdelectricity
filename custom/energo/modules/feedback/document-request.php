@@ -50,11 +50,12 @@ function nwdDocumentRequestValidate(array &$params, array $post, array &$errors)
     if (!$row) { $errors[0]='Этот документ сейчас недоступен. Обновите статью.';return null; }
     if (!defined('NWD_PANEL')) { define('NWD_PANEL',true); }
     require_once ABSOLUTE_PATH.'redaktsiya/lib/db.php';
-    require_once ABSOLUTE_PATH.'redaktsiya/lib/content.php';
+    require_once ABSOLUTE_PATH.'redaktsiya/lib/encoding.php';
+    require_once ABSOLUTE_PATH.'redaktsiya/lib/document_identity.php';
     $payload=json_decode($row['payload'],true);
     if (!is_array($payload) || !is_string($payload['content'] ?? null)) { $errors[0]='Не удалось прочитать документ. Обновите статью.';return null; }
-    $doc=panelUtf8Document(panelRestoreUtf8Html($payload['content']));$documents=array();
-    foreach ($doc->getElementsByTagName('*') as $node) { if (panelIsDocumentNode($node) && !panelInsideDocument($node)) { $documents[]=$node; } }
+    $doc=panelUtf8Document(panelRestoreUtf8Html($payload['content']));
+    $documents=panelDocumentNodes($doc);
     if (!isset($documents[(int)$index-1])) { $errors[0]='Этот документ больше не доступен. Обновите статью.';return null; }
     return array('source'=>nwdDocumentRequestSource('/articles/'.rawurlencode($row['slug']).'/',(int)$index,panelDocumentTitle($documents[(int)$index-1])));
 }

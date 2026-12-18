@@ -14,6 +14,7 @@
   "redaktsiya/lib/document_library_repository.php",
   "redaktsiya/lib/content.php",
   "redaktsiya/lib/encoding.php",
+  "redaktsiya/lib/document_identity.php",
   "redaktsiya/lib/documents.php",
   "redaktsiya/lib/author-role.php"
 ]

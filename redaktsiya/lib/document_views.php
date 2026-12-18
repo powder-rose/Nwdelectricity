@@ -63,7 +63,8 @@ function panelDocumentViewsCheck() {
     panelQuery('SELECT viewer_document,counted_at FROM '.panelTable('panel_document_view_window').' LIMIT 0');
 }
 function panelDocumentViewsContains($html,$document) {
-    require_once __DIR__.'/content.php';
+    require_once __DIR__.'/encoding.php';
+    require_once __DIR__.'/document_identity.php';
     foreach (panelDocumentIds(panelUtf8Document(panelRestoreUtf8Html($html))) as $node) {
         if ($node->getAttribute('data-nwd-id')===$document) { return true; }
     }
