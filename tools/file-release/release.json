@@ -1,12 +1,13 @@
 {
-    "base":  "915a673300983f751c9581ae0c6ecfb46bc79e95",
-    "files":  [
-                  "custom/energo/themes/about_content.php"
-              ],
-    "check":  {
-                  "type":  "http",
-                  "path":  "/o-nas/",
-                  "status":  200,
-                  "contains":  "Москва, МО\u003cbr\u003eи регионы"
-              }
+  "base": "c03115c51dc7151e572769fc6fb335f39c407e29",
+  "files": [
+    "redaktsiya/lib/document_library_repository.php",
+    "custom/energo/themes/document_library.php"
+  ],
+  "check": {
+    "type": "http",
+    "path": "/biblioteka/",
+    "status": 200,
+    "contains": "data-library-document"
+  }
 }

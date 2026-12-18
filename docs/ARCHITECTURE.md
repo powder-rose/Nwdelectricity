@@ -12,7 +12,7 @@
 | Интерфейс редактора | TypeScript/React в `tools/panel-editor/src/` |
 | Сборки редактора | `redaktsiya/assets/`; генерируются esbuild |
 | Публичные статьи | `custom/energo/themes/author_blog.php`, blog templates |
-| Библиотека | `document_library.php`, library templates, disposable index |
+| Библиотека | `document_library.php`, `document_library_repository.php`, library templates, disposable index |
 | Просмотры документов | `redaktsiya/document-views.php`, `lib/document_views.php` |
 | Лиды | `custom/energo/modules/feedback/`, штатные формы и outbox |
 | Тесты | `scripts/test-*`, `tools/article-sort/`, `tools/panel-editor/tests/` |
@@ -399,3 +399,24 @@ HTTP-ошибок, а также лабораторная сверка web/CLI �
 `site_and_order.php` уже существует); при неудаче файлового релиза
 отдельно откатить новый маршрут по приватной записи установки.
 Файловый манифест проверяет HTTP 200 и маркер нового профиля.
+
+## Библиотека документов: репозиторий каталога (этап 9.1)
+
+`redaktsiya/lib/document_library_repository.php` отвечает только за
+выборку публичных метаданных и загрузку payload по ID. Один экземпляр
+репозитория использует область `panelArticleDocumentScope($now)` на один
+момент времени; запрос payload снова применяет все условия видимости,
+включая канонический маршрут, а не доверяет ранее полученным ID.
+
+`NwdDocumentLibrary::all()` сохраняет прежний контракт и одноразовую
+загрузку в рамках запроса. `indexedCollect()` по-прежнему управляет
+инвалидацией, пакетами до 20 ID, порядком каталога и одноразовым кэшем.
+Формат кэша, классификация, поиск, сортировка, HTML, идентификаторы
+документов и счётчики не меняются. Тёплая загрузка не читает payload.
+Шаблоны и старые CLI-потребители сохраняют существующие точки входа.
+
+Выпуск без миграций: сначала новый репозиторий, затем
+`custom/energo/themes/document_library.php`. При откате — в обратном порядке.
+В существующую изолированную MySQL-фикстуру добавлены проверки одинаковой
+видимости обеих выборок и ограничения доступа между ними. Список файлов
+фикстуры установщиков дополнен новой зависимостью; новых CI job нет.

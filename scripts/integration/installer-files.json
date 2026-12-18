@@ -11,6 +11,7 @@
   "redaktsiya/lib/db.php",
   "redaktsiya/lib/diagnostics.php",
   "redaktsiya/lib/article_visibility.php",
+  "redaktsiya/lib/document_library_repository.php",
   "redaktsiya/lib/content.php",
   "redaktsiya/lib/encoding.php",
   "redaktsiya/lib/documents.php",

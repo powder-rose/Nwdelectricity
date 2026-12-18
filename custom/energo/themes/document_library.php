@@ -1,6 +1,7 @@
 <?php
 if (!defined('DIAFAN')) { exit; }
 require_once __DIR__.'/author_blog.php';
+require_once ABSOLUTE_PATH.'redaktsiya/lib/document_library_repository.php';
 
 final class NwdDocumentLibrary {
     const PATH='/biblioteka/';
@@ -188,17 +189,12 @@ final class NwdDocumentLibrary {
         static $docs=null;
         if($docs===null){
             $now=time();
-            $scope=panelArticleDocumentScope($now);
-            $fields='a.id,a.slug,a.title,a.published_at,a.revision,a.updated_at';
-            $source=$scope['from'].' WHERE '.$scope['where'];
-            $values=$scope['values'];
+            $repository=new NwdDocumentLibraryRepository($now);
             // No payloads transferred to PHP on a warm request.
-            $metadata=panelRows('SELECT '.$fields.' FROM '.$source.' ORDER BY a.published_at DESC,a.id',$values);
-            $load=function(array $ids)use($fields,$source,$values){
-                return panelRows('SELECT '.$fields.',a.payload FROM '.$source.' AND a.id IN ('.
-                    implode(',',array_fill(0,count($ids),'?')).')',array_merge($values,$ids));
-            };
-            $docs=self::indexedCollect($metadata,$load,ABSOLUTE_PATH.'cache/nwd-document-library-index-v1.txt',$now);
+            $docs=self::indexedCollect(
+                $repository->metadata(),array($repository,'payloads'),
+                ABSOLUTE_PATH.'cache/nwd-document-library-index-v1.txt',$now
+            );
         }
         return $docs;
     }
