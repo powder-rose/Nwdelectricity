@@ -9,7 +9,7 @@ define('_LANG',1);
 define('ABSOLUTE_PATH',$fixture->root.'/');
 define('EMAIL_CONFIG','sender@example.invalid');
 $fixture->copy('redaktsiya/lib/diagnostics.php');
-foreach (array('feedback.action','lead','document-request','boykov-hub','phase-neutral','rcd','power-tools','laboratory',
+foreach (array('feedback.action','about-form','lead','document-request','boykov-hub','phase-neutral','rcd','power-tools','laboratory',
     'insulation','grounding','breakers','cables','commissioning','tehotchet','continuity','lightning','cablefault','avr','relay','phasing','thermal') as $file) {
     $fixture->copy('custom/energo/modules/feedback/'.$file.'.php');
 }
@@ -65,7 +65,13 @@ class Action {
 }
 class FixtureModel {
     public function get_params($value) {
-        return array(array('id'=>8,'name'=>'Ваше имя','type'=>'text'),array('id'=>19,'name'=>'Телефон','type'=>'phone'),array('id'=>42,'name'=>'Почта','type'=>'email'));
+        $params=array(array('id'=>8,'name'=>'Ваше имя','type'=>'text'),array('id'=>19,'name'=>'Телефон','type'=>'phone'),array('id'=>42,'name'=>'Почта','type'=>'email'));
+        if (array_key_exists('nwd_about_service', $_POST)) {
+            $params[]=array('id'=>67,'name'=>'Сообщение','type'=>'textarea');
+            foreach ($params as &$param) { $param['required']=true; }
+            unset($param);
+        }
+        return $params;
     }
 }
 class FixturePostman {
@@ -135,6 +141,21 @@ try {
         $expected=array();
         foreach ($names[$fault] as $name) { $expected[]=DiagnosticFixture::event('feedback','feedback.'.$name); }
         $fixture->events($expected,$private);
+    }
+    // The About mode still uses the real transaction, native message field and both queues.
+    DB::reset('none');$fixture->resetLog();$mailCalls=$crmCalls=$smsCalls=0;
+    putenv('HTTP_REFERER=https://nwdelectricity.ru/o-nas/');
+    $input=array_merge($post,array('p8'=>'','p42'=>'','p67'=>'Проверка формы','nwd_about_service'=>'mounting'));
+    $action=feedbackFixtureAction($input);$action->add();
+    $fixture->check(($action->result['result']??null)==='success' && DB::$committed===1,'About native form committed');
+    $fixture->check(DB::$store['lead']['url']==='https://nwdelectricity.ru/o-nas/' && DB::$store['fields'][3]['value']==="Интересующая услуга: Электромонтажные работы\n\nПроверка формы",'About choice persists in the native message');
+    $fixture->check(count(DB::$store['mail'])===1 && count(DB::$store['hub'])===1,'About both queues retained');
+    $retry=feedbackFixtureAction($input);$retry->add();
+    $fixture->check(($retry->result['result']??null)==='success' && count(DB::$store['mail'])===1 && count(DB::$store['hub'])===1 && $mailCalls===1 && $crmCalls===1,'About retries do not duplicate deliveries');
+    DB::reset('none');$mailCalls=$crmCalls=$smsCalls=0;
+    foreach (array('unapproved', array('mounting')) as $bad) {
+        $invalid=feedbackFixtureAction(array_merge($input,array('nwd_about_service'=>$bad)));$invalid->add();
+        $fixture->check(!empty($invalid->result['errors']) && DB::$committed===0 && DB::$store['lead']===null,'About invalid selection rejected without writes');
     }
 } finally {
     putenv($oldLocal===false?'NWD_LOCAL':'NWD_LOCAL='.$oldLocal);

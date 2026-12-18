@@ -1,4 +1,5 @@
 [
+  {"path": "scripts/test-about-page.php", "args": [], "markers": ["ABOUT_PAGE_OK="]},
   {"path": "scripts/test-article-recovery.php", "args": [], "markers": ["ARTICLE_RECOVERY_OK="]},
   {"path": "scripts/test-article-service.php", "args": [], "markers": ["ARTICLE_SERVICE_OK="]},
   {"path": "scripts/test-author-role.php", "args": [], "markers": ["AUTHOR_ROLE_TEXT_OK="]},
