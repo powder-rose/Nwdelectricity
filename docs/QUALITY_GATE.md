@@ -228,3 +228,23 @@ fixture. Полные проверки CMS и миграций на реальн
 article-service и document-request дополнены фактической сверкой
 одноразовых логов при синтетических сбоях. Сетевые отправки и
 production-конфигурация не используются. Итого 116 offline-запусков.
+
+## Изолированные проверки отказов (8.4)
+
+Добавлены три offline-сценария (119 запусков):
+
+- `test-diagnostic-feedback-faults.php` — `DIAGNOSTIC_FEEDBACK_FAULTS_OK=`;
+- `test-diagnostic-http-faults.php` — `DIAGNOSTIC_HTTP_FAULTS_OK=`;
+- `test-diagnostic-schedule-faults.php` — `DIAGNOSTIC_SCHEDULE_FAULTS_OK=`.
+
+Вспомогательные файлы diagnostic-test-fixture.php и
+diagnostic-worker-probe.php — не самостоятельные offline-тесты.
+Последний проверяет реальный CLI entrypoint в фикстуре и намеренно
+завершается кодом 1. Вызов только из check-diagnostics-lab.py, который
+контролирует код, stdout, stderr и синтетическое событие.
+
+Отдельно после запуска локального PHP 8.4 lab:
+`python scripts/check-diagnostics-lab.py` (DIAGNOSTICS_LAB_84_OK).
+Не добавлять эту проверку в offline CI: ей нужен существующий запущенный
+локальный Docker-стенд. Полный порядок и ограничения описаны в
+[DIAGNOSTICS.md](DIAGNOSTICS.md).
