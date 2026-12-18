@@ -15,7 +15,7 @@ function fnPageFingerprint(array $row, $lang) {
     foreach (array('theme','name'.$lang,'title_meta'.$lang,'descr'.$lang,'text'.$lang,'canonical'.$lang,'act'.$lang,'trash','timeedit') as $key) { $values[$key]=$row[$key] ?? null; }
     return hash('sha256',json_encode($values,JSON_UNESCAPED_UNICODE));
 }
-require_once __DIR__.'/installer-filesystem.php';
+require_once __DIR__.'/installer-backup.php';
 try {
     if (isset($options['clear-cache'])) { nwdInstallerClearCache($root);echo "PHASE_NEUTRAL_CACHE_OK\n";exit; }
     $stage='database-connection';$db=panelDb();
@@ -34,9 +34,7 @@ try {
     if (defined('CACHE_MEMCACHED') && CACHE_MEMCACHED) { throw new RuntimeException('Memcached is enabled; use the native cache reset before installation'); }
     $db->begin_transaction();
     if (isset($options['rollback'])) {
-        $file=nwdInstallerPrivateBackupPath($options['rollback'],$root);
-        $saved=json_decode(file_get_contents($file),true);
-        if (!$saved || ($saved['path'] ?? '')!==$copy['path']) { throw new RuntimeException('Invalid rollback file'); }
+        $saved=nwdInstallerReadBackup($options['rollback'],$root,'path',$copy['path']);
         if (!empty($saved['created'])) {
             $id=(int)$saved['id'];$row=panelRow('SELECT * FROM '.panelTable('site').' WHERE id=? FOR UPDATE',array($id));
             if ($row && (!isset($saved['fingerprint']) || !hash_equals($saved['fingerprint'],fnPageFingerprint($row,$lang)))) { throw new RuntimeException('Page changed after installation'); }
@@ -73,9 +71,7 @@ try {
     }
     $registered=panelRow('SELECT * FROM '.panelTable('site').' WHERE id=?',array($id));
     $record=array('path'=>$copy['path'],'id'=>$id,'created'=>!$existing,'fingerprint'=>fnPageFingerprint($registered,$lang),'created_at'=>gmdate('c'));
-    $handle=fopen($backup,'x');if (!$handle) { throw new RuntimeException('Cannot create private backup'); }
-    chmod($backup,0600);$written=fwrite($handle,json_encode($record,JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));fclose($handle);
-    if (!$written) { throw new RuntimeException('Cannot write rollback record'); }
+    nwdInstallerWriteBackup($backup,$root,$record,'path',$copy['path']);
     $db->commit();$stage='cache';nwdInstallerClearCache($root);
     echo 'PHASE_NEUTRAL_PAGE_ID='.$id."\nPHASE_NEUTRAL_DATABASE_OK\n";
 } catch (Throwable $error) {

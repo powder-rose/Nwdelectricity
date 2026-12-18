@@ -10,7 +10,7 @@ require_once $root.'/redaktsiya/lib/db.php';
 $copy=require dirname(__DIR__).'/custom/energo/themes/thermal_content.php';
 require_once __DIR__.'/phase-neutral-schema.php';require_once __DIR__.'/thermal-page.php';require_once __DIR__.'/thermal-consolidation.php';
 $stage='initialization';
-require_once __DIR__.'/installer-filesystem.php';
+require_once __DIR__.'/installer-backup.php';
 try {
     if(isset($options['clear-cache'])){nwdInstallerClearCache($root);echo "THERMAL_CACHE_OK\n";exit;}
     $db=panelDb();$lang=panelLanguage();
@@ -18,8 +18,7 @@ try {
     if(defined('CACHE_MEMCACHED') && CACHE_MEMCACHED){throw new RuntimeException('Use the native cache reset before installing with Memcached');}
     $db->begin_transaction();
     if(isset($options['rollback'])){
-        $file=nwdInstallerPrivateBackupPath($options['rollback'],$root);$saved=json_decode(file_get_contents($file),true);
-        if(!$saved){throw new RuntimeException('Invalid backup');}
+        $saved=nwdInstallerReadBackup($options['rollback'],$root,'path',$copy['path']);
         if(isset($saved['consolidation'])){nwdThermalConsolidationRollback($saved['consolidation']);}nwdThermalRollback($copy,$saved);$db->commit();nwdInstallerClearCache($root);echo "THERMAL_ROLLBACK_OK\n";exit;
     }
     $stage='redirect-hook';if(is_file($root.'/custom/energo/includes/init.php') || is_file($root.'/custom/energo/includes/init.custom.php')){throw new RuntimeException('Review an existing Init override before consolidation');}
@@ -36,9 +35,7 @@ try {
     if($record!==null){$record['consolidation']=$consolidation;}
     if(isset($options['check'])){$db->rollback();echo "THERMAL_PREFLIGHT_OK\n";exit;}
     if(empty($options['backup'])){throw new RuntimeException('Private --backup file is required');}
-    $backup=nwdInstallerPrivateBackupPath($options['backup'],$root);$handle=fopen($backup,'x');if(!$handle){throw new RuntimeException('Cannot create private backup');}chmod($backup,0600);
-    $encoded=json_encode($record,JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);$written=fwrite($handle,$encoded);fclose($handle);
-    if($written!==strlen($encoded)){throw new RuntimeException('Cannot write complete rollback record');}
+    nwdInstallerWriteBackup($options['backup'],$root,$record,'path',$copy['path']);
     $db->commit();$stage='cache';nwdInstallerClearCache($root);echo 'THERMAL_PAGE_ID='.$record['id']."\nTHERMAL_DATABASE_OK\n";
 } catch(Throwable $error){
     if(isset($db)){try{$db->rollback();}catch(Throwable $ignored){}}

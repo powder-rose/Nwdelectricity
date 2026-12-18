@@ -7,11 +7,7 @@ $root=realpath($options['root'] ?? dirname(__DIR__));
 if(!$root || !is_file($root.'/config.php')){fwrite(STDERR,"LIBRARY_FAILED=Site config not found\n");exit(1);}
 define('DIAFAN',true);define('NWD_PANEL',true);define('ABSOLUTE_PATH',$root.'/');
 require_once ABSOLUTE_PATH.'redaktsiya/lib/db.php';
-function libraryPrivate($path,$root){
-    $dir=realpath(dirname($path));
-    if(!$dir || strpos($dir.'/',$root.'/')===0 || is_link($path)){throw new RuntimeException('Backup must be outside the web root');}
-    return $dir.'/'.basename($path);
-}
+require_once __DIR__.'/installer-backup.php';
 function libraryClear($root){
     foreach(array('cache','tmp/cache') as $dir){
         $path=$root.'/'.$dir;if(!is_dir($path)||is_link($path)){continue;}
@@ -56,8 +52,7 @@ try{
     require_once ABSOLUTE_PATH.'custom/energo/themes/document_library.php';
     $db->begin_transaction();
     if(isset($options['rollback'])){
-        $stage='rollback';$saved=json_decode(file_get_contents(libraryPrivate($options['rollback'],$root)),true,512,JSON_THROW_ON_ERROR);
-        if(!is_array($saved)||($saved['feature'] ?? '')!=='document-library'){throw new RuntimeException('Invalid rollback record');}
+        $stage='rollback';$saved=nwdInstallerReadBackup($options['rollback'],$root,'feature','document-library');
         if(!empty($saved['created'])){
             $id=(int)$saved['id'];$now=librarySnapshot($id);
             if($now['site']){
@@ -86,7 +81,7 @@ try{
     foreach(NwdDocumentLibrary::TYPES as $type=>$name){echo 'LIBRARY_'.strtoupper($type).'='.count(array_filter($docs,function($d)use($type){return $d['type']===$type;}))."\n";}
     if(isset($options['check'])){$db->rollback();echo "LIBRARY_PREFLIGHT_OK\n";exit;}
     if(empty($options['backup'])){throw new RuntimeException('Private --backup file is required');}
-    $stage='create';$backup=libraryPrivate($options['backup'],$root);$metadataBefore=null;
+    $stage='create';$backup=nwdInstallerPrivateBackupPath($options['backup'],$root);$metadataBefore=null;
     if($existing){
         $id=(int)$existing['site']['id'];$created=false;$after=$existing;
         if(NwdDocumentLibrary::metadataRevision($existing['site']['title_meta'.$lang],$existing['site']['descr'.$lang])==='legacy'){
@@ -105,10 +100,8 @@ try{
         panelQuery('INSERT INTO '.panelTable('map_index')." (url,module_name,element_id,element_type,timeedit,changefreq,priority,date_start,date_finish) VALUES ('bibliotekaROUTE_END','site',?,'element',?,'weekly','0.7',0,0)",array($id,$now));
         $after=libraryRoute($lang);
     }
-    $stage='backup';$record=panelJson(array('feature'=>'document-library','created'=>$created,'id'=>$id,'after'=>$after,'metadata_before'=>$metadataBefore,'language'=>$lang));
-    $handle=fopen($backup,'x');if(!$handle){throw new RuntimeException('Cannot create private rollback record');}
-    chmod($backup,0600);$written=fwrite($handle,$record);fclose($handle);
-    if($written!==strlen($record)){throw new RuntimeException('Incomplete rollback record');}
+    $stage='backup';$record=array('feature'=>'document-library','created'=>$created,'id'=>$id,'after'=>$after,'metadata_before'=>$metadataBefore,'language'=>$lang);
+    nwdInstallerWriteBackup($backup,$root,$record,'feature','document-library',JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     $db->commit();$stage='cache';libraryClear($root);
     echo "LIBRARY_PAGE_ID=$id\nLIBRARY_DATABASE_OK\n";
 }catch(Throwable $e){

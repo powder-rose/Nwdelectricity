@@ -55,7 +55,7 @@ function nwdInstallerPrivateBackupPath($path, $root) {
     if (strpos($dirPrefix, $sitePrefix) === 0 || is_link($path) || is_link($target)) {
         throw new RuntimeException('Backup must be outside the document root');
     }
-    // The caller still owns exclusive file creation, permissions, the JSON
-    // format, and transaction/rollback handling. This helper creates nothing.
+    // This helper creates nothing. The installer-backup module owns JSON
+    // I/O; the caller owns the database transaction and restore logic.
     return $target;
 }
