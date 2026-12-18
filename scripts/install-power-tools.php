@@ -3,10 +3,8 @@
 if (PHP_SAPI!=='cli') { http_response_code(404);exit; }
 error_reporting(E_ALL & ~E_DEPRECATED);
 $options=getopt('',array('root:','check','backup:','rollback:','clear-cache','prepare-local-forms','allow-missing-local-laboratory'));
-$root=realpath($options['root'] ?? dirname(__DIR__));
-if (!$root || !is_file($root.'/config.php')) { fwrite(STDERR,"POWER_TOOLS_FAILED=Site config not found\n");exit(1); }
-define('DIAFAN',true);define('NWD_PANEL',true);define('ABSOLUTE_PATH',$root.'/');
-require_once $root.'/redaktsiya/lib/db.php';
+require_once __DIR__.'/installer-runtime.php';
+$root=nwdInstallerBootstrap($options['root'] ?? dirname(__DIR__),'POWER_TOOLS');
 $copy=require dirname(__DIR__).'/custom/energo/themes/power_tools_content.php';
 require_once __DIR__.'/phase-neutral-schema.php';
 require_once __DIR__.'/power-tools-lab-link.php';
@@ -17,6 +15,7 @@ function fnPageFingerprint(array $row, $lang) {
     return hash('sha256',json_encode($values,JSON_UNESCAPED_UNICODE));
 }
 require_once __DIR__.'/installer-backup.php';
+$transaction=new NwdInstallerTransaction();
 try {
     $allowMissingLaboratory=nwdRcdLocalLaboratoryOption(isset($options['allow-missing-local-laboratory']),getenv('NWD_LOCAL')==='1');
     if (isset($options['clear-cache'])) { nwdInstallerClearCache($root);echo "POWER_TOOLS_CACHE_OK\n";exit; }
@@ -34,7 +33,7 @@ try {
     foreach (array('text','phone','email','textarea') as $type) { if (!in_array($type,array_column($types,'type'),true)) { throw new RuntimeException('Native feedback form 27 requires '.$type); } }
     if (!$form) { throw new RuntimeException('Native feedback form 27 not found'); }
     if (defined('CACHE_MEMCACHED') && CACHE_MEMCACHED) { throw new RuntimeException('Memcached is enabled; use the native cache reset before installation'); }
-    $db->begin_transaction();
+    $transaction->begin($db);
     if (isset($options['rollback'])) {
         $saved=nwdInstallerReadBackup($options['rollback'],$root,'path',$copy['path']);
         if (!empty($saved['created'])) {
@@ -51,7 +50,7 @@ try {
             if (!$current || !hash_equals($lab['after'],hash('sha256',$current['text'.$lang]))) { throw new RuntimeException('Laboratory content changed after installation; restore requires review'); }
             panelQuery('UPDATE '.panelTable($labTable)." SET text$lang=?,timeedit=? WHERE id=?",array($lab['before'],$lab['timeedit'],(int)$lab['id']));
         }
-        $db->commit();nwdInstallerClearCache($root);echo "POWER_TOOLS_ROLLBACK_OK\n";exit;
+        $transaction->commit();nwdInstallerClearCache($root);echo "POWER_TOOLS_ROLLBACK_OK\n";exit;
     }
     $stage='route-preflight';
     $parent=panelRow('SELECT s.id FROM '.panelTable('site').' s JOIN '.panelTable('rewrite')." r ON r.element_id=s.id AND r.module_name='site' AND r.element_type='element' WHERE r.rewrite='services' AND s.trash='0' FOR UPDATE");
@@ -65,7 +64,7 @@ try {
     $labText=$lab ? nwdPowerToolsLabLink($lab['text'.$lang]) : null;
     if (!$lab) { echo "POWER_TOOLS_LOCAL_LABORATORY_SKIPPED=Not present in this local database; production backlink remains required\n"; }
     else { echo 'POWER_TOOLS_LABORATORY_SOURCE='.$lab['table']."\n"; }
-    if (isset($options['check'])) { $db->rollback();echo "POWER_TOOLS_PREFLIGHT_OK\n";exit; }
+    if (isset($options['check'])) { $transaction->rollback();echo "POWER_TOOLS_PREFLIGHT_OK\n";exit; }
     if (empty($options['backup'])) { throw new RuntimeException('Private --backup file is required'); }
     $backup=nwdInstallerPrivateBackupPath($options['backup'],$root);
     if (file_exists($backup)) { throw new RuntimeException('Backup file already exists'); }
@@ -91,11 +90,8 @@ try {
     $record=array('path'=>$copy['path'],'id'=>$id,'created'=>!$existing,'fingerprint'=>fnPageFingerprint($registered,$lang),'laboratory'=>$labBackup,'created_at'=>gmdate('c'));
 
     nwdInstallerWriteBackup($backup,$root,$record,'path',$copy['path']);
-    $db->commit();$stage='cache';nwdInstallerClearCache($root);
+    $transaction->commit();$stage='cache';nwdInstallerClearCache($root);
     echo 'POWER_TOOLS_PAGE_ID='.$id."\nPOWER_TOOLS_DATABASE_OK\n";
 } catch (Throwable $error) {
-    if (isset($db)) { try { $db->rollback(); } catch (Throwable $ignored) {} }
-    // Keep DSNs, credentials and SQL details out of console output.
-    $message=$error instanceof mysqli_sql_exception ? 'Database operation failed MYSQL_CODE='.(int)$error->getCode() : $error->getMessage();
-    fwrite(STDERR,'POWER_TOOLS_FAILED='.$message.' STAGE='.$stage."\n");exit(1);
+    nwdInstallerFail('POWER_TOOLS',$stage,$error,$transaction);
 }
