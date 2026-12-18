@@ -40,7 +40,11 @@ class DB {
             self::$store['receipt']['feedback_id']=$args[0];self::$store['receipt']['mail_id']=$args[1];
         } elseif (strpos($sql,'INSERT IGNORE INTO {boykov_lead_outbox}')===0) {
             if (in_array(self::$fault,array('enqueue','rollback'),true)) { throw new RuntimeException(DiagnosticFixture::PRIVATE_MARKER); }
-            if (!isset(self::$store['hub'][$args[0]])) { self::$store['hub'][$args[0]]=array('payload_hash'=>$args[2]); }
+            if (!isset(self::$store['hub'][$args[0]])) {
+                // DIAFAN %s without an apostrophe leaves JSON escapes for MySQL to consume.
+                $payload = strpos($sql, "VALUES ('%s',%b,'%s',%d)") !== false ? $args[1] : stripslashes($args[1]);
+                self::$store['hub'][$args[0]]=array('payload_hash'=>$args[2],'payload'=>$payload);
+            }
         } else { throw new LogicException('Unexpected fixture write'); }
         return 1;
     }
@@ -150,6 +154,10 @@ try {
     $fixture->check(($action->result['result']??null)==='success' && DB::$committed===1,'About native form committed');
     $fixture->check(DB::$store['lead']['url']==='https://nwdelectricity.ru/o-nas/' && DB::$store['fields'][3]['value']==="Интересующая услуга: Электромонтажные работы\n\nПроверка формы",'About choice persists in the native message');
     $fixture->check(count(DB::$store['mail'])===1 && count(DB::$store['hub'])===1,'About both queues retained');
+    $queued = reset(DB::$store['hub']);
+    $payload = json_decode($queued['payload'], true);
+    $fixture->check($queued['payload_hash'] === hash('sha256', $queued['payload'])
+        && ($payload['message'] ?? null) === DB::$store['fields'][3]['value'], 'About multiline message preserves the delivery payload and its hash');
     $retry=feedbackFixtureAction($input);$retry->add();
     $fixture->check(($retry->result['result']??null)==='success' && count(DB::$store['mail'])===1 && count(DB::$store['hub'])===1 && $mailCalls===1 && $crmCalls===1,'About retries do not duplicate deliveries');
     DB::reset('none');$mailCalls=$crmCalls=$smsCalls=0;
