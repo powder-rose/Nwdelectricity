@@ -38,6 +38,31 @@ $post=array('p8'=>'Тестовый клиент','p19'=>'+7 (999) 123-45-67','p
 $p=$params;$errors=array();$context=nwdDocumentRequestValidate($p,$post,$errors);
 check(!$errors && count($p)===3,'valid required fields independent of legacy required config');
 $meta=nwdDocumentRequestContext($context['source']);check($meta['title']==='Инструкция "Электрик"' && $meta['index']===1,'server derives exact document title');
+// Public numbering is the document-order sequence of top-level samples,
+// including recognized legacy blockquotes but excluding nested samples.
+$originalArticle=DB::$article;
+$mixed='<section data-nwd-document="1" data-title="Первый документ"><p>Первый текст.</p>'
+    .'<section data-nwd-document="1" data-title="Вложенный документ"><p>Вложенный текст.</p></section></section>'
+    .'<blockquote><p>УТВЕРЖДАЮ</p><p>ДОЛЖНОСТНАЯ ИНСТРУКЦИЯ</p><p>'.str_repeat('Текст должностной инструкции. ',12).'</p>'
+    .'<section data-nwd-document="1" data-title="Вложенный в старый документ"><p>Не отдельная врезка.</p></section></blockquote>'
+    .'<section data-nwd-document="1" data-title="Третий документ"><p>Третий текст.</p></section>';
+try {
+    DB::$article=array('slug'=>'instruktsiya','payload'=>json_encode(array('content'=>$mixed),JSON_UNESCAPED_UNICODE));
+    foreach (array('Первый документ','Должностная инструкция','Третий документ') as $offset=>$expectedTitle) {
+        $number=$offset+1;
+        $p=$params;$errors=array();
+        $context=nwdDocumentRequestValidate($p,array_merge($post,array('nwd_document_index'=>(string)$number)),$errors);
+        check(!$errors && is_array($context),'mixed sample available at native ordinal');
+        $meta=nwdDocumentRequestContext($context['source']);
+        check($meta && $meta['index']===$number && $meta['title']===$expectedTitle,'mixed sample title and ordinal preserved');
+        check($meta['url']==='https://nwdelectricity.ru/articles/instruktsiya/#nwd-document-'.$number,'public ordinal link retained');
+    }
+    $p=$params;$errors=array();
+    $context=nwdDocumentRequestValidate($p,array_merge($post,array('nwd_document_index'=>'4')),$errors);
+    check($context===null && !empty($errors[0]),'nested samples are not requestable by additional ordinals');
+} finally {
+    DB::$article=$originalArticle;
+}
 foreach(array(array('p8',''),array('p19','123'),array('p42','not-an-email'),array('nwd_document_index','99'),array('nwd_document_article',array('123')),array('p8',array('malformed'))) as $invalid){list($key,$value)=$invalid;$p=$params;$e=array();nwdDocumentRequestValidate($p,array_merge($post,array($key=>$value)),$e);check((bool)$e,'invalid '.$key);}
 DB::$article=null;$p=$params;$e=array();nwdDocumentRequestValidate($p,$post,$e);check((bool)$e,'unpublished or missing article rejected');DB::$article=array('slug'=>'instruktsiya','payload'=>json_encode(array('content'=>$html)));
 check(nwdDocumentRequestContext('https://evil.invalid/articles/a/#nwd-document=1&title=test')===null,'foreign source rejected');

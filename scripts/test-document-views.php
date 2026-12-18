@@ -2,7 +2,6 @@
 if (PHP_SAPI!=='cli') { http_response_code(404); exit; }
 define('NWD_PANEL',true);define('DIAFAN',true);define('ABSOLUTE_PATH',dirname(__DIR__).'/');
 require ABSOLUTE_PATH.'redaktsiya/lib/db.php';
-require ABSOLUTE_PATH.'redaktsiya/lib/content.php';
 require ABSOLUTE_PATH.'redaktsiya/lib/document_views.php';
 $checks=0;
 function viewCheck($condition,$name) { global $checks;if (!$condition) { throw new RuntimeException($name); } $checks++; }
@@ -35,8 +34,12 @@ foreach (array(null,array('action'=>'counts','documents'=>array()),array('action
 $html='<section data-nwd-document="1" data-nwd-id="'.$d.'" data-title="Инструкция по охране труда"><p>Текст первой инструкции.</p></section><section data-nwd-document="1" data-title="Должностная инструкция"><p>Текст второй инструкции.</p></section>';
 viewCheck(panelDocumentViewsContains($html,$d),'existing explicit ID');
 viewCheck(!panelDocumentViewsContains($html,$e),'reject unknown ID');
+$identityOnly=!function_exists('panelCleanNode') && !function_exists('panelRenderDocuments');
+viewCheck($identityOnly,'document lookup does not load editor cleaning or public rendering');
 $nodes=panelDocumentIds(panelUtf8Document($html));$implicit=$nodes[1]->getAttribute('data-nwd-id');
+viewCheck($implicit==='35cf6d42a0768573a86ec6edda67bfe9','unchanged legacy anchor for known input');
 viewCheck(panelDocumentViewsContains($html,$implicit),'legacy generated identity');
+require_once ABSOLUTE_PATH.'redaktsiya/lib/content.php';
 $public=panelRenderDocuments($html);$doc=panelUtf8Document($public);$x=new DOMXPath($doc);
 $markers=$x->query('//details/summary/*[@data-document-view-count and @hidden]');
 viewCheck($markers->length===2,'one hidden display per document');
