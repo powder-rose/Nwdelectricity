@@ -13,6 +13,7 @@
   "redaktsiya/lib/article_visibility.php",
   "redaktsiya/lib/document_library_repository.php",
   "redaktsiya/lib/content.php",
+  "redaktsiya/lib/article_form.php",
   "redaktsiya/lib/encoding.php",
   "redaktsiya/lib/document_identity.php",
   "redaktsiya/lib/documents.php",
