@@ -28,7 +28,7 @@ if (!defined('DIAFAN')) { exit; }
         <div class="nmetric"><strong>2015</strong><p>Год основания компании</p></div>
         <div class="nmetric"><strong>15+ лет</strong><p>Профессиональный опыт руководителя</p></div>
         <div class="nmetric"><strong>4</strong><p>Направления электротехнической деятельности</p></div>
-        <div class="nmetric"><strong>Москва<br>и регионы</strong><p>Москва, Московская область и РФ — по согласованию</p></div>
+        <div class="nmetric"><strong>Москва, МО<br>и регионы</strong><p>Москва, Московская область и РФ — по согласованию</p></div>
       </div>
     </section>
     <section class="nsection" id="nwd-services">

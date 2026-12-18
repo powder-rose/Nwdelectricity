@@ -1,25 +1,12 @@
 {
-    "base":  "e67375e1e60db809394c1760a260780cd3aeb384",
+    "base":  "915a673300983f751c9581ae0c6ecfb46bc79e95",
     "files":  [
-                  "custom/energo/images/author-profile-portrait.webp",
-                  "custom/energo/images/author-profile-biography.webp",
-                  "custom/energo/css/author-profile.css",
-                  "custom/energo/themes/author_profile_content.php",
-                  "custom/energo/themes/author_profile.php",
-                  "custom/energo/themes/functions/show_author_profile.php",
-                  "redaktsiya/lib/diagnostics.php",
-                  "custom/energo/themes/author_blog.php",
-                  "custom/energo/themes/editorial_pages.php",
-                  "custom/energo/themes/blocks/head.php",
-                  "custom/energo/themes/about_content.php",
-                  "custom/energo/themes/blog_index.php",
-                  "custom/energo/themes/blog_article.php",
-                  "custom/energo/themes/site_and_order.php"
+                  "custom/energo/themes/about_content.php"
               ],
     "check":  {
                   "type":  "http",
-                  "path":  "/author/nikolay-boykov/",
+                  "path":  "/o-nas/",
                   "status":  200,
-                  "contains":  "id=\"nwd-author-profile\""
+                  "contains":  "Москва, МО\u003cbr\u003eи регионы"
               }
 }
