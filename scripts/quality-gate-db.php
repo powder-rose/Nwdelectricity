@@ -82,6 +82,52 @@ try {
 			    array($id, 'site', 'element', $slug==='wrong-route'?'legacy/'.$slug:'articles/'.$slug));
 		}
 	}
+	// Both repository reads must enforce the same public scope. Metadata must
+	// not transfer the article body, even when requested IDs include hidden rows.
+	$repository = new NwdDocumentLibraryRepository($now);
+	$metadata = $repository->metadata();
+	if (array_column($metadata, 'slug') !== array('job', 'iot')) {
+		throw new RuntimeException('Unexpected public catalog metadata order or visibility.');
+	}
+	$metadataById = array_column($metadata, null, 'id');
+	foreach ($metadata as $row) {
+		if (array_key_exists('payload', $row)) {
+			throw new RuntimeException('Catalog metadata transferred an article payload.');
+		}
+	}
+	$requestedIds = array();
+	foreach ($rows as $i => $unused) {
+		$requestedIds[] = sprintf('00000000-0000-4000-8000-%012d', $i + 1);
+	}
+	$payloads = $repository->payloads($requestedIds);
+	$payloadIds = array_column($payloads, 'id');
+	$expectedIds = array_keys($metadataById);
+	sort($payloadIds);
+	sort($expectedIds);
+	if ($payloadIds !== $expectedIds || $repository->payloads(array()) !== array()) {
+		throw new RuntimeException('Catalog payload selection differs from public metadata.');
+	}
+	foreach ($payloads as $row) {
+		if (!isset($row['payload']) || !is_string($row['payload'])) {
+			throw new RuntimeException('Catalog payload was not loaded.');
+		}
+		unset($row['payload']);
+		if ($row !== $metadataById[$row['id']]) {
+			throw new RuntimeException('Catalog metadata and loaded revision differ.');
+		}
+	}
+	// Change access only in this disposable fixture after the metadata read.
+	// A stale list of requested IDs may never bypass the second visibility check.
+	panelQuery('UPDATE '.panelTable('site').' SET access=1 WHERE id=?', array(2));
+	try {
+		if (array_column($repository->payloads($expectedIds), 'slug') !== array('iot')) {
+			throw new RuntimeException('Catalog payload selection ignored a visibility change.');
+		}
+	} finally {
+		panelQuery('UPDATE '.panelTable('site').' SET access=0 WHERE id=?', array(2));
+	}
+	echo "LIBRARY_REPOSITORY_FIXTURE_OK\n";
+
 	$documents = NwdDocumentLibrary::all();
 	$types = array_column($documents, 'type');
 	sort($types);
