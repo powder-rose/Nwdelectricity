@@ -84,6 +84,13 @@ var diafan_ajax = {
 			$('body').append(prepare(response.profiler));
 			delete response.profiler;
 		}
+		// Service callbacks may reset the form and return false.
+		if (response && response.result === 'success' && response.nwd_submission &&
+			typeof window.CustomEvent === 'function') {
+			document.dispatchEvent(new CustomEvent('nwd:feedback-accepted', {
+				detail: response.nwd_submission
+			}));
+		}
 		if (this.success[this.tag] && this.success[this.tag](form, response) === false)
 		{
 			return false;

@@ -124,6 +124,7 @@ try {
         catch (RuntimeException $error) { $thrown=$error->getMessage()===DiagnosticFixture::PRIVATE_MARKER; if (!$thrown) { throw $error; } }
         $pre=in_array($fault,array('validation','mail_queue','enqueue','rollback'),true);
         $fixture->check(DB::$committed===($pre?0:1),'commit count');
+        $fixture->check(($action->result['nwd_submission'] ?? null) === ($pre || $thrown ? null : 'lead'), 'new successful feedback only');
         $fixture->check($thrown===in_array($fault,array('rollback','sms_throw'),true),'existing exception propagation');
         if ($pre) {
             $fixture->check($mailCalls===0 && $crmCalls===0 && $smsCalls===0,'no delivery before commit');
@@ -136,6 +137,7 @@ try {
             $fixture->check($mailCalls===1 && $crmCalls===1 && $smsCalls===($fault==='sms_throw'?1:0),'only synthetic delivery attempts');
             if ($fault!=='sms_throw') { $fixture->check(($action->result['result']??null)==='success','success after post-commit failure'); }
             $retry=feedbackFixtureAction($post);$retry->add();
+            $fixture->check(!isset($retry->result['nwd_submission']), 'retry has no new conversion');
             $fixture->check(($retry->result['result']??null)==='success' && count(DB::$store['mail'])===1 && count(DB::$store['hub'])===1 &&
                 $mailCalls===1 && $crmCalls===1,'repeat does not re-send');
         }
@@ -152,6 +154,7 @@ try {
     $input=array_merge($post,array('p8'=>'','p42'=>'','p67'=>'Проверка формы','nwd_about_service'=>'mounting'));
     $action=feedbackFixtureAction($input);$action->add();
     $fixture->check(($action->result['result']??null)==='success' && DB::$committed===1,'About native form committed');
+    $fixture->check(($action->result['nwd_submission'] ?? null) === 'lead', 'About lead accepted');
     $fixture->check(DB::$store['lead']['url']==='https://nwdelectricity.ru/o-nas/' && DB::$store['fields'][3]['value']==="Интересующая услуга: Электромонтажные работы\n\nПроверка формы",'About choice persists in the native message');
     $fixture->check(count(DB::$store['mail'])===1 && count(DB::$store['hub'])===1,'About both queues retained');
     $queued = reset(DB::$store['hub']);
@@ -159,6 +162,7 @@ try {
     $fixture->check($queued['payload_hash'] === hash('sha256', $queued['payload'])
         && ($payload['message'] ?? null) === DB::$store['fields'][3]['value'], 'About multiline message preserves the delivery payload and its hash');
     $retry=feedbackFixtureAction($input);$retry->add();
+    $fixture->check(!isset($retry->result['nwd_submission']), 'About retry has no new conversion');
     $fixture->check(($retry->result['result']??null)==='success' && count(DB::$store['mail'])===1 && count(DB::$store['hub'])===1 && $mailCalls===1 && $crmCalls===1,'About retries do not duplicate deliveries');
     DB::reset('none');$mailCalls=$crmCalls=$smsCalls=0;
     foreach (array('unapproved', array('mounting')) as $bad) {
