@@ -357,3 +357,47 @@ PHP остаётся 128 кейсов. Этапы 12.2a и 12.2b объедин�
 
 Поскольку runtime изменён, 12.2 требует релиза на Beget после CI.
 После приёмки переход к 12.3.
+
+## 12.3. Общая PHP-разметка и presentation routing
+
+База 7a32eb9af95467478bd51e6e934f9ac12a535e6c (после выпуска 12.2).
+Содержимое 17 услуг, CSS, JS и mobile wrappers не меняются.
+
+- `modules/feedback/service-form-view.php`: общий вывод формы через
+  существующие nwdFeedbackResolveService / nwdFeedbackServiceCopy /
+  nwdFeedbackServiceFields. Все 17 исходных view делегируют ему с
+  фиксированным mode. Сохранены исходные префиксы ID, контракт site_id,
+  form_tag, request ID, атрибуция, tmpcode, нативные имена/типы/лимиты
+  полей, ошибки, honeypot, genuine CAPTCHA и оба варианта кнопки и
+  текста согласия. Серверный action/validation/delivery не меняются.
+- `themes/service-page-shell.php`: общий вывод page-wrapper, body
+  classes, head/header/footer/modal/scripts, индивидуальные breadcrumbs
+  и content insert. У первых трёх услуг breadcrumbs по-прежнему внутри
+  content renderer. На странице лаборатории отсутствует дополнительная
+  ссылка на саму лабораторию. Старые desktop filenames и mobile wrappers
+  остаются прежними. DIAFAN сначала eval-ит полный PHP-блок шаблона, затем
+  обрабатывает полученные insert, поэтому общий компонент не вызывает
+  get_function_in_theme повторно. RCD по-прежнему подключает
+  rcd-service.css отдельно, после head; filemtime теперь действительно
+  вычисляется native PHP, а не оставляется коротким echo-тегом в тексте
+  внешнего parser_theme (он распознаёт только полные PHP-блоки).
+- `NwdEditorialPages::specializedService()`: один явный allowlist
+  прежних 17 путей, точное сопоставление после прежней нормализации
+  rewrite/route fallback. Старые isX() остаются доступными. head/modal
+  используют полученный mode, сохраняя порядок CSS, специальную ветку
+  tehotchet, RCD и условие fallback Fancybox. Callback, остальные
+  editorial-страницы и popup не меняются.
+- Сокращение исходных форм (включая делегаты): 595 → 135 строк.
+  Оболочки (включая делегаты): 174 → 132 строки. Это уменьшение
+  дублирования, а не измеренный выигрыш HTTP.
+- 39 runtime-файлов, в manifest сначала два новых компонента, затем
+  presentation helpers/blocks, затем делегаты. Старые файлы не удаляются;
+  robots.txt и миграции в релиз не входят.
+- Статическое сопоставление исходных 17 form body, prefixes, 17 shell
+  configurations и маршрутов выполнено по исходникам базовой ревизии.
+  Существующие Node 24 тесты: 110/110 (103 service + 7 GA4). PHP Quality
+  Gate и desktop/mobile проверка остаются обязательными перед merge;
+  наличие статического совпадения не заменяет выполнение PHP.
+  На Beget до активации проверить staged PHP и read-only render;
+  после — HTTP smoke всех услуг, корректные CSS/JS/form markers и
+  сохранённый backup.
