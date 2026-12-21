@@ -352,3 +352,17 @@ useradmin — полностью. Проверки не используют Б�
 Реальные браузерные метрики повторить после выпуска на Beget по
 baseline 10.1. Не заменять полноценный Quality Gate показателями
 выборочного тестирования или проверки шрифтовых файлов.
+
+## Контракты заявок (этап 11.1)
+
+`scripts/test-feedback-contracts.php` сравнивает 17 действующих
+обработчиков услуг с тестовым эталоном
+`scripts/feedback-contract-baseline.php`. 53 сценария на обработчик
+проверяют возвращаемый контекст, поля, required, POST, тексты ошибок,
+атрибуцию и проверку маршрутов; дополнительно проверяются формирование
+lead и содержимое outbox payload, независимость форм «О нас», запроса
+документа и обычной формы. DB — read-only stub, отправки нет.
+Ожидаемые маркеры: FEEDBACK_CONTRACT_SERVICES=17,
+FEEDBACK_CONTRACT_CASES_PER_SERVICE=53, FEEDBACK_CONTRACT_MATRIX=901,
+FEEDBACK_CONTRACT_OK=. Не отменяет отдельные тесты доставки и MySQL.
+Инвентарь и сохранённые различия — [FEEDBACK_CONTRACTS.md](FEEDBACK_CONTRACTS.md).

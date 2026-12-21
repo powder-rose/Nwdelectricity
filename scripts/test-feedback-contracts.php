@@ -1,0 +1,310 @@
+<?php
+/** Characterization suite for the existing specialized service forms.
+ * Executes real form handlers and lead assembly with a strictly read-only
+ * synthetic DB class. No CMS bootstrap, config, network or mail delivery.
+ */
+if (PHP_SAPI!=='cli') { http_response_code(404); exit; }
+define('DIAFAN',true);
+define('_LANG',1);
+define('ABSOLUTE_PATH',dirname(__DIR__).'/');
+require __DIR__.'/feedback-contract-baseline.php';
+
+$checks=0;
+function feedbackContractCheck($condition,$label) {
+    global $checks;
+    if (!$condition) { throw new RuntimeException('FEEDBACK_CONTRACT_FAILED='.$label); }
+    ++$checks;
+}
+class DB {
+    public static $spec;
+    public static $active;
+    public static $routeReads;
+    public static $lead;
+    public static $fields;
+    public static $leadReads;
+    public static function reset(array $spec,$active) {
+        self::$spec=$spec;self::$active=$active;self::$routeReads=array();
+        self::$lead=null;self::$fields=array();self::$leadReads=array();
+    }
+    private static function route($kind,$sql,array $args) {
+        $spec=self::$spec;
+        $expected=$spec[2]!==''?'native-theme':'active-path';
+        feedbackContractCheck($kind===$expected && $args===array($spec[1]),'route type and canonical argument '.$spec[0]);
+        if ($kind==='native-theme') {
+            foreach (array("r.module_name='site'","r.element_type='element'","s.theme='".$spec[2]."'","s.trash='0'","s.act1='1'","r.rewrite='%s'") as $part) {
+                feedbackContractCheck(strpos($sql,$part)!==false,'native predicate '.$spec[0].' '.$part);
+            }
+            // Current native route and shared active-path contracts differ.
+            // Any intentional access-policy change must be reviewed separately.
+            feedbackContractCheck(strpos($sql,"s.access=")===false,'baseline native access predicate '.$spec[0]);
+        } else {
+            foreach (array("r.module_name='site'","r.element_type='element'","r.module_name='shop'","r.element_type='cat'",
+                "s.trash='0'","s.act1='1'","s.access='0'","c.trash='0'","c.act1='1'","c.access='0'",
+                "e.trash='0'","e.act1='1'","e.access='0'","TRIM(BOTH '/' FROM r.rewrite) IN ('%s')") as $part) {
+                feedbackContractCheck(strpos($sql,$part)!==false,'shared predicate '.$spec[0].' '.$part);
+            }
+        }
+        self::$routeReads[]=$kind;
+    }
+    public static function query_fetch_array($sql,...$args) {
+        if (strpos($sql,'SELECT s.id FROM {site} s JOIN {rewrite} r')===0) {
+            self::route('native-theme',$sql,$args);
+            return self::$active?array('id'=>901):null;
+        }
+        if ($sql==='SELECT id,created,url FROM {feedback} WHERE id=%d' && $args===array(201) && self::$lead) {
+            self::$leadReads[]='record';return self::$lead;
+        }
+        throw new LogicException('Unexpected fixture array query');
+    }
+    public static function query_fetch_all($sql,...$args) {
+        if (strpos($sql,'SELECT r.rewrite FROM {rewrite} r')===0) {
+            self::route('active-path',$sql,$args);
+            return self::$active?array(array('rewrite'=>self::$spec[1])):array();
+        }
+        if (strpos($sql,'SELECT p.name1 label,p.type,CASE')===0 && $args===array(201) && self::$lead) {
+            self::$leadReads[]='fields';return self::$fields;
+        }
+        throw new LogicException('Unexpected fixture list query');
+    }
+    public static function query_result($sql,...$args) {
+        if ($sql==='SELECT [name] FROM {site} WHERE id=%d' && $args===array(27) && self::$lead) {
+            self::$leadReads[]='name';return 'Обратная связь';
+        }
+        throw new LogicException('Unexpected fixture scalar query');
+    }
+    public static function query($sql,...$args) {
+        throw new LogicException('DB writes forbidden in feedback contract tests');
+    }
+}
+function feedbackContractParam($id,$type,$name) {
+    return array('id'=>$id,'type'=>$type,'name'=>$name,'required'=>true);
+}
+function feedbackContractJson(array $data) {
+    return json_encode($data,JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+}
+
+$services=feedbackBaselineServices();
+feedbackContractCheck(count($services)===17,'inventory count');
+feedbackContractCheck(count(array_unique(array_column($services,1)))===17,'unique canonical routes');
+feedbackContractCheck(count(array_filter($services,function($spec){return $spec[2]!=='';}))===3,'native theme group');
+foreach ($services as $mode=>$spec) {
+    require_once ABSOLUTE_PATH.'custom/energo/modules/feedback/'.$mode.'.php';
+}
+require_once ABSOLUTE_PATH.'custom/energo/modules/feedback/lead.php';
+require_once ABSOLUTE_PATH.'custom/energo/modules/feedback/boykov-hub.php';
+require_once ABSOLUTE_PATH.'custom/energo/modules/feedback/about-form.php';
+
+$baseParams=array(
+    feedbackContractParam(8,'text','Ваше имя'),
+    feedbackContractParam(19,'phone','Телефон'),
+    feedbackContractParam(42,'email','Почта'),
+    feedbackContractParam(67,'textarea','Сообщение'),
+);
+$basePost=array(
+    'p8'=>'  Тестовый контакт  ','p19'=>' +7 000 000-00-00 ',
+    'p42'=>' fixture@example.invalid ','p67'=>"  Объект: щит № 1\nСтрока 2  ",
+    'nwd_consent'=>'1','nwd_request_id'=>str_repeat('a',32),'add_c'=>'4l',
+    'extra'=>'unchanged'
+);
+$cases=array();
+function feedbackContractCase($label,array $change=array(),$accepted=true,$params=null,$active=true,array $initialErrors=array(),array $remove=array()) {
+    global $cases,$baseParams,$basePost;
+    $post=array_replace($basePost,$change);
+    foreach ($remove as $key) { unset($post[$key]); }
+    $cases[]=array('label'=>$label,'params'=>$params??$baseParams,'post'=>$post,'expected'=>$accepted,'active'=>$active,'errors'=>$initialErrors);
+}
+feedbackContractCase('all four fields trim');
+feedbackContractCase('only phone',array(),true,null,true,array(),array('p8','p42','p67'));
+feedbackContractCase('empty optional',array('p8'=>'','p42'=>'','p67'=>''));
+feedbackContractCase('phone empty',array('p19'=>''),false);
+feedbackContractCase('phone whitespace',array('p19'=>'   '),false);
+feedbackContractCase('phone missing',array(),false,null,true,array(),array('p19'));
+feedbackContractCase('phone array',array('p19'=>array('70000000000')),false);
+feedbackContractCase('phone numeric',array('p19'=>70000000000),false);
+feedbackContractCase('phone 9 digits',array('p19'=>'123456789'),false);
+feedbackContractCase('phone 10 digits',array('p19'=>'1234567890'));
+feedbackContractCase('phone 15 digits',array('p19'=>'+123456789012345'));
+feedbackContractCase('phone 16 digits',array('p19'=>'+1234567890123456'),false);
+feedbackContractCase('phone punctuation',array('p19'=>'+7 (000) 000-00-00'));
+feedbackContractCase('phone invalid plus',array('p19'=>'7+0000000000'),false);
+feedbackContractCase('phone letters',array('p19'=>'1234567890x'),false);
+feedbackContractCase('phone 40 bytes',array('p19'=>'1'.str_repeat(' ',30).'234567890'));
+feedbackContractCase('phone 41 bytes',array('p19'=>'1'.str_repeat(' ',31).'234567890'),false);
+feedbackContractCase('name multibyte 100',array('p8'=>str_repeat('Я',100)));
+feedbackContractCase('name multibyte 101',array('p8'=>str_repeat('Я',101)),false);
+feedbackContractCase('name array',array('p8'=>array('name')),false);
+feedbackContractCase('name zero byte',array('p8'=>"text\0"),false);
+feedbackContractCase('name invalid UTF-8',array('p8'=>"\xC3\x28"),false);
+feedbackContractCase('email wrong',array('p42'=>'not-an-email'),false);
+feedbackContractCase('email array',array('p42'=>array('mail')),false);
+feedbackContractCase('email over limit',array('p42'=>str_repeat('a',245).'@example.invalid'),false);
+feedbackContractCase('message multibyte 4000',array('p67'=>str_repeat('я',4000)));
+feedbackContractCase('message multibyte 4001',array('p67'=>str_repeat('я',4001)),false);
+feedbackContractCase('message tab and newline',array('p67'=>"  Строка\t1\r\nСтрока 2  "));
+feedbackContractCase('message control byte',array('p67'=>"a\x01b"),false);
+feedbackContractCase('message array',array('p67'=>array('body')),false);
+feedbackContractCase('multiple invalid fields',array('p8'=>array(),'p19'=>'bad','p42'=>'bad','p67'=>str_repeat('я',4001)),false);
+feedbackContractCase('missing native textarea',array(),false,array_slice($baseParams,0,3));
+feedbackContractCase('inactive native page',array(),false,null,false);
+feedbackContractCase('existing error',array(),false,null,true,array('already'=>'Existing error'));
+$duplicateParams=array(
+    feedbackContractParam(1,'title','Заголовок'),
+    $baseParams[1],feedbackContractParam(20,'phone','Второй телефон'),
+    feedbackContractParam(5,'text','Организация'),$baseParams[0],
+    $baseParams[2],feedbackContractParam(43,'email','Вторая почта'),
+    $baseParams[3],feedbackContractParam(68,'textarea','Второй комментарий'),
+    feedbackContractParam(9,'text','ИНН'),feedbackContractParam(99,'checkbox','Опция')
+);
+feedbackContractCase('native duplicate field selection',array('p20'=>'bad','p5'=>'other','p43'=>'bad','p68'=>'other'),true,$duplicateParams);
+$lastName=$duplicateParams;
+$lastName[]=feedbackContractParam(10,'text','Фамилия');
+feedbackContractCase('last matching name wins',array('p10'=>' Фамилия '),true,$lastName);
+feedbackContractCase('reordered native fields',array(),true,array_reverse($baseParams));
+$allAttribution=array('gclid'=>'test-g','yclid'=>'test-y','utm_term'=>'электрика','utm_content'=>'banner','utm_campaign'=>'winter','utm_medium'=>'cpc','utm_source'=>'test','foreign'=>array('ignored'));
+feedbackContractCase('whitelisted UTM order',array('nwd_attribution'=>feedbackContractJson($allAttribution)));
+feedbackContractCase('empty attribution',array('nwd_attribution'=>'{}'));
+feedbackContractCase('empty list attribution baseline',array('nwd_attribution'=>'[]'));
+feedbackContractCase('unknown nested attribution ignored',array('nwd_attribution'=>'{"unknown":{"x":1}}'));
+feedbackContractCase('empty attribution value omitted',array('nwd_attribution'=>'{"utm_source":"","gclid":"a"}'));
+feedbackContractCase('null attribute value ignored',array('nwd_attribution'=>'{"utm_source":null}'));
+feedbackContractCase('attribution invalid JSON',array('nwd_attribution'=>'{'),false);
+feedbackContractCase('attribution scalar JSON',array('nwd_attribution'=>'"x"'),false);
+feedbackContractCase('attribution native array',array('nwd_attribution'=>array()),false);
+feedbackContractCase('attribution value numeric',array('nwd_attribution'=>'{"utm_source":12}'),false);
+feedbackContractCase('attribution value array',array('nwd_attribution'=>'{"gclid":["x"]}'),false);
+feedbackContractCase('attribution value control',array('nwd_attribution'=>'{"utm_source":"x\u000Ay"}'),false);
+feedbackContractCase('attribution value 256',array('nwd_attribution'=>feedbackContractJson(array('utm_source'=>str_repeat('я',256)))));
+feedbackContractCase('attribution value 257',array('nwd_attribution'=>feedbackContractJson(array('utm_source'=>str_repeat('я',257)))),false);
+$limit='{"unknown":"'.str_repeat('a',4096-strlen('{"unknown":""}')).'"}';
+feedbackContractCase('attribution body 4096',array('nwd_attribution'=>$limit));
+feedbackContractCase('attribution body 4097',array('nwd_attribution'=>$limit.' '),false);
+
+feedbackContractCheck(count($cases)===53,'shared scenario inventory');
+$matrix=0;
+$errorsBaseline=feedbackBaselineErrors();
+foreach ($services as $mode=>$spec) {
+    list($prefix,$path,$theme,$name,$description,$success)=$spec;
+    $copyFn=$prefix.'Copy';$fieldsFn=$prefix.'Fields';$validateFn=$prefix.'Validate';$leadFn=$prefix.'Lead';
+    $source='https://nwdelectricity.ru/'.$path.'/';
+    $copy=$copyFn();
+    feedbackContractCheck($copy['path']===$path && $copy['errors']['success']===$success,$mode.' canonical page and success text');
+    foreach ($errorsBaseline as $key=>$value) {
+        feedbackContractCheck($copy['errors'][$key]===$value,$mode.' error text '.$key);
+    }
+    foreach ($cases as $case) {
+        $label=$mode.' '.$case['label'];
+        $aParams=$bParams=$case['params'];$aPost=$bPost=$case['post'];$aErrors=$bErrors=$case['errors'];
+        $aFields=feedbackBaselineFields($aParams);
+        feedbackContractCheck($fieldsFn($bParams)===$aFields,$label.' selected field IDs and order');
+        $expected=feedbackBaselineValidate($spec,$case['active'],$aParams,$aPost,$aErrors);
+        feedbackContractCheck(($expected!==null)===$case['expected'],$label.' fixture expectation');
+        DB::reset($spec,$case['active']);
+        $actual=$validateFn($bParams,$bPost,$bErrors);
+        feedbackContractCheck($expected===$actual,$label.' return context');
+        feedbackContractCheck($aParams===$bParams,$label.' required flags and parameter order');
+        feedbackContractCheck($aPost===$bPost,$label.' normalized POST payload');
+        feedbackContractCheck($aErrors===$bErrors,$label.' error keys and exact texts');
+        $expectedRead=count($aFields)===4?array($theme!==''?'native-theme':'active-path'):array();
+        feedbackContractCheck(DB::$routeReads===$expectedRead,$label.' visibility lookup order');
+        if ($actual!==null) {
+            feedbackContractCheck($actual===array('source'=>$source) && !$bErrors,$label.' canonical source');
+        }
+        ++$matrix;
+    }
+    // Explicit, independent assertions for native duplicate fields and UTM order.
+    $params=$duplicateParams;$post=$basePost;$post['nwd_attribution']=feedbackContractJson($allAttribution);$errors=array();
+    DB::reset($spec,true);$ctx=$validateFn($params,$post,$errors);
+    $expectedMessage="Объект: щит № 1\nСтрока 2\n\nРекламный источник:\nutm_source: test\nutm_medium: cpc\nutm_campaign: winter\nutm_content: banner\nutm_term: электрика\nyclid: test-y\ngclid: test-g";
+    feedbackContractCheck($ctx===array('source'=>$source) && array_column($params,'id')===array(19,8,42,67)
+        && array_column($params,'required')===array(true,false,false,false),$mode.' explicit native contract');
+    feedbackContractCheck($post['p67']===$expectedMessage && $post['p19']==='+7 000 000-00-00'
+        && $post['p8']==='Тестовый контакт' && $post['p42']==='fixture@example.invalid'
+        && $post['extra']==='unchanged',$mode.' explicit trim and attribution payload');
+
+    // The full read-only lead assembler invokes all service adapters in order.
+    // Unknown/nonmatching URLs must not get a service label even if a path is similar.
+    $row=array('id'=>201,'created'=>1700000000,'url'=>$source,'form'=>'Обратная связь','fields'=>array(
+        array('label'=>'Ваше имя','type'=>'text','value'=>'Тестовый контакт'),
+        array('label'=>'Телефон','type'=>'phone','value'=>$post['p19']),
+        array('label'=>'Почта','type'=>'email','value'=>$post['p42']),
+        array('label'=>'Сообщение','type'=>'textarea','value'=>$expectedMessage),
+    ));
+    $expectedLead=$row;$expectedLead['form']=$name;$expectedLead['fields'][3]['label']=$description;
+    $expectedLead['fields'][]=array('label'=>'Услуга','type'=>'text','value'=>$name);
+    feedbackContractCheck($leadFn($row)===$expectedLead,$mode.' isolated lead shape');
+    foreach (array('https://example.invalid/'.$path.'/',$source.'?test=1',rtrim($source,'/'),'https://www.nwdelectricity.ru/'.$path.'/') as $other) {
+        $unrelated=$row;$unrelated['url']=$other;
+        feedbackContractCheck($leadFn($unrelated)===$unrelated,$mode.' ignores noncanonical URL');
+    }
+    // Preserve HTML-escaped values as read from DIAFAN, not artificial raw form rows.
+    DB::$lead=array('id'=>201,'created'=>1700000000,'url'=>$source);
+    DB::$fields=$row['fields'];DB::$fields[3]['value']=str_replace("\n","<br>\n",htmlspecialchars($expectedMessage,ENT_QUOTES,'UTF-8'));
+    $assembled=nwdFeedbackLead(201,27);
+    feedbackContractCheck($assembled===$expectedLead,$mode.' actual lead assembler');
+    feedbackContractCheck(DB::$leadReads===array('record','name','fields'),$mode.' read-only projection');
+    $expectedHubFields=array();
+    foreach ($expectedLead['fields'] as $field) { $expectedHubFields[]=array('label'=>$field['label'],'value'=>$field['value']); }
+    $expectedHubFields[]=array('label'=>'Номер заявки на сайте','value'=>'201');
+    $payload=nwdHubPayload($assembled,str_repeat('a',32));
+    feedbackContractCheck($payload===array(
+        'eventId'=>'request-'.str_repeat('a',32),'createdAt'=>'2023-11-14T22:13:20.000Z',
+        'name'=>'Тестовый контакт','phone'=>'+7 000 000-00-00','email'=>'fixture@example.invalid',
+        'service'=>$name,'message'=>$expectedMessage,'pageUrl'=>$source,'form'=>$name,'fields'=>$expectedHubFields
+    ),$mode.' outbox JSON shape');
+    feedbackContractCheck(json_decode(nwdHubEncode($payload),true)=== $payload,$mode.' outbox JSON serialization');
+}
+
+// Other modes are not interchangeable with specialized service validation.
+$aboutServices=array('laboratory'=>'Электроизмерительная лаборатория','maintenance'=>'Техническое обслуживание электроустановок',
+    'responsible'=>'Аутсорсинг ответственного за электрохозяйство','mounting'=>'Электромонтажные работы','complex'=>'Комплексное сопровождение');
+feedbackContractCheck(nwdAboutServices()===$aboutServices,'about approved service options');
+foreach ($aboutServices as $key=>$name) {
+    $params=$baseParams;$post=array('nwd_about_service'=>$key,'p19'=>'+7 000 000-00-00','p67'=>'Объект');
+    feedbackContractCheck(nwdAboutAppendService($params,$post,27)===true
+        && $post['p67']==='Интересующая услуга: '.$name."\n\nОбъект"
+        && array_column($params,'required')===array(false,true,false,false),'about service '.$key);
+}
+$params=$baseParams;$post=array('p19'=>'+7 000 000-00-00','p67'=>'Объект');$before=$post;
+feedbackContractCheck(nwdAboutAppendService($params,$post,27)===true && $post===$before && $params===$baseParams,'ordinary form untouched');
+$post['nwd_about_service']='';$params=$baseParams;
+feedbackContractCheck(nwdAboutAppendService($params,$post,27)===true && $post['p67']==='Объект','about no selected service');
+foreach (array(array('nwd_about_service'=>'unknown'),array('nwd_about_service'=>array('laboratory')),array('nwd_about_service'=>'laboratory','nwd_service'=>'rcd'),
+    array('nwd_about_service'=>'laboratory','nwd_document_request'=>'1')) as $bad) {
+    $params=$baseParams;$post=$bad+array('p19'=>'+7 000 000-00-00','p67'=>'Объект');$before=$post;
+    feedbackContractCheck(nwdAboutAppendService($params,$post,27)===false && $post===$before && $params===$baseParams,'about incompatible mode');
+}
+$params=$baseParams;$post=array('nwd_about_service'=>'laboratory','p19'=>'+7 000 000-00-00');
+feedbackContractCheck(nwdAboutAppendService($params,$post,28)===false,'about native form 27 only');
+feedbackContractCheck(nwdAboutFields($duplicateParams)===array(),'about strict and different field mapping');
+// Document requests need three fields, not the four-field service contract.
+$docFields=nwdDocumentRequestFields($baseParams);
+feedbackContractCheck(array_keys($docFields)===array('name','phone','email'),'document required contact fields');
+$params=$baseParams;$post=array('p19'=>'+7 000 000-00-00','p8'=>'','p42'=>'','nwd_document_article'=>'12','nwd_document_index'=>'1');$errors=array();
+feedbackContractCheck(nwdDocumentRequestValidate($params,$post,$errors)===null
+    && array_keys($errors)===array('p8','p42'),'document name and email required');
+$docSource=nwdDocumentRequestSource('/articles/test-contract/',2,'Образец документа');
+$docUrl='https://nwdelectricity.ru/articles/test-contract/#nwd-document-2';
+feedbackContractCheck(nwdDocumentRequestContext($docSource)===array('index'=>2,'title'=>'Образец документа','url'=>$docUrl),'document source context');
+feedbackContractCheck(nwdDocumentRequestContext('https://example.invalid/articles/test-contract/#nwd-document=2&title=test')===null,'foreign document rejected');
+DB::reset($services['rcd'],true);
+DB::$lead=array('id'=>201,'created'=>1700000000,'url'=>$docSource);
+DB::$fields=array(array('label'=>'Ваше имя','type'=>'text','value'=>'Тест'));
+$doc=nwdFeedbackLead(201,27);
+feedbackContractCheck($doc['form']==='Запрос документа' && $doc['url']===$docUrl
+    && $doc['fields']===array(DB::$fields[0],array('label'=>'Документ','type'=>'text','value'=>'Образец документа')),'document lead not relabelled as service');
+DB::$lead['url']='https://nwdelectricity.ru/o-nas/';
+$ordinary=nwdFeedbackLead(201,27);
+feedbackContractCheck($ordinary['form']==='Обратная связь' && $ordinary['fields']===DB::$fields,'ordinary lead not relabelled as service');
+$referer=getenv('HTTP_REFERER');
+try {
+    putenv('HTTP_REFERER=https://www.nwdelectricity.ru/o-nas/?utm_source=test#fragment');
+    feedbackContractCheck(nwdFeedbackSource()==='https://nwdelectricity.ru/o-nas/','ordinary source strips query fragment');
+    putenv('HTTP_REFERER=https://example.invalid/form');
+    feedbackContractCheck(nwdFeedbackSource()==='https://nwdelectricity.ru/','ordinary foreign source fallback');
+} finally { putenv($referer===false?'HTTP_REFERER':'HTTP_REFERER='.$referer); }
+
+feedbackContractCheck($matrix===901,'complete comparison matrix');
+echo 'FEEDBACK_CONTRACT_SERVICES='.count($services)."\n";
+echo 'FEEDBACK_CONTRACT_CASES_PER_SERVICE='.count($cases)."\n";
+echo 'FEEDBACK_CONTRACT_MATRIX='.$matrix."\n";
+echo 'FEEDBACK_CONTRACT_OK='.$checks."\n";
