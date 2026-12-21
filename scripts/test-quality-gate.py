@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
 """Exercise the gate itself, including false-green and manifest regressions."""
+import base64
 import contextlib
 import importlib.util
 import io
 import json
+import os
 from pathlib import Path
+import shutil
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 SPEC = importlib.util.spec_from_file_location("quality_gate", Path(__file__).with_name("quality-gate.py"))
 GATE = importlib.util.module_from_spec(SPEC)
@@ -35,6 +39,91 @@ class GateTest(unittest.TestCase):
             self.assertFalse(GATE.run_command("silent", [sys.executable, "-c", "pass"], ("TEST_OK=",)))
             self.assertFalse(GATE.run_command("nonzero", [sys.executable, "-c", "print('TEST_OK=1');raise SystemExit(1)"], ("TEST_OK=",)))
             self.assertFalse(GATE.run_command("timeout", [sys.executable, "-c", "import time;time.sleep(5)"], timeout=0.1))
+
+    def test_batch_protocol_rejects_false_green(self):
+        cases = [GATE.Case("scripts/test-example.php", (), ("TEST_OK=",))]
+        def frame(index, stdout, stderr=b"", rc=0):
+            return b"START\t%d\nRESULT\t%d\t%d\t25\t%s\t%s\n" % (
+                index, index, rc, base64.b64encode(stdout), base64.b64encode(stderr),
+            )
+        probe = frame(0, b"QUALITY_PHP_ENV_OK\n")
+        good = frame(1, b"TEST_OK=1\n")
+        examples = (
+            (probe + good, 0, True),
+            (probe + frame(1, b"", b"TEST_OK=1\n"), 0, False),
+            (probe + frame(1, b"TEST_OK=1\n", rc=1), 0, False),
+            (probe + frame(1, b"TEST_OK=0\n"), 0, False),
+            (probe + b"START\t1\n", 0, False),
+            (probe + frame(2, b"TEST_OK=1\n"), 0, False),
+            (probe + good + good, 0, False),
+            (probe + good.replace(b"VEVTVF9PSz0xCg==", b"INVALID!"), 0, False),
+            (probe + good, 1, False),
+            (frame(0, b"", b"QUALITY_PHP_ENV_OK\n"), 0, False),
+        )
+        for data, exit_code, expected in examples:
+            with self.subTest(data=data, exit_code=exit_code):
+                # Cross-platform fake Docker stdout: stdin is drained, frames
+                # are emitted exactly, including incomplete/malformed streams.
+                command = [sys.executable, "-c",
+                           f"import sys; sys.stdin.buffer.read(); "
+                           f"sys.stdout.buffer.write({data!r}); raise SystemExit({exit_code})"]
+                timings = []
+                with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                    self.assertEqual(GATE.run_docker_batch(cases, timings, command), expected)
+                if expected:
+                    self.assertEqual(timings, [(cases[0].name, 0.25)])
+
+    @unittest.skipUnless(sys.platform.startswith("linux") and all(
+        shutil.which(tool) for tool in ("bash", "timeout", "base64")
+    ), "Linux worker tools required")
+    def test_batch_worker_preserves_process_contract_and_timeout(self):
+        cases = [
+            GATE.Case("scripts/test-example-shell.php", ("--mobile",), ("TEST_OK=mobile",)),
+            GATE.Case("scripts/test-timeout.php", (), ("TEST_OK=",)),
+            GATE.Case("scripts/test-after.php", (), ("TEST_OK=",)),
+        ]
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            log = root / "calls.jsonl"
+            php = root / "php"
+            php.write_text(
+                "#!/usr/bin/env python3\n"
+                "import json, os, sys, time\n"
+                "args = sys.argv[1:]\n"
+                "with open(os.environ['NWD_FAKE_GATE_LOG'], 'a', encoding='utf-8') as f:\n"
+                "    f.write(json.dumps([os.getpid(), args, sys.stdin.read()]) + '\\n')\n"
+                "if args[0] == '-r':\n"
+                "    if os.environ.get('NWD_FAKE_PROBE_FAIL') == '1': raise SystemExit(2)\n"
+                "    print('QUALITY_PHP_ENV_OK'); raise SystemExit(0)\n"
+                "if 'scripts/test-timeout.php' in args: time.sleep(10)\n"
+                "print('TEST_OK=mobile' if '--mobile' in args else 'TEST_OK=1')\n",
+                encoding="utf-8",
+            )
+            php.chmod(0o700)
+            env = {"PATH": str(root) + os.pathsep + os.environ["PATH"],
+                   "NWD_FAKE_GATE_LOG": str(log), "NWD_FAKE_PROBE_FAIL": "0"}
+            with mock.patch.dict(os.environ, env), mock.patch.object(GATE, "PHP_CASE_TIMEOUT", 1), \
+                    mock.patch.object(GATE, "PHP_DOCKER_KILL_GRACE", 1):
+                output = io.StringIO()
+                errors = io.StringIO()
+                with contextlib.redirect_stdout(output), contextlib.redirect_stderr(errors):
+                    self.assertFalse(GATE.run_docker_batch(cases, [], ["bash", "-s"]))
+                calls = [json.loads(line) for line in log.read_text(encoding="utf-8").splitlines()]
+                self.assertEqual(len(calls), 4)
+                self.assertEqual(calls[0][1], ["-r", GATE.PHP_PROBE])
+                self.assertEqual([x[1] for x in calls[1:]], [
+                    [*GATE.PHP_OFFLINE_FLAGS, case.path, *case.args] for case in cases
+                ])
+                self.assertTrue(all(call[2] == "" for call in calls))
+                self.assertIn("QUALITY_PHP_CASES=2/3", output.getvalue())
+                self.assertIn("QUALITY_FAILED=scripts/test-timeout.php: exit=124", errors.getvalue())
+                self.assertIn("QUALITY_OK=scripts/test-after.php", output.getvalue())
+                # A failed environment probe must not execute even the first case.
+                log.unlink()
+                with mock.patch.dict(os.environ, {"NWD_FAKE_PROBE_FAIL": "1"}), \
+                        contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                    self.assertFalse(GATE.run_docker_batch(cases, [], ["bash", "-s"]))
+                self.assertEqual(len(log.read_text(encoding="utf-8").splitlines()), 1)
 
     def test_manifest_cannot_run_database_or_hide_new_test(self):
         with tempfile.TemporaryDirectory() as temporary:
