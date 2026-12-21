@@ -75,10 +75,12 @@ function action($post){$a=new Feedback_action;$a->model=new ModelStub;$a->diafan
 $valid=$post+array('nwd_consent'=>'1','nwd_request_id'=>str_repeat('a',32),'add_c'=>'4l','nwd_document_request'=>'1');
 $a=action(array_diff_key($valid,array('nwd_consent'=>1)));check(!empty($a->result['errors']['nwd_consent']) && DB::$writes===0,'missing consent writes nothing');
 $a=action($valid);check(($a->result['result'] ?? '')==='success' && DB::$writes===1,'request saved');
+check(($a->result['nwd_submission'] ?? null) === 'document', 'document request is not a commercial lead');
 check(count($a->diafan->_postman->mails)===1 && $a->diafan->_postman->mails[0][0]==='office@nwdelectricity.ru','notification queued to office');
 $mail=$a->diafan->_postman->mails[0][2];check(strpos($mail,'Запрос документа')!==false && strpos($mail,'Инструкция &quot;Электрик&quot;')!==false,'HTML email has document name');
 $hub=json_decode(array_values(DB::$outbox)[0]['payload'],true);check($hub['form']==='Запрос документа' && end($hub['fields'])['label']==='Номер заявки на сайте','hub remains queued');
 $a=action($valid);check(($a->result['result'] ?? '')==='success' && DB::$writes===1 && !$a->diafan->_postman->mails,'retry does not duplicate lead or mail');
+check(!isset($a->result['nwd_submission']), 'document replay sends no event');
 // The rejected replay intentionally logs a server error; keep that expected log out of test output.
 $log=tempnam(sys_get_temp_dir(),'nwd-document-test-');$previousLog=ini_set('error_log',$log);
 try {
@@ -94,4 +96,5 @@ try {
 }
 finally { ini_set('error_log',$previousLog);unlink($log); }
 check(!empty($a->result['errors']) && DB::$writes===1,'same request id with changed document rejected');
+check(!isset($a->result['nwd_submission']), 'rejected document sends no event');
 echo 'DOCUMENT_BEHAVIOR_OK='.$checks."\n";
