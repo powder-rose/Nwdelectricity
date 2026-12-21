@@ -254,6 +254,33 @@ foreach ($services as $mode=>$spec) {
     feedbackContractCheck(json_decode(nwdHubEncode($payload),true)=== $payload,$mode.' outbox JSON serialization');
 }
 
+// Stage 11.2: directly verify the extracted field helper. Error texts come
+// from the caller, partial mutations match the old contract, and attribution
+// and route lookups are outside this helper even when fields are valid.
+DB::reset($services['rcd'],true);
+$messages=array('emptyPhone'=>'fixture-empty','phone'=>'fixture-phone','email'=>'fixture-email','failure'=>'fixture-failure');
+$params=$baseParams;$fields=nwdFeedbackServiceFields($params);
+$post=array_replace($basePost,array('p8'=>array('bad'),'p19'=>'   ','p42'=>'bad','p67'=>'  Объект  ','nwd_attribution'=>'{'));
+$errors=array();
+feedbackContractCheck(!nwdFeedbackValidateServiceFields($fields,$params,$post,$errors,$messages)
+    && $errors===array('p8'=>'fixture-failure','p19'=>'fixture-empty','p42'=>'fixture-email')
+    && $post['p8']===array('bad') && $post['p19']==='   ' && $post['p42']==='bad'
+    && $post['p67']==='Объект' && $post['nwd_attribution']==='{'
+    && array_column($params,'required')===array(false,true,false,false)
+    && $params===array_values($fields),'shared helper preserves caller errors and partial mutations');
+$params=$baseParams;$fields=nwdFeedbackServiceFields($params);
+$post=$basePost+array('nwd_attribution'=>'{');$errors=array();
+feedbackContractCheck(nwdFeedbackValidateServiceFields($fields,$params,$post,$errors,$messages)
+    && !$errors && $post['p8']==='Тестовый контакт' && $post['p19']==='+7 000 000-00-00'
+    && $post['nwd_attribution']==='{' && $post['p67']==="Объект: щит № 1\nСтрока 2",
+    'shared helper does not interpret attribution');
+$params=$baseParams;$fields=nwdFeedbackServiceFields($params);
+$post=$basePost;$errors=array('already'=>'Existing error');
+feedbackContractCheck(!nwdFeedbackValidateServiceFields($fields,$params,$post,$errors,$messages)
+    && $errors===array('already'=>'Existing error') && $post['p8']==='Тестовый контакт'
+    && DB::$routeReads===array() && DB::$leadReads===array(),'shared helper preserves existing errors and performs no reads');
+echo 'FEEDBACK_NATIVE_FIELDS_OK=3'."\n";
+
 // Other modes are not interchangeable with specialized service validation.
 $aboutServices=array('laboratory'=>'Электроизмерительная лаборатория','maintenance'=>'Техническое обслуживание электроустановок',
     'responsible'=>'Аутсорсинг ответственного за электрохозяйство','mounting'=>'Электромонтажные работы','complex'=>'Комплексное сопровождение');

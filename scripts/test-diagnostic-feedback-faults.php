@@ -9,7 +9,7 @@ define('_LANG',1);
 define('ABSOLUTE_PATH',$fixture->root.'/');
 define('EMAIL_CONFIG','sender@example.invalid');
 $fixture->copy('redaktsiya/lib/diagnostics.php');
-foreach (array('feedback.action','about-form','lead','document-request','boykov-hub','phase-neutral','rcd','power-tools','laboratory',
+foreach (array('feedback.action','about-form','lead','document-request','boykov-hub','service-fields','phase-neutral','rcd','power-tools','laboratory',
     'insulation','grounding','breakers','cables','commissioning','tehotchet','continuity','lightning','cablefault','avr','relay','phasing','thermal') as $file) {
     $fixture->copy('custom/energo/modules/feedback/'.$file.'.php');
 }

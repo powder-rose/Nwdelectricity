@@ -51,7 +51,7 @@
   {"path": "scripts/test-developer-runtime-syntax.php", "args": [], "markers": ["DEVELOPER_RUNTIME_SYNTAX_OK="]},
   {"path": "scripts/test-component-diagnostics.php", "args": [], "markers": ["COMPONENT_DIAGNOSTICS_OK="]},
   {"path": "scripts/test-diagnostic-feedback-faults.php", "args": [], "markers": ["DIAGNOSTIC_FEEDBACK_FAULTS_OK="]},
-  {"path": "scripts/test-feedback-contracts.php", "args": [], "markers": ["FEEDBACK_CONTRACT_OK="]},
+  {"path": "scripts/test-feedback-contracts.php", "args": [], "markers": ["FEEDBACK_NATIVE_FIELDS_OK=", "FEEDBACK_CONTRACT_OK="]},
   {"path": "scripts/test-diagnostic-http-faults.php", "args": [], "markers": ["DIAGNOSTIC_HTTP_FAULTS_OK="]},
   {"path": "scripts/test-diagnostic-schedule-faults.php", "args": [], "markers": ["DIAGNOSTIC_SCHEDULE_FAULTS_OK="]},
   {"path": "scripts/test-document-library-index.php", "args": [], "markers": ["LIBRARY_INDEX_BEHAVIOR_OK="]},

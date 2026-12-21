@@ -366,3 +366,7 @@ lead и содержимое outbox payload, независимость форм
 FEEDBACK_CONTRACT_CASES_PER_SERVICE=53, FEEDBACK_CONTRACT_MATRIX=901,
 FEEDBACK_CONTRACT_OK=. Не отменяет отдельные тесты доставки и MySQL.
 Инвентарь и сохранённые различия — [FEEDBACK_CONTRACTS.md](FEEDBACK_CONTRACTS.md).
+
+Этап 11.2 сохраняет эталон и матрицу 901, дополнительно проверяя общий
+валидатор напрямую: `FEEDBACK_NATIVE_FIELDS_OK=3`. Ни один из сценариев
+не отправляет реальные заявки; общее количество PHP-кейсов — 127.
