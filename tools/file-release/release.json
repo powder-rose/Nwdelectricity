@@ -1,10 +1,29 @@
 {
-  "base": "fca91238d8d6719e73939e3b37a2877695df9730",
+  "base": "67f38a19a7a857405767133eda78ce9b63f47b50",
   "files": [
-    "redaktsiya/lib/article_repository.php",
-    "redaktsiya/lib/articles.php"
+    "custom/energo/modules/feedback/service-fields.php",
+    "custom/energo/modules/feedback/phase-neutral.php",
+    "custom/energo/modules/feedback/rcd.php",
+    "custom/energo/modules/feedback/power-tools.php",
+    "custom/energo/modules/feedback/laboratory.php",
+    "custom/energo/modules/feedback/insulation.php",
+    "custom/energo/modules/feedback/grounding.php",
+    "custom/energo/modules/feedback/breakers.php",
+    "custom/energo/modules/feedback/cables.php",
+    "custom/energo/modules/feedback/commissioning.php",
+    "custom/energo/modules/feedback/tehotchet.php",
+    "custom/energo/modules/feedback/continuity.php",
+    "custom/energo/modules/feedback/lightning.php",
+    "custom/energo/modules/feedback/cablefault.php",
+    "custom/energo/modules/feedback/avr.php",
+    "custom/energo/modules/feedback/relay.php",
+    "custom/energo/modules/feedback/phasing.php",
+    "custom/energo/modules/feedback/thermal.php"
   ],
   "check": {
-    "type": "article-list"
+    "type": "http",
+    "path": "/services/teplovizionnoe-obsledovanie-elektrooborudovaniya/",
+    "status": 200,
+    "contains": "name=\"nwd_service\" value=\"thermal\""
   }
 }
