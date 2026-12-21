@@ -1,35 +1,14 @@
 {
-  "base": "34cc51d5ab0407bd4ff8ab5371a08dc979a18207",
+  "base": "7014fb7648f9911bc4eda7e7c982232dfd778af7",
   "files": [
-    "custom/energo/images/about-final-boykov-w480.webp",
-    "custom/energo/images/about-final-boykov-w640.webp",
-    "custom/energo/images/about-final-hero-w1120.webp",
-    "custom/energo/images/about-final-hero-w480.webp",
-    "custom/energo/images/about-final-hero-w768.webp",
-    "custom/energo/images/about-final-laboratory-w1120.webp",
-    "custom/energo/images/about-final-laboratory-w480.webp",
-    "custom/energo/images/about-final-laboratory-w768.webp",
-    "custom/energo/images/about-final-maintenance-w1120.webp",
-    "custom/energo/images/about-final-maintenance-w480.webp",
-    "custom/energo/images/about-final-maintenance-w768.webp",
-    "custom/energo/images/about-final-responsible-w480.webp",
-    "custom/energo/images/about-final-responsible-w768.webp",
-    "custom/energo/images/about-final-responsible-w920.webp",
-    "custom/energo/images/author-profile-biography-w480.webp",
-    "custom/energo/images/author-profile-biography-w640.webp",
-    "custom/energo/images/author-profile-portrait-w480.webp",
-    "custom/energo/images/author-profile-portrait-w640.webp",
-    "custom/energo/images/home-hero-service-refined-w1200.webp",
-    "custom/energo/images/home-hero-service-refined-w480.webp",
-    "custom/energo/images/home-hero-service-refined-w768.webp",
-    "custom/energo/themes/site_start.php",
-    "custom/energo/themes/about_content.php",
-    "custom/energo/themes/author_profile_content.php"
+    "redaktsiya/lib/documents.php",
+    "custom/energo/themes/author_blog.php",
+    "custom/energo/themes/document_library.php"
   ],
   "check": {
     "type": "http",
-    "path": "/",
+    "path": "/articles/dolzhnostnye-instruktsii-inzhenera-elektrika/",
     "status": 200,
-    "contains": "home-hero-service-refined-w480.webp"
+    "contains": "data-document-copy"
   }
 }

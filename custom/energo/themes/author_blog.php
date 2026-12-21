@@ -96,8 +96,8 @@ final class NwdAuthorBlog {
     }
     public static function body($html) {
         require_once ABSOLUTE_PATH.'custom/energo/includes/thermal_links.php';
-        $html=panelDocumentEditorHtml($html);
-        $html=nwdThermalMarkup($html,array('path'=>'services/teplovizionnoe-obsledovanie-elektrooborudovaniya'));
+        $editorHtml=panelDocumentEditorHtml($html,false,$normalizedDocuments);
+        $html=nwdThermalMarkup($editorHtml,array('path'=>'services/teplovizionnoe-obsledovanie-elektrooborudovaniya'));
         $doc=panelUtf8Document($html);$toc=array();$used=array();$index=0;
         foreach($doc->getElementsByTagName('h2') as $heading) {
             $index++;$id=$heading->getAttribute('id');
@@ -105,9 +105,23 @@ final class NwdAuthorBlog {
             $used[$id]=true;$heading->setAttribute('id',$id);
             if(count($toc)<12 && !panelInsideDocument($heading)) { $toc[]=array('id'=>$id,'text'=>$heading->textContent); }
         }
-        $result='';foreach($doc->getElementsByTagName('body')->item(0)->childNodes as $node){$result.=$doc->saveHTML($node);}
+        // The editor pass assigned stable identities and normalized the body.
+        // On regular, unchanged markup the existing DOM already represents the
+        // string that the old renderer would parse again after assigning H2 IDs.
+        // Keep the original string path for thermal rewrites, comments, raw
+        // text elements, unfamiliar tags or input without normalized documents.
+        if($normalizedDocuments && $html===$editorHtml && self::canReuseDocumentTree($html)
+            && panelRenderDocumentsTree($doc,false,$firstDocumentId)){
+            return array('html'=>panelDocumentTreeHtml($doc),'toc'=>$toc,'firstDocumentId'=>$firstDocumentId);
+        }
+        $result=panelDocumentTreeHtml($doc);
         $html=panelRenderDocuments($result,false,$firstDocumentId);
         return array('html'=>$html,'toc'=>$toc,'firstDocumentId'=>$firstDocumentId);
+    }
+    private static function canReuseDocumentTree($html) {
+        // Only ordinary editor elements (including native document blocks).
+        // Other markup goes through the previous canonicalization boundary.
+        return preg_match('~<\s*(?:[!?]|/?\s*(?!(?:p|br|hr|strong|b|em|i|s|code|h[1-6]|ul|ol|li|blockquote|a|table|thead|tbody|tfoot|tr|th|td|div|section|span|img)(?=[\s/>]))[a-z][a-z0-9:_-]*)~i',$html)===0;
     }
     public static function related($id,$category) {
         return panelRows('SELECT '.self::fields().' FROM '.self::tables().' WHERE '.self::visible().' AND a.id<>? ORDER BY (a.category=?) DESC,a.published_at DESC,a.id LIMIT 3',array($id,$category));

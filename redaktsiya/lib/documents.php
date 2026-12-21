@@ -3,9 +3,11 @@ if(!defined('NWD_PANEL')){http_response_code(404);exit;}
 
 require_once __DIR__.'/document_identity.php';
 
-function panelDocumentEditorHtml($html,$convertLegacy=false){
+function panelDocumentEditorHtml($html,$convertLegacy=false,&$normalizedDocuments=null){
+    $normalizedDocuments=false;
     if(strpos($html,'data-nwd-document')===false && stripos($html,'<blockquote')===false){return $html;}
     $doc=panelUtf8Document($html);$nodes=panelDocumentIds($doc);if(!$nodes){return $html;}
+    $normalizedDocuments=true;
     if($convertLegacy){
         foreach($nodes as $node){
             if($node->tagName!=='blockquote'){continue;}
@@ -17,6 +19,9 @@ function panelDocumentEditorHtml($html,$convertLegacy=false){
             $node->parentNode->replaceChild($section,$node);
         }
     }
+    return panelDocumentTreeHtml($doc);
+}
+function panelDocumentTreeHtml(DOMDocument $doc){
     $output='';
     foreach($doc->getElementsByTagName('body')->item(0)->childNodes as $node){$output.=$doc->saveHTML($node);}
     return $output;
@@ -38,8 +43,17 @@ function panelDocumentViewMarkup($article,$document){
 function panelRenderDocuments($html,$copyAllowed=false,&$firstDocumentId=null){
     $firstDocumentId=null;
     if(strpos($html,'data-nwd-document')===false && stripos($html,'<blockquote')===false){return $html;}
-    $doc=panelUtf8Document($html);$nodes=panelDocumentIds($doc);
-    if(!$nodes){return $html;}
+    $doc=panelUtf8Document($html);
+    if(!panelRenderDocumentsTree($doc,$copyAllowed,$firstDocumentId)){return $html;}
+    return panelDocumentTreeHtml($doc);
+}
+/** Render the same cards in an already-normalized article tree.
+ * Return false without changing the tree when there are no document nodes.
+ * The string entry point above retains its original parsing/fallback contract. */
+function panelRenderDocumentsTree(DOMDocument $doc,$copyAllowed=false,&$firstDocumentId=null){
+    $firstDocumentId=null;
+    $nodes=panelDocumentIds($doc);
+    if(!$nodes){return false;}
     foreach($nodes as $index=>$node){
         $title=panelDocumentTitle($node);
         $body=panelDocumentBodyNode($node);$inside='';foreach($body->childNodes as $child){$inside.=$doc->saveHTML($child);}
@@ -56,6 +70,5 @@ function panelRenderDocuments($html,$copyAllowed=false,&$firstDocumentId=null){
         $node->parentNode->replaceChild($doc->importNode($rendered,true),$node);
         if($index===0){$firstDocumentId=$documentId;}
     }
-    $result='';foreach($doc->getElementsByTagName('body')->item(0)->childNodes as $node){$result.=$doc->saveHTML($node);}
-    return $result;
+    return true;
 }
