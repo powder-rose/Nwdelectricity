@@ -1,7 +1,12 @@
 <?php
 /** Full DIAFAN document: real parser/shared blocks/form, isolated CMS data only. */
 if(PHP_SAPI!=='cli'){http_response_code(404);exit;}
-ob_start();require __DIR__.'/test-insulation-render.php';ob_end_clean();
+// Preserve the nested renderer's real success marker, even for HTML fixtures.
+$nwdShellOriginalArgv=$argv;
+$argv=array_values(array_diff($argv,array('--html')));
+ob_start();require __DIR__.'/test-insulation-render.php';$nwdEmbeddedRenderMarker=rtrim(ob_get_clean(),"\r\n");
+$argv=$nwdShellOriginalArgv;
+if(!preg_match('/^INSULATION_RENDER_OK=[1-9][0-9]*$/D',$nwdEmbeddedRenderMarker)){throw new RuntimeException('Embedded render check did not finish: insulation');}
 chdir(ABSOLUTE_PATH);
 if(!defined('BASE_PATH')){define('BASE_PATH','/');}
 define('IS_MOBILE',in_array('--mobile',$argv,true));
@@ -63,4 +68,5 @@ $verify($x->query('//nav[@aria-label="Хлебные крошки"]//a')->length
 $ids=array();foreach($x->query('//*[@id]') as $el){$id=$el->getAttribute('id');$verify(!isset($ids[$id]),'duplicate DOM ID: '.$id);$ids[$id]=true;}
 $sources=array();foreach($x->query('//script[@src]') as $el){$src=$el->getAttribute('src');$verify(!isset($sources[$src]),'duplicate script: '.$src);$sources[$src]=true;}
 $verify(strpos($context->_site->theme,IS_MOBILE?'m/insulation.php':'insulation.php')===0,'native desktop/mobile selector uses the insulation shell');
-if(in_array('--html',$argv,true)){echo $shell;}else{echo 'INSULATION_SHELL_OK='.(IS_MOBILE?'mobile':'desktop')."\n";}
+$nwdEmbeddedShellMarker='INSULATION_SHELL_OK='.(IS_MOBILE?'mobile':'desktop');
+if(in_array('--html',$argv,true)){echo $shell;}else{echo $nwdEmbeddedRenderMarker."\n".$nwdEmbeddedShellMarker."\n";}

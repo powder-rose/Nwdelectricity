@@ -57,8 +57,12 @@ def load_cases(root: Path = ROOT) -> list[Case]:
         raise ValueError("The test manifest must be a non-empty array.")
     cases = []
     seen = set()
+    covered = set()
+    required_mobile_markers = {}
     for entry in raw:
-        if not isinstance(entry, dict) or set(entry) != {"path", "args", "markers"}:
+        if not isinstance(entry, dict) or set(entry) not in (
+            {"path", "args", "markers"}, {"path", "args", "markers", "covers"}
+        ):
             raise ValueError("Invalid manifest entry.")
         path, args, markers = entry["path"], entry["args"], entry["markers"]
         if not isinstance(path, str) or not re.fullmatch(
@@ -75,11 +79,29 @@ def load_cases(root: Path = ROOT) -> list[Case]:
             for m in markers
         ):
             raise ValueError(f"Invalid expected success markers: {path}")
-        if path.endswith("-shell.php"):
-            expected = "=mobile" if args else "=desktop"
-            if len(markers) != 1 or not markers[0].endswith("_SHELL_OK" + expected):
-                raise ValueError(f"Invalid shell marker: {path}")
-        elif any(m.endswith(("=desktop", "=mobile")) for m in markers):
+        if "covers" in entry:
+            # Only a service public test can classify its embedded desktop shell
+            # and renderer. Require all three actual success markers.
+            match = re.fullmatch(r"scripts/test-([a-z0-9-]+)-public\.php", path)
+            if not match or args:
+                raise ValueError(f"Invalid embedded coverage: {path}")
+            stem = match.group(1)
+            prefix = stem.replace("-", "_").upper()
+            render = f"scripts/test-{stem}-render.php"
+            shell = f"scripts/test-{stem}-shell.php"
+            if entry["covers"] != [render, shell] or markers != [
+                f"{prefix}_RENDER_OK=", f"{prefix}_SHELL_OK=desktop", f"{prefix}_PUBLIC_BEHAVIOR_OK="
+            ]:
+                raise ValueError(f"Invalid embedded coverage or markers: {path}")
+            for embedded in (render, shell):
+                target = root / embedded
+                if not target.is_file() or target.is_symlink() or root.resolve() not in target.resolve().parents:
+                    raise ValueError(f"Missing or unsafe embedded test file: {embedded}")
+                if embedded in covered:
+                    raise ValueError(f"Duplicate embedded test: {embedded}")
+                covered.add(embedded)
+            required_mobile_markers[shell] = (f"{prefix}_RENDER_OK=", f"{prefix}_SHELL_OK=mobile")
+        elif not path.endswith("-shell.php") and any(m.endswith(("=desktop", "=mobile")) for m in markers):
             raise ValueError(f"Unexpected shell marker: {path}")
         case = Case(path, tuple(args), tuple(markers))
         if case.name in seen:
@@ -93,11 +115,22 @@ def load_cases(root: Path = ROOT) -> list[Case]:
     expected_names = expected_paths | {
         f"{p} --mobile" for p in expected_paths if p.endswith("-shell.php")
     }
-    if seen != expected_names:
+    if seen & covered:
+        raise ValueError(f"Duplicate standalone and embedded tests: {sorted(seen & covered)}")
+    classified = seen | covered
+    if classified != expected_names:
         raise ValueError(
-            f"Test manifest differs from the offline inventory. Missing: {sorted(expected_names - seen)}; "
-            f"unexpected: {sorted(seen - expected_names)}. Review new tests before classifying them."
+            f"Test manifest differs from the offline inventory. Missing: {sorted(expected_names - classified)}; "
+            f"unexpected: {sorted(classified - expected_names)}. Review new tests before classifying them."
         )
+    for case in cases:
+        if case.path.endswith("-shell.php"):
+            expected = "=mobile" if case.args else "=desktop"
+            if case.path in required_mobile_markers:
+                if case.args != ("--mobile",) or case.markers != required_mobile_markers[case.path]:
+                    raise ValueError(f"Invalid embedded mobile shell markers: {case.path}")
+            elif len(case.markers) != 1 or not case.markers[0].endswith("_SHELL_OK" + expected):
+                raise ValueError(f"Invalid shell marker: {case.path}")
     return cases
 
 
