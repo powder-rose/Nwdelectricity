@@ -207,19 +207,31 @@ final class NwdDocumentLibrary {
         if(mb_strlen($s,'UTF-8')<5){return $s;}
         return preg_replace('/(?:иями|ами|ями|ого|ему|ому|ыми|ими|ая|яя|ое|ее|ые|ие|ий|ый|ой|ей|ов|ев|ам|ям|ах|ях|ую|юю|а|я|ы|и|у|ю|е|о)$/u','',$s);
     }
-    public static function score(array $doc,$query) {
-        $words=self::words($query);if(!$words){return 1;}
-        $terms=self::words($doc['terms']);$title=self::normalize($doc['title']);$score=0;
+    /** Prepare only in request memory; never persist search/ranking state. */
+    private static function scoreDocument(array $doc) {
+        $terms=self::words($doc['terms']);
+        $stems=array();
+        foreach($terms as $term){$stems[]=self::stem($term);}
+        return array('terms'=>$terms,'stems'=>$stems,'title'=>self::normalize($doc['title']));
+    }
+    private static function scorePrepared(array $doc,array $words,$phrase) {
+        if(!$words){return 1;}
+        $score=0;
         foreach($words as $word){
-            $hit=0;$stem=self::stem($word);
-            foreach($terms as $term){
-                if($word===$term){$hit=max($hit,4);}
-                elseif(mb_strlen($stem,'UTF-8')>=3 && (self::stem($term)===$stem || strpos($term,$stem)===0)){$hit=max($hit,2);}
+            $hit=0;$stem=self::stem($word);$canStem=mb_strlen($stem,'UTF-8')>=3;
+            foreach($doc['terms'] as $index=>$term){
+                // An exact hit is maximal; no later term can improve it.
+                if($word===$term){$hit=4;break;}
+                if($canStem && ($doc['stems'][$index]===$stem || strpos($term,$stem)===0)){$hit=max($hit,2);}
             }
             if(!$hit){return 0;}
-            $score+=$hit+(strpos($title,$word)!==false?3:0);
+            $score+=$hit+(strpos($doc['title'],$word)!==false?3:0);
         }
-        return $score+(strpos($title,self::normalize($query))!==false?12:0);
+        return $score+(strpos($doc['title'],$phrase)!==false?12:0);
+    }
+    public static function score(array $doc,$query) {
+        $words=self::words($query);if(!$words){return 1;}
+        return self::scorePrepared(self::scoreDocument($doc),$words,self::normalize($query));
     }
     public static function state(array $q) {
         $search=is_string($q['q'] ?? null)?mb_substr(trim($q['q']),0,120,'UTF-8'):'';
@@ -292,25 +304,39 @@ final class NwdDocumentLibrary {
         return $out;
     }
 
-    public static function related($articleId,$html) {
+    public static function related($articleId,$html,?array $catalog=null) {
         if(strpos($html,'data-nwd-document')===false && stripos($html,'<blockquote')===false){return array();}
         $current=array();
         foreach(panelDocumentNodes(panelUtf8Document($html)) as $node){
             $label=self::label($node);$type=self::type($label);
-            if($type){$current[]=array('title'=>$label,'type'=>$type);}
+            if(!$type){continue;}
+            $words=array();
+            foreach(self::words($label) as $word){
+                if(mb_strlen($word,'UTF-8')>=5 && !preg_match('/^(?:инструкц|должност|производствен|охран|труд|протокол|журнал|приказ)/u',$word)){
+                    // Keep duplicate words within one title: they contributed
+                    // independently to the existing sum.
+                    $words[]=$word;
+                }
+            }
+            $current[$type][]=$words;
         }
         if(!$current){return array();}
         $result=array();
-        foreach(self::all() as $doc){
-            if($doc['article']===(string)$articleId){continue;}
-            $score=0;
-            foreach($current as $source){
-                if($source['type']!==$doc['type']){continue;}
+        foreach(($catalog===null?self::all():$catalog) as $doc){
+            if($doc['article']===(string)$articleId || !isset($current[$doc['type']])){continue;}
+            $score=0;$prepared=null;$memo=array();
+            foreach($current[$doc['type']] as $words){
                 $weight=1;
-                foreach(self::words($source['title']) as $word){
-                    if(mb_strlen($word,'UTF-8')>=5 && !preg_match('/^(?:инструкц|должност|производствен|охран|труд|протокол|журнал|приказ)/u',$word)){
-                        $weight+=self::score($doc,$word);
+                foreach($words as $word){
+                    // A word can recur in several source titles. Normalize
+                    // the target only once and reuse that same single-word
+                    // score without changing the weight of each occurrence.
+                    $key='w:'.$word;
+                    if(!isset($memo[$key])){
+                        if($prepared===null){$prepared=self::scoreDocument($doc);}
+                        $memo[$key]=self::scorePrepared($prepared,array($word),$word);
                     }
+                    $weight+=$memo[$key];
                 }
                 $score=max($score,$weight);
             }
