@@ -1,50 +1,44 @@
 {
-  "base": "7a32eb9af95467478bd51e6e934f9ac12a535e6c",
+  "base": "c3326e59bffa5b0176fc68ae07ba82e898c036c2",
   "files": [
-    "custom/energo/modules/feedback/service-form-view.php",
-    "custom/energo/themes/service-page-shell.php",
-    "custom/energo/themes/editorial_pages.php",
-    "custom/energo/themes/blocks/head.php",
-    "custom/energo/themes/blocks/modal.php",
-    "custom/energo/modules/feedback/views/feedback.view.form_phase_neutral.php",
-    "custom/energo/modules/feedback/views/feedback.view.form_rcd.php",
-    "custom/energo/modules/feedback/views/feedback.view.form_power_tools.php",
-    "custom/energo/modules/feedback/views/feedback.view.form_laboratory.php",
-    "custom/energo/modules/feedback/views/feedback.view.form_insulation.php",
-    "custom/energo/modules/feedback/views/feedback.view.form_grounding.php",
-    "custom/energo/modules/feedback/views/feedback.view.form_breakers.php",
-    "custom/energo/modules/feedback/views/feedback.view.form_cables.php",
-    "custom/energo/modules/feedback/views/feedback.view.form_commissioning.php",
-    "custom/energo/modules/feedback/views/feedback.view.form_tehotchet.php",
-    "custom/energo/modules/feedback/views/feedback.view.form_continuity.php",
-    "custom/energo/modules/feedback/views/feedback.view.form_lightning.php",
-    "custom/energo/modules/feedback/views/feedback.view.form_cablefault.php",
-    "custom/energo/modules/feedback/views/feedback.view.form_avr.php",
-    "custom/energo/modules/feedback/views/feedback.view.form_relay.php",
-    "custom/energo/modules/feedback/views/feedback.view.form_phasing.php",
-    "custom/energo/modules/feedback/views/feedback.view.form_thermal.php",
-    "custom/energo/themes/phase_neutral.php",
-    "custom/energo/themes/rcd.php",
-    "custom/energo/themes/power_tools.php",
-    "custom/energo/themes/laboratory.php",
-    "custom/energo/themes/insulation.php",
-    "custom/energo/themes/grounding.php",
-    "custom/energo/themes/breakers.php",
-    "custom/energo/themes/cables.php",
-    "custom/energo/themes/commissioning.php",
-    "custom/energo/themes/tehotchet.php",
-    "custom/energo/themes/continuity.php",
-    "custom/energo/themes/lightning.php",
-    "custom/energo/themes/cablefault.php",
-    "custom/energo/themes/avr.php",
-    "custom/energo/themes/relay.php",
-    "custom/energo/themes/phasing.php",
-    "custom/energo/themes/thermal.php"
+    "redaktsiya/lib/diagnostics.php",
+    "redaktsiya/traffic.php",
+    "redaktsiya/assets/traffic.js",
+    "custom/energo/themes/blocks/head.php"
   ],
   "check": {
-    "type": "http",
-    "path": "/services/teplovizionnoe-obsledovanie-elektrooborudovaniya/",
-    "status": 200,
-    "contains": "data-nwd-service=\"thermal\""
+    "type": "http-suite",
+    "checks": [
+      {
+        "device": "desktop",
+        "path": "/",
+        "status": 200,
+        "contains": "/redaktsiya/assets/traffic.js?v=2"
+      },
+      {
+        "device": "mobile",
+        "path": "/",
+        "status": 200,
+        "contains": "/redaktsiya/assets/traffic.js?v=2"
+      },
+      {
+        "device": "desktop",
+        "path": "/articles/dolzhnostnye-instruktsii-inzhenera-elektrika/",
+        "status": 200,
+        "contains": "/redaktsiya/assets/traffic.js?v=2"
+      },
+      {
+        "device": "mobile",
+        "path": "/articles/dolzhnostnye-instruktsii-inzhenera-elektrika/",
+        "status": 200,
+        "contains": "/redaktsiya/assets/traffic.js?v=2"
+      },
+      {
+        "device": "desktop",
+        "path": "/redaktsiya/assets/traffic.js?v=2",
+        "status": 200,
+        "contains": "function readSession(name)"
+      }
+    ]
   }
 }

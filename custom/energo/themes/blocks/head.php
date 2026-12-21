@@ -19,7 +19,7 @@ if (! defined('DIAFAN'))
 	<?php
 	if (http_response_code() < 400 && $this->diafan->_site->id && !$this->diafan->_users->useradmin) {
 		$page = '/'.trim((string)$this->diafan->_site->rewrite, '/');
-		echo '<script defer src="/redaktsiya/assets/traffic.js" data-page="'.htmlspecialchars($page, ENT_QUOTES, 'UTF-8').'"></script>';
+		echo '<script defer src="/redaktsiya/assets/traffic.js?v=2" data-page="'.htmlspecialchars($page, ENT_QUOTES, 'UTF-8').'"></script>';
 	}
 	?>
 

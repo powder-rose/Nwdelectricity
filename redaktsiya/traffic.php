@@ -26,9 +26,13 @@ try {
     $now = time();
     $operation = 'traffic.record';
     panelTrafficRecord($event, $now);
-    $operation = 'traffic.after_record';
-    if (random_int(1,64) === 1) { panelTrafficCleanup($now); }
     http_response_code(204);
+    // Recording has completed. Optional maintenance must not request a retry.
+    try {
+        if (random_int(1,64) === 1) { panelTrafficCleanup($now); }
+    } catch (Throwable $e) {
+        nwdComponentDiagnosticReport('traffic.after_record', null, $e);
+    }
 } catch (PanelError $e) {
     http_response_code($e->getCode());
     nwdComponentDiagnosticReport($operation, $e->getCode(), $e);

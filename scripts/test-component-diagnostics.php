@@ -15,13 +15,13 @@ $http=array(
     'journal.article'=>'journal','journal.list'=>'journal','library.list'=>'library',
     'views.input'=>'views','views.counts'=>'views','views.visibility'=>'views',
     'views.increment'=>'views','views.after_increment_response'=>'views',
-    'traffic.input'=>'traffic','traffic.record'=>'traffic','traffic.after_record'=>'traffic'
+    'traffic.input'=>'traffic','traffic.record'=>'traffic'
 );
 $operations=array(
     'articles.transaction'=>'articles','articles.post_commit_cache'=>'articles',
     'articles.post_commit_schedule'=>'articles','articles.post_commit_read'=>'articles',
     'library.article_related'=>'library','library.cache_write'=>'library',
-    'views.after_increment'=>'views','schedule.publish_transaction'=>'schedule',
+    'views.after_increment'=>'views','traffic.after_record'=>'traffic','schedule.publish_transaction'=>'schedule',
     'schedule.post_commit'=>'schedule','schedule.post_commit_cache'=>'schedule',
     'schedule.post_commit_settle'=>'schedule','schedule.tick'=>'schedule','schedule.worker'=>'schedule',
     'feedback.document_validation'=>'feedback','feedback.service_validation'=>'feedback',
