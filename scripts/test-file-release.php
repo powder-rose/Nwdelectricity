@@ -63,6 +63,123 @@ try {
 	releaseRollback($site,$backup);
 	releaseCheck(file_get_contents($site.'/'.$first)==='old' && file_get_contents($site.'/'.$second)==='independent edit','rollback preserves unrelated edit');
 	releaseCheck(releaseRejected(function () use ($site,$backup,$plan) { releasePreflight($site,$backup,$plan); },'SOURCE_CONFLICT'),'preflight refuses independent edits');
+	// One sealed candidate: checks can inspect the staged files, activation must
+	// use precisely that set, and late changes are detected before any live write.
+	$preparedSite = $root.'/prepared-site';
+	$preparedBackup = $root.'/prepared-backup';
+	fixtureWrite($preparedSite.'/'.$first,'old');
+	fixtureWrite($preparedBackup.'/base/'.$first,'old');
+	fixtureWrite($preparedBackup.'/source/'.$first,'new');
+	fixtureWrite($preparedBackup.'/source/'.$second,'added');
+	$manifestPath = $preparedBackup.'/release.json';
+	releaseSaveJson($manifestPath,$manifest);
+	$preparedCommit = $commit;
+	$preparedCommit['files'][0]['sha'] = releaseBlobHash($manifestPath);
+	releasePreflight($preparedSite,$preparedBackup,$plan);
+	releaseCheck(releaseSeal($preparedSite,$preparedBackup,$sha,$preparedCommit,$comparison)===2,'prepared pending count');
+	releaseCheck(releaseVerifyPrepared($preparedSite,$preparedBackup,$sha,$preparedCommit,$comparison)===2,'same sealed candidate verified');
+	releaseCheck(file_get_contents($preparedSite.'/'.$first)==='old' && !file_exists($preparedSite.'/'.$second),'verification is read-only');
+	releaseCheck(releaseRejected(function () use ($preparedSite,$preparedBackup,$sha,$preparedCommit,$comparison) {
+		releaseSeal($preparedSite,$preparedBackup,$sha,$preparedCommit,$comparison);
+	},'already been prepared'),'cannot re-seal an existing candidate');
+	releaseCheck(releaseRejected(function () use ($preparedSite,$preparedBackup,$preparedCommit,$comparison) {
+		releaseVerifyPrepared($preparedSite,$preparedBackup,str_repeat('e',40),$preparedCommit,$comparison);
+	},'receipt mismatch'),'cannot reuse receipt with another SHA');
+	$brokenCommit=$preparedCommit;
+	$brokenCommit['files'][0]['sha']=str_repeat('c',40);
+	releaseCheck(releaseRejected(function () use ($preparedSite,$preparedBackup,$sha,$brokenCommit,$comparison) {
+		releaseVerifyPrepared($preparedSite,$preparedBackup,$sha,$brokenCommit,$comparison);
+	},'Manifest Git blob mismatch'),'manifest pinned to GitHub blob');
+
+	// Candidate, journal, rollback bytes, baseline and live file are independent
+	// checks. Restore each fixture before the next mutation.
+	$mutations = array(
+		array($manifestPath,'{}','receipt mismatch'),
+		array($preparedBackup.'/journal.json','{}','receipt mismatch'),
+		array($preparedBackup.'/source/'.$second,'changed','Prepared source changed'),
+		array($preparedBackup.'/files/'.$first,'changed','Prepared backup changed'),
+		array($preparedBackup.'/base/'.$first,'changed','Prepared baseline mismatch'),
+		array($preparedSite.'/'.$first,'changed','Live file changed after preflight'),
+		array($preparedSite.'/'.$second,'independent edit','Live file changed after preflight'),
+	);
+	foreach ($mutations as $mutation) {
+		list($path,$bytes,$message)=$mutation;
+		$original=is_file($path)?file_get_contents($path):null;
+		fixtureWrite($path,$bytes);
+		releaseCheck(releaseRejected(function () use ($preparedSite,$preparedBackup,$sha,$preparedCommit,$comparison) {
+			releaseVerifyPrepared($preparedSite,$preparedBackup,$sha,$preparedCommit,$comparison);
+		},$message),'prepared mutation: '.$message);
+		if ($original===null) { unlink($path); } else { fixtureWrite($path,$original); }
+	}
+	$originalMode=fileperms($preparedSite.'/'.$first)&0777;
+	chmod($preparedSite.'/'.$first,$originalMode^0100);
+	clearstatcache(true,$preparedSite.'/'.$first);
+	releaseCheck(releaseRejected(function () use ($preparedSite,$preparedBackup,$sha,$preparedCommit,$comparison) {
+		releaseVerifyPrepared($preparedSite,$preparedBackup,$sha,$preparedCommit,$comparison);
+	},'mode changed'),'prepared mode change rejected');
+	chmod($preparedSite.'/'.$first,$originalMode);
+	releaseCheck(file_get_contents($preparedSite.'/'.$first)==='old' && !file_exists($preparedSite.'/'.$second),'all rejected prepared mutations leave site unchanged');
+	releaseCheck(releaseRejected(function () use ($preparedSite,$preparedBackup,$sha) {
+		releaseComplete($preparedSite,$preparedBackup,$sha);
+	},'Installed hash mismatch'),'cannot complete uninstalled candidate');
+	releaseCheck(releaseVerifyPrepared($preparedSite,$preparedBackup,$sha,$preparedCommit,$comparison)===2,'restored candidate verified');
+	releaseActivate($preparedSite,$preparedBackup);
+	releaseComplete($preparedSite,$preparedBackup,$sha);
+	releaseCheck(releaseJson($preparedBackup.'/complete.json')===array('commit'=>$sha),'successful completion recorded');
+	releaseCheck(releaseRejected(function () use ($preparedSite,$preparedBackup,$sha,$preparedCommit,$comparison) {
+		releaseVerifyPrepared($preparedSite,$preparedBackup,$sha,$preparedCommit,$comparison);
+	},'already activated'),'cannot resume activated backup');
+	// A repeated release with already-current files remains a read-only smoke run.
+	$currentBackup=$root.'/current-backup';
+	fixtureWrite($currentBackup.'/base/'.$first,'old');
+	fixtureWrite($currentBackup.'/source/'.$first,'new');
+	fixtureWrite($currentBackup.'/source/'.$second,'added');
+	releaseSaveJson($currentBackup.'/release.json',$manifest);
+	releasePreflight($preparedSite,$currentBackup,$plan);
+	releaseCheck(releaseSeal($preparedSite,$currentBackup,$sha,$preparedCommit,$comparison)===0,'already current candidate pending zero');
+	fixtureWrite($currentBackup.'/base/'.$first,'changed');
+	releaseCheck(releaseRejected(function () use ($preparedSite,$currentBackup,$sha,$preparedCommit,$comparison) {
+		releaseVerifyPrepared($preparedSite,$currentBackup,$sha,$preparedCommit,$comparison);
+	},'Prepared baseline mismatch'),'baseline pinned even for already current files');
+	fixtureWrite($currentBackup.'/base/'.$first,'old');
+	releaseCheck(releaseVerifyPrepared($preparedSite,$currentBackup,$sha,$preparedCommit,$comparison)===0,'already current candidate still verified');
+	releaseActivate($preparedSite,$currentBackup);
+	releaseComplete($preparedSite,$currentBackup,$sha);
+	releaseCheck(releaseJson($currentBackup.'/activated.json')===array(),'already current files were not written');
+	releaseCheck(releaseRejected(function () use ($preparedSite,$currentBackup,$sha,$preparedCommit,$comparison) {
+		releaseVerifyPrepared($preparedSite,$currentBackup,$sha,$preparedCommit,$comparison);
+	},'already completed'),'cannot resume completed no-op backup');
+	releaseRollback($preparedSite,$preparedBackup);
+	releaseCheck(file_get_contents($preparedSite.'/'.$first)==='old' && !file_exists($preparedSite.'/'.$second),'completed candidate has original rollback bytes');
+
+	$http=$manifest;
+	$http['check']=array('type'=>'http','path'=>'/articles/','status'=>200,'contains'=>'data-article');
+	releaseCheck(releaseHttpPlan($http)===array(array('device'=>'default','path'=>'/articles/','status'=>200,'contains'=>'data-article')),'legacy HTTP smoke retained');
+	$http['check']=array('type'=>'http-suite','checks'=>array(
+		array('device'=>'desktop','path'=>'/articles/','status'=>200,'contains'=>'data-article'),
+		array('device'=>'mobile','path'=>'/articles/','status'=>200,'contains'=>'data-article'),
+		array('device'=>'desktop','path'=>'/biblioteka/?page=2','status'=>200,'contains'=>'data-library')
+	));
+	releaseCheck(releaseHttpPlan($http)===$http['check']['checks'],'HTTP suite order and devices preserved');
+	$invalidChecks=array(
+		array_replace($http['check']['checks'][0],array('device'=>'curl -X POST')),
+		array_replace($http['check']['checks'][0],array('path'=>'//other.example/')),
+		array_replace($http['check']['checks'][0],array('contains'=>"a\nb")),
+		array_replace($http['check']['checks'][0],array('status'=>302)),
+		array_replace($http['check']['checks'][0],array('method'=>'POST')),
+	);
+	foreach ($invalidChecks as $probe) {
+		releaseCheck(releaseRejected(function () use ($http,$probe) {
+			$http['check']['checks'][0]=$probe; releaseManifest($http);
+		},'Invalid HTTP'),'unsafe HTTP suite probe rejected');
+	}
+	releaseCheck(releaseRejected(function () use ($http) {
+		$http['check']['checks'][]=$http['check']['checks'][0]; releaseManifest($http);
+	},'Duplicate HTTP'),'duplicate suite probe rejected');
+	releaseCheck(releaseRejected(function () use ($http) {
+		$http['check']['checks']=array(); releaseManifest($http);
+	},'Invalid HTTP smoke suite'),'empty HTTP suite rejected');
+
 	// The PHP 8.4 release is a single, exact, reviewed migration, not a general core-file allowlist.
 	$migration = array('base'=>NWD_PHP84_BASE,'files'=>NWD_PHP84_FILES,'check'=>array('type'=>'php-compatibility'));
 	$migrationSite = $root.'/migration-site';
