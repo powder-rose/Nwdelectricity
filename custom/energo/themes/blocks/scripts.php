@@ -51,3 +51,4 @@ if (! defined('DIAFAN'))
 
    gtag('config', 'UA-59045479-7');
    </script>
+<script defer src="/custom/energo/js/google-conversions.js?v=<?=filemtime(ABSOLUTE_PATH.'custom/energo/js/google-conversions.js')?>"></script>
