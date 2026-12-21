@@ -2,6 +2,7 @@
 if (!defined('DIAFAN')) { http_response_code(404); exit; }
 
 require_once __DIR__.'/service-fields.php';
+require_once __DIR__.'/service-attribution.php';
 
 function nwdPhaseNeutralCopy() {
     static $copy;
@@ -21,19 +22,7 @@ function nwdPhaseNeutralValidate(array &$params, array &$post, array &$errors) {
     $page=DB::query_fetch_array("SELECT s.id FROM {site} s JOIN {rewrite} r ON r.element_id=s.id AND r.module_name='site' AND r.element_type='element' WHERE r.rewrite='%s' AND s.theme='phase_neutral.php' AND s.trash='0' AND s.act$lang='1' LIMIT 1",$copy['path']);
     if (!$page) { $errors[0]=$copy['errors']['failure'];return null; }
     if (!nwdFeedbackValidateServiceFields($fields,$params,$post,$errors,$copy['errors'])) { return null; }
-    // Attribution is bounded, allowlisted and stored in the native message field, not in a URL.
-    $attribution=$post['nwd_attribution'] ?? '{}';
-    if (!is_string($attribution) || strlen($attribution)>4096) { $errors[0]=$copy['errors']['failure'];return null; }
-    $values=json_decode($attribution,true);
-    if (!is_array($values)) { $errors[0]=$copy['errors']['failure'];return null; }
-    $lines=array();
-    foreach (array('utm_source','utm_medium','utm_campaign','utm_content','utm_term','yclid','gclid') as $key) {
-        if (!isset($values[$key])) { continue; }
-        $v=$values[$key];
-        if (!is_string($v) || !mb_check_encoding($v,'UTF-8') || mb_strlen($v,'UTF-8')>256 || preg_match('/[\x00-\x1f\x7f]/',$v)) { $errors[0]=$copy['errors']['failure'];return null; }
-        if ($v!=='') { $lines[]=$key.': '.$v; }
-    }
-    if ($lines) { $post['p'.$fields['textarea']['id']].="\n\nРекламный источник:\n".implode("\n",$lines); }
+    if (!nwdFeedbackAppendServiceAttribution($post,$errors,'p'.$fields['textarea']['id'],$copy['errors']['failure'])) { return null; }
     return array('source'=>'https://nwdelectricity.ru/'.$copy['path'].'/');
 }
 
