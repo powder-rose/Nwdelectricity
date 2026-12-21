@@ -3,6 +3,7 @@ if (!defined('DIAFAN')) { http_response_code(404); exit; }
 
 require_once __DIR__.'/service-fields.php';
 require_once __DIR__.'/service-attribution.php';
+require_once __DIR__.'/service-lead.php';
 
 function nwdRelayCopy() {
     static $copy;
@@ -27,11 +28,7 @@ function nwdRelayValidate(array &$params, array &$post, array &$errors) {
 }
 
 function nwdRelayLead(array $lead) {
-    if (html_entity_decode($lead['url'],ENT_QUOTES,'UTF-8')!=='https://nwdelectricity.ru/services/proverka-releynoy-apparatury/') { return $lead; }
+    if (!nwdFeedbackServiceLeadMatches($lead,'https://nwdelectricity.ru/services/proverka-releynoy-apparatury/')) { return $lead; }
     $serviceName=nwdRelayCopy()['serviceName'];
-    $lead['form']=$serviceName;
-    foreach ($lead['fields'] as &$field) { if ($field['type']==='textarea') { $field['label']='Объект и оборудование'; } }
-    unset($field);
-    $lead['fields'][]=array('label'=>'Услуга','type'=>'text','value'=>$serviceName);
-    return $lead;
+    return nwdFeedbackEnrichServiceLead($lead,$serviceName,'Объект и оборудование');
 }

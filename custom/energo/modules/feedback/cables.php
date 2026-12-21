@@ -3,6 +3,7 @@ if (!defined('DIAFAN')) { http_response_code(404); exit; }
 
 require_once __DIR__.'/service-fields.php';
 require_once __DIR__.'/service-attribution.php';
+require_once __DIR__.'/service-lead.php';
 
 function nwdCablesCopy() {
     static $copy;
@@ -27,10 +28,6 @@ function nwdCablesValidate(array &$params, array &$post, array &$errors) {
 }
 
 function nwdCablesLead(array $lead) {
-    if (html_entity_decode($lead['url'],ENT_QUOTES,'UTF-8')!=='https://nwdelectricity.ru/services/ispytanie-silovykh-kabelnykh-liniy-napryazheniem/') { return $lead; }
-    $lead['form']='Испытания силовых кабельных линий';
-    foreach ($lead['fields'] as &$field) { if ($field['type']==='textarea') { $field['label']='Объект и данные о кабеле'; } }
-    unset($field);
-    $lead['fields'][]=array('label'=>'Услуга','type'=>'text','value'=>'Испытания силовых кабельных линий');
-    return $lead;
+    if (!nwdFeedbackServiceLeadMatches($lead,'https://nwdelectricity.ru/services/ispytanie-silovykh-kabelnykh-liniy-napryazheniem/')) { return $lead; }
+    return nwdFeedbackEnrichServiceLead($lead,'Испытания силовых кабельных линий','Объект и данные о кабеле');
 }

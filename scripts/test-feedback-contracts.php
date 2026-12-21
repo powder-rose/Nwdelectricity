@@ -181,6 +181,7 @@ feedbackContractCase('attribution body 4097',array('nwd_attribution'=>$limit.' '
 
 feedbackContractCheck(count($cases)===53,'shared scenario inventory');
 $matrix=0;
+$leadMatrix=0;
 $errorsBaseline=feedbackBaselineErrors();
 foreach ($services as $mode=>$spec) {
     list($prefix,$path,$theme,$name,$description,$success)=$spec;
@@ -236,6 +237,64 @@ foreach ($services as $mode=>$spec) {
         $unrelated=$row;$unrelated['url']=$other;
         feedbackContractCheck($leadFn($unrelated)===$unrelated,$mode.' ignores noncanonical URL');
     }
+    // Stage 11.4: verify the exact enrichment contract independently of
+    // the new helper, including field order/keys, source encoding, multiple
+    // or absent textarea fields and existing service fields.
+    $serviceField=array('label'=>'Услуга','type'=>'text','value'=>$name);
+    $multiple=$row;
+    $multiple['extra']='preserve lead metadata';
+    $multiple['fields']=array(2=>$row['fields'][3],5=>$row['fields'][1],
+        9=>array('label'=>'Вторая textarea','type'=>'textarea','value'=>"Строка 1\nСтрока 2",'extra'=>'preserve field metadata'),
+        11=>$row['fields'][0]);
+    $multipleExpected=$multiple;
+    $multipleExpected['form']=$name;
+    $multipleExpected['fields'][2]['label']=$description;
+    $multipleExpected['fields'][9]['label']=$description;
+    $multipleExpected['fields'][12]=$serviceField;
+
+    $encoded=$row;$encoded['url']=str_replace('/','&#47;',$source);
+    $encodedExpected=$expectedLead;$encodedExpected['url']=$encoded['url'];
+
+    $noTextarea=$row;$noTextarea['fields']=array_slice($row['fields'],0,3);
+    $noTextareaExpected=$noTextarea;$noTextareaExpected['form']=$name;
+    $noTextareaExpected['fields'][]=$serviceField;
+
+    $empty=$row;$empty['fields']=array();
+    $emptyExpected=$empty;$emptyExpected['form']=$name;
+    $emptyExpected['fields'][]=$serviceField;
+
+    // Preserve the old additive behavior: this helper enriches once per
+    // facade call, it does not remove a pre-existing similarly named field.
+    $existing=$row;$existing['fields'][]=array('label'=>'Услуга','type'=>'text','value'=>'Existing fixture value');
+    $existingExpected=$existing;$existingExpected['form']=$name;
+    $existingExpected['fields'][3]['label']=$description;
+    $existingExpected['fields'][]=$serviceField;
+
+    $fragment=$row;$fragment['url']=$source.'#test';
+    $http=$row;$http['url']=str_replace('https://','http://',$source);
+    $query=$row;$query['url']=$source.'?a=1&amp;b=2';
+
+    $leadCases=array(
+        array('multiple textarea and sparse keys',$multiple,$multipleExpected),
+        array('entity-encoded canonical URL',$encoded,$encodedExpected),
+        array('no textarea',$noTextarea,$noTextareaExpected),
+        array('empty fields',$empty,$emptyExpected),
+        array('existing service field',$existing,$existingExpected),
+        array('fragment not canonical',$fragment,$fragment),
+        array('HTTP not canonical',$http,$http),
+        array('entity-encoded query not canonical',$query,$query)
+    );
+    $leadReadsBefore=DB::$leadReads;$routeReadsBefore=DB::$routeReads;
+    foreach ($leadCases as $leadCase) {
+        list($label,$inputLead,$expectedResult)=$leadCase;
+        $before=$inputLead;
+        feedbackContractCheck($leadFn($inputLead)===$expectedResult && $inputLead===$before,
+            $mode.' enrichment '.$label);
+        ++$leadMatrix;
+    }
+    feedbackContractCheck(DB::$leadReads===$leadReadsBefore && DB::$routeReads===$routeReadsBefore,
+        $mode.' enrichment performs no DB reads');
+
     // Preserve HTML-escaped values as read from DIAFAN, not artificial raw form rows.
     DB::$lead=array('id'=>201,'created'=>1700000000,'url'=>$source);
     DB::$fields=$row['fields'];DB::$fields[3]['value']=str_replace("\n","<br>\n",htmlspecialchars($expectedMessage,ENT_QUOTES,'UTF-8'));
@@ -253,6 +312,9 @@ foreach ($services as $mode=>$spec) {
     ),$mode.' outbox JSON shape');
     feedbackContractCheck(json_decode(nwdHubEncode($payload),true)=== $payload,$mode.' outbox JSON serialization');
 }
+
+feedbackContractCheck($leadMatrix===136,'complete enrichment comparison matrix');
+echo 'FEEDBACK_LEAD_ENRICHMENT_OK='.$leadMatrix."\n";
 
 // Stage 11.2: directly verify the extracted field helper. Error texts come
 // from the caller, partial mutations match the old contract, and attribution
