@@ -252,6 +252,10 @@ class Feedback_action extends Action
 		$this->result["errors"][0] = $mes ? $mes : ' ';
 		$this->result["result"] = 'success';
 		$this->result["data"] = array("form" => false);
+		// A replay still acknowledges the form, but is not a new submission.
+		if (!$repeated) {
+			$this->result['nwd_submission'] = $documentContext ? 'document' : 'lead';
+		}
 	}
 
 	/**
