@@ -7,5 +7,5 @@
 <insert name="show_include" file="footer" />
 </div>
 <insert name="show_include" file="modal" /><insert name="show_include" file="scripts" />
-<script src="/custom/energo/js/power-tools.js?v=power-tools"></script>
+<script src="/custom/energo/js/service-page.js?v=<?php echo filemtime(ABSOLUTE_PATH.'custom/energo/js/service-page.js'); ?>" data-nwd-service="power-tools"></script>
 </body></html>

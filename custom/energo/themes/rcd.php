@@ -8,5 +8,5 @@
 <insert name="show_include" file="footer" />
 </div>
 <insert name="show_include" file="modal" /><insert name="show_include" file="scripts" />
-<script src="/custom/energo/js/rcd-service.js?v=rcd"></script>
+<script src="/custom/energo/js/service-page.js?v=<?php echo filemtime(ABSOLUTE_PATH.'custom/energo/js/service-page.js'); ?>" data-nwd-service="rcd"></script>
 </body></html>

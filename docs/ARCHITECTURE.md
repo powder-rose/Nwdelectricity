@@ -722,3 +722,18 @@ PHP/JS/CSS, 4 поведенческие группы JS и 2 варианта v
 См. [SERVICE_PAGE_ARCHITECTURE.md](SERVICE_PAGE_ARCHITECTURE.md).
 Аудит статический, runtime и release manifest не меняются;
 файловый выпуск на Beget не требуется.
+
+## 12.2. Единый JavaScript страниц услуг
+
+`custom/energo/js/service-page.js` содержит единственное клиентское
+ядро и закрытый фиксированный реестр 17 конфигураций. Нынешние
+desktop-шаблоны (и использующие их mobile-обёртки) подключают один
+версионированный script после общего DIAFAN/lead-forms, передавая
+mode через data-nwd-service. Сохранены четыре поведенческие группы,
+точные цели Метрики, тексты, атрибуция, AJAX и отдельно GA4.
+Из Git удалены 17 прежних JS-дубликатов; на Beget они пока остаются
+для старого HTML и отката. Релиз сначала добавляет общий файл,
+затем меняет 17 оболочек, без БД/доставки/SEO.
+Перед заменой закреплён независимый JS baseline: 103 проверки,
+сохранены 7 Google conversions tests и 128 PHP кейсов.
+См. [SERVICE_PAGE_ARCHITECTURE.md](SERVICE_PAGE_ARCHITECTURE.md).

@@ -136,11 +136,11 @@ test('a missing or blocked tracker cannot break the original form handler', () =
   assert.deepEqual(app.handled, ['success', 'success']);
 });
 
-test('all service adapters retain their inline success behavior and send one GA4 lead', () => {
+test('all service configurations retain their inline success behavior and send one GA4 lead', () => {
   const services = [
     'avr', 'breakers', 'cablefault', 'cables', 'commissioning', 'continuity',
     'grounding', 'insulation', 'laboratory', 'lightning', 'phase-neutral', 'phasing',
-    'power-tools', 'rcd-service', 'relay', 'tehotchet', 'thermal'
+    'power-tools', 'rcd', 'relay', 'tehotchet', 'thermal'
   ];
   for (const service of services) {
     const app = page();
@@ -157,7 +157,9 @@ test('all service adapters retain their inline success behavior and send one GA4
     env.document.querySelectorAll = () => [];
     env.URLSearchParams = URLSearchParams;
     env.crypto = globalThis.crypto;
-    vm.runInContext(source(service + '.js'), env, { filename: service + '.js' });
+    env.document.currentScript = { getAttribute: name => name === 'data-nwd-service' ? service : null };
+    vm.runInContext(source('service-page.js'), env, { filename: 'service-page.js' });
+    env.document.currentScript = null;
     const result = env.diafan_ajax.result(form, JSON.stringify(lead));
     assert.equal(result, false, service);
     assert.equal(resets, 1, service);

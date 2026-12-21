@@ -1,17 +1,29 @@
 {
-  "base": "029d82d41c8ded4db634a505f2e7d09da567dbc1",
+  "base": "534cf2f404b66f3d9992c74870ece0fd0bef8315",
   "files": [
-    "custom/energo/modules/feedback/service-registry.php",
-    "custom/energo/modules/feedback/lead.php",
-    "custom/energo/modules/feedback/feedback.action.php",
-    "custom/energo/js/google-conversions.js",
-    "custom/energo/js/site.js",
-    "custom/energo/themes/blocks/scripts.php"
+    "custom/energo/js/service-page.js",
+    "custom/energo/themes/phase_neutral.php",
+    "custom/energo/themes/rcd.php",
+    "custom/energo/themes/power_tools.php",
+    "custom/energo/themes/laboratory.php",
+    "custom/energo/themes/insulation.php",
+    "custom/energo/themes/grounding.php",
+    "custom/energo/themes/breakers.php",
+    "custom/energo/themes/cables.php",
+    "custom/energo/themes/commissioning.php",
+    "custom/energo/themes/tehotchet.php",
+    "custom/energo/themes/continuity.php",
+    "custom/energo/themes/lightning.php",
+    "custom/energo/themes/cablefault.php",
+    "custom/energo/themes/avr.php",
+    "custom/energo/themes/relay.php",
+    "custom/energo/themes/phasing.php",
+    "custom/energo/themes/thermal.php"
   ],
   "check": {
     "type": "http",
-    "path": "/",
+    "path": "/services/teplovizionnoe-obsledovanie-elektrooborudovaniya/",
     "status": 200,
-    "contains": "/custom/energo/js/google-conversions.js?v="
+    "contains": "data-nwd-service=\"thermal\""
   }
 }
