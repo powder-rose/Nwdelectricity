@@ -82,94 +82,21 @@ class Feedback_action extends Action
         }
         $serviceContext=null;
         if (isset($_POST['nwd_service'])) {
-            require_once ABSOLUTE_PATH.'custom/energo/modules/feedback/phase-neutral.php';
-            $serviceCopy=nwdPhaseNeutralCopy();
-            if ($_POST['nwd_service']==='rcd') {
-                require_once ABSOLUTE_PATH.'custom/energo/modules/feedback/rcd.php';
-                $serviceCopy=nwdRcdCopy();
-            }
-            if ($_POST['nwd_service']==='power-tools') {
-                require_once ABSOLUTE_PATH.'custom/energo/modules/feedback/power-tools.php';
-                $serviceCopy=nwdPowerToolsCopy();
-            }
-            if ($_POST['nwd_service']==='laboratory') {
-                require_once ABSOLUTE_PATH.'custom/energo/modules/feedback/laboratory.php';
-                $serviceCopy=nwdLaboratoryCopy();
-            }
-            if ($_POST['nwd_service']==='insulation') {
-                require_once ABSOLUTE_PATH.'custom/energo/modules/feedback/insulation.php';
-                $serviceCopy=nwdInsulationCopy();
-            }
-            if ($_POST['nwd_service']==='grounding') {
-                require_once ABSOLUTE_PATH.'custom/energo/modules/feedback/grounding.php';
-                $serviceCopy=nwdGroundingCopy();
-            }
-            if ($_POST['nwd_service']==='breakers') {
-                require_once ABSOLUTE_PATH.'custom/energo/modules/feedback/breakers.php';
-                $serviceCopy=nwdBreakersCopy();
-            }
-            if ($_POST['nwd_service']==='cables') {
-                require_once ABSOLUTE_PATH.'custom/energo/modules/feedback/cables.php';
-                $serviceCopy=nwdCablesCopy();
-            }
-            if ($_POST['nwd_service']==='commissioning') {
-                require_once ABSOLUTE_PATH.'custom/energo/modules/feedback/commissioning.php';
-                $serviceCopy=nwdCommissioningCopy();
-            }
-            if ($_POST['nwd_service']==='tehotchet') {
-                require_once ABSOLUTE_PATH.'custom/energo/modules/feedback/tehotchet.php';
-                $serviceCopy=nwdTehotchetCopy();
-            }
-            if ($_POST['nwd_service']==='continuity') {
-                require_once ABSOLUTE_PATH.'custom/energo/modules/feedback/continuity.php';
-                $serviceCopy=nwdContinuityCopy();
-            }
-            if ($_POST['nwd_service']==='lightning') {
-                require_once ABSOLUTE_PATH.'custom/energo/modules/feedback/lightning.php';
-                $serviceCopy=nwdLightningCopy();
-            }
-            if ($_POST['nwd_service']==='cablefault') {
-                require_once ABSOLUTE_PATH.'custom/energo/modules/feedback/cablefault.php';
-                $serviceCopy=nwdCablefaultCopy();
-            }
-            if ($_POST['nwd_service']==='avr') {
-                require_once ABSOLUTE_PATH.'custom/energo/modules/feedback/avr.php';
-                $serviceCopy=nwdAvrCopy();
-            }
-            if ($_POST['nwd_service']==='relay') {
-                require_once ABSOLUTE_PATH.'custom/energo/modules/feedback/relay.php';
-                $serviceCopy=nwdRelayCopy();
-            }
-            if ($_POST['nwd_service']==='phasing') {
-                require_once ABSOLUTE_PATH.'custom/energo/modules/feedback/phasing.php';
-                $serviceCopy=nwdPhasingCopy();
-            }
-            if ($_POST['nwd_service']==='thermal') {
-                require_once ABSOLUTE_PATH.'custom/energo/modules/feedback/thermal.php';
-                $serviceCopy=nwdThermalCopy();
+            require_once __DIR__.'/service-registry.php';
+            $service=nwdFeedbackResolveService($_POST['nwd_service']);
+            // Retain the phase-neutral failure copy for an unknown mode and
+            // the selected service copy for a known mode, even on rejection.
+            $serviceCopy=nwdFeedbackServiceCopy(nwdFeedbackResolveService('phase-neutral'));
+            if ($service!==null && $_POST['nwd_service']!=='phase-neutral') {
+                $serviceCopy=nwdFeedbackServiceCopy($service);
             }
             $errors=array();
-            if (!in_array($_POST['nwd_service'],array('phase-neutral','rcd','power-tools','laboratory','insulation','grounding','breakers','cables','commissioning','tehotchet','continuity','lightning','cablefault','avr','relay','phasing','thermal'),true) || (int)$this->site_id!==27 || $documentContext) {
+            if ($service===null || (int)$this->site_id!==27 || $documentContext) {
                 $errors[0]=$serviceCopy['errors']['failure'];
             } else {
                 try {
-                    if ($_POST['nwd_service']==='thermal') { $serviceContext=nwdThermalValidate($params,$_POST,$errors); }
-                    elseif ($_POST['nwd_service']==='phasing') { $serviceContext=nwdPhasingValidate($params,$_POST,$errors); }
-                    elseif ($_POST['nwd_service']==='relay') { $serviceContext=nwdRelayValidate($params,$_POST,$errors); }
-                    elseif ($_POST['nwd_service']==='avr') { $serviceContext=nwdAvrValidate($params,$_POST,$errors); }
-                    elseif ($_POST['nwd_service']==='cablefault') { $serviceContext=nwdCablefaultValidate($params,$_POST,$errors); }
-                    elseif ($_POST['nwd_service']==='lightning') { $serviceContext=nwdLightningValidate($params,$_POST,$errors); }
-                    elseif ($_POST['nwd_service']==='continuity') { $serviceContext=nwdContinuityValidate($params,$_POST,$errors); }
-                    elseif ($_POST['nwd_service']==='tehotchet') { $serviceContext=nwdTehotchetValidate($params,$_POST,$errors); }
-                    elseif ($_POST['nwd_service']==='commissioning') { $serviceContext=nwdCommissioningValidate($params,$_POST,$errors); }
-                    elseif ($_POST['nwd_service']==='cables') { $serviceContext=nwdCablesValidate($params,$_POST,$errors); }
-                    elseif ($_POST['nwd_service']==='breakers') { $serviceContext=nwdBreakersValidate($params,$_POST,$errors); }
-                    elseif ($_POST['nwd_service']==='grounding') { $serviceContext=nwdGroundingValidate($params,$_POST,$errors); }
-                    elseif ($_POST['nwd_service']==='insulation') { $serviceContext=nwdInsulationValidate($params,$_POST,$errors); }
-                    elseif ($_POST['nwd_service']==='laboratory') { $serviceContext=nwdLaboratoryValidate($params,$_POST,$errors); }
-                    elseif ($_POST['nwd_service']==='power-tools') { $serviceContext=nwdPowerToolsValidate($params,$_POST,$errors); }
-                    elseif ($_POST['nwd_service']==='rcd') { $serviceContext=nwdRcdValidate($params,$_POST,$errors); }
-                    else { $serviceContext=nwdPhaseNeutralValidate($params,$_POST,$errors); }
+                    $validate=$service['validate'];
+                    $serviceContext=$validate($params,$_POST,$errors);
                 }
                 catch (Throwable $error) { nwdComponentDiagnosticReport('feedback.service_validation', null, $error); $errors[0]=$serviceCopy['errors']['failure']; }
             }

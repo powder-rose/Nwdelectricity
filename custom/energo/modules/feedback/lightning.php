@@ -3,6 +3,7 @@ if (!defined('DIAFAN')) { http_response_code(404); exit; }
 
 require_once __DIR__.'/service-fields.php';
 require_once __DIR__.'/service-attribution.php';
+require_once __DIR__.'/service-lead.php';
 
 function nwdLightningCopy() {
     static $copy;
@@ -27,10 +28,6 @@ function nwdLightningValidate(array &$params, array &$post, array &$errors) {
 }
 
 function nwdLightningLead(array $lead) {
-    if (html_entity_decode($lead['url'],ENT_QUOTES,'UTF-8')!=='https://nwdelectricity.ru/services/proverka-sistem-molniezaschity/') { return $lead; }
-    $lead['form']='Проверка систем молниезащиты';
-    foreach ($lead['fields'] as &$field) { if ($field['type']==='textarea') { $field['label']='Объект и причина проверки'; } }
-    unset($field);
-    $lead['fields'][]=array('label'=>'Услуга','type'=>'text','value'=>'Проверка систем молниезащиты');
-    return $lead;
+    if (!nwdFeedbackServiceLeadMatches($lead,'https://nwdelectricity.ru/services/proverka-sistem-molniezaschity/')) { return $lead; }
+    return nwdFeedbackEnrichServiceLead($lead,'Проверка систем молниезащиты','Объект и причина проверки');
 }

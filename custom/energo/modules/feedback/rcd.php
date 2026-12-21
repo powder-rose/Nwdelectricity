@@ -3,6 +3,7 @@ if (!defined('DIAFAN')) { http_response_code(404); exit; }
 
 require_once __DIR__.'/service-fields.php';
 require_once __DIR__.'/service-attribution.php';
+require_once __DIR__.'/service-lead.php';
 
 function nwdRcdCopy() {
     static $copy;
@@ -27,10 +28,6 @@ function nwdRcdValidate(array &$params, array &$post, array &$errors) {
 }
 
 function nwdRcdLead(array $lead) {
-    if (html_entity_decode($lead['url'],ENT_QUOTES,'UTF-8')!=='https://nwdelectricity.ru/services/proverka-uzo/') { return $lead; }
-    $lead['form']='Проверка УЗО';
-    foreach ($lead['fields'] as &$field) { if ($field['type']==='textarea') { $field['label']='Объект и объём работ'; } }
-    unset($field);
-    $lead['fields'][]=array('label'=>'Услуга','type'=>'text','value'=>'Проверка УЗО');
-    return $lead;
+    if (!nwdFeedbackServiceLeadMatches($lead,'https://nwdelectricity.ru/services/proverka-uzo/')) { return $lead; }
+    return nwdFeedbackEnrichServiceLead($lead,'Проверка УЗО','Объект и объём работ');
 }

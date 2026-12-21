@@ -33,24 +33,8 @@ function nwdFeedbackLead($id, $siteId) {
         $row['fields'][]=array('label'=>'Документ','type'=>'text','value'=>$document['title']);
         $row['url']=$document['url'];
     }
-    require_once __DIR__.'/phase-neutral.php';
-    require_once __DIR__.'/rcd.php';
-    require_once __DIR__.'/power-tools.php';
-    require_once __DIR__.'/laboratory.php';
-    require_once __DIR__.'/insulation.php';
-    require_once __DIR__.'/grounding.php';
-    require_once __DIR__.'/breakers.php';
-    require_once __DIR__.'/cables.php';
-    require_once __DIR__.'/commissioning.php';
-    require_once __DIR__.'/tehotchet.php';
-    require_once __DIR__.'/continuity.php';
-    require_once __DIR__.'/lightning.php';
-    require_once __DIR__.'/cablefault.php';
-    require_once __DIR__.'/avr.php';
-    require_once __DIR__.'/relay.php';
-    require_once __DIR__.'/phasing.php';
-    require_once __DIR__.'/thermal.php';
-    return nwdThermalLead(nwdPhasingLead(nwdRelayLead(nwdAvrLead(nwdCablefaultLead(nwdLightningLead(nwdContinuityLead(nwdTehotchetLead(nwdCommissioningLead(nwdCablesLead(nwdBreakersLead(nwdGroundingLead(nwdInsulationLead(nwdLaboratoryLead(nwdPowerToolsLead(nwdRcdLead(nwdPhaseNeutralLead($row)))))))))))))))));
+    require_once __DIR__.'/service-registry.php';
+    return nwdFeedbackEnrichServices($row);
 }
 
 function nwdFeedbackEscape($text) {
