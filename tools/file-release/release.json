@@ -1,10 +1,33 @@
 {
-  "base": "294cf3a52149680fbedae6285def08cf63de6de1",
+  "base": "e45eded450e26bd5889bedb9dbd81fc3a867fb50",
   "files": [
-    "redaktsiya/lib/schedule_repository.php",
-    "redaktsiya/lib/scheduling.php"
+    "custom/energo/fonts/inter-public-latin-cyrillic.woff2",
+    "custom/energo/fonts/montserrat-v31-cyrillic-ext.woff2",
+    "custom/energo/fonts/montserrat-v31-cyrillic.woff2",
+    "custom/energo/fonts/montserrat-v31-latin-ext.woff2",
+    "custom/energo/fonts/montserrat-v31-latin.woff2",
+    "custom/energo/fonts/montserrat-v31-vietnamese.woff2",
+    "custom/energo/fonts/roboto-v51-cyrillic-ext.woff2",
+    "custom/energo/fonts/roboto-v51-cyrillic.woff2",
+    "custom/energo/fonts/roboto-v51-greek-ext.woff2",
+    "custom/energo/fonts/roboto-v51-greek.woff2",
+    "custom/energo/fonts/roboto-v51-latin-ext.woff2",
+    "custom/energo/fonts/roboto-v51-latin.woff2",
+    "custom/energo/fonts/roboto-v51-math.woff2",
+    "custom/energo/fonts/roboto-v51-symbols.woff2",
+    "custom/energo/fonts/roboto-v51-vietnamese.woff2",
+    "custom/energo/css/public-fonts.css",
+    "custom/energo/themes/blocks/head.php",
+    "custom/energo/css/home-editorial.css",
+    "custom/energo/css/editorial-pages.css",
+    "custom/energo/css/lead-forms.css",
+    "custom/energo/themes/blocks/scripts.php",
+    "custom/energo/themes/functions/show_js.php"
   ],
   "check": {
-    "type": "article-list"
+    "type": "http",
+    "path": "/",
+    "status": 200,
+    "contains": "/custom/energo/css/public-fonts.css?v="
   }
 }

@@ -1,10 +1,4 @@
 /* Home-page presentation only. CMS content, forms and shared templates stay intact. */
-@font-face {
-  font-family: 'Nwd Inter';
-  src: url('../fonts/inter-variable.woff2') format('woff2');
-  font-weight: 100 900;
-  font-display: swap;
-}
 
 .page-home {
   --home-paper: #f4f2ed;
