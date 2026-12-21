@@ -1,4 +1,5 @@
 User-agent: *
+User-agent: Google-InspectionTool
 Disallow: /news/rss/
 Disallow: /news/
 Disallow: /clauses/rss/
@@ -54,6 +55,13 @@ Disallow: /konsultatsiya/
 Disallow: /zayavka-na-obsluzhivanie/
 Disallow: /privacy/
 Disallow: /*?*
+
+# Google merges these exceptions with each crawler's restrictions above.
+User-agent: Googlebot
+User-agent: Google-InspectionTool
+Allow: /custom/energo/css/*.css?v=
+Allow: /custom/energo/css/site-photo-tone.css?nwd-tone=soft$
+Allow: /custom/energo/js/*.js?v=
 
 User-agent: Yandex
 Disallow: /news/rss/
