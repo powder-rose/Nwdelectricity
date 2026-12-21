@@ -737,3 +737,18 @@ mode через data-nwd-service. Сохранены четыре поведен
 Перед заменой закреплён независимый JS baseline: 103 проверки,
 сохранены 7 Google conversions tests и 128 PHP кейсов.
 См. [SERVICE_PAGE_ARCHITECTURE.md](SERVICE_PAGE_ARCHITECTURE.md).
+
+## 12.3. Общий PHP-слой страниц услуг
+
+17 прежних имён шаблонов страниц и 17 view форм сохраняются в виде
+тонких делегатов. `themes/service-page-shell.php` формирует оболочку,
+хлебные крошки и подключение общего JS; теги insert обрабатывает
+сам DIAFAN после выполнения PHP, без дополнительного прохода.
+`modules/feedback/service-form-view.php` использует существующие
+service-registry и service-fields, сохраняя два варианта отображения
+форм, их поля, префиксы ID, согласие и защиту.
+`NwdEditorialPages::specializedService()` — единое точное
+сопоставление публичных путей с режимами для head и modal.
+Прежние isX() остаются совместимыми делегатами.
+Релиз содержит 39 runtime-файлов (новые компоненты идут первыми),
+без изменений БД, CSS, JS, мобильных обёрток и delivery.

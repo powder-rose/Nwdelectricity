@@ -12,7 +12,7 @@ class NwdEditorialPages
 
 	public static function isEditorial($diafan)
 	{
-		return self::isLibrary($diafan) || self::isAuthorProfile($diafan) || self::isAbout($diafan) || self::isPrices($diafan) || self::isContacts($diafan) || self::isResponsible($diafan) || self::isBlog($diafan) || self::isMaintenance($diafan) || self::isServices($diafan) || self::isPhaseNeutral($diafan) || self::isRcd($diafan) || self::isPowerTools($diafan) || self::isLaboratory($diafan) || self::isInsulation($diafan) || self::isGrounding($diafan) || self::isBreakers($diafan) || self::isCables($diafan) || self::isCommissioning($diafan) || self::isTehotchet($diafan) || self::isContinuity($diafan) || self::isLightning($diafan) || self::isCablefault($diafan) || self::isAvr($diafan) || self::isRelay($diafan) || self::isPhasing($diafan) || self::isThermal($diafan);
+		return self::isLibrary($diafan) || self::isAuthorProfile($diafan) || self::isAbout($diafan) || self::isPrices($diafan) || self::isContacts($diafan) || self::isResponsible($diafan) || self::isBlog($diafan) || self::isMaintenance($diafan) || self::isServices($diafan) || (self::specializedService($diafan) !== null);
 	}
 
     public static function isLibrary($diafan)
@@ -22,123 +22,117 @@ class NwdEditorialPages
         return trim((string)parse_url($link,PHP_URL_PATH),'/')==='biblioteka';
     }
 
+    /** Canonical specialized-service presentation mode; no prefix matching. */
+    public static function specializedService($diafan)
+    {
+        $routes = array(
+            'services/izmerenie-petli-faza-nul'=>'phase-neutral',
+            'services/proverka-uzo'=>'rcd',
+            'services/ispytanie-elektroinstrumenta'=>'power-tools',
+            'services/elektroizmeritelnaya-laboratoriya'=>'laboratory',
+            'services/zamer-soprotivleniya-izolyatsii'=>'insulation',
+            'services/proverka-soprotivleniya-zazemliteley'=>'grounding',
+            'services/proverka-avtomaticheskikh-vyklyuchateley'=>'breakers',
+            'services/ispytanie-silovykh-kabelnykh-liniy-napryazheniem'=>'cables',
+            'services/ekspluatatsionnye-i-priemo-sdatochnye-ispytaniya'=>'commissioning',
+            'services/tekhnicheskiy-otchet-po-elektroizmereniyam'=>'tehotchet',
+            'services/zamer-metallosvyazi'=>'continuity',
+            'services/proverka-sistem-molniezaschity'=>'lightning',
+            'services/poisk-mesta-povrezhdeniya-kabelya'=>'cablefault',
+            'services/ispytanie-ustroystv-avr'=>'avr',
+            'services/proverka-releynoy-apparatury'=>'relay',
+            'services/proverka-fazirovki'=>'phasing',
+            'services/teplovizionnoe-obsledovanie-elektrooborudovaniya'=>'thermal',
+        );
+        $link = (string) $diafan->_site->rewrite;
+        if ($link === '') { $link = $diafan->_route->link((int)$diafan->_site->id); }
+        $path = trim((string)parse_url($link, PHP_URL_PATH), '/');
+        return $routes[$path] ?? null;
+    }
+
     public static function isTehotchet($diafan)
     {
-        $link=(string)$diafan->_site->rewrite;
-        if($link===''){$link=$diafan->_route->link((int)$diafan->_site->id);}
-        return trim((string)parse_url($link,PHP_URL_PATH),'/')==='services/tekhnicheskiy-otchet-po-elektroizmereniyam';
+        return self::specializedService($diafan) === 'tehotchet';
     }
 
     public static function isThermal($diafan)
     {
-        $link=(string)$diafan->_site->rewrite;
-        if($link===''){$link=$diafan->_route->link((int)$diafan->_site->id);}
-        return trim((string)parse_url($link,PHP_URL_PATH),'/')==='services/teplovizionnoe-obsledovanie-elektrooborudovaniya';
+        return self::specializedService($diafan) === 'thermal';
     }
 
     public static function isPhasing($diafan)
     {
-        $link=(string)$diafan->_site->rewrite;
-        if($link===''){$link=$diafan->_route->link((int)$diafan->_site->id);}
-        return trim((string)parse_url($link,PHP_URL_PATH),'/')==='services/proverka-fazirovki';
+        return self::specializedService($diafan) === 'phasing';
     }
 
     public static function isRelay($diafan)
     {
-        $link=(string)$diafan->_site->rewrite;
-        if($link===''){$link=$diafan->_route->link((int)$diafan->_site->id);}
-        return trim((string)parse_url($link,PHP_URL_PATH),'/')==='services/proverka-releynoy-apparatury';
+        return self::specializedService($diafan) === 'relay';
     }
 
     public static function isAvr($diafan)
     {
-        $link=(string)$diafan->_site->rewrite;
-        if($link===''){$link=$diafan->_route->link((int)$diafan->_site->id);}
-        return trim((string)parse_url($link,PHP_URL_PATH),'/')==='services/ispytanie-ustroystv-avr';
+        return self::specializedService($diafan) === 'avr';
     }
 
     public static function isCablefault($diafan)
     {
-        $link=(string)$diafan->_site->rewrite;
-        if($link===''){$link=$diafan->_route->link((int)$diafan->_site->id);}
-        return trim((string)parse_url($link,PHP_URL_PATH),'/')==='services/poisk-mesta-povrezhdeniya-kabelya';
+        return self::specializedService($diafan) === 'cablefault';
     }
 
     public static function isLightning($diafan)
     {
-        $link=(string)$diafan->_site->rewrite;
-        if($link===''){$link=$diafan->_route->link((int)$diafan->_site->id);}
-        return trim((string)parse_url($link,PHP_URL_PATH),'/')==='services/proverka-sistem-molniezaschity';
+        return self::specializedService($diafan) === 'lightning';
     }
 
     public static function isContinuity($diafan)
     {
-        $link=(string)$diafan->_site->rewrite;
-        if($link===''){$link=$diafan->_route->link((int)$diafan->_site->id);}
-        return trim((string)parse_url($link,PHP_URL_PATH),'/')==='services/zamer-metallosvyazi';
+        return self::specializedService($diafan) === 'continuity';
     }
 
     public static function isCommissioning($diafan)
     {
-        $link=(string)$diafan->_site->rewrite;
-        if($link===''){$link=$diafan->_route->link((int)$diafan->_site->id);}
-        return trim((string)parse_url($link,PHP_URL_PATH),'/')==='services/ekspluatatsionnye-i-priemo-sdatochnye-ispytaniya';
+        return self::specializedService($diafan) === 'commissioning';
     }
 
     public static function isCables($diafan)
     {
-        $link=(string)$diafan->_site->rewrite;
-        if($link===''){$link=$diafan->_route->link((int)$diafan->_site->id);}
-        return trim((string)parse_url($link,PHP_URL_PATH),'/')==='services/ispytanie-silovykh-kabelnykh-liniy-napryazheniem';
+        return self::specializedService($diafan) === 'cables';
     }
 
     public static function isBreakers($diafan)
     {
-        $link=(string)$diafan->_site->rewrite;
-        if($link===''){$link=$diafan->_route->link((int)$diafan->_site->id);}
-        return trim((string)parse_url($link,PHP_URL_PATH),'/')==='services/proverka-avtomaticheskikh-vyklyuchateley';
+        return self::specializedService($diafan) === 'breakers';
     }
 
     public static function isGrounding($diafan)
     {
-        $link=(string)$diafan->_site->rewrite;
-        if($link===''){$link=$diafan->_route->link((int)$diafan->_site->id);}
-        return trim((string)parse_url($link,PHP_URL_PATH),'/')==='services/proverka-soprotivleniya-zazemliteley';
+        return self::specializedService($diafan) === 'grounding';
     }
 
     public static function isInsulation($diafan)
     {
-        $link=(string)$diafan->_site->rewrite;
-        if($link===''){$link=$diafan->_route->link((int)$diafan->_site->id);}
-        return trim((string)parse_url($link,PHP_URL_PATH),'/')==='services/zamer-soprotivleniya-izolyatsii';
+        return self::specializedService($diafan) === 'insulation';
     }
 
     public static function isLaboratory($diafan)
     {
-        $link=(string)$diafan->_site->rewrite;
-        if ($link==='') { $link=$diafan->_route->link((int)$diafan->_site->id); }
-        return trim((string)parse_url($link,PHP_URL_PATH),'/')==='services/elektroizmeritelnaya-laboratoriya';
+        return self::specializedService($diafan) === 'laboratory';
     }
 
     public static function isPowerTools($diafan)
     {
-        $link=(string)$diafan->_site->rewrite;
-        if ($link==='') { $link=$diafan->_route->link((int)$diafan->_site->id); }
-        return trim((string)parse_url($link,PHP_URL_PATH),'/')==='services/ispytanie-elektroinstrumenta';
+        return self::specializedService($diafan) === 'power-tools';
     }
 
     public static function isRcd($diafan)
     {
-        $link=(string)$diafan->_site->rewrite;
-        if ($link==='') { $link=$diafan->_route->link((int)$diafan->_site->id); }
-        return trim((string)parse_url($link,PHP_URL_PATH),'/')==='services/proverka-uzo';
+        return self::specializedService($diafan) === 'rcd';
     }
 
 	public static function isPhaseNeutral($diafan)
     {
-        $link=(string)$diafan->_site->rewrite;
-        if ($link==='') { $link=$diafan->_route->link((int)$diafan->_site->id); }
-        return trim((string)parse_url($link,PHP_URL_PATH),'/')==='services/izmerenie-petli-faza-nul';
+        return self::specializedService($diafan) === 'phase-neutral';
     }
 
 	public static function isServices($diafan)

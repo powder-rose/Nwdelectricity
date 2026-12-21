@@ -194,13 +194,17 @@ function page(spec, options = {}) {
   // Load the actual service selected by the real shell. The frozen goals,
   // messages and behavior expectations above are unchanged.
   const shell = fs.readFileSync(path.join(__dirname, '../custom/energo/themes', spec.mode.replace(/-/g, '_') + '.php'), 'utf8');
-  const tags = [...shell.matchAll(/<script src="\/custom\/energo\/js\/service-page\.js\?v=<\?php echo filemtime\(ABSOLUTE_PATH\.'custom\/energo\/js\/service-page\.js'\); \?>" data-nwd-service="([^"]+)"><\/script>/g)];
+  const shellCalls = [...shell.matchAll(/nwdRenderServicePageShell\('([a-z-]+)'\);/g)];
+  assert.equal(shellCalls.length, 1, spec.mode + ': one shared shell call');
+  assert.equal(shellCalls[0][1], spec.mode, spec.mode + ': exact mode');
+  assert.ok(shell.includes("require_once ABSOLUTE_PATH.'custom/energo/themes/service-page-shell.php';"), spec.mode + ': shared PHP shell');
+  const sharedShell = fs.readFileSync(path.join(__dirname, '../custom/energo/themes/service-page-shell.php'), 'utf8');
+  const tags = [...sharedShell.matchAll(/<script src="\/custom\/energo\/js\/service-page\.js\?v=<\?php echo filemtime\(ABSOLUTE_PATH\.'custom\/energo\/js\/service-page\.js'\); \?>" data-nwd-service="<\?= \$mode \?>"><\/script>/g)];
   assert.equal(tags.length, 1, spec.mode + ': one versioned service script');
-  assert.equal(tags[0][1], spec.mode, spec.mode + ': exact mode');
-  assert.ok(shell.indexOf('file="scripts"') >= 0 && shell.indexOf('file="scripts"') < tags[0].index, spec.mode + ': common scripts run first');
-  assert.ok(!shell.includes('/js/' + spec.asset + '.js'), spec.mode + ': old script removed');
+  assert.ok(sharedShell.indexOf('file="scripts"') >= 0 && sharedShell.indexOf('file="scripts"') < tags[0].index, spec.mode + ': common scripts run first');
+  assert.ok(!shell.includes('/js/' + spec.asset + '.js') && !sharedShell.includes('/js/' + spec.asset + '.js'), spec.mode + ': old script removed');
   if (!options.noCurrentScript) {
-    document.currentScript = { getAttribute: name => name === 'data-nwd-service' ? (options.serviceMode ?? tags[0][1]) : null };
+    document.currentScript = { getAttribute: name => name === 'data-nwd-service' ? (options.serviceMode ?? shellCalls[0][1]) : null };
   }
   load('service-page.js');
   document.currentScript = null;

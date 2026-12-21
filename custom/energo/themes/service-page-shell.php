@@ -1,0 +1,47 @@
+<?php
+if (!defined('DIAFAN')) { http_response_code(404); exit; }
+
+/** Output raw insert tags; DIAFAN's outer parser processes them once after evaluation. */
+function nwdRenderServicePageShell($mode)
+{
+    // Null means the service content already owns its breadcrumbs.
+    $breadcrumbs = array(
+        'phase-neutral'=>null,
+        'rcd'=>null,
+        'power-tools'=>null,
+        'laboratory'=>array('etl','Электроизмерительная лаборатория'),
+        'insulation'=>array('ins','Измерение сопротивления изоляции'),
+        'grounding'=>array('grd','Измерение сопротивления заземляющих устройств'),
+        'breakers'=>array('bkr','Проверка автоматических выключателей'),
+        'cables'=>array('cbl','Испытания силовых кабельных линий'),
+        'commissioning'=>array('cmi','Приёмо-сдаточные и эксплуатационные испытания'),
+        'tehotchet'=>array('trp','Технический отчёт по электроизмерениям'),
+        'continuity'=>array('ctn','Проверка металлосвязи'),
+        'lightning'=>array('lgt','Проверка систем молниезащиты'),
+        'cablefault'=>array('cfl','Поиск места повреждения кабеля'),
+        'avr'=>array('avr','Испытания устройств АВР'),
+        'relay'=>array('relay','Проверка релейной аппаратуры'),
+        'phasing'=>array('phasing','Проверка фазировки'),
+        'thermal'=>array('thermal','Тепловизионное обследование электрооборудования'),
+    );
+    if (!is_string($mode) || !array_key_exists($mode, $breadcrumbs)) {
+        throw new LogicException('Unknown service page');
+    }
+    $crumb = $breadcrumbs[$mode];
+    $bodyClass = 'page-inn page-editorial page-phase-neutral'.($mode === 'phase-neutral' ? '' : ' page-'.$mode);
+    $content = 'show_'.str_replace('-', '_', $mode).'_content';
+?>
+<!doctype html><html lang="ru">
+<insert name="show_include" file="head" />
+<?php if ($mode === 'rcd') { ?>
+<link rel="stylesheet" href="/custom/energo/css/rcd-service.css?v=<?php echo filemtime(ABSOLUTE_PATH.'custom/energo/css/rcd-service.css'); ?>">
+<?php } ?>
+<body class="<?= $bodyClass ?>"><div class="page-wrapper">
+<insert name="show_include" file="header" />
+<main class="page-main"><?php if ($crumb !== null) { ?><nav class="<?= $crumb[0] ?>-breadcrumbs fn-breadcrumbs" aria-label="Хлебные крошки"><div class="container"><ol><li><a href="/">Главная</a></li><li><a href="/services/">Услуги</a></li><?php if ($mode !== 'laboratory') { ?><li><a href="/services/elektroizmeritelnaya-laboratoriya/">Электроизмерительная лаборатория</a></li><?php } ?><li><span aria-current="page"><?= htmlspecialchars($crumb[1], ENT_QUOTES, 'UTF-8') ?></span></li></ol></div></nav><?php } ?><insert name="<?= $content ?>" /></main>
+<insert name="show_include" file="footer" />
+</div><?php if ($crumb === null) { echo "\n"; } ?><insert name="show_include" file="modal" /><insert name="show_include" file="scripts" />
+<script src="/custom/energo/js/service-page.js?v=<?php echo filemtime(ABSOLUTE_PATH.'custom/energo/js/service-page.js'); ?>" data-nwd-service="<?= $mode ?>"></script>
+</body></html>
+<?php
+}
