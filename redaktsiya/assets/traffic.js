@@ -25,26 +25,42 @@
   }
 
   var memory;
+  var sessionKey = 'nwd.traffic.v1';
+
+  function readSession(name) {
+    var storage, state;
+    try {
+      storage = window[name];
+      state = JSON.parse(storage.getItem(sessionKey));
+    } catch (ignore) {}
+    return { storage: storage, state: state };
+  }
+
+  function validSession(state, now) {
+    return state && typeof state.id === 'string' && /^[0-9a-f]{32}$/.test(state.id)
+      && typeof state.at === 'number' && now - state.at >= 0 && now - state.at < 1800000;
+  }
+
+  function writeSession(storage, state) {
+    try {
+      storage.setItem(sessionKey, JSON.stringify(state));
+      return true;
+    } catch (ignore) { return false; }
+  }
+
   function sessionId() {
     var now = Date.now();
-    var state = memory;
-    var storage;
-    try {
-      storage = window.localStorage;
-      state = JSON.parse(storage.getItem('nwd.traffic.v1')) || state;
-    } catch (ignore) {
-      try {
-        storage = window.sessionStorage;
-        state = JSON.parse(storage.getItem('nwd.traffic.v1')) || state;
-      } catch (unavailable) {}
-    }
-    if (!state || !/^[0-9a-f]{32}$/.test(state.id) || !(now - state.at >= 0 && now - state.at < 1800000)) {
-      state = { id: randomId() };
-    }
-    state.at = now;
-    memory = state;
-    try { storage.setItem('nwd.traffic.v1', JSON.stringify(state)); } catch (ignore) {}
-    return state.id;
+    var local = readSession('localStorage');
+    var fallback = readSession('sessionStorage');
+    var state;
+    // Keep the freshest valid session, including activity while local writes failed.
+    // On equal timestamps shared local storage takes precedence across tabs.
+    [local.state, fallback.state, memory].forEach(function (candidate) {
+      if (validSession(candidate, now) && (!state || candidate.at > state.at)) state = candidate;
+    });
+    memory = { id: state ? state.id : randomId(), at: now };
+    if (!writeSession(local.storage, memory)) writeSession(fallback.storage, memory);
+    return memory.id;
   }
 
   function source() {

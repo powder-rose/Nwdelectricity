@@ -79,6 +79,81 @@ function libraryClick({type='click', button=0, trusted=true, prevented=false, ki
     preventDefault(){throw new Error('Navigation must not be prevented');}};
   handlers[type](event);
 }
+// The traffic counter has its own private context; no request reaches the site.
+async function testTrafficClient() {
+  const script=fs.readFileSync(path.join(__dirname,'../redaktsiya/assets/traffic.js'),'utf8');
+  const key='nwd.traffic.v1', local=persistentStorage(), tab=persistentStorage();
+  const original=local.setItem;
+  const reject=()=>{throw new Error('Storage unavailable');};
+  const calls=[], timers=[];
+  let clock=10000000;
+  async function bootTraffic(options={}) {
+    const listeners={}, docListeners={};
+    const nav=options.navigator || {};
+    const doc={currentScript:{getAttribute:()=>'/articles/example/'}, referrer:'',
+      prerendering:!!options.prerendering, addEventListener:(name,fn)=>{docListeners[name]=fn;}};
+    const request=(url,opt)=>{
+      assert.equal(url,'/redaktsiya/traffic.php');
+      assert.equal(opt.credentials,'omit');
+      assert.equal(opt.keepalive,true);
+      assert.equal(opt.referrerPolicy,'no-referrer');
+      assert.equal(opt.mode,'same-origin');
+      const body=JSON.parse(opt.body);
+      assert.match(body.session,/^[a-f0-9]{32}$/);
+      assert.match(body.event,/^[a-f0-9]{32}$/);
+      assert.equal(body.page,'/articles/example/');
+      assert.equal(body.source,'direct');
+      calls.push({body,raw:opt.body});
+      return Promise.resolve({status:options.status || 204});
+    };
+    const win={crypto:crypto.webcrypto, fetch:request, localStorage:options.local || local,
+      sessionStorage:options.tab || tab, addEventListener:(name,fn)=>{listeners[name]=fn;}};
+    win.top=win.self=win;
+    vm.runInNewContext(script,{window:win, document:doc, navigator:nav,
+      location:{hostname:'example.test',search:''}, URL, URLSearchParams, fetch:request,
+      crypto:crypto.webcrypto, Date:{now:()=>clock}, setTimeout:(fn,delay)=>{assert.equal(delay,900);timers.push(fn);} });
+    await Promise.resolve();
+    return {listeners,docListeners};
+  }
+  const last=()=>calls.at(-1).body.session;
+  // Shared storage and sliding 30-minute inactivity window.
+  await bootTraffic(); const id=last();
+  clock+=1000; await bootTraffic(); assert.equal(last(),id);
+  assert.notEqual(calls[0].body.event,calls[1].body.event);
+  // Readable but unwritable local storage must fall back across full navigations.
+  local.setItem=reject;
+  clock+=1799000; await bootTraffic(); assert.equal(last(),id);
+  clock+=1799000; await bootTraffic(); assert.equal(last(),id);
+  assert.equal(JSON.parse(tab.getItem(key)).at,clock);
+  local.setItem=original;
+  clock+=1000; await bootTraffic(); assert.equal(last(),id);
+  assert.equal(JSON.parse(local.getItem(key)).at,clock);
+  clock+=1800000; await bootTraffic(); assert.notEqual(last(),id);
+  // Corrupt local JSON is repaired rather than permanently disabling it.
+  local.setItem(key,'not-json');
+  tab.setItem(key,JSON.stringify({id:['a'.repeat(32)],at:clock}));
+  await bootTraffic(); assert.equal(JSON.parse(local.getItem(key)).id,last());
+  assert.notEqual(last(),'a'.repeat(32));
+  local.setItem(key,JSON.stringify({id:'b'.repeat(32),at:String(clock)}));
+  await bootTraffic(); assert.notEqual(last(),'b'.repeat(32));
+  // With both storages inaccessible, restore in the same document from memory.
+  const unavailable={getItem:reject,setItem:reject};
+  const restored=await bootTraffic({local:unavailable,tab:unavailable});
+  const memoryId=last(); clock+=1000;
+  restored.listeners.pageshow({persisted:true}); assert.equal(last(),memoryId);
+  let before=calls.length;
+  restored.listeners.pageshow({persisted:false}); assert.equal(calls.length,before);
+  // Retry one identical event; 204 does not retry and privacy flags prevent collection.
+  await bootTraffic({status:503}); assert.equal(timers.length,1);
+  const retry=calls.at(-1).raw; timers.shift()(); await Promise.resolve();
+  assert.equal(calls.at(-1).raw,retry); assert.equal(timers.length,0);
+  before=calls.length;
+  await bootTraffic({navigator:{globalPrivacyControl:true}});
+  await bootTraffic({navigator:{doNotTrack:'1'}});
+  const prerender=await bootTraffic({prerendering:true}); assert.equal(calls.length,before);
+  prerender.docListeners.prerenderingchange(); assert.equal(calls.length,before+1);
+  console.log('TRAFFIC_CLIENT_OK');
+}
 (async () => {
   await flush(); assert.equal(first.number.textContent,'0'); assert.equal(first.hidden,false);
   details.open=true; await flush(); assert.equal(opens().length,0); // direct automatic open
@@ -196,6 +271,7 @@ function libraryClick({type='click', button=0, trusted=true, prevented=false, ki
   window.navigator.doNotTrack='1'; relatedClick(); window.navigator.doNotTrack='0';
   window.localStorage={getItem(){throw new Error('Storage disabled');}};
   relatedClick(); await flush(); assert.equal(opens().length,relatedLast);
+  await testTrafficClient();
   console.log('DOCUMENT_RELATED_CLICKS_OK');
   console.log('DOCUMENT_VIEWS_CLIENT_OK=17');
   console.log('DOCUMENT_LIBRARY_CLICKS_OK');

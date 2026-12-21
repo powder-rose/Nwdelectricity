@@ -333,7 +333,7 @@ index.php, image.php. Откат — наоборот, чтобы не оста�
 | --- | --- |
 | articles | transaction — сбой в транзакции или подтверждении commit; post_commit_cache, post_commit_schedule, post_commit_read — сбой после возврата panelTransaction. Обычные конфликты 4xx при записи не логируются. |
 | journal, library | journal.article, journal.list, library.list — HTTP 503; library.article_related и library.cache_write — пойманные сбои необязательных частей. |
-| views, traffic | input/counts/visibility/increment/record — этап HTTP-ошибки; views.after_increment — сбой очистки, который уже обрабатывается без изменения успешного ответа. views.after_increment_response и traffic.after_record — сбой после возврата операции записи; прежние HTTP-коды, фильтры, дедупликация и вероятность очистки сохранены. |
+| views, traffic | input/counts/visibility/increment/record — этап HTTP-ошибки; views.after_increment — сбой очистки, который уже обрабатывается без изменения успешного ответа. views.after_increment_response — сбой после возврата операции записи. С этапа 14.3 traffic.after_record — operation.failure (status=null): необязательная очистка после записи не меняет HTTP 204. Ошибки до возврата записи, фильтры, дедупликация и вероятность очистки сохранены. |
 | schedule | publish_transaction — сбой попытки публикации; post_commit, post_commit_cache, post_commit_settle — сбой завершения после записи публикации; tick и worker — сбои проверки/воркера. |
 | feedback | document_validation/service_validation — исключения при проверке, не ошибки полей; transaction и rollback — сбой участка записи заявки/очередей; post_commit_mail, post_commit_crm_rejected, post_commit_crm, post_commit_sms — сбои после подтверждённой записи. |
 

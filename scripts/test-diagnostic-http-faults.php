@@ -29,5 +29,51 @@ foreach (array(function($line){return false;},function($line){throw new RuntimeE
     $fixture->check($ok===false && $output==='' && http_response_code()===503,'sink failure cannot alter response or emit body');
 }
 $fixture->events(array());
+// Execute the real endpoint in an isolated CLI fixture. Only the already-defined
+// guard, input stream and random sampling are substituted; the HTTP boundaries
+// and diagnostic logic remain the production code.
+$endpoint=file_get_contents(dirname(__DIR__).'/redaktsiya/traffic.php');
+foreach (array(
+    "define('NWD_PANEL', true);" => '// NWD_PANEL is already defined by this fixture.',
+    "'php://input'" => "__DIR__.'/traffic-body.json'",
+    'random_int(1,64)' => '1'
+) as $from=>$to) {
+    $endpoint=str_replace($from,$to,$endpoint,$count);
+    $fixture->check($count===1,'traffic fixture substitution');
+}
+$fixture->write('traffic.php',$endpoint);
+$fixture->write('traffic-body.json','{"event":"'.str_repeat('a',32).'","session":"'.str_repeat('b',32).'","page":"/","source":"direct"}');
+$fixture->write('lib/db.php','<?php // existing test db helpers, no database access');
+$fixture->write('lib/traffic.php','<?php // isolated traffic doubles declared below');
+$trafficMode=''; $trafficAccepted=0; $trafficCleanups=0;
+function panelTrafficInput($data) {
+    global $trafficMode;
+    if ($trafficMode==='invalid') { throw new PanelError('Synthetic invalid event',400); }
+    return $data;
+}
+function panelTrafficRecord($event,$now) {
+    global $trafficMode,$trafficAccepted;
+    if ($trafficMode==='record') { throw new RuntimeException(DiagnosticFixture::PRIVATE_MARKER); }
+    $trafficAccepted++;
+}
+function panelTrafficCleanup($now) {
+    global $trafficMode,$trafficCleanups;
+    $trafficCleanups++;
+    if ($trafficMode==='cleanup') { throw new RuntimeException(DiagnosticFixture::PRIVATE_MARKER); }
+}
+$_SERVER=array('REQUEST_METHOD'=>'POST','CONTENT_TYPE'=>'application/json','HTTP_SEC_FETCH_SITE'=>'same-origin');
+foreach (array('invalid'=>400,'record'=>503,'cleanup'=>204,'success'=>204) as $trafficMode=>$status) {
+    $fixture->resetLog();
+    $beforeAccepted=$trafficAccepted; $beforeCleanups=$trafficCleanups;
+    ob_start();
+    require $fixture->root.'/traffic.php';
+    $output=ob_get_clean();
+    $accepted=$status===204 ? 1 : 0;
+    $fixture->check(http_response_code()===$status && $output==='','traffic response '.$trafficMode);
+    $fixture->check($trafficAccepted===$beforeAccepted+$accepted && $trafficCleanups===$beforeCleanups+$accepted,'traffic record/maintenance order '.$trafficMode);
+    $events=$trafficMode==='record' ? array(DiagnosticFixture::event('traffic','traffic.record','runtime',503))
+        : ($trafficMode==='cleanup' ? array(DiagnosticFixture::event('traffic','traffic.after_record')) : array());
+    $fixture->events($events);
+}
 $fixture->close();
 echo 'DIAGNOSTIC_HTTP_FAULTS_OK='.$fixture->count().PHP_EOL;

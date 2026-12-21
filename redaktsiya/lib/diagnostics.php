@@ -99,7 +99,6 @@ function nwdComponentDiagnosticEvent($operation, $status, Throwable $error) {
 		'views.after_increment_response' => 'views',
 		'traffic.input' => 'traffic',
 		'traffic.record' => 'traffic',
-		'traffic.after_record' => 'traffic',
 	);
 	$operations = array(
 		'articles.transaction' => 'articles',
@@ -110,6 +109,7 @@ function nwdComponentDiagnosticEvent($operation, $status, Throwable $error) {
 		'library.article_related' => 'library',
 		'library.cache_write' => 'library',
 		'views.after_increment' => 'views',
+		'traffic.after_record' => 'traffic',
 		'schedule.publish_transaction' => 'schedule',
 		'schedule.post_commit' => 'schedule',
 		'schedule.post_commit_cache' => 'schedule',
