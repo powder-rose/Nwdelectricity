@@ -281,6 +281,52 @@ feedbackContractCheck(!nwdFeedbackValidateServiceFields($fields,$params,$post,$e
     && DB::$routeReads===array() && DB::$leadReads===array(),'shared helper preserves existing errors and performs no reads');
 echo 'FEEDBACK_NATIVE_FIELDS_OK=3'."\n";
 
+// Stage 11.3: the attribution helper is independent of route and field
+// selection. Its input is already normalized by the service adapter.
+// Compare the whole POST to detect partial append, raw metadata changes
+// or writing to a field other than the caller's selected message.
+DB::reset($services['rcd'],true);
+$attributionPost=array('p67'=>'Не изменять','p88'=>'Объект','extra'=>'unchanged');
+$attributionFailure='fixture-attribution-error';
+$attributionLimit='{"unknown":"'.str_repeat('a',4096-strlen('{"unknown":""}')).'"}';
+$attributionHead="\n\nРекламный источник:\n";
+$attributionOrdered=feedbackContractJson(array('gclid'=>'0','yclid'=>'test-y','utm_term'=>'электрика',
+    'utm_content'=>'banner','utm_campaign'=>'winter','utm_medium'=>'cpc','utm_source'=>'  test  ',
+    'foreign'=>array('ignored')));
+$attributionFixtures=array(
+    array('absent',array(),true,''),
+    array('null body',array('nwd_attribution'=>null),true,''),
+    array('empty object',array('nwd_attribution'=>'{}'),true,''),
+    array('empty list',array('nwd_attribution'=>'[]'),true,''),
+    array('unknown nested value ignored',array('nwd_attribution'=>'{"other":{"x":[1]}}'),true,''),
+    array('empty and null values omitted',array('nwd_attribution'=>'{"utm_source":"","yclid":null}'),true,''),
+    array('fixed order and original value',array('nwd_attribution'=>$attributionOrdered),true,
+        $attributionHead."utm_source:   test  \nutm_medium: cpc\nutm_campaign: winter\nutm_content: banner\nutm_term: электрика\nyclid: test-y\ngclid: 0"),
+    array('256 characters',array('nwd_attribution'=>feedbackContractJson(array('gclid'=>str_repeat('я',256)))),true,
+        $attributionHead.'gclid: '.str_repeat('я',256)),
+    array('4096 bytes',array('nwd_attribution'=>$attributionLimit),true,''),
+    array('native array rejected',array('nwd_attribution'=>array()),false,''),
+    array('JSON scalar rejected',array('nwd_attribution'=>'"x"'),false,''),
+    array('invalid JSON',array('nwd_attribution'=>'{'),false,''),
+    array('invalid UTF-8',array('nwd_attribution'=>'{"utm_source":"'."\xC3\x28".'"}'),false,''),
+    array('control character',array('nwd_attribution'=>'{"utm_source":"x\u000Ay"}'),false,''),
+    array('numeric attribute',array('nwd_attribution'=>'{"utm_source":12}'),false,''),
+    array('invalid later attribute leaves message unchanged',array('nwd_attribution'=>'{"utm_source":"valid","gclid":[]}'),false,''),
+    array('257 characters',array('nwd_attribution'=>feedbackContractJson(array('gclid'=>str_repeat('я',257)))),false,''),
+    array('4097 bytes',array('nwd_attribution'=>$attributionLimit.' '),false,'')
+);
+foreach ($attributionFixtures as $case) {
+    list($label,$input,$accepted,$suffix)=$case;
+    $post=array_replace($attributionPost,$input);$expected=$post;$errors=array();
+    if ($accepted) { $expected['p88'].=$suffix; }
+    $result=nwdFeedbackAppendServiceAttribution($post,$errors,'p88',$attributionFailure);
+    feedbackContractCheck($result===$accepted && $post===$expected
+        && $errors===($accepted?array():array(0=>$attributionFailure)), 'attribution helper '.$label);
+}
+feedbackContractCheck(count($attributionFixtures)===18 && strlen($attributionLimit)===4096
+    && DB::$routeReads===array() && DB::$leadReads===array(),'attribution helper inventory and no reads');
+echo 'FEEDBACK_ATTRIBUTION_OK='.count($attributionFixtures)."\n";
+
 // Other modes are not interchangeable with specialized service validation.
 $aboutServices=array('laboratory'=>'Электроизмерительная лаборатория','maintenance'=>'Техническое обслуживание электроустановок',
     'responsible'=>'Аутсорсинг ответственного за электрохозяйство','mounting'=>'Электромонтажные работы','complex'=>'Комплексное сопровождение');
