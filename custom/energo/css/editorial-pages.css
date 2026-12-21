@@ -1,10 +1,4 @@
 /* Shared components match the approved homepage; only opted-in inner pages use this file. */
-@font-face {
-  font-family: 'Nwd Inter';
-  src: url('../fonts/inter-variable.woff2') format('woff2');
-  font-weight: 100 900;
-  font-display: swap;
-}
 .page-editorial {
   --home-paper: #f4f2ed;
   --home-surface: #fff;

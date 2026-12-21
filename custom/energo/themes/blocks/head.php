@@ -25,16 +25,23 @@ if (! defined('DIAFAN'))
 
 	<link rel="shortcut icon" href="<insert name="path">favicon.ico" type="image/x-icon">
 	<link rel="icon" type="image/svg+xml" sizes="any" href="<insert name="path">favicon.svg">
-	<insert name="show_css" files="style.css">
 	<?php
 	require_once ABSOLUTE_PATH . Custom::path('themes/editorial_pages.php');
+	if ((int) $this->diafan->_site->id === 1 || NwdEditorialPages::isEditorial($this->diafan)) {
+		echo '<link rel="preload" href="' . htmlspecialchars(BASE_PATH . Custom::path('fonts/inter-public-latin-cyrillic.woff2'), ENT_QUOTES, 'UTF-8') . '" as="font" type="font/woff2" crossorigin>';
+	}
+	$publicFonts = Custom::path('css/public-fonts.css');
+	echo '<link rel="stylesheet" href="' . htmlspecialchars(BASE_PATH . $publicFonts, ENT_QUOTES, 'UTF-8') . '?v=' . filemtime(ABSOLUTE_PATH . $publicFonts) . '">';
+	?>
+	<insert name="show_css" files="style.css">
+	<?php
 	echo '<link rel="stylesheet" href="' . htmlspecialchars(BASE_PATH . Custom::path('css/site-photo-tone.css'), ENT_QUOTES, 'UTF-8') . '?nwd-tone=soft">';
 	if ((int) $this->diafan->_site->id === 1) {
-		echo '<link rel="stylesheet" href="' . htmlspecialchars(BASE_PATH . Custom::path('css/home-editorial.css'), ENT_QUOTES, 'UTF-8') . '">';
+		echo '<link rel="stylesheet" href="' . htmlspecialchars(BASE_PATH . Custom::path('css/home-editorial.css'), ENT_QUOTES, 'UTF-8') . '?v=' . filemtime(ABSOLUTE_PATH . Custom::path('css/home-editorial.css')) . '">';
 		echo '<link rel="stylesheet" href="' . htmlspecialchars(BASE_PATH . Custom::path('css/home-polish.css'), ENT_QUOTES, 'UTF-8') . '">';
 		echo '<link rel="stylesheet" href="' . htmlspecialchars(BASE_PATH . Custom::path('css/home-hero.css'), ENT_QUOTES, 'UTF-8') . '?v=photo-refined">';
 	} elseif (NwdEditorialPages::isEditorial($this->diafan)) {
-		echo '<link rel="stylesheet" href="' . htmlspecialchars(BASE_PATH . Custom::path('css/editorial-pages.css'), ENT_QUOTES, 'UTF-8') . '">';
+		echo '<link rel="stylesheet" href="' . htmlspecialchars(BASE_PATH . Custom::path('css/editorial-pages.css'), ENT_QUOTES, 'UTF-8') . '?v=' . filemtime(ABSOLUTE_PATH . Custom::path('css/editorial-pages.css')) . '">';
 		$editorialStyle = NwdEditorialPages::isAbout($this->diafan) ? 'about-editorial.css' : 'prices-editorial.css';
 		if (NwdEditorialPages::isAuthorProfile($this->diafan)) { $editorialStyle = 'author-profile.css'; }
 		if (NwdEditorialPages::isContacts($this->diafan)) { $editorialStyle = 'contacts-editorial.css'; }
@@ -69,9 +76,6 @@ if (! defined('DIAFAN'))
 	echo '<link rel="stylesheet" href="' . htmlspecialchars(BASE_PATH . Custom::path('css/service-navigation.css'), ENT_QUOTES, 'UTF-8') . '">';
 	?>
 
-	<link rel="preconnect" href="https://fonts.googleapis.com">
-	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-	<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <script type="text/javascript">!function(){var t=document.createElement("script");t.type="text/javascript",t.async=!0,t.src='https://vk.com/js/api/openapi.js?169',t.onload=function(){VK.Retargeting.Init("VK-RTRG-1857888-7AIPy"),VK.Retargeting.Hit()},document.head.appendChild(t)}();</script><noscript><img src="https://vk.com/rtrg?p=VK-RTRG-1857888-7AIPy" style="position:fixed; left:-999px;" alt=""/></noscript>
 </head>
 
