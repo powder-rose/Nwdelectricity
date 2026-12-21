@@ -78,9 +78,41 @@ function panelArticleJournalId() {
 	return panelRow('SELECT journal_id FROM '.panelTable('panel_state').' WHERE id=1')['journal_id'];
 }
 
-function panelArticleSlugReserved($slug, $id) {
-	$table = panelTable('panel_slug');
-	return (bool)panelRow("SELECT 1 FROM $table WHERE slug=? AND article_id<>?", array($slug,$id));
+// Claim only the requested address, under the caller's panel_state lock and
+// transaction. Never reclaim a live article or an address of a page that
+// was published (or is linked to DIAFAN), even if it is now soft-deleted.
+function panelArticleClaimSlug($slug, $id) {
+	$aliases = panelTable('panel_slug');
+	$articles = panelTable('panel_article');
+	$fields = 'id,slug,status,deleted,site_id,published_at';
+	$alias = panelRow("SELECT article_id FROM $aliases WHERE slug=? FOR UPDATE",array($slug));
+	$current = panelRow("SELECT $fields FROM $articles WHERE slug=? FOR UPDATE",array($slug));
+	// Inconsistent ownership is not proof that the address is safe to reuse.
+	if ($alias && $current && $alias['article_id'] !== $current['id']) {
+		return false;
+	}
+	$ownerId = $alias ? $alias['article_id'] : ($current['id'] ?? null);
+	if ($ownerId === null || $ownerId === $id) {
+		return true;
+	}
+	$owner = $current ?: panelRow("SELECT $fields FROM $articles WHERE id=? FOR UPDATE",array($ownerId));
+	if (!$owner || (int)$owner['deleted'] !== 1 || $owner['status'] !== 'draft'
+		|| $owner['site_id'] !== null || $owner['published_at'] !== null) {
+		return false;
+	}
+
+	if ($current) {
+		// Preserve the deleted row and its request identity/payload. The
+		// technical slug cannot be entered through the article form.
+		$archive = '~deleted-'.$ownerId;
+		panelQuery("UPDATE $articles SET slug=? WHERE id=? AND slug=?",array($archive,$ownerId,$slug));
+	}
+	if ($alias) {
+		panelQuery("DELETE FROM $aliases WHERE slug=? AND article_id=?",array($slug,$ownerId));
+	}
+	// The caller will store the new owner and remember the address before
+	// committing. Any subsequent failure rolls back both operations above.
+	return true;
 }
 
 function panelArticleImageExists($id) {

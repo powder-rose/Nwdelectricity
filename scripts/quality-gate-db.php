@@ -25,6 +25,7 @@ define('DIAFAN', true);
 define('NWD_PANEL', true);
 define('ABSOLUTE_PATH', $root.'/');
 require_once ABSOLUTE_PATH.'redaktsiya/lib/db.php';
+require_once ABSOLUTE_PATH.'redaktsiya/lib/article_repository.php';
 require_once ABSOLUTE_PATH.'redaktsiya/lib/document_views.php';
 require_once ABSOLUTE_PATH.'custom/energo/themes/document_library.php';
 
@@ -45,10 +46,10 @@ try {
 	    element_type VARCHAR(32) NOT NULL, rewrite VARCHAR(255) NOT NULL
 	) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
 	$db->query('CREATE TABLE '.panelTable('panel_article').' (
-	    id CHAR(36) PRIMARY KEY, site_id INT NOT NULL, slug VARCHAR(75) NOT NULL,
+	    id CHAR(36) PRIMARY KEY, site_id INT NULL UNIQUE, slug VARCHAR(75) NOT NULL UNIQUE,
 	    title VARCHAR(240) NOT NULL, status VARCHAR(12) NOT NULL,
 	    deleted TINYINT NOT NULL, revision INT NOT NULL, updated_at INT NOT NULL,
-	    published_at INT NOT NULL, payload MEDIUMTEXT NOT NULL
+	    published_at INT NULL, payload MEDIUMTEXT NOT NULL
 	) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
 	panelQuery('INSERT INTO '.panelTable('languages').' VALUES (1,1)');
 	$now = time();
@@ -142,6 +143,66 @@ try {
 			throw new RuntimeException('Unexpected document visibility in the view API.');
 		}
 	}
+	// Verify the claim against real InnoDB uniqueness and row locks.
+	$articleTable = panelTable('panel_article');
+	$slugTable = panelTable('panel_slug');
+	$stateTable = panelTable('panel_state');
+	$db->query("CREATE TABLE $slugTable (slug VARCHAR(75) PRIMARY KEY, article_id CHAR(36) NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+	$db->query("CREATE TABLE $stateTable (id TINYINT PRIMARY KEY, journal_id INT NULL) ENGINE=InnoDB");
+	panelQuery("INSERT INTO $stateTable VALUES (1,1)");
+	$deletedId = '00000000-0000-4000-8000-000000000101';
+	$newId = '00000000-0000-4000-8000-000000000102';
+	$draftSlug = 'fixture-deleted-draft';
+	$archiveSlug = '~deleted-'.$deletedId;
+	$oldPayload = panelJson(array('slug'=>$draftSlug,'content'=>'Fixture'));
+	panelQuery("INSERT INTO $articleTable VALUES (?,?,?,?,?,?,?,?,?,?)",
+	    array($deletedId,null,$draftSlug,'Deleted fixture','draft',1,2,$now,null,$oldPayload));
+	panelQuery("INSERT INTO $slugTable VALUES (?,?)",array($draftSlug,$deletedId));
+	$claim = function () use ($draftSlug,$newId) {
+		if (!panelArticleLockState() || !panelArticleClaimSlug($draftSlug,$newId)) {
+			throw new RuntimeException('Expected to claim a deleted draft in MySQL.');
+		}
+	};
+	$checkOld = function ($slug) use ($articleTable,$deletedId,$oldPayload) {
+		$row = panelRow("SELECT * FROM $articleTable WHERE id=?",array($deletedId));
+		if (!$row || $row['slug'] !== $slug || (int)$row['deleted'] !== 1 || (int)$row['revision'] !== 2 ||
+		    $row['published_at'] !== null || $row['site_id'] !== null || $row['payload'] !== $oldPayload) {
+			throw new RuntimeException('Deleted fixture changed unexpectedly.');
+		}
+	};
+	$rollbackSentinel = new RuntimeException('fixture rollback');
+	try {
+		panelTransaction(function () use ($claim,$checkOld,$archiveSlug,$rollbackSentinel) {
+			$claim();
+			$checkOld($archiveSlug);
+			throw $rollbackSentinel;
+		});
+		throw new RuntimeException('Rollback sentinel was lost.');
+	} catch (RuntimeException $error) {
+		if ($error !== $rollbackSentinel) { throw $error; }
+	}
+	$checkOld($draftSlug);
+	if ((panelRow("SELECT article_id FROM $slugTable WHERE slug=?",array($draftSlug))['article_id'] ?? null) !== $deletedId) {
+		throw new RuntimeException('Alias was not restored by rollback.');
+	}
+	panelTransaction(function () use ($claim,$articleTable,$draftSlug,$newId,$now) {
+		$claim();
+		panelQuery("INSERT INTO $articleTable VALUES (?,?,?,?,?,?,?,?,?,?)",
+		    array($newId,null,$draftSlug,'New fixture','draft',0,1,$now,null,'{}'));
+		panelArticleRememberSlug($draftSlug,$newId);
+	});
+	$checkOld($archiveSlug);
+	if ((panelRow("SELECT article_id FROM $slugTable WHERE slug=?",array($draftSlug))['article_id'] ?? null) !== $newId) {
+		throw new RuntimeException('Alias was not assigned to the new draft.');
+	}
+	panelTransaction(function () use ($draftSlug,$deletedId) {
+		panelArticleLockState();
+		if (panelArticleClaimSlug($draftSlug,$deletedId) || panelArticleClaimSlug('job',$deletedId) ||
+		    panelArticleClaimSlug('deleted',$deletedId)) {
+			throw new RuntimeException('MySQL claim failed to protect active or previously published articles.');
+		}
+	});
+	echo "ARTICLE_DRAFT_SLUG_MYSQL_OK\n";
 	echo "QUALITY_DB_FIXTURE_OK=2\n";
 } catch (Throwable $e) {
 	// No config, database connection string or SQL payload in CI logs.

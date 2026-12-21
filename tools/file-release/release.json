@@ -1,14 +1,10 @@
 {
-  "base": "7014fb7648f9911bc4eda7e7c982232dfd778af7",
+  "base": "fca91238d8d6719e73939e3b37a2877695df9730",
   "files": [
-    "redaktsiya/lib/documents.php",
-    "custom/energo/themes/author_blog.php",
-    "custom/energo/themes/document_library.php"
+    "redaktsiya/lib/article_repository.php",
+    "redaktsiya/lib/articles.php"
   ],
   "check": {
-    "type": "http",
-    "path": "/articles/dolzhnostnye-instruktsii-inzhenera-elektrika/",
-    "status": 200,
-    "contains": "data-document-copy"
+    "type": "article-list"
   }
 }
