@@ -1,29 +1,15 @@
 {
   "base": "d86d2ee3757f12bdb4522bbc486ce263ae88a84c",
   "files": [
-    "custom/energo/modules/feedback/service-attribution.php",
-    "custom/energo/modules/feedback/phase-neutral.php",
-    "custom/energo/modules/feedback/rcd.php",
-    "custom/energo/modules/feedback/power-tools.php",
-    "custom/energo/modules/feedback/laboratory.php",
-    "custom/energo/modules/feedback/insulation.php",
-    "custom/energo/modules/feedback/grounding.php",
-    "custom/energo/modules/feedback/breakers.php",
-    "custom/energo/modules/feedback/cables.php",
-    "custom/energo/modules/feedback/commissioning.php",
-    "custom/energo/modules/feedback/tehotchet.php",
-    "custom/energo/modules/feedback/continuity.php",
-    "custom/energo/modules/feedback/lightning.php",
-    "custom/energo/modules/feedback/cablefault.php",
-    "custom/energo/modules/feedback/avr.php",
-    "custom/energo/modules/feedback/relay.php",
-    "custom/energo/modules/feedback/phasing.php",
-    "custom/energo/modules/feedback/thermal.php"
+    "custom/energo/js/google-conversions.js",
+    "custom/energo/js/site.js",
+    "custom/energo/modules/feedback/feedback.action.php",
+    "custom/energo/themes/blocks/scripts.php"
   ],
   "check": {
     "type": "http",
-    "path": "/services/teplovizionnoe-obsledovanie-elektrooborudovaniya/",
+    "path": "/",
     "status": 200,
-    "contains": "name=\"nwd_service\" value=\"thermal\""
+    "contains": "/custom/energo/js/google-conversions.js?v="
   }
 }
