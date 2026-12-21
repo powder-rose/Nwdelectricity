@@ -1,24 +1,9 @@
 {
-  "base": "f0e74e4f6ccee8c978fe62a04e39f5a4a4c3de1d",
+  "base": "029d82d41c8ded4db634a505f2e7d09da567dbc1",
   "files": [
-    "custom/energo/modules/feedback/service-lead.php",
-    "custom/energo/modules/feedback/phase-neutral.php",
-    "custom/energo/modules/feedback/rcd.php",
-    "custom/energo/modules/feedback/power-tools.php",
-    "custom/energo/modules/feedback/laboratory.php",
-    "custom/energo/modules/feedback/insulation.php",
-    "custom/energo/modules/feedback/grounding.php",
-    "custom/energo/modules/feedback/breakers.php",
-    "custom/energo/modules/feedback/cables.php",
-    "custom/energo/modules/feedback/commissioning.php",
-    "custom/energo/modules/feedback/tehotchet.php",
-    "custom/energo/modules/feedback/continuity.php",
-    "custom/energo/modules/feedback/lightning.php",
-    "custom/energo/modules/feedback/cablefault.php",
-    "custom/energo/modules/feedback/avr.php",
-    "custom/energo/modules/feedback/relay.php",
-    "custom/energo/modules/feedback/phasing.php",
-    "custom/energo/modules/feedback/thermal.php"
+    "custom/energo/modules/feedback/service-registry.php",
+    "custom/energo/modules/feedback/feedback.action.php",
+    "custom/energo/modules/feedback/lead.php"
   ],
   "check": {
     "type": "http",

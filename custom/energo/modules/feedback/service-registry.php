@@ -1,0 +1,54 @@
+<?php
+if (!defined('DIAFAN')) { http_response_code(404); exit; }
+
+/** Explicit service allowlist, in the historical lead enrichment order. */
+function nwdFeedbackServiceRegistry() {
+    return array(
+        'phase-neutral'=>array('file'=>'phase-neutral.php','copy'=>'nwdPhaseNeutralCopy','validate'=>'nwdPhaseNeutralValidate','lead'=>'nwdPhaseNeutralLead'),
+        'rcd'=>array('file'=>'rcd.php','copy'=>'nwdRcdCopy','validate'=>'nwdRcdValidate','lead'=>'nwdRcdLead'),
+        'power-tools'=>array('file'=>'power-tools.php','copy'=>'nwdPowerToolsCopy','validate'=>'nwdPowerToolsValidate','lead'=>'nwdPowerToolsLead'),
+        'laboratory'=>array('file'=>'laboratory.php','copy'=>'nwdLaboratoryCopy','validate'=>'nwdLaboratoryValidate','lead'=>'nwdLaboratoryLead'),
+        'insulation'=>array('file'=>'insulation.php','copy'=>'nwdInsulationCopy','validate'=>'nwdInsulationValidate','lead'=>'nwdInsulationLead'),
+        'grounding'=>array('file'=>'grounding.php','copy'=>'nwdGroundingCopy','validate'=>'nwdGroundingValidate','lead'=>'nwdGroundingLead'),
+        'breakers'=>array('file'=>'breakers.php','copy'=>'nwdBreakersCopy','validate'=>'nwdBreakersValidate','lead'=>'nwdBreakersLead'),
+        'cables'=>array('file'=>'cables.php','copy'=>'nwdCablesCopy','validate'=>'nwdCablesValidate','lead'=>'nwdCablesLead'),
+        'commissioning'=>array('file'=>'commissioning.php','copy'=>'nwdCommissioningCopy','validate'=>'nwdCommissioningValidate','lead'=>'nwdCommissioningLead'),
+        'tehotchet'=>array('file'=>'tehotchet.php','copy'=>'nwdTehotchetCopy','validate'=>'nwdTehotchetValidate','lead'=>'nwdTehotchetLead'),
+        'continuity'=>array('file'=>'continuity.php','copy'=>'nwdContinuityCopy','validate'=>'nwdContinuityValidate','lead'=>'nwdContinuityLead'),
+        'lightning'=>array('file'=>'lightning.php','copy'=>'nwdLightningCopy','validate'=>'nwdLightningValidate','lead'=>'nwdLightningLead'),
+        'cablefault'=>array('file'=>'cablefault.php','copy'=>'nwdCablefaultCopy','validate'=>'nwdCablefaultValidate','lead'=>'nwdCablefaultLead'),
+        'avr'=>array('file'=>'avr.php','copy'=>'nwdAvrCopy','validate'=>'nwdAvrValidate','lead'=>'nwdAvrLead'),
+        'relay'=>array('file'=>'relay.php','copy'=>'nwdRelayCopy','validate'=>'nwdRelayValidate','lead'=>'nwdRelayLead'),
+        'phasing'=>array('file'=>'phasing.php','copy'=>'nwdPhasingCopy','validate'=>'nwdPhasingValidate','lead'=>'nwdPhasingLead'),
+        'thermal'=>array('file'=>'thermal.php','copy'=>'nwdThermalCopy','validate'=>'nwdThermalValidate','lead'=>'nwdThermalLead')
+    );
+}
+
+function nwdFeedbackResolveService($mode) {
+    $registry=nwdFeedbackServiceRegistry();
+    return is_string($mode) && isset($registry[$mode]) ? $registry[$mode] : null;
+}
+
+function nwdFeedbackLoadService(array $service) {
+    require_once __DIR__.'/'.$service['file'];
+}
+
+function nwdFeedbackServiceCopy(array $service) {
+    nwdFeedbackLoadService($service);
+    $copy=$service['copy'];
+    return $copy();
+}
+
+function nwdFeedbackEnrichServices(array $lead) {
+    $services=nwdFeedbackServiceRegistry();
+    // Preserve the original loading and application order. The adapters
+    // themselves decide whether a lead matches their canonical URL.
+    foreach ($services as $service) {
+        nwdFeedbackLoadService($service);
+    }
+    foreach ($services as $service) {
+        $enrich=$service['lead'];
+        $lead=$enrich($lead);
+    }
+    return $lead;
+}
