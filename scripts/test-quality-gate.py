@@ -155,5 +155,52 @@ class GateTest(unittest.TestCase):
                 GATE.load_cases(root)
 
 
+    def test_embedded_coverage_requires_all_markers_and_mobile_case(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "scripts").mkdir()
+            (root / "tools/article-sort").mkdir(parents=True)
+            public = "scripts/test-example-public.php"
+            render = "scripts/test-example-render.php"
+            shell = "scripts/test-example-shell.php"
+            sort = "tools/article-sort/test-list.php"
+            for name in (public, render, shell, sort):
+                (root / name).touch()
+            entries = [
+                {"path": public, "args": [], "markers": [
+                    "EXAMPLE_RENDER_OK=", "EXAMPLE_SHELL_OK=desktop", "EXAMPLE_PUBLIC_BEHAVIOR_OK="
+                ], "covers": [render, shell]},
+                {"path": shell, "args": ["--mobile"], "markers": [
+                    "EXAMPLE_RENDER_OK=", "EXAMPLE_SHELL_OK=mobile"
+                ]},
+                {"path": sort, "args": [], "markers": ["ARTICLE_SORT_SQLITE_OK="]},
+            ]
+            path = root / "scripts/quality-gate-tests.json"
+            def load(items):
+                path.write_text(json.dumps(items), encoding="utf-8")
+                return GATE.load_cases(root)
+            cases = load(entries)
+            self.assertEqual(len(cases), 3)
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                output = "EXAMPLE_RENDER_OK=12\nEXAMPLE_SHELL_OK=desktop\nEXAMPLE_PUBLIC_BEHAVIOR_OK=3\n"
+                self.assertTrue(GATE.report_result(public, 0, output, "", cases[0].markers, 0))
+                for line in output.splitlines(keepends=True):
+                    self.assertFalse(GATE.report_result(public, 0, output.replace(line, ""), line,
+                                                        cases[0].markers, 0))
+            invalid = [
+                [{**entries[0], "covers": [render, sort]}, *entries[1:]],
+                [{**entries[0], "markers": entries[0]["markers"][1:]}, *entries[1:]],
+                [entries[0], {**entries[1], "markers": ["EXAMPLE_SHELL_OK=mobile"]}, entries[2]],
+                [entries[0], entries[2]],
+                [*entries, {"path": render, "args": [], "markers": ["EXAMPLE_RENDER_OK="]}],
+            ]
+            for items in invalid:
+                with self.subTest(items=items), self.assertRaises(ValueError):
+                    load(items)
+            (root / render).unlink()
+            with self.assertRaisesRegex(ValueError, "Missing or unsafe embedded"):
+                load(entries)
+
+
 if __name__ == "__main__":
     unittest.main()

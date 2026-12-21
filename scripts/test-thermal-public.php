@@ -56,4 +56,6 @@ foreach($cases as $case){
     if($accepted!==$case[2]){throw new RuntimeException('Public gate failed: '.$case[0]);}
     $checked++;
 }
+if(!isset($nwdEmbeddedRenderMarker,$nwdEmbeddedShellMarker) || $nwdEmbeddedShellMarker!=='THERMAL_SHELL_OK=desktop'){throw new RuntimeException('Embedded shell check did not finish: thermal');}
+echo $nwdEmbeddedRenderMarker."\n".$nwdEmbeddedShellMarker."\n";
 echo 'THERMAL_PUBLIC_BEHAVIOR_OK='.$checked."\n";

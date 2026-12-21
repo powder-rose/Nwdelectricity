@@ -1,7 +1,12 @@
 <?php
 /** Full DIAFAN document: real parser/shared blocks/form, isolated CMS data only. */
 if(PHP_SAPI!=='cli'){http_response_code(404);exit;}
-ob_start();require __DIR__.'/test-tehotchet-render.php';ob_end_clean();
+// Preserve the nested renderer's real success marker, even for HTML fixtures.
+$nwdShellOriginalArgv=$argv;
+$argv=array_values(array_diff($argv,array('--html')));
+ob_start();require __DIR__.'/test-tehotchet-render.php';$nwdEmbeddedRenderMarker=rtrim(ob_get_clean(),"\r\n");
+$argv=$nwdShellOriginalArgv;
+if(!preg_match('/^TEHOTCHET_RENDER_OK=[1-9][0-9]*$/D',$nwdEmbeddedRenderMarker)){throw new RuntimeException('Embedded render check did not finish: tehotchet');}
 chdir(ABSOLUTE_PATH);
 if(!defined('BASE_PATH')){define('BASE_PATH','/');}
 define('IS_MOBILE',in_array('--mobile',$argv,true));
@@ -63,4 +68,5 @@ $ids=array();foreach($x->query('//*[@id]') as $el){$id=$el->getAttribute('id');$
 $sources=array();foreach($x->query('//script[@src]') as $el){$src=$el->getAttribute('src');$verify(!isset($sources[$src]),'duplicate script: '.$src);$sources[$src]=true;}
 $verify($x->query('//a[contains(concat(" ",normalize-space(@class)," ")," home-callback ")]')->length===1 && $x->query('//*[@id="modal"]//form')->length===1,'one fixed callback and existing modal form');
 $verify(strpos($context->_site->theme,IS_MOBILE?'m/tehotchet.php':'tehotchet.php')===0,'native desktop/mobile selector uses the tehotchet shell');
-if(in_array('--html',$argv,true)){echo $shell;}else{echo 'TEHOTCHET_SHELL_OK='.(IS_MOBILE?'mobile':'desktop')."\n";}
+$nwdEmbeddedShellMarker='TEHOTCHET_SHELL_OK='.(IS_MOBILE?'mobile':'desktop');
+if(in_array('--html',$argv,true)){echo $shell;}else{echo $nwdEmbeddedRenderMarker."\n".$nwdEmbeddedShellMarker."\n";}
