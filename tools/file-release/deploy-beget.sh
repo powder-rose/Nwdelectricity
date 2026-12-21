@@ -25,20 +25,34 @@ done
 [[ -n "$phpbin" ]] || { echo 'FILE_RELEASE_FAILED=PHP 7.3 required'; exit 1; }
 php_release() { "$phpbin" -d display_errors=0 -d log_errors=0 "$helper" "$@"; }
 
+existing_backup() {
+    [[ -d "$1" && ! -L "$1" ]] || { echo 'FILE_RELEASE_FAILED=Supply existing backup' >&2; return 1; }
+    local resolved
+    resolved=$(cd "$1" && pwd -P)
+    [[ $(dirname "$resolved") == "$private" && $(basename "$resolved") =~ ^file-release-[A-Za-z0-9]+$ ]] || {
+        echo 'FILE_RELEASE_FAILED=Invalid backup location' >&2; return 1;
+    }
+    printf '%s\n' "$resolved"
+}
+
 if [[ ${1:-} == --rollback ]]; then
-    [[ $# == 2 && -d "$2" && ! -L "$2" ]] || { echo 'FILE_RELEASE_FAILED=Supply existing backup'; exit 1; }
-    backup=$(cd "$2" && pwd -P)
-    [[ $(dirname "$backup") == "$private" && $(basename "$backup") =~ ^file-release-[A-Za-z0-9]+$ ]] || { echo 'FILE_RELEASE_FAILED=Invalid backup location'; exit 1; }
+    [[ $# == 2 ]] || { echo 'FILE_RELEASE_FAILED=Supply existing backup'; exit 1; }
+    backup=$(existing_backup "$2")
     php_release rollback "$site" "$backup"
     echo 'FILE_RELEASE_ROLLBACK_OK'
     exit 0
 fi
 
 commit=${1:-}
-[[ "$commit" =~ ^[a-f0-9]{40}$ && $# -le 2 && (${2:-} == '' || ${2:-} == --preflight) ]] || {
-    echo 'Usage: deploy-beget.sh <main SHA> [--preflight] | --rollback <backup>'; exit 1;
+mode=${2:-}
+[[ "$commit" =~ ^[a-f0-9]{40}$ && (( $# == 1 ) || ( $# == 2 && $mode == --preflight ) || ( $# == 3 && $mode == --prepared )) ]] || {
+    echo 'Usage: deploy-beget.sh <main SHA> [--preflight | --prepared <backup>] | --rollback <backup>'; exit 1;
 }
-backup=$(mktemp -d "$private/file-release-XXXXXXXX")
+if [[ "$mode" == --prepared ]]; then
+    backup=$(existing_backup "$3")
+else
+    backup=$(mktemp -d "$private/file-release-XXXXXXXX")
+fi
 echo "FILE_RELEASE_BACKUP=$backup"
 step=github
 active=0
@@ -61,36 +75,57 @@ trap finish EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-download() { curl -fsSL --retry 2 --max-time 90 "$1" -o "$2"; }
-download "$api/git/ref/heads/main" "$backup/main.json"
-download "$api/commits/$commit/check-runs?per_page=100&filter=latest" "$backup/checks.json"
-download "$api/commits/$commit" "$backup/commit.json"
-php_release github "$commit" "$backup/main.json" "$backup/checks.json" "$backup/commit.json"
-echo 'GITHUB_CHECKS_OK'
+download() { curl -qfsSL --retry 2 --max-time 90 "$1" -o "$2"; }
+github_metadata() {
+    local dir=$1
+    download "$api/git/ref/heads/main" "$dir/main.json"
+    download "$api/commits/$commit/check-runs?per_page=100&filter=latest" "$dir/checks.json"
+    download "$api/commits/$commit" "$dir/commit.json"
+    php_release github "$commit" "$dir/main.json" "$dir/checks.json" "$dir/commit.json"
+    echo 'GITHUB_CHECKS_OK'
+}
+manifest_metadata() {
+    local dir=$1 base
+    php_release manifest-blob "$commit" "$dir/commit.json" "$backup/release.json"
+    base=$(php_release base "$backup/release.json")
+    download "$api/compare/$base...$commit?per_page=100" "$dir/comparison.json"
+}
+if [[ "$mode" != --prepared ]]; then
+    github_metadata "$backup"
+    step=manifest
+    download "$raw/$commit/tools/file-release/release.json" "$backup/release.json"
+    manifest_metadata "$backup"
+    base=$(php_release base "$backup/release.json")
+    php_release plan "$backup/release.json" "$backup/comparison.json" > "$backup/plan.tsv"
 
-step=manifest
-download "$raw/$commit/tools/file-release/release.json" "$backup/release.json"
-base=$(php_release base "$backup/release.json")
-download "$api/compare/$base...$commit?per_page=100" "$backup/comparison.json"
-php_release plan "$backup/release.json" "$backup/comparison.json" > "$backup/plan.tsv"
+    step=source-preflight
+    while IFS=$'\t' read -r status path; do
+        mkdir -p "$backup/source/$(dirname "$path")"
+        download "$raw/$commit/$path" "$backup/source/$path"
+        if [[ "$status" == modified ]]; then
+            mkdir -p "$backup/base/$(dirname "$path")"
+            download "$raw/$base/$path" "$backup/base/$path"
+        fi
+        if [[ "$path" == *.php ]]; then "$phpbin" -n -d short_open_tag=1 -l "$backup/source/$path"; fi
+    done < "$backup/plan.tsv"
+    php_release preflight "$site" "$backup"
+    php_release seal "$site" "$backup" "$commit" "$backup/commit.json" "$backup/comparison.json"
+    echo 'FILE_RELEASE_PREFLIGHT_OK'
+    echo "FILE_RELEASE_PREPARED=$commit"
+    if [[ "$mode" == --preflight ]]; then exit 0; fi
+fi
 
-step=source-preflight
-while IFS=$'\t' read -r status path; do
-    mkdir -p "$backup/source/$(dirname "$path")"
-    download "$raw/$commit/$path" "$backup/source/$path"
-    if [[ "$status" == modified ]]; then
-        mkdir -p "$backup/base/$(dirname "$path")"
-        download "$raw/$base/$path" "$backup/base/$path"
-    fi
-    if [[ "$path" == *.php ]]; then "$phpbin" -n -d short_open_tag=1 -l "$backup/source/$path"; fi
-done < "$backup/plan.tsv"
-php_release preflight "$site" "$backup"
-echo 'FILE_RELEASE_PREFLIGHT_OK'
-if [[ ${2:-} == --preflight ]]; then exit 0; fi
-
-step=main-recheck
-download "$api/git/ref/heads/main" "$backup/main-before-activate.json"
-php_release github "$commit" "$backup/main-before-activate.json" "$backup/checks.json" "$backup/commit.json"
+# Recheck under the same lock as activation. For a resumed release, fetch
+# only fresh metadata; never recreate a source tree or backup.
+step=prepared-recheck
+recheck=$(mktemp -d "$backup/recheck-XXXXXXXX")
+github_metadata "$recheck"
+manifest_metadata "$recheck"
+php_release verify-prepared "$site" "$backup" "$commit" "$recheck/commit.json" "$recheck/comparison.json"
+# Check current main once more immediately before touching live files.
+download "$api/git/ref/heads/main" "$recheck/main-before-activate.json"
+php_release github "$commit" "$recheck/main-before-activate.json" "$recheck/checks.json" "$recheck/commit.json"
+echo "FILE_RELEASE_VERIFIED=$commit"
 
 step=activate
 active=1
@@ -105,7 +140,7 @@ case "$type" in
         php_release article-list "$site"
         for route in / /redaktsiya/index.php; do
             if [[ "$route" == / ]]; then response="$backup/smoke-home.html"; else response="$backup/smoke-editor.html"; fi
-            code=$(curl -sS --max-time 45 -o "$response" -w '%{http_code}' "https://nwdelectricity.ru${route}?nwd_release=$commit")
+            code=$(curl -qsS --max-time 45 -o "$response" -w '%{http_code}' "https://nwdelectricity.ru${route}?nwd_release=$commit")
             [[ "$code" == 200 && -s "$response" ]]
             grep -Eiq '<html([[:space:]>])' "$response"
             if grep -Eiq 'DIAFAN\.CMS Fatal Error|Fatal error|Parse error|Uncaught (Error|TypeError|Exception)|\[ERROR#[0-9]+\]' "$response"; then
@@ -119,14 +154,35 @@ case "$type" in
             echo "PHP_COMPATIBILITY_HTTP_OK=$route"
         done
         ;;
-    http)
-        separator='?'; [[ "$path" != *\?* ]] || separator='&'
-        code=$(curl -sS --max-time 45 -o "$backup/smoke-response" -w '%{http_code}' "https://nwdelectricity.ru${path}${separator}nwd_release=$commit")
-        [[ "$code" == "$expected" ]]
-        grep -Fq -- "$marker" "$backup/smoke-response"
+    http|http-suite)
+        php_release http-plan "$backup/release.json" > "$backup/http-plan.tsv"
+        index=0
+        while IFS=$'\t' read -r device path expected marker; do
+            index=$((index+1))
+            ua=()
+            case "$device" in
+                default) ;;
+                desktop) ua=(-A 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36') ;;
+                mobile) ua=(-A 'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36') ;;
+                *) exit 1 ;;
+            esac
+            separator='?'; [[ "$path" != *\?* ]] || separator='&'
+            response="$backup/smoke-response-$index"
+            if [[ "$device" == default ]]; then response="$backup/smoke-response"; fi
+            code=$(curl -qsS --max-time 45 "${ua[@]}" -H 'Cache-Control: no-cache' -o "$response" -w '%{http_code}' "https://nwdelectricity.ru${path}${separator}nwd_release=$commit&nwd_check=$index")
+            if [[ "$code" != "$expected" ]] || ! grep -Fq -- "$marker" "$response"; then
+                echo "FILE_RELEASE_HTTP_FAILED=$device:$path HTTP=$code"
+                exit 1
+            fi
+            echo "FILE_RELEASE_HTTP_ROUTE_OK=$device:$path"
+        done < "$backup/http-plan.tsv"
+        [[ "$index" -gt 0 ]]
+        echo "FILE_RELEASE_HTTP_CASES=$index/$index"
         echo 'FILE_RELEASE_HTTP_OK'
         ;;
     *) exit 1 ;;
 esac
+step=complete
+php_release complete "$site" "$backup" "$commit"
 active=0
 echo "FILE_RELEASE_DEPLOY_OK=$commit"

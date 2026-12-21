@@ -142,6 +142,15 @@ function releasePathAllowed($path) {
 	return !in_array(strtolower(basename($path)), array('config.php','install.php','schema.php'), true);
 }
 
+// A suite may use only fixed GET probes on the existing public origin.
+function releaseHttpCheck(array $check, $suite = false) {
+	$path = $check['path'] ?? null;
+	$marker = $check['contains'] ?? null;
+	releaseRequire(count($check) === 4 && is_string($path) && preg_match('~^/(?!/)[A-Za-z0-9/_?&=.%+\-]*$~D', $path) && strpos($path,'..') === false
+		&& in_array($check['status'] ?? null, array(200,401,403,404), true) && is_string($marker) && $marker !== '' && strlen($marker) <= 240 && !preg_match('/[\x00-\x1f\x7f]/', $marker), 'Invalid HTTP smoke check');
+	releaseRequire($suite ? in_array($check['device'] ?? null,array('desktop','mobile'),true) : ($check['type'] ?? null) === 'http', 'Invalid HTTP smoke device');
+}
+
 function releaseManifest($value) {
 	releaseRequire(is_array($value) && count($value) === 3 && releaseSha($value['base'] ?? null), 'Invalid release manifest/base');
 	$files = $value['files'] ?? null;
@@ -162,14 +171,31 @@ function releaseManifest($value) {
 	} elseif ($type === 'article-list') {
 		releaseRequire(count($check) === 1, 'Invalid article-list check');
 	} elseif ($type === 'http') {
-		$path = $check['path'] ?? null;
-		$marker = $check['contains'] ?? null;
-		releaseRequire(count($check) === 4 && is_string($path) && preg_match('~^/(?!/)[A-Za-z0-9/_?&=.%+\-]*$~D', $path) && strpos($path,'..') === false
-			&& in_array($check['status'] ?? null, array(200,401,403,404), true) && is_string($marker) && $marker !== '' && strlen($marker) <= 240 && !preg_match('/[\x00-\x1f\x7f]/', $marker), 'Invalid HTTP smoke check');
+		releaseHttpCheck($check);
+	} elseif ($type === 'http-suite') {
+		$probes = $check['checks'] ?? null;
+		releaseRequire(count($check) === 2 && is_array($probes) && count($probes) >= 1 && count($probes) <= 40 && array_keys($probes) === range(0,count($probes)-1), 'Invalid HTTP smoke suite');
+		$seenProbes = array();
+		foreach ($probes as $probe) {
+			releaseRequire(is_array($probe), 'Invalid HTTP smoke probe');
+			releaseHttpCheck($probe,true);
+			$key = $probe['device'].":".$probe['path'];
+			releaseRequire(!isset($seenProbes[$key]), 'Duplicate HTTP smoke probe');
+			$seenProbes[$key] = true;
+		}
 	} else {
 		throw new RuntimeException('Unknown smoke check');
 	}
 	return $value;
+}
+
+function releaseHttpPlan(array $manifest) {
+	$check = releaseManifest($manifest)['check'];
+	if ($check['type'] === 'http') {
+		return array(array('device'=>'default','path'=>$check['path'],'status'=>$check['status'],'contains'=>$check['contains']));
+	}
+	releaseRequire($check['type'] === 'http-suite', 'Not an HTTP smoke check');
+	return $check['checks'];
 }
 
 function releaseGithub($sha, array $main, array $checks, array $commit) {
@@ -185,6 +211,19 @@ function releaseGithub($sha, array $main, array $checks, array $commit) {
 	}
 	foreach ($commit['files'] ?? array() as $file) {
 		if (($file['filename'] ?? null) === NWD_FILE_RELEASE_MANIFEST && in_array($file['status'] ?? null,array('added','modified'),true)) { return; }
+	}
+	throw new RuntimeException('Current commit must update the release manifest');
+}
+
+// Pin the exact manifest bytes to the immutable commit, not just its URL.
+function releaseManifestBlob($sha, array $commit, $manifestPath) {
+	releaseRequire(releaseSha($sha) && ($commit['sha'] ?? null) === $sha, 'Manifest commit mismatch');
+	foreach ($commit['files'] ?? array() as $file) {
+		if (($file['filename'] ?? null) === NWD_FILE_RELEASE_MANIFEST && in_array($file['status'] ?? null,array('added','modified'),true)) {
+			$blob = $file['sha'] ?? null;
+			releaseRequire(releaseSha($blob) && releaseBlobHash($manifestPath) === $blob, 'Manifest Git blob mismatch');
+			return;
+		}
 	}
 	throw new RuntimeException('Current commit must update the release manifest');
 }
@@ -236,6 +275,7 @@ function releaseHash($file) {
 }
 
 function releaseBlobHash($file) {
+	clearstatcache(true,$file);
 	releaseRequire(is_file($file) && !is_link($file), 'Missing release source');
 	$context = hash_init('sha1');
 	hash_update($context,'blob '.filesize($file)."\0");
@@ -271,6 +311,108 @@ function releaseJournal($site, $backup) {
 	$journal = releaseJson($backup.'/journal.json');
 	releaseRequire(($journal['site'] ?? null) === $site && is_array($journal['entries'] ?? null), 'Backup belongs to another site');
 	return array_column($journal['entries'],null,'path');
+}
+
+// Verify an entire prepared set before any activation, including files
+// that were already current. No backup is recreated and no site file is written.
+function releasePreparedContents($site, $backup, array $plan) {
+	releaseRequire(releaseHash($backup.'/journal.json') !== null && releaseHash($backup.'/activated.json') !== null, 'Missing prepared journal');
+	releaseRequire(releaseJson($backup.'/activated.json') === array(), 'Release already activated; use a new backup');
+	releaseRequire(releaseHash($backup.'/complete.json') === null, 'Release already completed; use a new backup');
+	$journal = releaseJson($backup.'/journal.json');
+	$entries = $journal['entries'] ?? null;
+	releaseRequire(($journal['site'] ?? null) === $site && is_array($entries) && count($entries) === count($plan) && array_keys($entries) === range(0,count($plan)-1) && array_column($entries,'path') === array_column($plan,'path'), 'Prepared journal differs from release plan');
+	$pending = 0;
+	foreach ($plan as $i=>$file) {
+		$path = $file['path'];
+		$entry = $entries[$i];
+		releaseRequire(is_array($entry) && count($entry) === 4 && array_key_exists('before',$entry) && isset($entry['after'],$entry['mode'])
+			&& ($entry['before'] === null || (is_string($entry['before']) && preg_match('/^[a-f0-9]{64}$/D',$entry['before'])))
+			&& is_string($entry['after']) && preg_match('/^[a-f0-9]{64}$/D',$entry['after'])
+			&& is_int($entry['mode']) && $entry['mode'] >= 0 && $entry['mode'] <= 0777, 'Invalid prepared journal entry: '.$path);
+		releaseRequire(is_dir($backup.'/source') && !is_link($backup.'/source'), 'Unsafe staged source directory');
+		$source = releaseLivePath($backup.'/source',$path);
+		releaseRequire(releaseBlobHash($source) === $file['blob'] && releaseHash($source) === $entry['after'], 'Prepared source changed: '.$path);
+		$base = null;
+		if ($file['status'] === 'modified') {
+			releaseRequire(is_dir($backup.'/base') && !is_link($backup.'/base'), 'Unsafe baseline directory');
+			$base = releaseHash(releaseLivePath($backup.'/base',$path));
+			releaseRequire($base !== null, 'Missing prepared baseline: '.$path);
+		}
+		releaseRequire($entry['before'] === $entry['after'] || $entry['before'] === $base, 'Prepared baseline mismatch: '.$path);
+		$target = releaseLivePath($site,$path);
+		releaseRequire(releaseHash($target) === $entry['before'], 'Live file changed after preflight: '.$path);
+		if ($entry['before'] !== null) {
+			releaseRequire((fileperms($target) & 0777) === $entry['mode'], 'Live file mode changed after preflight: '.$path);
+			releaseRequire(is_dir($backup.'/files') && !is_link($backup.'/files'), 'Unsafe backup directory');
+			releaseRequire(releaseHash(releaseLivePath($backup.'/files',$path)) === $entry['before'], 'Prepared backup changed: '.$path);
+		} else {
+			releaseRequire($entry['mode'] === 0644, 'Invalid new-file mode: '.$path);
+		}
+		if ($entry['before'] !== $entry['after']) { $pending++; }
+	}
+	return $pending;
+}
+
+function releasePreparedReceipt($site, $backup, $sha) {
+	return array(
+		'version'=>1,'site'=>$site,'commit'=>$sha,
+		'manifest'=>releaseHash($backup.'/release.json'),
+		'journal'=>releaseHash($backup.'/journal.json')
+	);
+}
+
+// Also bind baseline bytes for already-current files: acceptance may compare
+// them even when the baseline is not needed to undo a write.
+function releasePreparedBaselines($backup, array $plan) {
+	$baselines = array();
+	foreach ($plan as $file) {
+		if ($file['status'] !== 'modified') { continue; }
+		releaseRequire(is_dir($backup.'/base') && !is_link($backup.'/base'), 'Unsafe baseline directory');
+		$hash = releaseHash(releaseLivePath($backup.'/base',$file['path']));
+		releaseRequire($hash !== null, 'Missing prepared baseline: '.$file['path']);
+		$baselines[$file['path']] = $hash;
+	}
+	return $baselines;
+}
+
+function releaseReadPreparedReceipt($site, $backup, $sha) {
+	releaseRequire(releaseHash($backup.'/prepared.json') !== null, 'Missing prepared receipt; run new preflight');
+	$receipt = releaseJson($backup.'/prepared.json');
+	releaseRequire(is_array($receipt) && is_array($receipt['baselines'] ?? null), 'Invalid prepared receipt');
+	$baselines = $receipt['baselines'];
+	unset($receipt['baselines']);
+	releaseRequire($receipt === releasePreparedReceipt($site,$backup,$sha), 'Prepared receipt mismatch');
+	return $baselines;
+}
+
+function releaseSeal($site, $backup, $sha, array $commit, array $comparison) {
+	releaseRequire(releaseHash($backup.'/prepared.json') === null, 'Release has already been prepared');
+	releaseManifestBlob($sha,$commit,$backup.'/release.json');
+	$plan = releasePlan(releaseJson($backup.'/release.json'),$comparison);
+	$pending = releasePreparedContents($site,$backup,$plan);
+	$receipt = releasePreparedReceipt($site,$backup,$sha);
+	$receipt['baselines'] = releasePreparedBaselines($backup,$plan);
+	releaseSaveJson($backup.'/prepared.json',$receipt);
+	return $pending;
+}
+
+function releaseVerifyPrepared($site, $backup, $sha, array $commit, array $comparison) {
+	$baselines = releaseReadPreparedReceipt($site,$backup,$sha);
+	releaseManifestBlob($sha,$commit,$backup.'/release.json');
+	$plan = releasePlan(releaseJson($backup.'/release.json'),$comparison);
+	releaseRequire($baselines === releasePreparedBaselines($backup,$plan), 'Prepared baseline mismatch');
+	return releasePreparedContents($site,$backup,$plan);
+}
+
+function releaseComplete($site, $backup, $sha) {
+	releaseReadPreparedReceipt($site,$backup,$sha);
+	releaseRequire(releaseHash($backup.'/complete.json') === null, 'Release already completed');
+	$entries = releaseJournal($site,$backup);
+	foreach ($entries as $path=>$entry) {
+		releaseRequire(releaseHash(releaseLivePath($site,$path)) === $entry['after'], 'Installed hash mismatch: '.$path);
+	}
+	releaseSaveJson($backup.'/complete.json',array('commit'=>$sha));
 }
 
 function releaseWrite($from, $to, $mode) {
@@ -348,6 +490,8 @@ if (realpath($argv[0] ?? '') === __FILE__) {
 		$mode = $argv[1] ?? '';
 		if ($mode === 'github') {
 			releaseGithub($argv[2],releaseJson($argv[3]),releaseJson($argv[4]),releaseJson($argv[5]));
+		} elseif ($mode === 'manifest-blob') {
+			releaseManifestBlob($argv[2],releaseJson($argv[3]),$argv[4]);
 		} elseif ($mode === 'base') {
 			echo releaseManifest(releaseJson($argv[2]))['base'].PHP_EOL;
 		} elseif ($mode === 'plan') {
@@ -359,8 +503,18 @@ if (realpath($argv[0] ?? '') === __FILE__) {
 			echo $check['type'];
 			if ($check['type'] === 'http') { echo "\t".$check['path']."\t".$check['status']."\t".$check['contains']; }
 			echo PHP_EOL;
+		} elseif ($mode === 'http-plan') {
+			foreach (releaseHttpPlan(releaseJson($argv[2])) as $probe) {
+				echo $probe['device']."\t".$probe['path']."\t".$probe['status']."\t".$probe['contains'].PHP_EOL;
+			}
 		} elseif ($mode === 'preflight') {
 			releasePreflight($argv[2],$argv[3],releasePlan(releaseJson($argv[3].'/release.json'),releaseJson($argv[3].'/comparison.json')));
+		} elseif ($mode === 'seal' || $mode === 'verify-prepared') {
+			$operation = $mode === 'seal' ? 'releaseSeal' : 'releaseVerifyPrepared';
+			$pending = $operation($argv[2],$argv[3],$argv[4],releaseJson($argv[5]),releaseJson($argv[6]));
+			echo 'FILE_RELEASE_PENDING='.$pending.PHP_EOL;
+		} elseif ($mode === 'complete') {
+			releaseComplete($argv[2],$argv[3],$argv[4]);
 		} elseif ($mode === 'activate') {
 			releaseActivate($argv[2],$argv[3]);
 		} elseif ($mode === 'rollback') {
