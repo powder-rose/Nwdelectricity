@@ -390,3 +390,14 @@ FEEDBACK_CONTRACT_OK=. Не отменяет отдельные тесты до�
 запреты, неизменность обычной формы и приоритет ошибок без записи
 в БД: `FEEDBACK_SERVICE_ROUTING_OK=83`. Диагностическая фикстура
 копирует новый реестр. Общее количество PHP-кейсов — 127.
+
+Этап 11.6 добавляет `scripts/test-feedback-integration.php`:
+`FEEDBACK_INTEGRATION_SERVICES=17`, `FEEDBACK_INTEGRATION_MODES=20`,
+`FEEDBACK_INTEGRATION_SCENARIOS=196`, `FEEDBACK_INTEGRATION_ACTIONS=396`,
+`FEEDBACK_INTEGRATION_OK=`. Реальный POST-обработчик проверяется
+на синтетическом транзакционном хранилище и stub доставки; новый тест
+не заменяет проверку MySQL или реальных внешних каналов. Проверяются
+точный payload/outbox hash, email/CRM/SMS, повтор, конфликт digest,
+rollback, ошибки после commit, маркер `nwd_submission` и отсутствие
+реальных заявок. Сохраняются предыдущие сценарии и frontend-тест
+Google Analytics. Quality Gate PHP — 128 кейсов. Релиз 11.6 не нужен.
