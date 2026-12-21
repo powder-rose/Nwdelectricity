@@ -6,5 +6,5 @@
 <main class="page-main"><nav class="cbl-breadcrumbs fn-breadcrumbs" aria-label="Хлебные крошки"><div class="container"><ol><li><a href="/">Главная</a></li><li><a href="/services/">Услуги</a></li><li><a href="/services/elektroizmeritelnaya-laboratoriya/">Электроизмерительная лаборатория</a></li><li><span aria-current="page">Испытания силовых кабельных линий</span></li></ol></div></nav><insert name="show_cables_content" /></main>
 <insert name="show_include" file="footer" />
 </div><insert name="show_include" file="modal" /><insert name="show_include" file="scripts" />
-<script src="/custom/energo/js/cables.js?v=<?php echo filemtime(ABSOLUTE_PATH.'custom/energo/js/cables.js'); ?>"></script>
+<script src="/custom/energo/js/service-page.js?v=<?php echo filemtime(ABSOLUTE_PATH.'custom/energo/js/service-page.js'); ?>" data-nwd-service="cables"></script>
 </body></html>

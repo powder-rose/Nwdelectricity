@@ -1,0 +1,515 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+// Frozen, reviewed 12.1 contract (main 6f7dfd7f). Do not regenerate these
+// expectations from refactored JS. Labels are Metрика labels, not lead labels.
+// mode, asset, canonical URL, behavior group, label, price, submit, tel, success.
+const services = [
+  ["phase-neutral", "phase-neutral", "/services/izmerenie-petli-faza-nul/", "A", "Измерение петли фаза-нуль", "faza_nul_price_click", "faza_nul_form_submit", null, "Спасибо! Заявка на измерение петли «фаза-нуль» отправлена. Специалист свяжется с вами по указанному телефону."],
+  ["rcd", "rcd-service", "/services/proverka-uzo/", "A", "Проверка УЗО", "proverka_uzo_price_click", "proverka_uzo_form_submit", null, "Спасибо! Заявка на проверку УЗО отправлена. Специалист свяжется с вами по указанному телефону."],
+  ["power-tools", "power-tools", "/services/ispytanie-elektroinstrumenta/", "A", "Испытание переносного электроинструмента", "elektroinstrument_price_click", "elektroinstrument_form_submit", null, "Спасибо! Заявка на испытание электроинструмента отправлена. Специалист свяжется с вами по указанному телефону."],
+  ["laboratory", "laboratory", "/services/elektroizmeritelnaya-laboratoriya/", "B", "Электроизмерительная лаборатория", "etl_price_click", "etl_form_submit", "etl_phone_click", "Спасибо! Ваша заявка на расчёт стоимости электроизмерений отправлена. Специалист свяжется с вами по указанному телефону."],
+  ["insulation", "insulation", "/services/zamer-soprotivleniya-izolyatsii/", "B", "Измерение сопротивления изоляции", "izolyatsiya_price_click", "izolyatsiya_form_submit", "izolyatsiya_phone_click", "Спасибо! Заявка на измерение сопротивления изоляции отправлена. Специалист свяжется с вами по указанному телефону."],
+  ["grounding", "grounding", "/services/proverka-soprotivleniya-zazemliteley/", "B", "Измерение сопротивления заземляющих устройств", "zazemlenie_price_click", "zazemlenie_form_submit", "zazemlenie_phone_click", "Спасибо! Заявка на измерение сопротивления заземления отправлена. Специалист свяжется с вами по указанному телефону."],
+  ["breakers", "breakers", "/services/proverka-avtomaticheskikh-vyklyuchateley/", "B", "Проверка автоматических выключателей", "avtomaty_price_click", "avtomaty_form_submit", "avtomaty_phone_click", "Спасибо! Заявка на проверку автоматических выключателей отправлена. Специалист свяжется с вами по указанному телефону."],
+  ["cables", "cables", "/services/ispytanie-silovykh-kabelnykh-liniy-napryazheniem/", "C", "Испытания силовых кабельных линий", "kabelnye_linii_price_click", "kabelnye_linii_form_submit", null, "Спасибо! Заявка на испытание кабельных линий отправлена. Специалист свяжется с вами по указанному телефону."],
+  ["commissioning", "commissioning", "/services/ekspluatatsionnye-i-priemo-sdatochnye-ispytaniya/", "D", "Приёмо-сдаточные и эксплуатационные испытания электроустановок", "ispytaniya_elektroustanovok_price_click", "ispytaniya_elektroustanovok_form_submit", null, "Спасибо! Заявка на испытания электроустановки отправлена. Специалист свяжется с вами по указанному телефону."],
+  ["tehotchet", "tehotchet", "/services/tekhnicheskiy-otchet-po-elektroizmereniyam/", "D", "Технический отчёт по электроизмерениям", "tehotchet_calc_click", "tehotchet_form_submit", null, "Спасибо, заявка на испытания с оформлением технического отчёта отправлена. Специалист свяжется с вами по указанному телефону."],
+  ["continuity", "continuity", "/services/zamer-metallosvyazi/", "D", "Проверка металлосвязи", "metallosvyaz_price_click", "metallosvyaz_form_submit", null, "Спасибо, заявка на проверку металлосвязи отправлена. Специалист свяжется с вами по указанному телефону."],
+  ["lightning", "lightning", "/services/proverka-sistem-molniezaschity/", "D", "Проверка систем молниезащиты", "molniezashchita_price_click", "molniezashchita_form_submit", null, "Спасибо, заявка на проверку молниезащиты отправлена. Специалист свяжется с вами по указанному телефону."],
+  ["cablefault", "cablefault", "/services/poisk-mesta-povrezhdeniya-kabelya/", "D", "Поиск места повреждения кабеля", "poisk_kabelya_price_click", "poisk_kabelya_form_submit", null, "Спасибо, заявка на поиск места повреждения кабеля отправлена. Специалист свяжется с вами по указанному телефону."],
+  ["avr", "avr", "/services/ispytanie-ustroystv-avr/", "D", "Испытания устройств АВР", "avr_price_click", "avr_form_submit", null, "Спасибо, заявка на проверку АВР отправлена. Специалист свяжется с вами по указанному телефону."],
+  ["relay", "relay", "/services/proverka-releynoy-apparatury/", "D", "Проверка релейной аппаратуры", "releynaya_apparatura_price_click", "releynaya_apparatura_form_submit", null, "Спасибо, заявка на проверку релейной аппаратуры отправлена. Специалист свяжется с вами по указанному телефону."],
+  ["phasing", "phasing", "/services/proverka-fazirovki/", "D", "Проверка фазировки электрооборудования", "fazirovka_price_click", "fazirovka_form_submit", null, "Спасибо, заявка на проверку фазировки отправлена. Специалист свяжется с вами по указанному телефону."],
+  ["thermal", "thermal", "/services/teplovizionnoe-obsledovanie-elektrooborudovaniya/", "D", "Тепловизионное обследование электрооборудования", "thermal_survey_price_click", "thermal_survey_form_submit", null, "Спасибо! Заявка на тепловизионное обследование отправлена. Специалист свяжется с вами по указанному телефону."],
+].map(([mode, asset, url, group, label, price, submit, tel, success]) => ({
+  mode, asset, url, group, label, price, submit, tel, success
+}));
+
+const failure = 'Не удалось отправить заявку. Попробуйте ещё раз или свяжитесь с нами по телефону, указанному на сайте.';
+const phoneEmpty = 'Укажите телефон для связи.';
+const phoneInvalid = 'Проверьте номер телефона.';
+const emailInvalid = 'Проверьте адрес электронной почты.';
+const consentInvalid = 'Подтвердите согласие на обработку персональных данных.';
+const origin = 'https://nwdelectricity.ru';
+const storageKey = 'nwd_service_attribution';
+const firstId = 'ab'.repeat(16);
+const json = value => JSON.parse(JSON.stringify(value));
+const source = name => fs.readFileSync(path.join(__dirname, '../custom/energo/js', name), 'utf8');
+
+// This is intentionally a small deterministic DOM/event double, not a browser.
+// It exercises real service code without network, personal data or real trackers.
+function page(spec, options = {}) {
+  const calls = { ym: [], ga: [], previous: [], foreignSuccess: [], storage: [], observes: [], unobserves: [], scroll: [], focus: [], validity: [], timers: [] };
+  const handlers = new Map(), jqHandlers = new Map();
+  let stored = options.stored ?? null;
+  let resets = 0, random = 0, observer;
+  const makeNode = (id, value = '') => {
+    const attrs = new Map(), classes = new Set(), listeners = [];
+    return {
+      id, value, textContent: '', className: '', style: {}, validity: { valid: true },
+      classList: { add: c => classes.add(c), contains: c => classes.has(c) },
+      setAttribute: (k, v) => attrs.set(k, String(v)),
+      getAttribute: k => attrs.get(k) ?? null,
+      removeAttribute: k => attrs.delete(k),
+      hasAttribute: k => attrs.has(k),
+      addEventListener(type, fn, capture = false) { listeners.push({ type, fn, capture: capture === true }); },
+      listeners,
+      focus() { calls.focus.push(id); }
+    };
+  };
+  const form = makeNode('form');
+  form.tagName = 'FORM';
+  const errors = {}, inputs = {};
+  for (const [key, name] of [['name','p41'],['phone','p42'],['email','p43'],['textarea','p44'],['consent','nwd_consent']]) {
+    const input = makeNode(name);
+    input.tagName = key === 'textarea' ? 'TEXTAREA' : 'INPUT';
+    input.type = key === 'consent' ? 'checkbox' : key === 'phone' ? 'tel' : key === 'email' ? 'email' : 'text';
+    input.form = form;
+    input.setAttribute('aria-describedby', name + '_error');
+    inputs[key] = input;
+    errors[name + '_error'] = makeNode(name + '_error');
+  }
+  inputs.phone.value = '+7 (999) 000-00-00';
+  inputs.consent.checked = true;
+  const message = makeNode('message');
+  const button = makeNode('submit');
+  button.type = 'submit'; button.form = form; button.disabled = false;
+  const requestId = { value: firstId };
+  const attribution = { value: '{}' };
+  form.elements = {
+    p41: inputs.name, p42: inputs.phone, p43: inputs.email, p44: inputs.textarea,
+    nwd_consent: inputs.consent, nwd_request_id: requestId, nwd_attribution: attribution,
+    namedItem(name) { return this[name] ?? null; }
+  };
+  form.querySelector = selector => {
+    if (selector === '[data-lead-error]') return message;
+    if (selector === '[data-fn-field="phone"]') return inputs.phone;
+    if (selector === '[data-fn-field="email"]') return inputs.email;
+    if (selector === '[name="nwd_consent"]') return inputs.consent;
+    if (selector === '[name="nwd_request_id"]') return requestId;
+    if (selector === 'input[name="module"][value="feedback"]' || selector === 'input[name="action"][value="add"]') return {};
+    if (selector === '[aria-invalid="true"]') return Object.values(inputs).find(i => i.getAttribute('aria-invalid') === 'true') ?? null;
+    throw new Error('Unmodelled form selector: ' + selector);
+  };
+  form.querySelectorAll = selector => {
+    if (selector === '.errors') return Object.values(errors);
+    if (selector === '[aria-invalid]') return Object.values(inputs).filter(i => i.hasAttribute('aria-invalid'));
+    if (selector === 'button[type="submit"],input[type="submit"]') return [button];
+    if (selector === '[data-lead-disabled]') return button.hasAttribute('data-lead-disabled') ? [button] : [];
+    throw new Error('Unmodelled form selector: ' + selector);
+  };
+  form.reportValidity = () => { calls.validity.push(true); return options.nativeValid !== false; };
+  form.reset = () => {
+    resets++;
+    for (const input of Object.values(inputs)) input.value = '';
+    inputs.consent.checked = false;
+    requestId.value = firstId; // reset restores initial hidden default value
+    attribution.value = '{}';
+  };
+  const price = makeNode('price'), tel = [makeNode('tel1'), makeNode('tel2')];
+  const sections = [makeNode('reveal1'), makeNode('reveal2')];
+  const target = makeNode('raschet-stoimosti');
+  target.scrollIntoView = params => calls.scroll.push(json(params));
+  const document = {
+    referrer: 'https://search.example.invalid/find?q=PRIVATE#PRIVATE',
+    documentElement: makeNode('html'),
+    querySelector(selector) {
+      if (selector === '[data-fn-form]') return options.noForm ? null : form;
+      if (selector === '[data-fn-price]') return options.noPrice ? null : price;
+      throw new Error('Unmodelled document selector: ' + selector);
+    },
+    querySelectorAll(selector) {
+      if (selector === 'a[href^="tel:"]') return tel;
+      if (selector === '[data-fn-reveal]') return sections;
+      if (selector === 'form') return options.noForm ? [] : [form];
+      throw new Error('Unmodelled document selector: ' + selector);
+    },
+    getElementById(id) { return id === 'raschet-stoimosti' ? (options.noTarget ? null : target) : errors[id] ?? null; },
+    addEventListener(type, fn, capture = false) {
+      if (!handlers.has(type)) handlers.set(type, []);
+      handlers.get(type).push({ fn, capture: capture === true });
+    },
+    dispatchEvent(event) { for (const { fn } of handlers.get(event.type) ?? []) fn(event); }
+  };
+  function jquery(obj) {
+    return {
+      on(events, selector, fn) {
+        if (obj === document && typeof selector === 'function') {
+          for (const event of events.split(' ')) {
+            if (!jqHandlers.has(event)) jqHandlers.set(event, []);
+            jqHandlers.get(event).push(selector);
+          }
+        }
+      },
+      each() {}, hide() {}, removeAttr() {}, append() {}, css() {}, width() { return 100; },
+      height() { return 100; }, scrollTop() { return 0; }
+    };
+  }
+  jquery.fn = {};
+  jquery.parseJSON = JSON.parse;
+  const prevBefore = raw => { calls.previous.push(raw); return options.previousResult; };
+  const prevSuccess = (raw, response) => { calls.foreignSuccess.push([raw, response]); return 'foreign-result'; };
+  const context = vm.createContext({
+    document, navigator: { ...options.privacy }, URLSearchParams, jQuery: jquery, $: jquery,
+    location: { origin, pathname: spec.url, search: options.search ?? '', hash: '#PRIVATE' },
+    sessionStorage: {
+      getItem(key) { assert.equal(key, storageKey); if (options.storageReadError) throw Error('denied'); return stored; },
+      setItem(key, value) { assert.equal(key, storageKey); if (options.storageWriteError) throw Error('denied'); stored = value; calls.storage.push(JSON.parse(value)); }
+    },
+    crypto: { getRandomValues(bytes) { bytes.fill(++random); return bytes; } },
+    matchMedia(query) { assert.equal(query, '(prefers-reduced-motion: reduce)'); return { matches: !!options.reduce }; },
+    setTimeout(fn) { calls.timers.push(fn); },
+    CustomEvent: class { constructor(type, opts) { this.type = type; this.detail = opts.detail; } },
+    ym(...args) { calls.ym.push(json(args)); },
+    gtag(...args) { calls.ga.push(json(args)); },
+    diafan_ajax: { tag: 'feedback_add', before: { feedback_add: options.noPrevious ? undefined : prevBefore }, success: { feedback_add: options.noPrevious ? undefined : prevSuccess } }
+  });
+  context.window = context;
+  if (!options.noObserver) {
+    context.IntersectionObserver = class {
+      constructor(fn, opts) { this.fn = fn; this.opts = json(opts); observer = this; }
+      observe(el) { calls.observes.push(el.id); }
+      unobserve(el) { calls.unobserves.push(el.id); }
+    };
+  }
+  if (options.noYm) delete context.ym;
+  const load = name => vm.runInContext(source(name), context, { filename: name });
+  if (options.integrated) {
+    load('site.js');
+    context.diafan_ajax.tag = 'feedback_add';
+    context.diafan_ajax.before.feedback_add = prevBefore;
+    context.diafan_ajax.success.feedback_add = prevSuccess;
+    load('lead-forms.js');
+  }
+  const oldBefore = context.diafan_ajax.before.feedback_add;
+  const oldSuccess = context.diafan_ajax.success.feedback_add;
+  if (options.noAjax) delete context.diafan_ajax;
+  if (options.noJquery) delete context.jQuery;
+  // Load the actual service selected by the real shell. The frozen goals,
+  // messages and behavior expectations above are unchanged.
+  const shell = fs.readFileSync(path.join(__dirname, '../custom/energo/themes', spec.mode.replace(/-/g, '_') + '.php'), 'utf8');
+  const tags = [...shell.matchAll(/<script src="\/custom\/energo\/js\/service-page\.js\?v=<\?php echo filemtime\(ABSOLUTE_PATH\.'custom\/energo\/js\/service-page\.js'\); \?>" data-nwd-service="([^"]+)"><\/script>/g)];
+  assert.equal(tags.length, 1, spec.mode + ': one versioned service script');
+  assert.equal(tags[0][1], spec.mode, spec.mode + ': exact mode');
+  assert.ok(shell.indexOf('file="scripts"') >= 0 && shell.indexOf('file="scripts"') < tags[0].index, spec.mode + ': common scripts run first');
+  assert.ok(!shell.includes('/js/' + spec.asset + '.js'), spec.mode + ': old script removed');
+  if (!options.noCurrentScript) {
+    document.currentScript = { getAttribute: name => name === 'data-nwd-service' ? (options.serviceMode ?? tags[0][1]) : null };
+  }
+  load('service-page.js');
+  document.currentScript = null;
+  if (options.integrated) load('google-conversions.js'); // defer: runs after the inline service script
+  const getEvent = (type, node, trusted = true) => ({
+    type, target: node, isTrusted: trusted, defaultPrevented: false, stopped: false, immediate: false,
+    preventDefault() { this.defaultPrevented = true; },
+    stopPropagation() { this.stopped = true; },
+    stopImmediatePropagation() { this.immediate = true; this.stopped = true; }
+  });
+  function click(node, trusted = true) {
+    node.closest = selector => {
+      if (node === price && selector === '[data-fn-price]') return node;
+      if (tel.includes(node) && selector === 'a[href^="tel:" i]') return node;
+      if (node === button && selector === 'button, input[type="submit"], input[type="image"]') return node;
+      return null;
+    };
+    const ev = getEvent('click', node, trusted);
+    for (const { fn, capture } of handlers.get('click') ?? []) {
+      if (capture) fn(ev);
+      if (ev.immediate) return ev;
+    }
+    for (const phase of [true, false]) {
+      for (const l of node.listeners) if (l.type === 'click' && l.capture === phase) l.fn(ev);
+    }
+    if (!ev.stopped) for (const { fn, capture } of handlers.get('click') ?? []) if (!capture) fn(ev);
+    return ev;
+  }
+  return {
+    calls, context, form, inputs, errors, message, button, price, tel, sections, requestId, attribution, click, oldBefore, oldSuccess,
+    stored: () => stored, resets: () => resets, observer: () => observer,
+    before: (raw = form) => context.diafan_ajax.before.feedback_add(raw),
+    success: (payload, raw = form) => context.diafan_ajax.success.feedback_add(raw, payload),
+    respond: (payload, raw = form) => context.diafan_ajax.result(raw, JSON.stringify(payload)),
+    rawResult: result => context.diafan_ajax.result(form, result),
+    nativeSubmit() { const e = getEvent('submit', form); document.dispatchEvent(e); return e; },
+    network(event = 'order_ajax_submit.error', raw = form) {
+      const [type, namespace] = event.split('.');
+      for (const fn of jqHandlers.get(event) ?? []) fn({ type, namespace }, raw);
+    },
+    gaEvents: () => calls.ga.filter(c => c[0] === 'event').map(c => c[1]),
+    snapshot: () => JSON.parse(attribution.value)
+  };
+}
+
+function expectGoal(app, spec, goal, position = -1) {
+  assert.deepEqual(app.calls.ym.at(position), [114341229, 'reachGoal', goal, { service: spec.label, url: origin + spec.url }]);
+}
+
+function expectError(app, field, text) {
+  const input = app.inputs[field];
+  const box = app.errors[input.getAttribute('aria-describedby')];
+  assert.equal(input.getAttribute('aria-invalid'), 'true');
+  assert.equal(box.textContent, text);
+  assert.equal(box.style.display, 'block');
+}
+function expectMessage(app, text, ok = false) {
+  assert.equal(app.message.textContent, text);
+  assert.equal(app.message.className, ok ? 'nwd-lead-success' : 'nwd-lead-error');
+  assert.equal(app.message.getAttribute('role'), ok ? 'status' : 'alert');
+}
+
+test('frozen catalog contains all 17 distinct modes and goals in the 3/4/1/9 groups', () => {
+  assert.equal(services.length, 17);
+  for (const key of ['mode','asset','url','price','submit']) assert.equal(new Set(services.map(s => s[key])).size, 17);
+  assert.deepEqual(['A','B','C','D'].map(group => services.filter(s => s.group === group).length), [3,4,1,9]);
+  assert.equal(services.filter(s => s.tel).length, 4);
+  // Unknown identifiers, prototype names and absence of a selecting script
+  // must not attach handlers or modify attribution on unrelated pages.
+  for (const opts of [{ noCurrentScript: true }, { serviceMode: 'constructor' }, { serviceMode: '__proto__' }, { serviceMode: 'unlisted' }]) {
+    const app = page(services[0], { ...opts, search: '?gclid=example' });
+    assert.equal(app.context.diafan_ajax.before.feedback_add, app.oldBefore);
+    assert.equal(app.context.diafan_ajax.success.feedback_add, app.oldSuccess);
+    assert.equal(app.price.listeners.length, 0);
+    assert.deepEqual(app.calls.storage, []);
+    assert.deepEqual(app.snapshot(), {});
+  }
+});
+
+for (const spec of services) {
+  test(spec.mode + ': click, capture, missing anchor, reduced motion and Yandex payload', () => {
+    for (const opts of [{}, { reduce: true }, { noTarget: true }, { noForm: true }, { noAjax: true }, { noJquery: true }]) {
+      const app = page(spec, opts);
+      if (opts.noForm || opts.noJquery) {
+        assert.equal(app.context.diafan_ajax.before.feedback_add, app.oldBefore);
+        assert.equal(app.context.diafan_ajax.success.feedback_add, app.oldSuccess);
+      }
+      if (opts.noForm || opts.noAjax || opts.noJquery) assert.equal(app.attribution.value, '{}');
+      const event = app.click(app.price);
+      assert.equal(app.price.listeners[0].capture, spec.group === 'D');
+      expectGoal(app, spec, spec.price);
+      const scrolls = spec.group === 'D' && !opts.noTarget;
+      assert.equal(event.defaultPrevented, scrolls);
+      assert.equal(event.stopped, scrolls);
+      assert.deepEqual(app.calls.scroll, scrolls ? [{ behavior: opts.reduce ? 'auto' : 'smooth', block: 'start' }] : []);
+      app.tel.forEach(node => app.click(node));
+      assert.equal(app.calls.ym.length, spec.tel ? 3 : 1);
+      if (spec.tel) { expectGoal(app, spec, spec.tel, 1); expectGoal(app, spec, spec.tel, 2); }
+    }
+    const withoutPrice = page(spec, { noPrice: true });
+    assert.equal(withoutPrice.price.listeners.length, 0);
+    withoutPrice.click(withoutPrice.price);
+    assert.deepEqual(withoutPrice.calls.ym, []);
+    const withoutYm = page(spec, { noYm: true });
+    withoutYm.click(withoutYm.price);
+    withoutYm.success({ result: 'success' });
+    expectMessage(withoutYm, spec.success, true);
+  });
+
+  test(spec.mode + ': reveal only in group A with IntersectionObserver and no reduced motion', () => {
+    for (const opts of [{}, { reduce: true }, { noObserver: true }, { noForm: true }]) {
+      const app = page(spec, opts);
+      const active = spec.group === 'A' && !opts.reduce && !opts.noObserver;
+      assert.equal(Boolean(app.observer()), active);
+      assert.equal(app.context.document.documentElement.classList.contains('fn-motion'), active);
+      assert.deepEqual(app.calls.observes, active ? ['reveal1','reveal2'] : []);
+      if (active) {
+        assert.deepEqual(app.observer().opts, { threshold: 0.04 });
+        app.observer().fn([{ target: app.sections[0], isIntersecting: false }, { target: app.sections[1], isIntersecting: true }]);
+        assert.equal(app.sections[0].classList.contains('fn-visible'), false);
+        assert.equal(app.sections[1].classList.contains('fn-visible'), true);
+        assert.deepEqual(app.calls.unobserves, ['reveal2']);
+      }
+    }
+  });
+
+  test(spec.mode + ': attribution allowlist, limits, storage, privacy and cross-page retention', () => {
+    const previous = JSON.stringify({ utm_source: 'old', gclid: 'old-id', unknown: 'discard' });
+    const cases = [
+      ['untagged', { stored: previous }, { utm_source: 'old', gclid: 'old-id' }, [{ utm_source: 'old', gclid: 'old-id' }]],
+      ['tagged resets old', { stored: previous, search: '?utm_source=new&utm_medium=cpc&utm_campaign=test&utm_content=a&utm_term=b&yclid=y&gclid=g&private=x' }, { utm_source: 'new', utm_medium: 'cpc', utm_campaign: 'test', utm_content: 'a', utm_term: 'b', yclid: 'y', gclid: 'g' }, null],
+      ['empty tagged', { stored: previous, search: '?utm_source=' }, {}, []],
+      ['query bounds', { search: '?utm_source=' + 'a'.repeat(256) + '&utm_medium=' + 'b'.repeat(257) + '&gclid=%00x&yclid=%7Fx&utm_term=ok' }, { utm_source: 'a'.repeat(256), utm_term: 'ok' }, null],
+      ['duplicate parameter first', { search: '?utm_source=first&utm_source=second' }, { utm_source: 'first' }, null],
+      ['stored types and bounds', { stored: JSON.stringify({ utm_source: false, utm_medium: 12, utm_content: ['x'], utm_term: '', gclid: 'x'.repeat(257), yclid: 'ok' }) }, { utm_term: '', yclid: 'ok' }, null],
+      ['invalid json', { stored: '{bad' }, {}, []],
+      ['null storage', { stored: 'null' }, {}, []],
+      ['array storage', { stored: '["x"]' }, {}, []],
+      ['storage denied read', { stored: previous, storageReadError: true, search: '?gclid=new' }, { gclid: 'new' }, null],
+      ['storage denied write', { storageWriteError: true, search: '?gclid=new' }, { gclid: 'new' }, []],
+      ['GPC', { stored: previous, search: '?utm_source=new', privacy: { globalPrivacyControl: true } }, {}, []],
+      ['DNT', { stored: previous, privacy: { doNotTrack: '1' } }, {}, []]
+    ];
+    for (const [label, opts, expected, writes] of cases) {
+      const app = page(spec, opts);
+      assert.deepEqual(app.snapshot(), expected, label);
+      assert.deepEqual(app.calls.storage, writes ?? [expected], label);
+      // The old key is deliberately not removed when the current clean value is empty.
+      if ((label === 'empty tagged' || label === 'GPC' || label === 'DNT')) assert.equal(app.stored(), previous, label);
+      app.success({ result: 'success' });
+      assert.deepEqual(app.snapshot(), expected, label + ': reset restores attribution');
+    }
+  });
+
+  test(spec.mode + ': field validation, focus, existing before handler and foreign form', () => {
+    const cases = [
+      ['', '', true, true, 'phone', phoneEmpty],
+      ['123456789', '', true, true, 'phone', phoneInvalid],
+      ['1234567890123456', '', true, true, 'phone', phoneInvalid],
+      ['+7 999-abc', '', true, true, 'phone', phoneInvalid],
+      ['1'.repeat(10) + ' '.repeat(31) + '2', '', true, true, 'phone', phoneInvalid],
+      ['1234567890', '', true, true, null, null],
+      ['123456789012345', '', true, true, null, null],
+      ['+7 (999) 000-00-00', 'wrong', false, true, 'email', emailInvalid],
+      ['+7 (999) 000-00-00', '', false, false, 'consent', consentInvalid],
+      ['+7 (999) 000-00-00', 'test@example.invalid', true, true, null, null]
+    ];
+    for (const [phone, email, emailValid, consent, invalid, error] of cases) {
+      const app = page(spec, { previousResult: 'native-result' });
+      Object.assign(app.inputs.phone, { value: phone });
+      app.inputs.email.value = email; app.inputs.email.validity.valid = emailValid;
+      app.inputs.consent.checked = consent;
+      const wrapped = { jquery: '2.0.3', 0: app.form };
+      if (invalid) {
+        assert.equal(app.before(wrapped), false);
+        expectError(app, invalid, error);
+        assert.deepEqual(app.calls.focus, [app.inputs[invalid].id]);
+        assert.deepEqual(app.calls.previous, []);
+      } else {
+        assert.equal(app.before(wrapped), 'native-result');
+        assert.equal(app.calls.previous[0], wrapped);
+        assert.deepEqual(app.calls.focus, []);
+      }
+    }
+    const all = page(spec, { previousResult: false });
+    all.inputs.phone.value = ''; all.inputs.email.value = 'bad'; all.inputs.email.validity.valid = false; all.inputs.consent.checked = false;
+    assert.equal(all.before(), false);
+    expectError(all, 'phone', phoneEmpty); expectError(all, 'email', emailInvalid); expectError(all, 'consent', consentInvalid);
+    assert.deepEqual(all.calls.focus, ['p42']);
+    all.inputs.phone.value = '1234567890'; all.inputs.email.value = ''; all.inputs.consent.checked = true;
+    assert.equal(all.before(), false); // native handler remains authoritative
+    assert.equal(all.calls.previous.length, 1);
+    for (const input of Object.values(all.inputs)) assert.equal(input.hasAttribute('aria-invalid'), false);
+    for (const box of Object.values(all.errors)) { assert.equal(box.textContent, ''); assert.equal(box.style.display, 'none'); }
+    const foreign = { jquery: '2.0.3', 0: {} };
+    assert.equal(all.before(foreign), false);
+    assert.equal(all.calls.previous.at(-1), foreign);
+    const missing = page(spec, { noPrevious: true });
+    assert.equal(missing.before(), false);
+    assert.equal(missing.before(foreign), false);
+    assert.equal(missing.success({ result: 'success' }, foreign), undefined);
+  });
+
+  test(spec.mode + ': server field/global errors, network failure, retry and request IDs', () => {
+    const app = page(spec, { search: '?utm_source=example' });
+    const raw = { jquery: '2.0.3', 0: app.form };
+    assert.equal(app.success({ errors: { p42: 'Server phone', p43: 'Server email' } }, raw), false);
+    expectError(app, 'phone', 'Server phone'); expectError(app, 'email', 'Server email');
+    assert.deepEqual(app.calls.focus, ['p42']);
+    assert.equal(app.success({ result: 'error', errors: { 0: '<not-html>' } }), false);
+    expectMessage(app, '<not-html>');
+    assert.equal(app.success({ errors: { unknown_field: 'Unknown field message' } }), false);
+    expectMessage(app, 'Unknown field message');
+    for (const response of [null, undefined, {}, { result: 'error', errors: {} }]) {
+      assert.equal(app.success(response), false);
+      expectMessage(app, failure);
+    }
+    app.network('order_ajax_submit.error', raw);
+    expectMessage(app, failure);
+    assert.deepEqual(app.calls.ym, []);
+    assert.equal(app.resets(), 0);
+    assert.equal(app.requestId.value, firstId);
+    // Foreign forms must use the previous acknowledgement, not the service inline UI.
+    const foreign = { jquery: '2.0.3', 0: {} };
+    const payload = { result: 'success' };
+    assert.equal(app.success(payload, foreign), 'foreign-result');
+    assert.equal(app.calls.foreignSuccess[0][0], foreign);
+    assert.equal(app.calls.foreignSuccess[0][1], payload);
+    app.message.textContent = 'preserve foreign state';
+    app.network('order_ajax_submit.error', foreign);
+    assert.equal(app.message.textContent, 'preserve foreign state');
+    assert.equal(app.success({ result: 'success', nwd_submission: 'lead' }, raw), false);
+    expectMessage(app, spec.success, true);
+    assert.equal(app.resets(), 1);
+    assert.equal(app.requestId.value, '01'.repeat(16));
+    assert.deepEqual(app.snapshot(), { utm_source: 'example' });
+    expectGoal(app, spec, spec.submit);
+    app.requestId.value = firstId; // same request id: Set suppresses another YM call
+    assert.equal(app.success({ result: 'success' }), false);
+    assert.equal(app.calls.ym.length, 1);
+    assert.equal(app.requestId.value, '02'.repeat(16));
+    // A genuinely different identifier can be counted. This does not claim
+    // deduplication of arbitrary repeated callbacks after the ID is rotated.
+    app.success({ result: 'success' });
+    assert.equal(app.calls.ym.length, 2);
+    assert.equal(app.requestId.value, '03'.repeat(16));
+    expectGoal(app, spec, spec.submit);
+  });
+
+  test(spec.mode + ': real site.js / common lead guard / GA4 acceptance and replay', () => {
+    const app = page(spec, { integrated: true, search: '?phone=PRIVATE&utm_source=example' });
+    assert.equal(app.before(), false, 'without trusted activation');
+    assert.equal(app.nativeSubmit().defaultPrevented, true);
+    assert.equal(app.click(app.button, false).defaultPrevented, true);
+    assert.equal(app.before(), false, 'synthetic click blocked');
+    app.click(app.button);
+    assert.equal(app.nativeSubmit().defaultPrevented, false);
+    assert.equal(app.before(), undefined, 'real common guard accepts the trusted attempt');
+    assert.equal(app.form.getAttribute('aria-busy'), 'true');
+    assert.equal(app.button.disabled, true);
+    assert.equal(app.click(app.button).defaultPrevented, true, 'concurrent submit blocked');
+    assert.equal(app.before(), false);
+    app.respond({ result: 'error', errors: { p42: 'Server rejected' } });
+    assert.deepEqual(app.gaEvents(), []);
+    assert.deepEqual(app.calls.ym, []);
+    app.network('order_ajax_submit.error');
+    expectMessage(app, failure);
+    assert.equal(app.button.disabled, false);
+    assert.equal(app.form.hasAttribute('aria-busy'), false);
+    app.click(app.button);
+    assert.equal(app.before(), undefined);
+    const previousId = app.requestId.value;
+    assert.equal(app.respond({ result: 'success', nwd_submission: 'lead', privateField: 'PRIVATE' }), false);
+    assert.notEqual(app.requestId.value, previousId);
+    expectMessage(app, spec.success, true);
+    assert.deepEqual(app.gaEvents(), ['generate_lead']);
+    expectGoal(app, spec, spec.submit);
+    assert.equal(app.resets(), 1);
+    app.network('order_ajax_submit.after_last');
+    assert.equal(app.button.disabled, false);
+    app.respond({ result: 'success' }); // replay response lacks accepted marker
+    assert.deepEqual(app.gaEvents(), ['generate_lead']);
+    assert.equal(app.rawResult('not JSON'), false);
+    assert.deepEqual(app.gaEvents(), ['generate_lead']);
+    app.click(app.price);
+    app.click(app.tel[0]);
+    assert.deepEqual(app.gaEvents(), ['generate_lead', 'price_click', 'phone_click']);
+    assert.deepEqual(app.calls.ga.filter(c => c[0] === 'config'), [['config','G-YJ6FP6FJJZ',{ send_page_view: false }]]);
+    assert.ok(!JSON.stringify(app.calls.ga).includes('PRIVATE'));
+    assert.ok(!JSON.stringify(app.calls.ym).includes('PRIVATE'));
+    for (const setting of [{ globalPrivacyControl: true }, { doNotTrack: '1' }]) {
+      const privacy = page(spec, { integrated: true, privacy: setting, search: '?utm_source=suppressed' });
+      privacy.click(privacy.price);
+      privacy.respond({ result: 'success', nwd_submission: 'lead' });
+      assert.deepEqual(privacy.gaEvents(), []);
+      assert.deepEqual(privacy.snapshot(), {});
+      expectMessage(privacy, spec.success, true);
+      // YM and GA4 have different existing contracts; do not silently change them.
+      expectGoal(privacy, spec, spec.price, 0);
+      expectGoal(privacy, spec, spec.submit, 1);
+    }
+    for (const opts of [{ nativeValid: false }, { previousResult: false }]) {
+      const blocked = page(spec, { integrated: true, ...opts });
+      blocked.click(blocked.button);
+      assert.equal(blocked.before(), false);
+      assert.equal(blocked.form.hasAttribute('aria-busy'), false);
+      assert.equal(blocked.button.disabled, false);
+      assert.deepEqual(blocked.gaEvents(), []);
+      assert.deepEqual(blocked.calls.ym, []);
+    }
+  });
+}

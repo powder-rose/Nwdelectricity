@@ -160,6 +160,7 @@ def run_frontend() -> bool:
         return False
     results = [
         run_command("Google conversions", ["node", "--test", "scripts/test-google-conversions.cjs"]),
+        run_command("Service page JS behavior", ["node", "--test", "scripts/test-service-page-behavior.cjs"]),
         run_command("Document views client", ["node", "scripts/test-document-views-client.cjs"],
                     ("DOCUMENT_LIBRARY_CLICKS_OK", "DOCUMENT_VIEWS_CLIENT_OK=")),
         run_command("Editor photo bank", ["node", "--test", "tools/panel-editor/tests/photo-lab.test.mjs"]),

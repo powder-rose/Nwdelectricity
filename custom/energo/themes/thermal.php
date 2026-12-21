@@ -6,5 +6,5 @@
 <main class="page-main"><nav class="thermal-breadcrumbs fn-breadcrumbs" aria-label="Хлебные крошки"><div class="container"><ol><li><a href="/">Главная</a></li><li><a href="/services/">Услуги</a></li><li><a href="/services/elektroizmeritelnaya-laboratoriya/">Электроизмерительная лаборатория</a></li><li><span aria-current="page">Тепловизионное обследование электрооборудования</span></li></ol></div></nav><insert name="show_thermal_content" /></main>
 <insert name="show_include" file="footer" />
 </div><insert name="show_include" file="modal" /><insert name="show_include" file="scripts" />
-<script src="/custom/energo/js/thermal.js?v=<?php echo filemtime(ABSOLUTE_PATH.'custom/energo/js/thermal.js'); ?>"></script>
+<script src="/custom/energo/js/service-page.js?v=<?php echo filemtime(ABSOLUTE_PATH.'custom/energo/js/service-page.js'); ?>" data-nwd-service="thermal"></script>
 </body></html>

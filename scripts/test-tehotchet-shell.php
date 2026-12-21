@@ -52,7 +52,7 @@ $verify=function($ok,$label){if(!$ok){throw new RuntimeException($label);}};
 foreach(array('html','head','body','main') as $tag){$verify(preg_match_all('/<'.$tag.'\b/i',$shell)===1,'one complete '.$tag.' element');}
 foreach(array('head','header','footer','scripts','modal') as $file){$verify(($native->includes[$file]??0)===1,'shared '.$file.' included once');}
 $verify(strpos($shell,'[ERROR#')===false && strpos($shell,'<?')===false,'no CMS diagnostic or raw PHP in shell');
-$verify(preg_match('~tehotchet\.js\?v=\d+~',$shell)===1,'cache key is evaluated by the native parser');
+$verify(preg_match_all('~<script\b[^>]*src="/custom/energo/js/service-page\.js\?v=\d+"[^>]*data-nwd-service="tehotchet"[^>]*>~',$shell)===1,'one shared service script with evaluated cache key and correct service');
 $doc=new DOMDocument;$prev=libxml_use_internal_errors(true);$doc->loadHTML('<?xml encoding="UTF-8">'.$shell,LIBXML_NONET);libxml_clear_errors();libxml_use_internal_errors($prev);$x=new DOMXPath($doc);
 $verify($x->query('//body[@style]')->length===0,'body does not inherit an inline diagnostic color');
 $verify($x->query('//header[contains(@class,"page-header")]')->length===1 && $x->query('//footer[contains(@class,"page-footer")]')->length===1,'one real shared header and footer');
