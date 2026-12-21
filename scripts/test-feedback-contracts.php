@@ -93,6 +93,22 @@ foreach ($services as $mode=>$spec) {
 require_once ABSOLUTE_PATH.'custom/energo/modules/feedback/lead.php';
 require_once ABSOLUTE_PATH.'custom/energo/modules/feedback/boykov-hub.php';
 require_once ABSOLUTE_PATH.'custom/energo/modules/feedback/about-form.php';
+require_once ABSOLUTE_PATH.'custom/energo/modules/feedback/service-registry.php';
+
+$registry=nwdFeedbackServiceRegistry();
+feedbackContractCheck(array_keys($registry)===array_keys($services),'exact registry inventory and lead order');
+foreach ($services as $mode=>$spec) {
+    $expected=array('file'=>$mode.'.php','copy'=>$spec[0].'Copy','validate'=>$spec[0].'Validate','lead'=>$spec[0].'Lead');
+    feedbackContractCheck(nwdFeedbackResolveService($mode)===$expected,'registry dispatch '.$mode);
+    foreach (array('copy','validate','lead') as $key) {
+        feedbackContractCheck(is_callable($registry[$mode][$key]),'registry callable '.$mode.' '.$key);
+    }
+}
+$invalidModes=array('','unknown','RCD','rcd ','../lead','nwdRcdValidate','0',0,1,true,false,array('rcd'),null);
+foreach ($invalidModes as $mode) {
+    feedbackContractCheck(nwdFeedbackResolveService($mode)===null,'strict mode rejection '.var_export($mode,true));
+}
+
 
 $baseParams=array(
     feedbackContractParam(8,'text','Ваше имя'),
@@ -187,7 +203,7 @@ foreach ($services as $mode=>$spec) {
     list($prefix,$path,$theme,$name,$description,$success)=$spec;
     $copyFn=$prefix.'Copy';$fieldsFn=$prefix.'Fields';$validateFn=$prefix.'Validate';$leadFn=$prefix.'Lead';
     $source='https://nwdelectricity.ru/'.$path.'/';
-    $copy=$copyFn();
+    $copy=nwdFeedbackServiceCopy($registry[$mode]);
     feedbackContractCheck($copy['path']===$path && $copy['errors']['success']===$success,$mode.' canonical page and success text');
     foreach ($errorsBaseline as $key=>$value) {
         feedbackContractCheck($copy['errors'][$key]===$value,$mode.' error text '.$key);
@@ -200,7 +216,8 @@ foreach ($services as $mode=>$spec) {
         $expected=feedbackBaselineValidate($spec,$case['active'],$aParams,$aPost,$aErrors);
         feedbackContractCheck(($expected!==null)===$case['expected'],$label.' fixture expectation');
         DB::reset($spec,$case['active']);
-        $actual=$validateFn($bParams,$bPost,$bErrors);
+        $dispatch=nwdFeedbackResolveService($mode)['validate'];
+        $actual=$dispatch($bParams,$bPost,$bErrors);
         feedbackContractCheck($expected===$actual,$label.' return context');
         feedbackContractCheck($aParams===$bParams,$label.' required flags and parameter order');
         feedbackContractCheck($aPost===$bPost,$label.' normalized POST payload');
@@ -288,7 +305,8 @@ foreach ($services as $mode=>$spec) {
     foreach ($leadCases as $leadCase) {
         list($label,$inputLead,$expectedResult)=$leadCase;
         $before=$inputLead;
-        feedbackContractCheck($leadFn($inputLead)===$expectedResult && $inputLead===$before,
+        feedbackContractCheck($leadFn($inputLead)===$expectedResult
+            && nwdFeedbackEnrichServices($inputLead)===$expectedResult && $inputLead===$before,
             $mode.' enrichment '.$label);
         ++$leadMatrix;
     }
@@ -437,6 +455,99 @@ try {
     putenv('HTTP_REFERER=https://example.invalid/form');
     feedbackContractCheck(nwdFeedbackSource()==='https://nwdelectricity.ru/','ordinary foreign source fallback');
 } finally { putenv($referer===false?'HTTP_REFERER':'HTTP_REFERER='.$referer); }
+
+// Exercise the real action before any persistence. The isolated fixture
+// has no postman, user session, CRM adapter or writable DB. Ordinary modes
+// stop inside the native required-field check, before entering a transaction.
+class Action {
+    public $result=array();
+    public $site_id=27;
+    public $model;
+    public $diafan;
+    public $requiredChecks=0;
+    public function result() { return !empty($this->result['errors']); }
+    public function check_site_id() {}
+    public function empty_required_field($value) {
+        ++$this->requiredChecks;
+        $this->result['errors'][0]='fixture native required check';
+    }
+}
+require_once ABSOLUTE_PATH.'custom/energo/modules/feedback/feedback.action.php';
+function feedbackContractAction(array $post,array $params,$siteId=27) {
+    $_POST=$post;
+    $action=new Feedback_action();
+    $action->site_id=$siteId;
+    $action->model=new class($params) {
+        private $params;
+        public function __construct(array $params) { $this->params=$params; }
+        public function get_params($value) { return $this->params; }
+    };
+    $action->diafan=new class {
+        public $_captcha;
+        public function __construct() {
+            $this->_captcha=new class {
+                public function configmodules(...$args) { return false; }
+            };
+        }
+        public function filter($value,$type,$key) { return $value[$key]; }
+    };
+    $action->add();
+    return $action;
+}
+
+$routingCases=0;
+foreach ($services as $mode=>$spec) {
+    $post=array_replace($basePost,array('nwd_service'=>$mode,'p19'=>''));
+    DB::reset($spec,true);
+    $expectedParams=$baseParams;$expectedPost=$post;$expectedErrors=array();
+    feedbackBaselineValidate($spec,true,$expectedParams,$expectedPost,$expectedErrors);
+    $action=feedbackContractAction($post,$baseParams);
+    feedbackContractCheck($action->result===array('errors'=>$expectedErrors)
+        && $_POST===$expectedPost && $action->requiredChecks===0
+        && count(DB::$routeReads)===1,'action dispatch and reference mutations '.$mode);
+    ++$routingCases;
+    DB::reset($spec,false);
+    $expectedParams=$baseParams;$expectedPost=$post;$expectedErrors=array();
+    feedbackBaselineValidate($spec,false,$expectedParams,$expectedPost,$expectedErrors);
+    $action=feedbackContractAction($post,$baseParams);
+    feedbackContractCheck($action->result===array('errors'=>$expectedErrors)
+        && $_POST===$expectedPost && $action->requiredChecks===0
+        && count(DB::$routeReads)===1,'action inactive route '.$mode);
+    ++$routingCases;
+    DB::reset($spec,true);
+    $action=feedbackContractAction($post,$baseParams,28);
+    feedbackContractCheck($action->result===array('errors'=>array(0=>$errorsBaseline['failure']))
+        && $_POST===$post && $action->requiredChecks===0 && DB::$routeReads===array(),'action wrong form '.$mode);
+    ++$routingCases;
+    DB::reset($spec,true);
+    $conflict=$post+array('nwd_about_service'=>'laboratory');
+    $action=feedbackContractAction($conflict,$baseParams);
+    feedbackContractCheck($action->result===array('errors'=>array(0=>'Проверьте телефон и выбранное направление или обновите страницу.'))
+        && $_POST===$conflict && $action->requiredChecks===0 && DB::$routeReads===array(),'action about conflict '.$mode);
+    ++$routingCases;
+}
+foreach ($invalidModes as $mode) {
+    // Null must still be treated like an absent mode by isset in the action.
+    DB::reset($services['phase-neutral'],true);
+    $post=array_replace($basePost,array('nwd_service'=>$mode));
+    $action=feedbackContractAction($post,$baseParams);
+    $expected=$mode===null?'fixture native required check':$errorsBaseline['failure'];
+    feedbackContractCheck($action->result===array('errors'=>array(0=>$expected))
+        && $_POST===$post && $action->requiredChecks===($mode===null?1:0)
+        && DB::$routeReads===array(),'action strict rejection '.var_export($mode,true));
+    ++$routingCases;
+}
+DB::reset($services['rcd'],true);
+$action=feedbackContractAction($basePost,$baseParams);
+feedbackContractCheck($action->result===array('errors'=>array(0=>'fixture native required check'))
+    && $action->requiredChecks===1 && $_POST===$basePost && DB::$routeReads===array(),'action ordinary mode');
+++$routingCases;
+$action=feedbackContractAction($basePost+array('nwd_document_request'=>'0','nwd_service'=>'rcd'),$baseParams);
+feedbackContractCheck($action->result===array('errors'=>array(0=>'Неверная форма запроса документа.'))
+    && $action->requiredChecks===0 && DB::$routeReads===array(),'action document mode rejection precedes service routing');
+++$routingCases;
+feedbackContractCheck($routingCases===83,'complete action routing inventory');
+echo 'FEEDBACK_SERVICE_ROUTING_OK='.$routingCases."\n";
 
 feedbackContractCheck($matrix===901,'complete comparison matrix');
 echo 'FEEDBACK_CONTRACT_SERVICES='.count($services)."\n";
