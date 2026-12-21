@@ -64,7 +64,7 @@ if (!defined("DIAFAN")) {
                      <insert name="show_home_hero">
 
                      <figure class="home-hero-visual" aria-hidden="true">
-                        <img src="/custom/energo/images/home-hero-service-refined.webp" width="1505" height="1045" alt="" fetchpriority="high" decoding="async">
+                        <img src="/custom/energo/images/home-hero-service-refined.webp" srcset="/custom/energo/images/home-hero-service-refined-w480.webp 480w, /custom/energo/images/home-hero-service-refined-w768.webp 768w, /custom/energo/images/home-hero-service-refined-w1200.webp 1200w, /custom/energo/images/home-hero-service-refined.webp 1505w" sizes="(max-width: 600px) calc(131vw - 47px), (max-width: 880px) calc(131vw - 63px), 960px" width="1505" height="1045" alt="" fetchpriority="high" decoding="async">
                      </figure>
 
                   </div>

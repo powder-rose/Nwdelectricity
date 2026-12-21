@@ -15,7 +15,7 @@ if (!defined('DIAFAN')) { http_response_code(404); exit; }
 <a class="btn btn-main" href="/articles/">Авторские статьи <span aria-hidden="true">↗</span></a><a class="btn btn-outline" href="#publications">Профессиональные публикации <span aria-hidden="true">↓</span></a>
 </div>
 </div>
-<figure class="portrait-wrap"><div class="portrait"><img src="/custom/energo/images/author-profile-portrait.webp" width="854" height="1280" alt="Бойков Николай Александрович, директор ООО «Спецэнергоразвитие»" fetchpriority="high" decoding="async"></div></figure>
+<figure class="portrait-wrap"><div class="portrait"><img src="/custom/energo/images/author-profile-portrait.webp" srcset="/custom/energo/images/author-profile-portrait-w480.webp 480w, /custom/energo/images/author-profile-portrait-w640.webp 640w, /custom/energo/images/author-profile-portrait.webp 854w" sizes="(max-width: 600px) calc(100vw - 96px), 500px" width="854" height="1280" alt="Бойков Николай Александрович, директор ООО «Спецэнергоразвитие»" fetchpriority="high" decoding="async"></div></figure>
 
 </div>
 </div></section>
@@ -46,7 +46,7 @@ if (!defined('DIAFAN')) { http_response_code(404); exit; }
 <p>В 2015 году основал ООО «Спецэнергоразвитие». Профессиональная деятельность связана с организацией эксплуатации электроустановок, техническим обслуживанием электрооборудования и обеспечением безопасности предприятий.</p>
 <p>Является автором профессиональных публикаций, экспертных статей, практических руководств и материалов по организации безопасной эксплуатации объектов.</p>
 </div>
-<figure class="bio-visual"><div class="image"><img class="graded" src="/custom/energo/images/author-profile-biography.webp" width="854" height="1280" alt="Николай Александрович Бойков — руководитель ООО «Спецэнергоразвитие»" loading="lazy" decoding="async"></div>
+<figure class="bio-visual"><div class="image"><img class="graded" src="/custom/energo/images/author-profile-biography.webp" srcset="/custom/energo/images/author-profile-biography-w480.webp 480w, /custom/energo/images/author-profile-biography-w640.webp 640w, /custom/energo/images/author-profile-biography.webp 854w" sizes="(max-width: 600px) calc(100vw - 96px), 500px" width="854" height="1280" alt="Николай Александрович Бойков — руководитель ООО «Спецэнергоразвитие»" loading="lazy" decoding="async"></div>
 <figcaption class="bio-card"><strong>2011</strong><p>Московский государственный строительный университет<small>Высшее образование</small></p></figcaption></figure>
 
 </div>

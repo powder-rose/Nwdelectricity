@@ -1,6 +1,7 @@
 [
   {"path": "scripts/test-about-page.php", "args": [], "markers": ["ABOUT_PAGE_OK="]},
   {"path": "scripts/test-public-assets.php", "args": [], "markers": ["PUBLIC_ASSETS_OK="]},
+  {"path": "scripts/test-public-images.php", "args": [], "markers": ["PUBLIC_IMAGES_OK="]},
   {"path": "scripts/test-article-form.php", "args": [], "markers": ["ARTICLE_FORM_OK="]},
   {"path": "scripts/test-article-recovery.php", "args": [], "markers": ["ARTICLE_RECOVERY_OK="]},
   {"path": "scripts/test-article-service.php", "args": [], "markers": ["ARTICLE_SERVICE_OK="]},
