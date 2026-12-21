@@ -60,7 +60,10 @@ function panelForm(array $input, array &$images, $preview = false) {
 }
 function panelDocumentEditorHtml($content, $editing) { return $content; }
 function panelSlug($title) { return strtolower(str_replace(' ','-',$title)); }
-function panelRouteTaken($route, $siteId) { return $route === 'articles/native-page'; }
+function panelRouteTaken($route, $siteId) {
+	global $fixtureBlockedRoutes;
+	return $route === 'articles/native-page' || in_array($route,$fixtureBlockedRoutes ?? array(),true);
+}
 function panelScheduleRow($id) { return null; }
 function panelScheduleRecord($schedule) { return null; }
 function panelScheduleNext(array $form, $old, $delete, array $input) { return null; }
@@ -173,4 +176,113 @@ foreach ($events as $event) {
 }
 serviceCheck(strpos($logText,'journal fixture failure') === false && strpos($logText,'cache fixture failure') === false,
     'Original exception messages are absent from actual log');
+// A deleted never-published draft may give up its address, but the
+// original request identity and payload must remain an immutable tombstone.
+function slugRequest($n, $slug, array $fields = array()) {
+	global $form;
+	return array('form'=>array_replace($form,array('slug'=>$slug),$fields),'requestId'=>fixtureRequestId($n));
+}
+function slugOwner($slug) {
+	return panelRow('SELECT article_id FROM panel_slug WHERE slug=?',array($slug))['article_id'] ?? null;
+}
+function slugRow($id) {
+	return panelRow('SELECT * FROM panel_article WHERE id=?',array($id));
+}
+function slugDelete($article) {
+	route('DELETE',$article['id'],array(),'articles',array('revision'=>$article['revision']));
+}
+function slugConflict(array $input) {
+	serviceFailure(function() use ($input) { route('POST','',$input); },409,'Такой адрес уже занят. Выберите другой.');
+}
+
+$oldRequest = slugRequest(10,'reusable-draft');
+$draft = route('POST','',$oldRequest)['article'];
+slugConflict(slugRequest(11,'reusable-draft'));
+slugDelete($draft);
+$deletedRow = slugRow($draft['id']);
+serviceCheck((int)$deletedRow['deleted'] === 1 && $deletedRow['site_id'] === null &&
+	$deletedRow['published_at'] === null && slugOwner('reusable-draft') === $draft['id'],
+	'Deletion preserves the unpublished draft until its address is requested');
+
+// Reclamation must roll back if subsequent validation fails.
+$replacementRequest = slugRequest(11,'reusable-draft');
+$invalid = slugRequest(11,'reusable-draft',array('fixtureImages'=>array('missing')));
+serviceFailure(function() use ($invalid) { route('POST','',$invalid); },400,'Загруженное изображение не найдено.');
+serviceCheck(slugRow($draft['id']) === $deletedRow && slugOwner('reusable-draft') === $draft['id'],
+	'Failed creation preserves both original reservations');
+
+$replacement = route('POST','',$replacementRequest)['article'];
+serviceCheck($replacement['id'] !== $draft['id'] && $replacement['slug'] === 'reusable-draft' &&
+	slugOwner('reusable-draft') === $replacement['id'] &&
+	slugRow($draft['id']) === array_replace($deletedRow,array('slug'=>'~deleted-'.$draft['id'])),
+	'Reuse keeps old request, revision, payload and deletion history while moving the address');
+serviceCheck(route('POST','',$replacementRequest)['article'] === $replacement &&
+	route('GET',fixtureRequestId(10),array(),'article-save-status')['article'] === null,
+	'New request is idempotent and deleted request remains hidden');
+serviceFailure(function() use ($oldRequest) { route('POST','',$oldRequest); },409,'Данные повторного сохранения изменились.');
+slugConflict(slugRequest(12,'reusable-draft'));
+slugDelete($replacement);
+$third = route('POST','',slugRequest(12,'reusable-draft'))['article'];
+serviceCheck($third['slug'] === 'reusable-draft' && slugOwner('reusable-draft') === $third['id'] &&
+	slugRow($replacement['id'])['slug'] === '~deleted-'.$replacement['id'],
+	'Repeated delete and reuse preserves each archived record');
+
+// An old alias and a current address may be reclaimed independently.
+$renamed = route('POST','',slugRequest(13,'draft-old-alias'))['article'];
+$renamed = route('PUT',$renamed['id'],array('form'=>slugRequest(13,'draft-last-slug')['form'],'revision'=>1))['article'];
+slugConflict(slugRequest(14,'draft-old-alias'));
+slugDelete($renamed);
+$renamedDeleted = slugRow($renamed['id']);
+$aliasReplacement = route('POST','',slugRequest(14,'draft-old-alias'))['article'];
+serviceCheck(slugOwner('draft-old-alias') === $aliasReplacement['id'] &&
+	slugOwner('draft-last-slug') === $renamed['id'] && slugRow($renamed['id']) === $renamedDeleted,
+	'Claiming an old alias does not release the current deleted slug');
+$third = route('PUT',$third['id'],array('form'=>slugRequest(12,'draft-last-slug')['form'],'revision'=>$third['revision']))['article'];
+serviceCheck($third['slug'] === 'draft-last-slug' && slugOwner('draft-last-slug') === $third['id'] &&
+	slugOwner('reusable-draft') === $third['id'], 'An existing article may claim a deleted draft address');
+
+// Generated slugs prefer an eligible deleted draft over numeric suffixes.
+$implicitRequest = slugRequest(15,'',array('title'=>'Implicit reusable draft'));
+$implicit = route('POST','',$implicitRequest)['article'];
+slugDelete($implicit);
+$generated = route('POST','',slugRequest(16,'',array('title'=>'Implicit reusable draft')))['article'];
+serviceCheck($generated['slug'] === 'implicit-reusable-draft','Generated slug reuses deleted address without suffix');
+
+// Both aliases of an article published in the first scenario stay reserved.
+slugConflict(slugRequest(17,'example-article'));
+slugConflict(slugRequest(18,'revised'));
+slugConflict(slugRequest(19,'example-article-2'));
+$linked = route('POST','',slugRequest(20,'linked-draft'))['article'];
+slugDelete($linked);
+panelQuery('UPDATE panel_article SET site_id=? WHERE id=?',array(200,$linked['id']));
+slugConflict(slugRequest(21,'linked-draft'));
+$dated = route('POST','',slugRequest(22,'dated-draft'))['article'];
+slugDelete($dated);
+panelQuery('UPDATE panel_article SET published_at=? WHERE id=?',array(time(),$dated['id']));
+slugConflict(slugRequest(23,'dated-draft'));
+
+// A native route/redirect acquired after deletion wins over reclamation.
+$blocked = route('POST','',slugRequest(24,'blocked-draft'))['article'];
+slugDelete($blocked);
+$blockedDeleted = slugRow($blocked['id']);
+$fixtureBlockedRoutes = array('articles/blocked-draft');
+slugConflict(slugRequest(25,'blocked-draft'));
+serviceCheck(slugOwner('blocked-draft') === $blocked['id'] && slugRow($blocked['id']) === $blockedDeleted,
+	'CMS conflict leaves the deleted reservation unchanged');
+$fixtureBlockedRoutes = array();
+
+// A missing or inconsistent alias should not give away another record.
+panelQuery('INSERT INTO panel_slug VALUES (?,?)',array('orphan-alias',fixtureRequestId(999)));
+slugConflict(slugRequest(26,'orphan-alias'));
+panelQuery('UPDATE panel_slug SET article_id=? WHERE slug=?',array($draft['id'],'blocked-draft'));
+slugConflict(slugRequest(27,'blocked-draft'));
+serviceCheck(slugRow($blocked['id']) === $blockedDeleted,'Disagreeing owners are not modified');
+panelQuery('DELETE FROM panel_slug WHERE slug=?',array('blocked-draft'));
+$noAlias = route('POST','',slugRequest(28,'blocked-draft'))['article'];
+serviceCheck(slugOwner('blocked-draft') === $noAlias['id'] &&
+	slugRow($blocked['id'])['slug'] === '~deleted-'.$blocked['id'],'Legacy deleted canonical slug needs no alias');
+panelQuery('DELETE FROM panel_slug WHERE slug=?',array('blocked-draft'));
+slugConflict(slugRequest(29,'blocked-draft'));
+
+echo 'ARTICLE_DRAFT_SLUG_REUSE_OK'.PHP_EOL;
 echo 'ARTICLE_SERVICE_OK='.$checks.PHP_EOL;

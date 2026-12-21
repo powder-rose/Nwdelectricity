@@ -65,13 +65,14 @@ function panelArticleList(array $query) {
 	return array('articles'=>$rows,'categories'=>panelCategories(),'total'=>$page['total'],'pages'=>$page['pages'],'page'=>$page['page'],'pageSize'=>25,'status'=>$status,'search'=>$search,'sort'=>$sort);
 }
 
-// Alias history and existing CMS routes are both reserved. Only a new
-// article with an implicit slug may get an automatic numeric suffix.
+// Respect existing CMS routes and alias history. Reclaim addresses only
+// from deleted, never-published drafts in the same save transaction.
+// Only a new article with an implicit slug may get a numeric suffix.
 function panelArticleResolveSlug(array $form, $old, $id) {
 	$base = $form['slug'] ?: ($old['slug'] ?? panelSlug($form['title']));
 	$slug = $base;
 	$suffix = 1;
-	while (panelArticleSlugReserved($slug,$id) || panelRouteTaken('articles/'.$slug,(int)($old['site_id'] ?? 0))) {
+	while (panelRouteTaken('articles/'.$slug,(int)($old['site_id'] ?? 0)) || !panelArticleClaimSlug($slug,$id)) {
 		if ($old || $form['slug']) {
 			panelFail('Такой адрес уже занят. Выберите другой.',409);
 		}
