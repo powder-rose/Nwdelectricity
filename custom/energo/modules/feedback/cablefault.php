@@ -3,6 +3,7 @@ if (!defined('DIAFAN')) { http_response_code(404); exit; }
 
 require_once __DIR__.'/service-fields.php';
 require_once __DIR__.'/service-attribution.php';
+require_once __DIR__.'/service-lead.php';
 
 function nwdCablefaultCopy() {
     static $copy;
@@ -27,10 +28,6 @@ function nwdCablefaultValidate(array &$params, array &$post, array &$errors) {
 }
 
 function nwdCablefaultLead(array $lead) {
-    if (html_entity_decode($lead['url'],ENT_QUOTES,'UTF-8')!=='https://nwdelectricity.ru/services/poisk-mesta-povrezhdeniya-kabelya/') { return $lead; }
-    $lead['form']='Поиск места повреждения кабеля';
-    foreach ($lead['fields'] as &$field) { if ($field['type']==='textarea') { $field['label']='Объект и данные о кабеле'; } }
-    unset($field);
-    $lead['fields'][]=array('label'=>'Услуга','type'=>'text','value'=>'Поиск места повреждения кабеля');
-    return $lead;
+    if (!nwdFeedbackServiceLeadMatches($lead,'https://nwdelectricity.ru/services/poisk-mesta-povrezhdeniya-kabelya/')) { return $lead; }
+    return nwdFeedbackEnrichServiceLead($lead,'Поиск места повреждения кабеля','Объект и данные о кабеле');
 }

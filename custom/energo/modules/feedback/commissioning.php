@@ -3,6 +3,7 @@ if (!defined('DIAFAN')) { http_response_code(404); exit; }
 
 require_once __DIR__.'/service-fields.php';
 require_once __DIR__.'/service-attribution.php';
+require_once __DIR__.'/service-lead.php';
 
 function nwdCommissioningCopy() {
     static $copy;
@@ -27,10 +28,6 @@ function nwdCommissioningValidate(array &$params, array &$post, array &$errors) 
 }
 
 function nwdCommissioningLead(array $lead) {
-    if (html_entity_decode($lead['url'],ENT_QUOTES,'UTF-8')!=='https://nwdelectricity.ru/services/ekspluatatsionnye-i-priemo-sdatochnye-ispytaniya/') { return $lead; }
-    $lead['form']='Приёмо-сдаточные и эксплуатационные испытания электроустановок';
-    foreach ($lead['fields'] as &$field) { if ($field['type']==='textarea') { $field['label']='Объект и объём работ'; } }
-    unset($field);
-    $lead['fields'][]=array('label'=>'Услуга','type'=>'text','value'=>'Приёмо-сдаточные и эксплуатационные испытания электроустановок');
-    return $lead;
+    if (!nwdFeedbackServiceLeadMatches($lead,'https://nwdelectricity.ru/services/ekspluatatsionnye-i-priemo-sdatochnye-ispytaniya/')) { return $lead; }
+    return nwdFeedbackEnrichServiceLead($lead,'Приёмо-сдаточные и эксплуатационные испытания электроустановок','Объект и объём работ');
 }
