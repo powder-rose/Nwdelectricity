@@ -1,102 +1,433 @@
 import type { Editor } from '@tiptap/react';
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
+  articleCatalog,
   insertPhotos,
+  forArticle,
   semanticInput,
   semanticPlan,
-  matchScore,
-  propose,
+  scorerFor,
+  planArticlePhotos,
+  missingPhotos,
+  completePlan,
   srcFor,
   usedPhotos,
   type Photo,
   type Suggestion,
 } from '@/features/articles/photo-selection';
 
+import { photoLayout } from '@/features/articles/photo-layout';
+import { AdminRequestError } from '@/lib/admin-request';
 import { articleJson, articleRequest } from '../articles/api';
+import {
+  catalog,
+  generatePhotos,
+  type Catalog,
+  type PhotoProgress,
+} from './generatePhotos';
 
 const path = '/api/admin/photo-bank';
-const preview = (p: Photo) => '/redaktsiya/api.php?resource=photo-bank&id=' + p.id;
+const preview = (p: Photo) =>
+  '/redaktsiya/api.php?resource=photo-bank&id=' + p.id;
 
-function catalog(signal?: AbortSignal) {
-  return articleRequest<{ items: Photo[]; vision: boolean }>(path, { signal, cache: 'no-store' });
+type Choice = Suggestion & { checked: boolean };
+const checked = (s: Suggestion): Choice => ({ ...s, checked: true });
+
+function GenerationProgress({
+  value,
+  background,
+  start,
+}: {
+  value: PhotoProgress;
+  background: boolean;
+  start: number;
+}) {
+  const [seconds, setSeconds] = useState(() =>
+    Math.floor((Date.now() - start) / 1000),
+  );
+  useEffect(() => {
+    const timer = window.setInterval(
+      () => setSeconds(Math.floor((Date.now() - start) / 1000)),
+      1000,
+    );
+    return () => window.clearInterval(timer);
+  }, [start]);
+  return (
+    <div className="bank-progress">
+      <div>
+        <strong>
+          Sunburst · готово {value.ready} из {value.total}
+        </strong>
+        <span>{seconds} с</span>
+      </div>
+      <progress
+        aria-label="Готовые иллюстрации"
+        max={value.total}
+        value={value.ready}
+      />
+      <div role="status">{value.label}</div>
+      <div className="bank-hint">
+        {background
+          ? 'Фото появятся в банке. Текст останется без изменений.'
+          : 'Можно продолжать работу. После правок или сворачивания панели фото останутся в банке без автоматической вставки.'}
+      </div>
+    </div>
+  );
 }
 
-export default function PhotoPicker({ editor }: { editor: Editor }) {
+export default function PhotoPicker({
+  editor,
+  title,
+  cover,
+  setCover,
+  open,
+  autoStart,
+  onConsumed,
+  progress,
+  setProgress,
+  onBackground,
+}: {
+  open: boolean;
+  autoStart: boolean;
+  onConsumed: () => void;
+  progress?: PhotoProgress;
+  setProgress: (progress?: PhotoProgress) => void;
+  onBackground: (message: string) => void;
+  editor: Editor;
+  title: string;
+  cover: string;
+  setCover: (src: string, alt: string) => void;
+}) {
   const [vision, setVision] = useState(false);
   const [images, setImages] = useState<Photo[]>([]);
+  const [version, setVersion] = useState('');
+  const started = useRef(0);
+  const generating = !!progress;
+  const [loaded, setLoaded] = useState(false);
+  const [background, setBackground] = useState(false);
+  const tracking = useRef(false);
+  const detached = useRef(false);
+  const start = useRef(
+    autoStart ? { doc: editor.state.doc, title, cover } : null,
+  );
+  const stop = () => active.current?.abort();
+  useEffect(() => {
+    if (autoStart) onConsumed();
+  }, [autoStart, onConsumed]);
+  function applyCatalog(data: Catalog) {
+    setVision(data.vision);
+    setImages(data.items);
+    setVersion(
+      data.generation === 'gpt-image-2.5-sunburst' ? data.version || '' : '',
+    );
+  }
   const [status, setStatus] = useState('Загрузка…');
   const [query, setQuery] = useState('');
-  const [plan, setPlan] = useState<(Suggestion & { checked: boolean })[]>([]);
+  const [edited, setEdited] = useState<{ source: Choice[]; items: Choice[] }>();
   const [busy, setBusy] = useState(false);
-  const doc = editor.state.doc;
+  const [waiting, setWaiting] = useState<AbortController>();
+  const picker = useRef<HTMLElement>(null);
+  // The toolbar is sticky. The cursor may be several screens below the
+  // picker when it is opened from the middle of a long draft.
   useEffect(() => {
-    setPlan([]);
-  }, [doc]);
+    const frame = requestAnimationFrame(() => {
+      const panel = picker.current;
+      if (!panel) return;
+      const toolbar = panel
+        .closest('.article-editor-shell')
+        ?.querySelector('.editor-toolbar');
+      const top = panel.getBoundingClientRect().top;
+      const offset = toolbar?.getBoundingClientRect().height ?? 0;
+      if (top < offset || top > window.innerHeight * 0.45)
+        window.scrollBy(0, top - offset);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
+  const doc = editor.state.doc;
+  const layout = useMemo(() => photoLayout(doc), [doc]);
+  const missing = layout.remaining + Number(!cover);
+  const candidates = useMemo(
+    () => articleCatalog(doc, images, cover),
+    [doc, images, cover],
+  );
+  const automatic = useMemo(
+    () =>
+      open && images.length && missing
+        ? planArticlePhotos(doc, images, { title, cover }).map(checked)
+        : [],
+    [doc, title, cover, images, missing, open],
+  );
+  const plan = edited?.source === automatic ? edited.items : automatic;
+  const setPlan = (items: Choice[]) => setEdited({ source: automatic, items });
+
+  // Both the placement and suggested ALT belong to one revision of the draft.
+  const active = useRef<AbortController | null>(null);
+  const inserted = useRef<typeof doc | null>(null);
+  useEffect(
+    () => () => {
+      active.current?.abort();
+      setProgress(undefined);
+    },
+    [setProgress],
+  );
+  // Once detached, even undoing a change or re-opening must not cause
+  // an insertion at positions belonging to an older revision.
+  useLayoutEffect(() => {
+    if (tracking.current) {
+      detached.current = true;
+      setBackground(true);
+    } else active.current?.abort();
+  }, [doc, title, cover, open]);
+  useEffect(() => {
+    setEdited(undefined);
+    if (inserted.current !== doc)
+      setStatus((s) => (s === 'Загрузка…' || !images.length ? s : ''));
+    inserted.current = null;
+  }, [doc, title, cover]);
   useEffect(() => {
     const controller = new AbortController();
     catalog(controller.signal)
-      .then(({ items: result, vision }) => {
-        setVision(vision);
-        setImages(result);
+      .then((data) => {
+        if (controller.signal.aborted) return;
+        applyCatalog(data);
+        setLoaded(true);
         setStatus(
-          result.length ? '' : 'Сначала одобрите фотографии в фотобанке.',
+          data.items.length ? '' : 'В фотобанке пока нет одобренных снимков.',
         );
       })
       .catch(() => {
         if (!controller.signal.aborted)
-          setStatus('Фотобанк недоступен. Проверьте соединение и настройку доступа.');
+          setStatus(
+            'Фотобанк недоступен. Проверьте соединение и настройку доступа.',
+          );
       });
     return () => controller.abort();
   }, []);
-  const selected = plan.filter((s) => s.checked);
-  async function run(choices?: Suggestion[], ai = false) {
+  const pending = images.filter((p) => p.visualPending).length;
+  const alternatives = images.filter(
+    (p) => p.series && p.series !== p.id,
+  ).length;
+  // Normally the index is already warm. During the initial archive scan,
+  // refresh the automatic plan until it finishes or the user edits a choice.
+  useEffect(() => {
+    if (!pending || edited || busy) return;
+    const controller = new AbortController();
+    const timer = window.setTimeout(async () => {
+      try {
+        const next = await catalog(controller.signal);
+        if (!controller.signal.aborted) {
+          applyCatalog(next);
+        }
+      } catch {
+        if (!controller.signal.aborted)
+          setStatus('Не удалось обновить подборку. Откройте фотобанк ещё раз.');
+      }
+    }, 2000);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [pending, images, edited, busy]);
+  const selected = useMemo(() => plan.filter((s) => s.checked), [plan]);
+  const gaps = useMemo(
+    () =>
+      open && version && !pending && selected.length < missing
+        ? missingPhotos(doc, title, cover, selected)
+        : [],
+    [version, pending, missing, doc, title, cover, selected, open],
+  );
+  // Only the explicit toolbar command arms one automatic batch. Never arm
+  // on typing, a catalogue refresh, opening the ordinary picker or a retry.
+  useEffect(() => {
+    const initial = start.current;
+    if (!initial) return;
+    if (
+      !open ||
+      initial.doc !== doc ||
+      initial.title !== title ||
+      initial.cover !== cover ||
+      edited ||
+      active.current
+    ) {
+      start.current = null;
+      return;
+    }
+    if (!loaded || pending) return;
+    start.current = null;
+    if (!missing) return;
+    if (gaps.length) void run(selected, false, true);
+    else if (selected.length === missing) void run(selected);
+    else
+      setStatus(
+        version
+          ? 'Не хватает подходящих абзацев для автоматической вставки.'
+          : 'Генерация недоступна. Можно вставить готовые фото.',
+      );
+  }, [
+    loaded,
+    pending,
+    open,
+    doc,
+    title,
+    cover,
+    edited,
+    gaps,
+    selected,
+    missing,
+    version,
+  ]);
+  async function run(choices?: Suggestion[], manual = false, generate = false) {
+    if (active.current) return;
+    const controller = new AbortController();
+    active.current = controller;
     setBusy(true);
+    let lookup: AbortController | undefined;
+    let fallback = false;
     try {
-      const { items: fresh, vision: available } = await catalog();
+      // Selection validates the exact approved IDs and ALTs on the server.
+      // Refresh the full catalogue only before committing an insertion.
+      let data: Catalog =
+        choices && !generate
+          ? await catalog(controller.signal)
+          : { items: images, vision };
+      let created: Suggestion[] = [];
+      if (generate && choices) {
+        if (
+          !version ||
+          !gaps.length ||
+          doc !== editor.state.doc ||
+          !editor.isEditable
+        )
+          return;
+        tracking.current = true;
+        detached.current = false;
+        setBackground(false);
+        started.current = Date.now();
+        const result = await generatePhotos(
+          title,
+          version,
+          gaps,
+          controller.signal,
+          setProgress,
+        );
+        if (
+          controller.signal.aborted ||
+          editor.isDestroyed ||
+          !editor.isEditable
+        )
+          return;
+        if (detached.current || doc !== editor.state.doc) {
+          const note = result.warning
+            ? result.warning + ' В статье ничего не изменено.'
+            : 'Иллюстрации с ALT готовы. Обновили подборку без вставки в статью.';
+          applyCatalog(result.fresh);
+          setStatus(note);
+          onBackground(note);
+          return;
+        }
+        data = result.fresh;
+        created = result.created;
+        if (
+          created.some((s) =>
+            plan.some((p) => !p.checked && p.photo.id === s.photo.id),
+          )
+        ) {
+          setStatus(
+            'Результат уже есть среди снятых с выбора изображений. Уточните текст раздела. Вставка отменена.',
+          );
+          return;
+        }
+        if (result.warning) {
+          if (created.length) applyCatalog(data);
+          setStatus(
+            result.warning +
+              ' В статье ничего не изменено. Готовые фото доступны в фотобанке.',
+          );
+          return;
+        }
+        choices = [...choices, ...created];
+        setProgress({
+          total: created.length,
+          ready: created.length,
+          label: 'Сохраняем фотографии в редакторе',
+        });
+      }
+      const { items: fresh, vision: available } = data;
+      if (controller.signal.aborted) return;
       setVision(available);
-      setImages(fresh);
       if (editor.isDestroyed || !editor.isEditable || doc !== editor.state.doc)
         throw Error('Текст изменился. Запустите подбор ещё раз.');
       if (!choices) {
-        let offers: Suggestion[];
-        if (ai) {
-          if (!available)
-            throw Error('ИИ отключён. Попробуйте обычный подбор.');
-          const input = semanticInput(doc, fresh);
-          if (!input.targets.length || !input.photos.length) {
-            setPlan([]);
-            setStatus(
-              'Нужны свободные разделы и неиспользованные одобренные фото.',
-            );
-            return;
-          }
-          if (
-            !window.confirm(
-              'Отправить через ai.d1n0tf.ru модели gpt-6.2-sol заголовки и начало первого абзаца (до 220 символов) из ' +
-                input.targets.length +
-                ' разделов и ALT ' +
-                input.photos.length +
-                ' фотографий? Изображения и письма не передаются. Не отправляйте конфиденциальный текст.',
-            )
+        if (!available) throw Error('ИИ отключён. Попробуйте обычный подбор.');
+        const plannedCover = automatic.find((s) => s.cover);
+        const input = semanticInput(doc, candidates, {
+          title,
+          cover: plannedCover ? srcFor(plannedCover.photo) : cover,
+        });
+        if (!input.targets.length || !input.photos.length) {
+          setStatus('Для свободных разделов нет подходящих снимков.');
+          return;
+        }
+        if (
+          !window.confirm(
+            'Отправить через ai.d1n0tf.ru модели gpt-6.2-sol заголовки разделов и по одному фрагменту подходящего абзаца (до 220 символов) из ' +
+              input.targets.length +
+              ' разделов и ALT ' +
+              input.photos.length +
+              ' фотографий? Изображения и письма не передаются. Не отправляйте конфиденциальный текст.',
           )
-            return;
-          setStatus('Модель подбирает снимки по смыслу…');
-          const data = await articleRequest<{pairs: Parameters<typeof semanticPlan>[1]}>(
-            path + '/select', articleJson('POST', {
+        )
+          return;
+        const local = plan.length ? plan : automatic;
+        fallback = local.length > 0;
+        if (!plan.length) setPlan(local);
+        lookup = controller;
+        setWaiting(lookup);
+        setStatus(
+          fallback
+            ? 'Показан предварительный подбор. ИИ проверяет соответствие разделам…'
+            : 'Модель подбирает снимки по смыслу…',
+        );
+        const data = await articleRequest<{
+          pairs: Parameters<typeof semanticPlan>[1];
+        }>(
+          path + '/select',
+          {
+            ...articleJson('POST', {
               confirmText: true,
-              sections: input.targets.map(({ heading, excerpt }) => ({heading, excerpt})),
+              sections: input.targets.map(({ heading, excerpt }) => ({
+                heading,
+                excerpt,
+              })),
               photos: input.photos.map(({ id, alt }) => ({ id, alt })),
-            }), { timeoutMs: 100000 },
+            }),
+            signal: lookup.signal,
+          },
+          { timeoutMs: 100000 },
+        );
+        if (
+          editor.isDestroyed ||
+          !editor.isEditable ||
+          doc !== editor.state.doc
+        )
+          throw Error('Текст изменился. Запустите подбор ещё раз.');
+        if (lookup.signal.aborted) return;
+        const offers = semanticPlan(input, data.pairs, title);
+        if (!offers.length && fallback) {
+          setStatus(
+            'ИИ не нашёл совпадений. Проверьте предварительный подбор.',
           );
-          if (
-            editor.isDestroyed ||
-            !editor.isEditable ||
-            doc !== editor.state.doc
-          )
-            throw Error('Текст изменился. Запустите подбор ещё раз.');
-          offers = semanticPlan(input, data.pairs);
-        } else offers = propose(doc, fresh);
-        setPlan(offers.map((s) => ({ ...s, checked: true })));
+          return;
+        }
+        // Preserve the editor's decisions if the AI retained the same pairing.
+        setPlan(
+          completePlan(layout, automatic, offers).map(
+            (s) =>
+              plan.find(
+                (p) => p.after === s.after && p.photo.id === s.photo.id,
+              ) ?? checked(s),
+          ),
+        );
         setStatus(
           offers.length
             ? 'Проверьте места вставки и при необходимости измените ALT для статьи.'
@@ -105,99 +436,328 @@ export default function PhotoPicker({ editor }: { editor: Editor }) {
               : 'Сначала одобрите фотографии в фотобанке.',
         );
       } else {
+        // A better shot may have arrived while the editor was open.
+        const eligible = manual ? fresh : articleCatalog(doc, fresh, cover);
         if (
           choices.some(
             (s) =>
-              !fresh.some(
+              !eligible.some(
                 (p) =>
                   p.id === s.photo.id &&
-                  p.alt === images.find((old) => old.id === p.id)?.alt,
+                  p.alt ===
+                    (created.includes(s)
+                      ? s.photo.alt
+                      : images.find((old) => old.id === p.id)?.alt),
               ),
           )
         ) {
-          setPlan([]);
-          throw Error('Фотобанк изменился. Выберите фотографии заново.');
+          applyCatalog(data);
+          setEdited(undefined);
+          throw Error('Фотобанк изменился. Подбор обновлён.');
         }
         // Store an independent copy in the CMS before creating article references.
-        const transaction = insertPhotos(editor.state, choices);
-        for (const {photo} of choices) {
-          const saved = await articleRequest<{url: string}>(
-            path + '/' + photo.id, articleJson('POST', {}),
+        const main = choices.find((item) => item.cover);
+        if (main && cover) throw Error('Обложка уже выбрана.');
+        const body = choices.filter((item) => !item.cover);
+        const transaction = body.length
+          ? insertPhotos(editor.state, body)
+          : null;
+        for (let at = 0; at < choices.length; at += 3) {
+          const saved = await Promise.allSettled(
+            choices.slice(at, at + 3).map(async ({ photo }) => {
+              const result = await articleRequest<{ url: string }>(
+                path + '/' + photo.id,
+                { ...articleJson('POST', {}), signal: controller.signal },
+              );
+              if (result.url !== srcFor(photo))
+                throw Error('Не удалось сохранить снимок.');
+            }),
           );
-          if (saved.url !== srcFor(photo)) throw Error('Не удалось сохранить снимок.');
-          if (editor.isDestroyed || !editor.isEditable || doc !== editor.state.doc)
+          if (controller.signal.aborted) return;
+          if (generate && detached.current) {
+            applyCatalog(data);
+            const note = 'Фото готовы. Автоматическая вставка отменена.';
+            setStatus(note);
+            onBackground(note);
+            return;
+          }
+          for (const result of saved)
+            if (result.status === 'rejected') throw result.reason;
+          if (
+            editor.isDestroyed ||
+            !editor.isEditable ||
+            doc !== editor.state.doc
+          )
             throw Error('Текст изменился. Повторите вставку.');
         }
-        editor.view.dispatch(transaction);
-        setPlan([]);
+        inserted.current = doc;
+        if (transaction) {
+          if (main)
+            transaction.setMeta('nwdPhotoCover', {
+              src: srcFor(main.photo),
+              alt: main.photo.alt.trim(),
+            });
+          editor.view.dispatch(transaction);
+          inserted.current = editor.state.doc;
+        } else if (main) setCover(srcFor(main.photo), main.photo.alt.trim());
+        applyCatalog(data);
+        setEdited(undefined);
         setStatus(
-          'Добавлено фото: ' +
+          'Добавлено фото — ' +
             choices.length +
-            '. Отменить вставку можно через Ctrl+Z.',
+            (body.length
+              ? '. Отменить вставку можно через Ctrl+Z.'
+              : '. Обложку можно изменить в начале формы.'),
         );
-        editor.commands.focus();
+        if (body.length) editor.commands.focus();
       }
     } catch (e) {
+      if (generate && detached.current && !controller.signal.aborted)
+        onBackground('Не удалось подтвердить результат. Проверьте фотобанк.');
+      if (controller.signal.aborted) {
+        if (generate) {
+          setStatus(
+            'Вставка отменена. Уже запущенные задания продолжатся в фотобанке.',
+          );
+          return;
+        }
+        if (!lookup) return;
+        setStatus(
+          doc === editor.state.doc
+            ? 'Подбор ИИ остановлен.'
+            : 'Текст изменился. Запустите подбор ещё раз.',
+        );
+        return;
+      }
+      if (e instanceof AdminRequestError && e.status === 409) {
+        setPlan([]);
+        const latest = await catalog(controller.signal).catch(() => null);
+        if (latest) {
+          applyCatalog(latest);
+        }
+        setStatus('Фотобанк изменился. Повторите подбор.');
+        return;
+      }
+      if (
+        fallback &&
+        lookup &&
+        doc === editor.state.doc &&
+        !(
+          e instanceof AdminRequestError &&
+          (e.status === 401 || e.status === 403)
+        )
+      ) {
+        setStatus('ИИ не ответил. Можно использовать предварительный подбор.');
+        return;
+      }
       setStatus(
         e instanceof Error ? e.message : 'Не удалось получить фотографии.',
       );
     } finally {
+      active.current = null;
+      tracking.current = false;
+      setProgress(undefined);
+      setWaiting(undefined);
       setBusy(false);
     }
   }
   const pos = editor.state.selection.$from;
-  const used = usedPhotos(doc);
-  const ranked = images
-    .filter((p) => !used.has(p.id.slice(0, 32)))
-    .map((p) => ({
-      p,
-      score: matchScore(p.alt, query || pos.parent.textContent),
-    }))
-    .filter(
-      (x) =>
-        !query.trim() ||
-        x.score ||
-        x.p.alt.toLowerCase().includes(query.trim().toLowerCase()),
-    )
-    .sort((a, b) => b.score - a.score);
+  const [shown, setShown] = useState(24);
+  const [manualCover, setManualCover] = useState(false);
+  const chooseCover = !cover && (manualCover || !layout.remaining);
+  const placement = (s: Suggestion) =>
+    s.cover
+      ? 'Обложка'
+      : !layout.documents
+        ? s.section
+        : (layout.zone(s.after) === 'before'
+            ? 'До документов'
+            : 'После документов') +
+          ' · ' +
+          s.section;
+  const used = useMemo(() => usedPhotos(doc, cover), [doc, cover]);
+  let heading = '';
+  doc.forEach((node, at) => {
+    if (at <= pos.pos && node.type.name === 'heading')
+      heading = node.textContent;
+  });
+  const context = title + ' ' + heading + ' ' + pos.parent.textContent;
+  const paragraph = pos.parent.textContent;
+  const ranked = useMemo(() => {
+    if (!open) return [];
+    const score = query.trim()
+      ? scorerFor('', query)
+      : scorerFor(heading || title, paragraph);
+    return images
+      .filter((p) => !used.has(p.id.slice(0, 32)))
+      .map((p) => ({
+        p,
+        score: score(p),
+      }))
+      .filter(
+        (x) =>
+          !query.trim() ||
+          x.score ||
+          x.p.alt.toLowerCase().includes(query.trim().toLowerCase()),
+      )
+      .sort((a, b) => b.score - a.score);
+  }, [images, query, heading, paragraph, used, title, open]);
+  const indicator = progress && (
+    <GenerationProgress
+      value={progress}
+      background={background}
+      start={started.current}
+    />
+  );
+  if (!open) return <div className="bank-notice">{indicator}</div>;
   return (
-    <section className="bank-picker" aria-label="Подбор фотографий">
+    <section
+      ref={picker}
+      className="bank-picker"
+      aria-label="Подбор фотографий"
+    >
       <div className="bank-actions">
-        <strong>Фотобанк · {images.length} одобрено</strong>
+        <div>
+          <strong>Фотобанк · {images.length} одобрено</strong>
+          <div className="bank-hint">
+            {layout.documents
+              ? '3 фото · обложка, до и после документов'
+              : '4 фото · обложка и три по тексту'}
+          </div>
+          <div className="bank-hint">
+            {cover ? 'Обложка есть' : 'Обложки пока нет'} · В тексте{' '}
+            {layout.images.length} из {layout.limit}
+          </div>
+        </div>
+        <div className="bank-controls">
+          {edited?.source === automatic && (
+            <button
+              type="button"
+              className="bank-plain"
+              disabled={busy}
+              onClick={() => {
+                setEdited(undefined);
+                setStatus('');
+              }}
+            >
+              Вернуть автоподбор
+            </button>
+          )}
+          {vision && !!layout.remaining && (
+            <button
+              className="bank-secondary"
+              type="button"
+              disabled={busy || !candidates.length}
+              onClick={() => run()}
+            >
+              Подобрать с ИИ
+            </button>
+          )}
+          {plan.length > 0 && (
+            <button
+              type="button"
+              className="bank-btn"
+              disabled={
+                busy ||
+                !selected.length ||
+                selected.some((s) => !s.photo.alt.trim())
+              }
+              onClick={() => run(selected)}
+            >
+              {busy && !waiting && !generating
+                ? 'Сохраняем фото…'
+                : 'Вставить выбранные · ' + selected.length}
+            </button>
+          )}
+        </div>
+      </div>
+      {(generating || gaps.length > 0) && (
+        <div className="bank-generation">
+          {indicator || (
+            <div>
+              <strong>Дополнить подборку · Sunburst</strong>
+              <p className="bank-hint">
+                Уже выбрано фото — {selected.length}. Создадим ещё до{' '}
+                {gaps.length}.
+              </p>
+              <p className="bank-hint">
+                Платная генерация через ai.d1n0tf.ru. Отправим заголовок статьи,
+                названия разделов и фрагменты до 220 знаков. Текст документов не
+                передаётся.
+              </p>
+            </div>
+          )}
+          {generating ? (
+            <button type="button" className="bank-secondary" onClick={stop}>
+              Не ждать и не вставлять
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="bank-btn"
+              disabled={busy || selected.some((s) => !s.photo.alt.trim())}
+              onClick={() => run(selected, false, true)}
+            >
+              Создать и вставить
+            </button>
+          )}
+        </div>
+      )}
+      <div role="status" hidden={generating}>
+        {status ||
+          (!missing
+            ? 'Все места заняты. Уже добавленные изображения сохранены.'
+            : plan.length
+              ? 'Подобрано фото — ' + plan.length + ' из ' + missing + '.'
+              : 'Для свободных мест нет подходящих снимков или абзацев.')}
+      </div>
+      {layout.misplaced && (
+        <p className="bank-hint">
+          {layout.documents
+            ? 'В тексте уже есть фото вне схемы «до и после документов».'
+            : 'В тексте уже больше трёх изображений.'}{' '}
+          Существующие фото сохранены.
+        </p>
+      )}
+      {images.length > 0 &&
+        !generating &&
+        !pending &&
+        !!plan.length &&
+        plan.length < missing && (
+          <p className="bank-hint">
+            Остальные места оставлены свободными. Для них нет точных совпадений
+            или подходящих абзацев.
+          </p>
+        )}
+      {pending > 0 && (
+        <p className="bank-hint">Ещё сравниваются снимки · {pending}</p>
+      )}
+      {alternatives > 0 && (
+        <p className="bank-hint">
+          Из каждой серии выбран лучший кадр. Похожие снимки доступны вручную ·{' '}
+          {alternatives}
+        </p>
+      )}
+      {waiting && (
         <button
           type="button"
-          className="bank-btn"
-          disabled={busy}
-          onClick={() => run()}
+          className="bank-plain"
+          onClick={() => waiting.abort()}
         >
-          Подобрать по разделам
+          {plan.length
+            ? 'Оставить предварительный подбор'
+            : 'Не ждать ответа ИИ'}
         </button>
-        {vision && (
-          <button
-            className="bank-btn"
-            type="button"
-            disabled={busy}
-            onClick={() => run(undefined, true)}
-          >
-            Подобрать с ИИ
-          </button>
-        )}
-      </div>
-      <p>
-        Локальный подбор сравнивает слова в тексте и ALT. До одного снимка на
-        раздел.
-        {vision &&
-          ' ИИ сопоставляет по смыслу до 24 разделов и 60 описаний. Перед отправкой потребуется подтверждение.'}
-      </p>
-      <div role="status">{status}</div>
+      )}
       {plan.length > 0 && (
-        <div>
+        <div className="bank-plan">
           {plan.map((s, i) => (
             <div className="bank-pair" key={s.photo.id}>
               <input
-                aria-label={'Добавить в раздел «' + s.section + '»'}
+                aria-label={'Добавить фото · ' + placement(s)}
                 type="checkbox"
                 checked={s.checked}
+                disabled={busy}
                 onChange={() =>
                   setPlan(
                     plan.map((x, j) =>
@@ -208,15 +768,26 @@ export default function PhotoPicker({ editor }: { editor: Editor }) {
               />
               <img src={preview(s.photo)} alt={s.photo.alt} />
               <div>
-                <strong>{s.section}</strong>
-                <p>После абзаца «{s.excerpt}»</p>
+                <strong>
+                  {placement(s)}
+                  {s.photo.generated && ' · Создано ИИ'}
+                </strong>
+                {s.cover ? (
+                  <p>Главное изображение статьи</p>
+                ) : s.after === layout.last ? (
+                  <p>Сразу после последнего документа</p>
+                ) : s.after === 0 ? (
+                  <p>Перед первым документом</p>
+                ) : (
+                  <p>После абзаца «{s.excerpt}»</p>
+                )}
                 <label>
                   ALT для статьи
-                  <input
-                    type="text"
+                  <textarea
+                    rows={2}
                     maxLength={300}
                     value={s.photo.alt}
-                    disabled={!s.checked}
+                    disabled={busy || !s.checked}
                     onChange={(e) =>
                       setPlan(
                         plan.map((x, j) =>
@@ -234,74 +805,117 @@ export default function PhotoPicker({ editor }: { editor: Editor }) {
               </div>
             </div>
           ))}
-          <div className="bank-actions">
-            <button
-              type="button"
-              className="bank-btn"
-              disabled={
-                busy ||
-                !selected.length ||
-                selected.some((s) => !s.photo.alt.trim())
-              }
-              onClick={() => run(selected)}
-            >
-              Вставить выбранные · {selected.length}
-            </button>
-            <button
-              type="button"
-              className="bank-plain"
-              disabled={busy}
-              onClick={() => {
-                setPlan([]);
-                setStatus('');
-              }}
-            >
-              Отмена
-            </button>
-          </div>
         </div>
       )}
-      <details open>
-        <summary>Выбрать вручную</summary>
-        <p>
-          Поставьте курсор в обычный абзац и нажмите на снимок. Он появится
-          сразу под текстом.
-        </p>
-        <input
-          type="search"
-          aria-label="Поиск по ALT"
-          placeholder="Поиск по описанию"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-        />
-        {!ranked.length && <p>Других подходящих фотографий нет.</p>}
-        <div className="bank-choices">
-          {ranked.map(({ p }) => (
+      {!!missing && !generating && (
+        <details key={plan.length ? 'plan' : 'manual'} open={!plan.length}>
+          <summary>Выбрать вручную</summary>
+          {!cover && !!layout.remaining && (
+            <label>
+              <input
+                type="checkbox"
+                checked={manualCover}
+                disabled={busy}
+                onChange={(event) => setManualCover(event.target.checked)}
+              />{' '}
+              Выбрать обложку
+            </label>
+          )}
+          <p>
+            {chooseCover
+              ? 'Нажмите на фото, чтобы установить обложку и её ALT.'
+              : 'Выберите абзац в редакторе и нажмите на фото для вставки под ним.'}
+          </p>
+          <input
+            type="search"
+            aria-label="Поиск по ALT"
+            placeholder="Поиск по описанию"
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setShown(24);
+            }}
+          />
+          {!ranked.length && <p>Других подходящих фотографий нет.</p>}
+          <div className="bank-choices">
+            {ranked.slice(0, shown).map(({ p: original }) => {
+              const p = forArticle(original, context);
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  disabled={busy}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => {
+                    if (chooseCover) {
+                      setManualCover(false);
+                      run(
+                        [
+                          {
+                            photo: p,
+                            cover: true,
+                            after: 0,
+                            score: 0,
+                            section: 'Обложка',
+                            excerpt: '',
+                          },
+                        ],
+                        true,
+                      );
+                      return;
+                    }
+                    if (pos.depth !== 1 || pos.parent.type.name !== 'paragraph')
+                      return setStatus(
+                        'Выберите абзац вне таблицы или списка.',
+                      );
+                    if (!layout.allowed(pos.after(1)))
+                      return setStatus(
+                        layout.documents
+                          ? 'Выберите свободный абзац до первого или после последнего документа.'
+                          : 'Место уже занято. Выберите другой абзац.',
+                      );
+                    run(
+                      [
+                        {
+                          photo: p,
+                          after: pos.after(1),
+                          score: 0,
+                          section: '',
+                          excerpt: '',
+                        },
+                      ],
+                      true,
+                    );
+                  }}
+                >
+                  <img src={preview(p)} alt={p.alt} loading="lazy" />
+                  {p.generated && <strong>Создано ИИ · </strong>}
+                  {p.visualUnavailable && <strong>Без сравнения · </strong>}
+                  {p.series && (
+                    <strong>
+                      {p.series === p.id
+                        ? 'Лучший из ' + p.seriesSize
+                        : 'Похожий кадр'}{' '}
+                      ·{' '}
+                    </strong>
+                  )}
+                  {p.alt}
+                </button>
+              );
+            })}
+          </div>
+          {ranked.length > shown && (
             <button
-              key={p.id}
+              className="bank-plain"
               type="button"
-              disabled={busy}
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={() => {
-                if (pos.depth !== 1 || pos.parent.type.name !== 'paragraph')
-                  return setStatus('Выберите абзац вне таблицы или списка.');
-                run([
-                  {
-                    photo: p,
-                    after: pos.after(1),
-                    score: 0,
-                    section: '',
-                    excerpt: '',
-                  },
-                ]);
-              }}
+              onClick={() => setShown((n) => n + 24)}
             >
-              <img src={preview(p)} alt={p.alt} loading="lazy" />
-              {p.alt}
+              Показать ещё {Math.min(24, ranked.length - shown)} из{' '}
+              {ranked.length - shown}
             </button>
-          ))}
-        </div>
-      </details>
+          )}
+        </details>
+      )}
     </section>
   );
 }
