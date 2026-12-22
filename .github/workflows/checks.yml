@@ -20,18 +20,18 @@ jobs:
         run: python3 scripts/check-repository.py
 
   php-syntax:
-    name: PHP 7.3 syntax
+    name: PHP 8.4 syntax
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
-          php-version: '7.3'
+          php-version: '8.4'
           coverage: none
           tools: none
       - name: Lint tracked PHP files without running the site
-        run: php scripts/lint-php.php
+        run: php scripts/lint-php.php --php-version 8.4
 
   quality-tooling:
     name: Quality gate tooling and release syntax
@@ -43,18 +43,18 @@ jobs:
       - run: python3 scripts/quality-gate.py --suite shell
 
   php-behavior:
-    name: PHP 7.3 offline regression suite
+    name: PHP 8.4 offline regression suite
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
-          php-version: '7.3'
+          php-version: '8.4'
           extensions: dom, mbstring, pdo_sqlite, mysqli
           coverage: none
           tools: none
-      - run: python3 scripts/quality-gate.py --suite php
+      - run: python3 scripts/quality-gate.py --suite php --php-version 8.4
 
   editor:
     name: Editor and public JavaScript
@@ -91,7 +91,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
-          php-version: '7.3'
+          php-version: '8.4'
           extensions: dom, mbstring, mysqli
           coverage: none
           tools: none
@@ -105,6 +105,7 @@ jobs:
         run: |
           set -Eeuo pipefail
           umask 077
+          php -r 'if (PHP_MAJOR_VERSION!==8 || PHP_MINOR_VERSION!==4) { fwrite(STDERR,"Expected PHP 8.4, got ".PHP_VERSION.PHP_EOL); exit(2); } echo "QUALITY_PHP_RUNTIME=".PHP_VERSION.PHP_EOL;'
           # Never replace an existing config or use a production credential.
           if [[ -e config.php || -L config.php ]]; then
             echo "QUALITY_DB_REFUSED: config.php already exists" >&2
@@ -147,7 +148,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
-          php-version: '7.3'
+          php-version: '8.4'
           extensions: dom, mbstring, mysqli
           coverage: none
           tools: none
@@ -162,6 +163,7 @@ jobs:
         run: |
           set -Eeuo pipefail
           umask 077
+          php -r 'if (PHP_MAJOR_VERSION!==8 || PHP_MINOR_VERSION!==4) { fwrite(STDERR,"Expected PHP 8.4, got ".PHP_VERSION.PHP_EOL); exit(2); } echo "QUALITY_PHP_RUNTIME=".PHP_VERSION.PHP_EOL;'
           report=$(mktemp)
           trap 'rm -f -- "$report"' EXIT
           php -d display_errors=stderr -d log_errors=0 scripts/integration/installer-fixture.php | tee "$report"

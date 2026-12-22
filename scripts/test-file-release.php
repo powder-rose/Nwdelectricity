@@ -38,10 +38,29 @@ try {
 	$main = array('object'=>array('sha'=>$sha));
 	$commit = array('sha'=>$sha,'files'=>array(array('filename'=>NWD_FILE_RELEASE_MANIFEST,'status'=>'added')));
 	$runs = array('check_runs'=>array());
-	foreach (array('Git contents and secrets','PHP 7.3 syntax','Quality gate tooling and release syntax','PHP 7.3 offline regression suite','Editor and public JavaScript','MySQL 5.7 isolated integration') as $id=>$name) {
+	foreach (array('Git contents and secrets','PHP 8.4 syntax','Quality gate tooling and release syntax','PHP 8.4 offline regression suite','Editor and public JavaScript','MySQL 5.7 isolated integration','Installer MySQL 5.7 isolated integration') as $id=>$name) {
 		$runs['check_runs'][] = array('id'=>$id+1,'name'=>$name,'head_sha'=>$sha,'app'=>array('slug'=>'github-actions'),'status'=>'completed','conclusion'=>'success');
 	}
 	releaseGithub($sha,$main,$runs,$commit);
+	// Tool-only update checks CI without pretending to be a site release.
+	$toolCommit=array('sha'=>$sha,'files'=>array(array('filename'=>'tools/file-release/release.php','status'=>'modified')));
+	releaseGithubChecks($sha,$main,$runs,$toolCommit);
+	releaseCheck(releaseRejected(function () use ($sha,$main,$runs,$toolCommit) { releaseGithub($sha,$main,$runs,$toolCommit); },'must update the release manifest'),'tool check does not bypass manifest requirement');
+	// Every one of the seven required jobs must be present, completed and green.
+	foreach ($runs['check_runs'] as $index=>$run) {
+		$missing=$runs;
+		unset($missing['check_runs'][$index]);
+		releaseCheck(releaseRejected(function () use ($sha,$main,$missing,$commit) { releaseGithub($sha,$main,$missing,$commit); },'not green'),'missing check '.$run['name']);
+		$failed=$runs;
+		$failed['check_runs'][$index]['conclusion']='failure';
+		releaseCheck(releaseRejected(function () use ($sha,$main,$failed,$commit) { releaseGithub($sha,$main,$failed,$commit); },'not green'),'failed check '.$run['name']);
+	}
+	$legacy=$runs;
+	foreach ($legacy['check_runs'] as &$run) { $run['name']=str_replace('PHP 8.4','PHP 7.3',$run['name']); }
+	unset($run);
+	releaseCheck(releaseRejected(function () use ($sha,$main,$legacy,$commit) { releaseGithub($sha,$main,$legacy,$commit); },'PHP 8.4 syntax'),'old 7.3 names cannot stand in for 8.4');
+	$wrongMain=array('object'=>array('sha'=>str_repeat('c',40)));
+	releaseCheck(releaseRejected(function () use ($sha,$wrongMain,$runs,$toolCommit) { releaseGithubChecks($sha,$wrongMain,$runs,$toolCommit); },'not current main'),'tool cannot use a stale main');
 	$runs['check_runs'][] = array_replace($runs['check_runs'][0],array('id'=>99,'status'=>'in_progress','conclusion'=>null));
 	releaseCheck(releaseRejected(function () use ($sha,$main,$runs,$commit) { releaseGithub($sha,$main,$runs,$commit); },'not green'),'latest check must be green');
 	$plan = releasePlan($manifest,$comparison);

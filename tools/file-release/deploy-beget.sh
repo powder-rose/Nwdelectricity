@@ -16,13 +16,12 @@ private=$(cd "$private" && pwd -P)
 exec 9>"$private/deployment.lock"
 flock -n 9 || { echo 'FILE_RELEASE_FAILED=Another deployment is active'; exit 1; }
 
-phpbin=''
-for p in /usr/local/php7.3/bin/php /usr/local/bin/php7.3 /opt/php73/bin/php /opt/php/7.3/bin/php php7.3 php73 /usr/local/php-cgi/7.3/bin/php /usr/local/php/7.3/bin/php php; do
-    if command -v "$p" >/dev/null 2>&1 && "$p" -r 'exit(PHP_MAJOR_VERSION===7 && PHP_MINOR_VERSION===3 ? 0 : 1);' 2>/dev/null; then
-        phpbin=$p; break
-    fi
-done
-[[ -n "$phpbin" ]] || { echo 'FILE_RELEASE_FAILED=PHP 7.3 required'; exit 1; }
+# Beget's unversioned php is not the web/runtime branch.
+phpbin=/usr/local/bin/php8.4
+[[ -x "$phpbin" ]] && "$phpbin" -r 'exit(PHP_MAJOR_VERSION===8 && PHP_MINOR_VERSION===4 ? 0 : 1);' 2>/dev/null || {
+    echo 'FILE_RELEASE_FAILED=PHP 8.4 CLI required'; exit 1;
+}
+echo "FILE_RELEASE_PHP=$("$phpbin" -r 'echo PHP_VERSION;')"
 php_release() { "$phpbin" -d display_errors=0 -d log_errors=0 "$helper" "$@"; }
 
 existing_backup() {

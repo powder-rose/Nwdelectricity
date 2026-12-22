@@ -198,7 +198,7 @@ function releaseHttpPlan(array $manifest) {
 	return $check['checks'];
 }
 
-function releaseGithub($sha, array $main, array $checks, array $commit) {
+function releaseGithubChecks($sha, array $main, array $checks, array $commit) {
 	releaseRequire(releaseSha($sha) && ($main['object']['sha'] ?? null) === $sha && ($commit['sha'] ?? null) === $sha, 'Commit is not current main');
 	$latest = array();
 	foreach ($checks['check_runs'] ?? array() as $run) {
@@ -206,9 +206,15 @@ function releaseGithub($sha, array $main, array $checks, array $commit) {
 		$name = $run['name'];
 		if (!isset($latest[$name]) || $run['id'] > $latest[$name]['id']) { $latest[$name] = $run; }
 	}
-	foreach (array('Git contents and secrets','PHP 7.3 syntax','Quality gate tooling and release syntax','PHP 7.3 offline regression suite','Editor and public JavaScript','MySQL 5.7 isolated integration') as $name) {
+	foreach (array('Git contents and secrets','PHP 8.4 syntax','Quality gate tooling and release syntax','PHP 8.4 offline regression suite','Editor and public JavaScript','MySQL 5.7 isolated integration','Installer MySQL 5.7 isolated integration') as $name) {
 		releaseRequire(($latest[$name]['status'] ?? null) === 'completed' && ($latest[$name]['conclusion'] ?? null) === 'success', 'GitHub check not green: '.$name);
 	}
+}
+
+// A tooling-only installation uses the same CI contract, without requiring
+// a manifest change. Normal release preparation/activation still requires it.
+function releaseGithub($sha, array $main, array $checks, array $commit) {
+	releaseGithubChecks($sha,$main,$checks,$commit);
 	foreach ($commit['files'] ?? array() as $file) {
 		if (($file['filename'] ?? null) === NWD_FILE_RELEASE_MANIFEST && in_array($file['status'] ?? null,array('added','modified'),true)) { return; }
 	}
@@ -490,6 +496,8 @@ if (realpath($argv[0] ?? '') === __FILE__) {
 		$mode = $argv[1] ?? '';
 		if ($mode === 'github') {
 			releaseGithub($argv[2],releaseJson($argv[3]),releaseJson($argv[4]),releaseJson($argv[5]));
+		} elseif ($mode === 'github-checks') {
+			releaseGithubChecks($argv[2],releaseJson($argv[3]),releaseJson($argv[4]),releaseJson($argv[5]));
 		} elseif ($mode === 'manifest-blob') {
 			releaseManifestBlob($argv[2],releaseJson($argv[3]),$argv[4]);
 		} elseif ($mode === 'base') {
