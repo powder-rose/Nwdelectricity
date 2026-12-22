@@ -52,6 +52,7 @@
   {"path": "scripts/test-grounding-public.php", "args": [], "markers": ["GROUNDING_RENDER_OK=", "GROUNDING_SHELL_OK=desktop", "GROUNDING_PUBLIC_BEHAVIOR_OK="], "covers": ["scripts/test-grounding-render.php", "scripts/test-grounding-shell.php"]},
   {"path": "scripts/test-grounding-shell.php", "args": ["--mobile"], "markers": ["GROUNDING_RENDER_OK=", "GROUNDING_SHELL_OK=mobile"]},
   {"path": "scripts/test-grounding.php", "args": [], "markers": ["GROUNDING_BEHAVIOR_OK="]},
+  {"path": "scripts/test-indexnow.php", "args": [], "markers": ["INDEXNOW_OK="]},
   {"path": "scripts/test-installer-backup.php", "args": [], "markers": ["INSTALLER_BACKUP_CLI_OK=", "INSTALLER_BACKUP_OK="]},
   {"path": "scripts/test-installer-filesystem.php", "args": [], "markers": ["INSTALLER_CLI_OK=", "INSTALLER_FILESYSTEM_OK="]},
   {"path": "scripts/test-installer-runtime.php", "args": [], "markers": ["INSTALLER_RUNTIME_OK="]},
