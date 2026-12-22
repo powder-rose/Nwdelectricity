@@ -4,8 +4,15 @@ if (PHP_SAPI !== 'cli') {
 	header('HTTP/1.1 403 Forbidden');
 	exit;
 }
-if (PHP_MAJOR_VERSION !== 7 || PHP_MINOR_VERSION !== 3) {
-	fwrite(STDERR, "Run this check with PHP CLI 7.3. Current: ".PHP_VERSION."\n");
+$version = '7.3';
+if (count($argv) === 3 && $argv[1] === '--php-version' && in_array($argv[2], array('7.3','8.4'), true)) {
+	$version = $argv[2];
+} elseif (count($argv) !== 1) {
+	fwrite(STDERR, "Usage: php scripts/lint-php.php [--php-version 7.3|8.4]\n");
+	exit(2);
+}
+if ((PHP_MAJOR_VERSION.'.'.PHP_MINOR_VERSION) !== $version) {
+	fwrite(STDERR, "Run this check with PHP CLI ".$version.". Current: ".PHP_VERSION."\n");
 	exit(2);
 }
 $root = dirname(__DIR__);
