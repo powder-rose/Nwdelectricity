@@ -1,10 +1,10 @@
 {
-  "base": "c3326e59bffa5b0176fc68ae07ba82e898c036c2",
+  "base": "9e371e9b90a067279cd9d04896e160aa900e94a7",
   "files": [
-    "redaktsiya/lib/diagnostics.php",
-    "redaktsiya/traffic.php",
-    "redaktsiya/assets/traffic.js",
-    "custom/energo/themes/blocks/head.php"
+    "redaktsiya/lib/photo-bank.php",
+    "redaktsiya/assets/editor.css",
+    "redaktsiya/assets/editor.js",
+    "redaktsiya/index.php"
   ],
   "check": {
     "type": "http-suite",
@@ -16,28 +16,40 @@
         "contains": "/redaktsiya/assets/traffic.js?v=2"
       },
       {
-        "device": "mobile",
-        "path": "/",
+        "device": "desktop",
+        "path": "/redaktsiya/index.php",
         "status": 200,
-        "contains": "/redaktsiya/assets/traffic.js?v=2"
+        "contains": "name=\"password\""
+      },
+      {
+        "device": "mobile",
+        "path": "/redaktsiya/index.php",
+        "status": 200,
+        "contains": "name=\"csrf\""
+      },
+      {
+        "device": "desktop",
+        "path": "/redaktsiya/assets/editor.js?v=photo-auto-20261222a",
+        "status": 200,
+        "contains": "generation-status"
+      },
+      {
+        "device": "desktop",
+        "path": "/redaktsiya/assets/editor.css?v=photo-auto-20261222a",
+        "status": 200,
+        "contains": ".bank-progress"
+      },
+      {
+        "device": "desktop",
+        "path": "/redaktsiya/api.php?resource=photo-bank",
+        "status": 401,
+        "contains": "Войдите в панель."
       },
       {
         "device": "desktop",
         "path": "/articles/dolzhnostnye-instruktsii-inzhenera-elektrika/",
         "status": 200,
         "contains": "/redaktsiya/assets/traffic.js?v=2"
-      },
-      {
-        "device": "mobile",
-        "path": "/articles/dolzhnostnye-instruktsii-inzhenera-elektrika/",
-        "status": 200,
-        "contains": "/redaktsiya/assets/traffic.js?v=2"
-      },
-      {
-        "device": "desktop",
-        "path": "/redaktsiya/assets/traffic.js?v=2",
-        "status": 200,
-        "contains": "function readSession(name)"
       }
     ]
   }
