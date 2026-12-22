@@ -21,6 +21,9 @@ function panelQuery($sql, array $values = array()) {
 	// SQLite cannot implement MySQL row locks. Test mutation/rollback semantics
 	// with equivalent SQL, not concurrent locking or a real CMS publication.
 	$sql = preg_replace('/ FOR UPDATE$/D','',$sql);
+	if ($sql === 'INSERT INTO `panel_attempt` (client, started, attempts) VALUES (?, ?, 0) ON DUPLICATE KEY UPDATE client=VALUES(client)') {
+		$sql = 'INSERT OR IGNORE INTO `panel_attempt` (client, started, attempts) VALUES (?, ?, 0)';
+	}
 	if (preg_match('/^INSERT INTO (`\w+`) SET (.+)$/D',$sql,$match)) {
 		$columns = $expressions = array();
 		foreach (explode(',',$match[2]) as $assignment) {
@@ -284,5 +287,139 @@ serviceCheck(slugOwner('blocked-draft') === $noAlias['id'] &&
 panelQuery('DELETE FROM panel_slug WHERE slug=?',array('blocked-draft'));
 slugConflict(slugRequest(29,'blocked-draft'));
 
+// Exercise the real HTTP input boundary without starting a server or reading uploads.
+$beforeSecurity = $checks;
+$noBody = function () { throw new LogicException('Unexpected body read'); };
+foreach (array('GET','POST','PUT','DELETE') as $method) {
+	serviceCheck(panelApiMethod($method) === $method,'Allowed HTTP method');
+}
+foreach (array('PATCH','OPTIONS','HEAD','') as $method) {
+	serviceFailure(function () use ($method) { panelApiMethod($method); },405,'Метод недоступен.');
+}
+foreach (array('resource','id','revision','q','page','category') as $key) {
+	serviceFailure(function () use ($key,$noBody) {
+		panelApiInput('GET',array($key=>array('invalid')),'',$noBody);
+	},400,'Некорректные параметры запроса.');
+}
+foreach (array('GET','DELETE') as $method) {
+	serviceCheck(panelApiInput($method,array('resource'=>'articles'),'',$noBody) === array(),'Bodyless method');
+}
+serviceCheck(panelApiInput('POST',array('resource'=>'article-images'),'multipart/form-data; boundary=fixture',$noBody) === array(),'Multipart upload stays separate');
+serviceFailure(function () use ($noBody) {
+	panelApiInput('PUT',array('resource'=>'article-images'),'multipart/form-data',$noBody);
+},415,'Ожидается JSON.');
+foreach (array('application/json','Application/JSON; charset=UTF-8') as $type) {
+	serviceCheck(panelApiInput('POST',array('resource'=>'articles'),$type,function () {
+		return " {\"form\":{\"title\":\"Fixture\"}}";
+	}) === array('form'=>array('title'=>'Fixture')),'JSON object with valid media type');
+}
+serviceCheck(panelApiInput('PUT',array('resource'=>'articles'),'application/json',function () {
+	return '{}';
+}) === array(),'Empty JSON object remains valid at the boundary');
+foreach (array('','text/plain','application/jsonp','application/json-invalid') as $type) {
+	serviceFailure(function () use ($type,$noBody) {
+		panelApiInput('POST',array(),$type,$noBody);
+	},415,'Ожидается JSON.');
+}
+foreach (array(false,'','null','[]','[{}]','"text"','{broken}') as $body) {
+	serviceFailure(function () use ($body) {
+		panelApiInput('POST',array(),'application/json',function () use ($body) { return $body; });
+	},400,'Не удалось прочитать поля статьи.');
+}
+serviceCheck(panelApiInput('POST',array(),'application/json',function () {
+	return '{}'.str_repeat(' ',1799998);
+}) === array(),'Exact body size limit');
+serviceFailure(function () {
+	panelApiInput('POST',array(),'application/json',function () { return '{}'.str_repeat(' ',1799999); });
+},413,'Текст слишком большой.');
+
+// Use actual native PHP session files, isolated from the real session store.
+require __DIR__.'/../redaktsiya/lib/auth.php';
+$sessionFixture = sys_get_temp_dir().'/nwd-panel-session-'.bin2hex(random_bytes(12));
+if (!mkdir($sessionFixture,0700)) { throw new RuntimeException('Cannot create session fixture'); }
+register_shutdown_function(function () use ($sessionFixture) {
+	if (session_status() === PHP_SESSION_ACTIVE) { session_abort(); }
+	foreach (glob($sessionFixture.'/sess_*') ?: array() as $file) { unlink($file); }
+	rmdir($sessionFixture);
+});
+serviceCheck(ini_set('session.save_handler','files') !== false && session_save_path($sessionFixture) !== false,
+	'Use private native session storage');
+ini_set('session.cookie_domain','.example.invalid');
+ini_set('session.cookie_lifetime','3600');
+if (PHP_VERSION_ID < 80400) { ini_set('session.use_trans_sid','1'); }
+putenv('NWD_LOCAL=0');
+putenv('NWD_PANEL_HTTPS');
+$_SERVER['HTTPS'] = 'off';
+$_SERVER['REMOTE_ADDR'] = '192.0.2.1';
+
+// A foreign session cannot be adopted, even with similar data.
+session_name('NWD_FOREIGN');
+serviceCheck(session_start(),'Open foreign session');
+$_SESSION = array('generation'=>'foreign','csrf'=>'foreign');
+serviceFailure(function () { panelSession(); },0,'Editor session is not active');
+serviceCheck($_SESSION['generation'] === 'foreign','Foreign session untouched');
+serviceCheck(session_destroy(),'Destroy foreign session fixture');
+session_id('');
+
+$db->exec('ALTER TABLE panel_state ADD COLUMN password_hash TEXT');
+$db->exec('ALTER TABLE panel_state ADD COLUMN generation TEXT');
+$db->exec('CREATE TABLE panel_attempt (client TEXT PRIMARY KEY, started INTEGER, attempts INTEGER)');
+$fixtureGeneration = str_repeat('a',64);
+$fixturePassword = 'session-fixture-password';
+panelQuery('UPDATE panel_state SET password_hash=?,generation=? WHERE id=1',
+	array(password_hash($fixturePassword,PASSWORD_BCRYPT,array('cost'=>4)),$fixtureGeneration)); // Disposable fixture only.
+panelSession();
+$params = session_get_cookie_params();
+serviceCheck(session_name() === 'NWD_EDITOR' && $params['path'] === '/redaktsiya/' &&
+	$params['domain'] === '' && $params['lifetime'] === 0 && $params['secure'] &&
+	$params['httponly'] && $params['samesite'] === 'Strict','Host-only hardened production cookie');
+serviceCheck(ini_get('session.use_strict_mode') === '1' && ini_get('session.use_cookies') === '1' &&
+	ini_get('session.use_only_cookies') === '1' && ini_get('session.use_trans_sid') === '0','Cookie-only strict session policy');
+$anonymousId = session_id();
+$anonymousCsrf = $_SESSION['csrf'];
+serviceCheck(strlen($anonymousCsrf) === 64 && !panelAuthorized(),'Anonymous session');
+panelCsrf($anonymousCsrf);
+serviceFailure(function () { panelCsrf(array('invalid')); },403,'Обновите вкладку и повторите действие.');
+$_SESSION['csrf'] = array('invalid');
+serviceFailure(function () { panelCsrf('invalid'); },403,'Обновите вкладку и повторите действие.');
+panelSession();
+$anonymousCsrf = $_SESSION['csrf'];
+serviceCheck(is_string($anonymousCsrf) && strlen($anonymousCsrf) === 64,'Repair malformed CSRF state');
+
+for ($i=0; $i<10; $i++) {
+	serviceFailure(function () { panelLogin('wrong'); },401,'Неверный пароль.');
+}
+serviceFailure(function () use ($fixturePassword) { panelLogin($fixturePassword); },429,'Слишком много попыток. Попробуйте через 10 минут.');
+serviceCheck(session_id() === $anonymousId && !panelAuthorized(),'Rejected login never grants authorization');
+panelQuery('UPDATE panel_attempt SET started=?',array(time()-601));
+$loginBefore = time();
+panelLogin($fixturePassword);
+$authorizedId = session_id();
+serviceCheck($authorizedId !== $anonymousId && !file_exists($sessionFixture.'/sess_'.$anonymousId) &&
+	$_SESSION['csrf'] !== $anonymousCsrf && panelAuthorized(),'Login rotates ID and CSRF, invalidates the old session');
+serviceCheck($_SESSION['expires'] >= $loginBefore+28800 && $_SESSION['expires'] <= time()+28800 &&
+	(int)panelRow('SELECT COUNT(*) AS n FROM panel_attempt')['n'] === 0,'Absolute eight-hour expiry and attempt cleanup');
+serviceFailure(function () use ($anonymousCsrf) { panelCsrf($anonymousCsrf); },403,'Обновите вкладку и повторите действие.');
+$validSession = $_SESSION;
+serviceCheck(session_write_close(),'Persist native authorized session');
+panelSession();
+serviceCheck(session_id() === $authorizedId && $_SESSION === $validSession && panelAuthorized(),'Resume authorized session');
+foreach (array(array('generation'=>array('invalid')),array('expires'=>'later'),array('expires'=>time()-1),
+	array('generation'=>str_repeat('b',64))) as $override) {
+	$_SESSION = array_replace($validSession,$override);
+	serviceCheck(!panelAuthorized() && !isset($_SESSION['generation']) && !isset($_SESSION['expires']),'Reject and clear invalid authorization state');
+}
+$_SESSION = $validSession;
+panelLogout();
+serviceCheck(session_status() !== PHP_SESSION_ACTIVE && $_SESSION === array() &&
+	!file_exists($sessionFixture.'/sess_'.$authorizedId),'Logout destroys authenticated session');
+session_id($authorizedId);
+putenv('NWD_LOCAL=1');
+panelSession();
+serviceCheck(session_id() !== $authorizedId && !panelAuthorized() && !session_get_cookie_params()['secure'],
+	'Logged-out ID cannot be reused; local HTTP remains available');
+panelLogout();
+
+echo 'PANEL_SESSION_API_OK='.($checks-$beforeSecurity).PHP_EOL;
 echo 'ARTICLE_DRAFT_SLUG_REUSE_OK'.PHP_EOL;
 echo 'ARTICLE_SERVICE_OK='.$checks.PHP_EOL;

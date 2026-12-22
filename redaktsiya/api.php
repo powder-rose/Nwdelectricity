@@ -8,19 +8,13 @@ try {
     panelDb();
     $diagnosticOperation = 'api.auth';
     if (!panelAuthorized()) { panelFail('Войдите в панель.',401); }
-    $method=$_SERVER['REQUEST_METHOD'];
+    $method=panelApiMethod($_SERVER['REQUEST_METHOD'] ?? '');
     if ($method!=='GET') { panelCsrf($_SERVER['HTTP_X_NWD_CSRF'] ?? ''); }
-    session_write_close();
+    if (!session_write_close()) { throw new RuntimeException('Cannot close editor session'); }
     $diagnosticOperation = 'api.input';
-    $resource=$_GET['resource'] ?? '';
-    $input=array();
-    if ($method!=='GET' && $resource!=='article-images' && $method!=='DELETE') {
-        if (stripos($_SERVER['CONTENT_TYPE'] ?? '','application/json')!==0) { panelFail('Ожидается JSON.',415); }
-        $body=file_get_contents('php://input',false,null,0,1800001);
-        if (strlen($body)>1800000) { panelFail('Текст слишком большой.',413); }
-        $input=json_decode($body,true);
-        if (!is_array($input)) { panelFail('Не удалось прочитать поля статьи.'); }
-    }
+    $input=panelApiInput($method,$_GET,$_SERVER['CONTENT_TYPE'] ?? '',function () {
+        return file_get_contents('php://input',false,null,0,1800001);
+    });
     $diagnosticOperation = 'api.dispatch';
     $result=panelApiDispatch($method,$_GET,$input);
     $diagnosticOperation = 'api.response';

@@ -10,13 +10,21 @@ try {
     if ($_SERVER['REQUEST_METHOD']==='POST') {
         panelCsrf($_POST['csrf'] ?? '');
         if (isset($_POST['logout'])) { panelLogout(); }
-        else { panelLogin($_POST['password'] ?? ''); }
+        else {
+            panelLogin($_POST['password'] ?? '');
+            if (!session_write_close()) { throw new RuntimeException('Cannot persist editor session'); }
+        }
         header('Location: /redaktsiya/index.php',true,303); exit;
     }
     $authorized=panelAuthorized();$csrf=$_SESSION['csrf'];
     $tab=in_array($_GET['tab'] ?? '',array('leads','visits','plan'),true)?$_GET['tab']:'articles';
-    session_write_close();
-} catch (Throwable $e) { $error=panelErrorResponse($e,'page.session');$csrf=$_SESSION['csrf'] ?? ''; }
+    if (!session_write_close()) { throw new RuntimeException('Cannot close editor session'); }
+} catch (Throwable $e) {
+    $authorized=false;
+    $error=panelErrorResponse($e,'page.session');
+    $csrf=session_status() === PHP_SESSION_ACTIVE && session_name() === 'NWD_EDITOR' &&
+        is_string($_SESSION['csrf'] ?? null) ? $_SESSION['csrf'] : '';
+}
 ?>
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1"><meta name="nwd-csrf" content="<?=panelHtml($csrf)?>">

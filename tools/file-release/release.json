@@ -1,33 +1,40 @@
 {
-  "base": "68cbe54889d87c252c33382d920f80ccad717062",
+  "base": "5f36b0755fc8d51ca8c3b7bd1cb3b1138283d651",
   "files": [
-    "custom/energo/modules/feedback/feedback.action.php",
-    "custom/energo/modules/feedback/lead.php",
-    "redaktsiya/lib/diagnostics.php"
+    "redaktsiya/lib/auth.php",
+    "redaktsiya/lib/api_routes.php",
+    "redaktsiya/api.php",
+    "redaktsiya/index.php"
   ],
   "check": {
     "type": "http-suite",
     "checks": [
       {
         "device": "desktop",
-        "path": "/",
+        "path": "/redaktsiya/index.php",
         "status": 200,
-        "contains": "/redaktsiya/assets/traffic.js?v=2"
+        "contains": "name=\"password\""
       },
       {
         "device": "desktop",
-        "path": "/o-nas/",
+        "path": "/redaktsiya/api.php?resource=articles",
+        "status": 401,
+        "contains": "Войдите в панель."
+      },
+      {
+        "device": "desktop",
+        "path": "/redaktsiya/api.php?resource=photo-bank",
+        "status": 401,
+        "contains": "Войдите в панель."
+      },
+      {
+        "device": "desktop",
+        "path": "/",
         "status": 200,
-        "contains": "id=\"nwd-about-form\""
+        "contains": "/redaktsiya/assets/traffic.js?v=2"
       },
       {
         "device": "mobile",
-        "path": "/",
-        "status": 200,
-        "contains": "/redaktsiya/assets/traffic.js?v=2"
-      },
-      {
-        "device": "desktop",
         "path": "/redaktsiya/index.php",
         "status": 200,
         "contains": "name=\"password\""
