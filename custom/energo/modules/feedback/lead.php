@@ -59,27 +59,3 @@ function nwdFeedbackEmail(array $lead) {
     require __DIR__.'/views/feedback.mail.php';
     return ob_get_clean();
 }
-
-function nwdFeedbackCrm(array $lead) {
-    if (getenv('NWD_LOCAL') === '1') { return; }
-    $file=ABSOLUTE_PATH.'custom/energo/themes/functions/btr.php';
-    if (!is_file($file)) { return; }
-    $person=array('NAME'=>'Клиент','EMAIL'=>array(),'PHONE'=>array());
-    $comments=array();
-    foreach ($lead['fields'] as $field) {
-        if ($field['type']==='phone') { $person['PHONE'][]=array('VALUE'=>$field['value'],'VALUE_TYPE'=>'WORK'); }
-        elseif ($field['type']==='email') { $person['EMAIL'][]=array('VALUE'=>$field['value'],'VALUE_TYPE'=>'WORK'); }
-        elseif (preg_match('/имя|фио|фамил/ui',$field['label'])) { $person['NAME']=$field['value']; }
-        $comments[]=$field['label'].': '.$field['value'];
-    }
-    $person+=array('TITLE'=>$lead['form'].' · Заявка №'.$lead['id'].' с сайта nwdelectricity.ru',
-        'COMMENTS'=>implode("\n",$comments), 'SOURCE_ID'=>'WEB', 'ASSIGNED_BY_ID'=>24,'OPENED'=>'Y');
-    try {
-        if (!defined('NWD_ACCEPTED_FEEDBACK')) { define('NWD_ACCEPTED_FEEDBACK', true); }
-        require_once $file;
-        $result=sendToBitrix24('crm.lead.add',array('fields'=>$person));
-        if ($result['httpCode']!==200 || empty($result['response']['result'])) {
-            nwdComponentDiagnosticReport('feedback.post_commit_crm_rejected', null, new RuntimeException());
-        }
-    } catch (Throwable $error) { nwdComponentDiagnosticReport('feedback.post_commit_crm', null, $error); }
-}

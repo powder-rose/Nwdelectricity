@@ -21,7 +21,7 @@
 | Публичные шаблоны | `custom/energo/themes/functions/show_panel_{article,journal,library}.php`: сообщения классов исключений в PHP error_log; обобщённый ответ 503. В `blog_article.php` сбой дополнительного блока библиотеки логируется без остановки статьи. |
 | Просмотры | `redaktsiya/traffic.php`, `document-views.php`: короткие сообщения PHP error_log для неожиданного сбоя; ожидаемые отказы возвращают HTTP-коды. |
 | Фотобанк | `redaktsiya/lib/photo-bank.php`: безопасные сообщения PanelError, включая 502/503. Ключ и тело ответа внешнего сервиса не попадают в эти сообщения. |
-| Формы, почта, CRM | `custom/energo/modules/feedback/feedback.action.php`, `lead.php`, `boykov-hub.php`: этап записи заявки, очередь почты / Boykov Hub и попытки последующей отправки; сообщения PHP error_log. `modules/postman/postman.exec.php` хранит состояние, error и trace в очереди postman. |
+| Формы, почта, Boykov Services | `custom/energo/modules/feedback/feedback.action.php`, `lead.php`, `boykov-hub.php`: этап записи заявки, очередь почты / Boykov Hub и попытки последующей отправки; сообщения PHP error_log. `modules/postman/postman.exec.php` хранит состояние, error и trace в очереди postman. |
 | CLI и релиз | `scripts/installer-runtime.php`, `tools/file-release/deploy-beget.sh`: маркеры стадий, коды выхода и сообщения отката; резервные копии файлового релиза отдельно от web-root. |
 
 PHP error_log, журнал Dev и журналирование состояния заданий — различные
@@ -335,7 +335,7 @@ index.php, image.php. Откат — наоборот, чтобы не оста�
 | journal, library | journal.article, journal.list, library.list — HTTP 503; library.article_related и library.cache_write — пойманные сбои необязательных частей. |
 | views, traffic | input/counts/visibility/increment/record — этап HTTP-ошибки; views.after_increment — сбой очистки, который уже обрабатывается без изменения успешного ответа. views.after_increment_response — сбой после возврата операции записи. С этапа 14.3 traffic.after_record — operation.failure (status=null): необязательная очистка после записи не меняет HTTP 204. Ошибки до возврата записи, фильтры, дедупликация и вероятность очистки сохранены. |
 | schedule | publish_transaction — сбой попытки публикации; post_commit, post_commit_cache, post_commit_settle — сбой завершения после записи публикации; tick и worker — сбои проверки/воркера. |
-| feedback | document_validation/service_validation — исключения при проверке, не ошибки полей; transaction и rollback — сбой участка записи заявки/очередей; post_commit_mail, post_commit_crm_rejected, post_commit_crm, post_commit_sms — сбои после подтверждённой записи. |
+| feedback | document_validation/service_validation — исключения при проверке, не ошибки полей; transaction и rollback — сбой участка записи заявки/очередей; post_commit_mail и post_commit_sms — сбои после подтверждённой записи. С этапа 16.1a два события удалённого Bitrix24 больше не разрешены. |
 
 Например, синтетическое событие после сохранения статьи:
 
@@ -408,7 +408,7 @@ Runtime, маршруты, БД, очереди, права, конфигура�
 | Проверка | Реальные границы и изоляция |
 | --- | --- |
 | `test-diagnostic-schedule-faults.php` | Настоящие panelScheduleTick/Finish/Settle, закрытая in-memory модель транзакции и CMS-кеша. Сбой внутри транзакции, потерянное подтверждение commit, сбой кеша или завершения после commit, успешный проход. Сверка состояния статьи/расписания, точных событий и отсутствия повторной публикации. |
-| `test-diagnostic-feedback-faults.php` | Настоящие feedback.action.php, lead.php и enqueue; только копии явно перечисленных исходников в свежей временной папке. Заглушки DB/postman/SMS/CRM, включая исключение валидации, сбой очереди, записи outbox, отката, отправки почты, отказ/исключение CRM, исключение SMS и повторный запрос. Сверка commit, очередей, ответа и событий. |
+| `test-diagnostic-feedback-faults.php` | Настоящие feedback.action.php, lead.php и enqueue; только копии явно перечисленных исходников в свежей временной папке. Заглушки DB/postman/SMS, включая исключение валидации, сбой очереди, записи outbox, отката, отправки почты, исключение SMS и повторный запрос. С этапа 16.1a дополнительно проверяется отсутствие загрузки удалённого адаптера. Сверка commit, очередей, ответа и событий. |
 | `test-diagnostic-http-faults.php` | Настоящий panelErrorResponse, 409 без записи, обобщённый 503, синтетическое исключение драйвера при наличии mysqli_sql_exception, отказ/исключение writer. Сверка результатов и точных JSON-записей. |
 
 Ошибки не воспроизводятся через остановку MySQL, обрыв production-сети

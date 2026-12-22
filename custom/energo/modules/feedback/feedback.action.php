@@ -167,7 +167,6 @@ class Feedback_action extends Action
             // The durable mail queue retains the notification if delivery needs a retry.
             try { if (getenv('NWD_LOCAL') !== '1') { $this->diafan->_postman->message_send($mailId); } }
             catch (Throwable $error) { nwdComponentDiagnosticReport('feedback.post_commit_mail', null, $error); }
-            nwdFeedbackCrm($lead);
             try { $this->send_sms(); }
             catch (Throwable $error) {
                 nwdComponentDiagnosticReport('feedback.post_commit_sms', null, $error);

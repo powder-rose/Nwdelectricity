@@ -1,7 +1,7 @@
 <?php
 /** Final feedback acceptance: real action, synthetic transactional ledger,
  * real lead/email/outbox builders and strictly private delivery stubs.
- * This is not a MySQL, SMTP, Bitrix or external HTTP integration test.
+ * This is not a MySQL, SMTP or external HTTP integration test.
  */
 if (PHP_SAPI!=='cli') { http_response_code(404); exit; }
 require __DIR__.'/diagnostic-test-fixture.php';
@@ -32,7 +32,8 @@ $fixture->copy('custom/energo/modules/feedback/views/feedback.mail.php');
 foreach (array('diagnostics','db','encoding','document_identity') as $file) {
     $fixture->copy('redaktsiya/lib/'.$file.'.php');
 }
-$fixture->write('custom/energo/themes/functions/btr.php', '<?php function sendToBitrix24($method,$data) { return DB::crm($method,$data); }');
+// An obsolete adapter may still exist on the server until deployment cleanup.
+$fixture->write('custom/energo/themes/functions/btr.php', '<?php $GLOBALS["legacyAdapterLoaded"] = true; throw new LogicException("Retired CRM adapter must not be loaded");');
 integrationCheck(!is_file(ABSOLUTE_PATH.'config.php') && count($services)===17,'private tree and independent inventory');
 
 // No production DB class or bootstrap is loaded. Unexpected SQL is an
@@ -52,7 +53,7 @@ class DB {
     }
     public static function reset(array $spec,$fault='none') {
         self::$store=self::emptyStore();self::$snapshot=null;self::$commits=0;self::$rollbacks=0;
-        self::$fault=$fault;self::$trace=array();self::$attempts=array('mail'=>array(),'crm'=>array(),'sms'=>array());
+        self::$fault=$fault;self::$trace=array();self::$attempts=array('mail'=>array(),'sms'=>array());
         self::$spec=$spec;self::$violations=array();
     }
     public static function guard($ok,$label) {
@@ -179,16 +180,11 @@ class DB {
         self::step($kind==='mail'?'mail-send':$kind,false);
         self::guard(self::$commits>0,'delivery requires a commit');
         self::$attempts[$kind][]=$args;
-        if (self::$fault===array('mail'=>'mail_send','crm'=>'crm_throw','sms'=>'sms_throw')[$kind]) {
+        if (self::$fault===array('mail'=>'mail_send','sms'=>'sms_throw')[$kind]) {
             throw new RuntimeException(DiagnosticFixture::PRIVATE_MARKER);
         }
     }
-    public static function crm($method,$data) {
-        self::delivery('crm',array($method,$data));
-        return self::$fault==='crm_reject'
-            ?array('httpCode'=>503,'response'=>array('error'=>DiagnosticFixture::PRIVATE_MARKER))
-            :array('httpCode'=>200,'response'=>array('result'=>1));
-    }
+
 }
 
 class Action {
@@ -252,6 +248,7 @@ function integrationAction(array $post) {
         if ($error->getMessage()!==DiagnosticFixture::PRIVATE_MARKER || DB::$fault!=='sms_throw') { throw $error; }
         $thrown=true;
     }
+    integrationCheck(empty($GLOBALS['legacyAdapterLoaded']),'retired adapter was never loaded');
     integrationCheck(DB::$snapshot===null && DB::$violations===array(),'closed transaction and no fixture violations');
     return array($action->result,$thrown);
 }
@@ -271,7 +268,7 @@ function integrationPrefix(array $mode) {
 function integrationFreshTrace(array $mode) {
     return array_merge(integrationPrefix($mode),array('begin','receipt-insert','receipt-read','lead-insert',
         'fields-insert','lead-read','form-read','fields-read','mail-queue','receipt-update','hub-insert','hub-read',
-        'commit','mail-send','crm','sms'));
+        'commit','mail-send','sms'));
 }
 function integrationRetryTrace(array $mode) {
     return array_merge(integrationPrefix($mode),array('begin','receipt-insert','receipt-read',
@@ -279,7 +276,7 @@ function integrationRetryTrace(array $mode) {
 }
 function integrationNoWrite() {
     integrationCheck(DB::$store===DB::emptyStore() && DB::$commits===0
-        && DB::$attempts===array('mail'=>array(),'crm'=>array(),'sms'=>array()),'nothing persisted or delivered');
+        && DB::$attempts===array('mail'=>array(),'sms'=>array()),'nothing persisted or delivered');
 }
 function integrationReset(array $mode,$fault='none') {
     global $fixture;
@@ -351,15 +348,7 @@ function integrationPersisted(array $mode,$requestId,$ordinal=1) {
         }
     }
 
-    $comments=array();
-    foreach ($expectedFields as $field) { $comments[]=$field['label'].': '.$field['value']; }
-    $expectedCrm=array('NAME'=>$mode['post']['p8'],
-        'EMAIL'=>array(array('VALUE'=>$mode['post']['p42'],'VALUE_TYPE'=>'WORK')),
-        'PHONE'=>array(array('VALUE'=>$mode['post']['p19'],'VALUE_TYPE'=>'WORK')),
-        'TITLE'=>$mode['form'].' · Заявка №'.$id.' с сайта nwdelectricity.ru',
-        'COMMENTS'=>implode("\n",$comments),'SOURCE_ID'=>'WEB','ASSIGNED_BY_ID'=>24,'OPENED'=>'Y');
     integrationCheck(DB::$attempts['mail'][$ordinal-1]===array($mailId)
-        && DB::$attempts['crm'][$ordinal-1]===array('crm.lead.add',array('fields'=>$expectedCrm))
         && DB::$attempts['sms'][$ordinal-1]===array('fixture SMS','+70000000000'),'exact synthetic delivery attempts');
     foreach (array('receipts','leads','fields','mail','hub') as $key) {
         integrationCheck(count(DB::$store[$key])===$ordinal,'ledger cardinality '.$key);
@@ -396,7 +385,7 @@ $modes['document']=array('kind'=>'document','service'=>null,'post'=>$docPost,
     'form'=>'Запрос документа','textarea'=>'','message'=>'','success'=>'fixture success','failure'=>$genericFailure,'marker'=>'document');
 
 $oldLocal=getenv('NWD_LOCAL');$oldReferer=getenv('HTTP_REFERER');$oldPost=$_POST;
-// Enable delivery branches only against the synthetic mail/CRM/SMS adapters.
+// Enable delivery branches only against the synthetic mail/SMS adapters.
 putenv('NWD_LOCAL=0');
 try {
     foreach ($modes as $name=>$mode) {
@@ -440,8 +429,7 @@ try {
             integrationPersisted($mode,$requestId);
             integrationEvents(array('transaction'),$mode);++$scenarios;
         }
-        foreach (array('mail_send'=>'post_commit_mail','crm_reject'=>'post_commit_crm_rejected',
-            'crm_throw'=>'post_commit_crm','sms_throw'=>'post_commit_sms') as $fault=>$operation) {
+        foreach (array('mail_send'=>'post_commit_mail','sms_throw'=>'post_commit_sms') as $fault=>$operation) {
             $caseLabel=$name.' '.$fault;
             integrationReset($mode,$fault);
             $response=integrationAction($post);
@@ -483,7 +471,7 @@ try {
     integrationEvents(array(),$mode);++$scenarios;
 
     $caseLabel='matrix';
-    integrationCheck(count($modes)===20 && $scenarios===196 && $actions===396,'complete integration matrix');
+    integrationCheck(count($modes)===20 && $scenarios===156 && $actions===316,'complete integration matrix');
 } finally {
     putenv($oldLocal===false?'NWD_LOCAL':'NWD_LOCAL='.$oldLocal);
     putenv($oldReferer===false?'HTTP_REFERER':'HTTP_REFERER='.$oldReferer);

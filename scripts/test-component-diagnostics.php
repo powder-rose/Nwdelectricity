@@ -26,8 +26,7 @@ $operations=array(
     'schedule.post_commit_settle'=>'schedule','schedule.tick'=>'schedule','schedule.worker'=>'schedule',
     'feedback.document_validation'=>'feedback','feedback.service_validation'=>'feedback',
     'feedback.transaction'=>'feedback','feedback.rollback'=>'feedback',
-    'feedback.post_commit_mail'=>'feedback','feedback.post_commit_crm_rejected'=>'feedback',
-    'feedback.post_commit_crm'=>'feedback','feedback.post_commit_sms'=>'feedback'
+    'feedback.post_commit_mail'=>'feedback','feedback.post_commit_sms'=>'feedback'
 );
 $lines=array();
 $writer=function($line) use (&$lines) { $lines[]=$line; return true; };
@@ -53,7 +52,7 @@ foreach (array('http.failure'=>$http,'operation.failure'=>$operations) as $type=
     }
 }
 $before=count($lines);
-foreach (array($private,'api.dispatch',array('traffic.record'),null,731) as $unknown) {
+foreach (array($private,'api.dispatch','feedback.post_commit_crm_rejected','feedback.post_commit_crm',array('traffic.record'),null,731) as $unknown) {
     componentCheck(!nwdComponentDiagnosticReport($unknown,503,$error,$writer) &&
         !nwdComponentDiagnosticReport($unknown,null,$error,$writer),'unknown operations dropped');
 }
