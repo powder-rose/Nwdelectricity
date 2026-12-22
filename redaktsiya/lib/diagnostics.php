@@ -85,7 +85,7 @@ function nwdDiagnosticWrite($event, ?callable $writer = null) {
 }
 
 // Additional NWD boundaries. Mode and component are fixed by the operation,
-// never by a URL, a request field, a CRM response or exception details.
+// never by a URL, a request field, an external response or exception details.
 // A non-HTTP operation has status=null: it says nothing about the response.
 function nwdComponentDiagnosticEvent($operation, $status, Throwable $error) {
 	$http = array(
@@ -121,8 +121,6 @@ function nwdComponentDiagnosticEvent($operation, $status, Throwable $error) {
 		'feedback.transaction' => 'feedback',
 		'feedback.rollback' => 'feedback',
 		'feedback.post_commit_mail' => 'feedback',
-		'feedback.post_commit_crm_rejected' => 'feedback',
-		'feedback.post_commit_crm' => 'feedback',
 		'feedback.post_commit_sms' => 'feedback',
 	);
 	if (!is_string($operation)) {

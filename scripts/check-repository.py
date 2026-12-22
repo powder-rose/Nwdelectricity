@@ -27,6 +27,10 @@ VENDOR_EXAMPLES = {
 }
 LOCAL_EXAMPLE = b"mysqli://nwd_local:change-me-local@127.0.0.1/nwdelectricity_local"
 SECRET_PATTERNS = (
+    ("Bitrix24 webhook", re.compile(
+        rb"https?://(?:[A-Za-z0-9-]+\.)*bitrix24\.[A-Za-z.]+(?::[0-9]+)?/rest/[0-9]+/[A-Za-z0-9_-]+/",
+        re.IGNORECASE,
+    )),
     ("GitHub token", re.compile(rb"\bgh[pousr]_[A-Za-z0-9]{36}\b")),
     ("GitHub fine-grained token", re.compile(rb"\bgithub_pat_[A-Za-z0-9_]{40,}\b")),
     ("AWS access key", re.compile(rb"\b(?:AKIA|ASIA)[A-Z0-9]{16}\b")),
@@ -53,6 +57,8 @@ def path_problem(name: str) -> str | None:
     filename = path.name.casefold()
     if path.is_absolute() or ".." in parts or "\n" in name or "\r" in name:
         return "unsupported path"
+    if name.casefold() == "custom/energo/themes/functions/btr.php":
+        return "retired Bitrix24 adapter"
     if first in LOCAL_ROOTS or "__pycache__" in parts or "node_modules" in parts:
         return "local/runtime directory"
     if first in RUNTIME_ROOTS and not (

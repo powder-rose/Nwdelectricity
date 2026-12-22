@@ -5,7 +5,7 @@ $fixture = new DiagnosticFixture();
 define('DIAFAN',true);
 define('_LANG',1);
 // ABSOLUTE_PATH must be the private synthetic tree. Never load a site config,
-// a live CRM adapter, real postman or a real DB connection.
+// a live external adapter, real postman or a real DB connection.
 define('ABSOLUTE_PATH',$fixture->root.'/');
 define('EMAIL_CONFIG','sender@example.invalid');
 $fixture->copy('redaktsiya/lib/diagnostics.php');
@@ -14,7 +14,8 @@ foreach (array('feedback.action','about-form','lead','document-request','boykov-
     $fixture->copy('custom/energo/modules/feedback/'.$file.'.php');
 }
 $fixture->copy('custom/energo/modules/feedback/views/feedback.mail.php');
-$fixture->write('custom/energo/themes/functions/btr.php', '<?php function sendToBitrix24($method,$data) { $GLOBALS["crmCalls"]++; if ($GLOBALS["fault"] === "crm_throw") { throw new RuntimeException(DiagnosticFixture::PRIVATE_MARKER); } return $GLOBALS["fault"] === "crm_reject" ? array("httpCode"=>503,"response"=>array("error"=>DiagnosticFixture::PRIVATE_MARKER)) : array("httpCode"=>200,"response"=>array("result"=>1)); }');
+// An obsolete adapter may still exist on the server until deployment cleanup.
+$fixture->write('custom/energo/themes/functions/btr.php', '<?php $GLOBALS["legacyAdapterLoaded"] = true; throw new LogicException("Retired CRM adapter must not be loaded");');
 class DB {
     public static $store;
     public static $snapshot;
@@ -114,8 +115,8 @@ $oldLocal=getenv('NWD_LOCAL');$oldReferer=getenv('HTTP_REFERER');$oldPost=$_POST
 // Enable just the isolated stub delivery branches; no real adapter exists in this tree.
 putenv('NWD_LOCAL=0');putenv('HTTP_REFERER=https://nwdelectricity.ru/');
 try {
-    foreach (array('validation','mail_queue','enqueue','rollback','mail_send','crm_reject','crm_throw','sms_throw','none') as $fault) {
-        DB::reset($fault);$fixture->resetLog();$mailCalls=$crmCalls=$smsCalls=0;
+    foreach (array('validation','mail_queue','enqueue','rollback','mail_send','sms_throw','none') as $fault) {
+        DB::reset($fault);$fixture->resetLog();$mailCalls=$smsCalls=0;
         $input=$post;
         if ($fault==='validation') { $input+=array('nwd_document_request'=>'1','nwd_document_article'=>'123','nwd_document_index'=>'1'); }
         $action=feedbackFixtureAction($input);
@@ -123,33 +124,34 @@ try {
         try { $action->add(); }
         catch (RuntimeException $error) { $thrown=$error->getMessage()===DiagnosticFixture::PRIVATE_MARKER; if (!$thrown) { throw $error; } }
         $pre=in_array($fault,array('validation','mail_queue','enqueue','rollback'),true);
+        $fixture->check(empty($GLOBALS['legacyAdapterLoaded']),'retired adapter was never loaded');
         $fixture->check(DB::$committed===($pre?0:1),'commit count');
         $fixture->check(($action->result['nwd_submission'] ?? null) === ($pre || $thrown ? null : 'lead'), 'new successful feedback only');
         $fixture->check($thrown===in_array($fault,array('rollback','sms_throw'),true),'existing exception propagation');
         if ($pre) {
-            $fixture->check($mailCalls===0 && $crmCalls===0 && $smsCalls===0,'no delivery before commit');
+            $fixture->check($mailCalls===0 && $smsCalls===0,'no delivery before commit');
             if ($fault!=='rollback') {
                 $fixture->check(DB::$store['receipt']===null && DB::$store['lead']===null && !DB::$store['mail'] && !DB::$store['hub'],'rollback or no write');
                 $fixture->check(!empty($action->result['errors']),'safe failure result');
             }
         } else {
             $fixture->check(DB::$store['receipt']['feedback_id']===56 && count(DB::$store['mail'])===1 && count(DB::$store['hub'])===1,'committed lead and both queues retained');
-            $fixture->check($mailCalls===1 && $crmCalls===1 && $smsCalls===($fault==='sms_throw'?1:0),'only synthetic delivery attempts');
+            $fixture->check($mailCalls===1 && $smsCalls===($fault==='sms_throw'?1:0),'only synthetic delivery attempts');
             if ($fault!=='sms_throw') { $fixture->check(($action->result['result']??null)==='success','success after post-commit failure'); }
             $retry=feedbackFixtureAction($post);$retry->add();
             $fixture->check(!isset($retry->result['nwd_submission']), 'retry has no new conversion');
             $fixture->check(($retry->result['result']??null)==='success' && count(DB::$store['mail'])===1 && count(DB::$store['hub'])===1 &&
-                $mailCalls===1 && $crmCalls===1,'repeat does not re-send');
+                $mailCalls===1,'repeat does not re-send');
         }
         $names=array('validation'=>array('document_validation'),'mail_queue'=>array('transaction'),'enqueue'=>array('transaction'),
-            'rollback'=>array('transaction','rollback'),'mail_send'=>array('post_commit_mail'),'crm_reject'=>array('post_commit_crm_rejected'),
-            'crm_throw'=>array('post_commit_crm'),'sms_throw'=>array('post_commit_sms'),'none'=>array());
+            'rollback'=>array('transaction','rollback'),'mail_send'=>array('post_commit_mail'),
+            'sms_throw'=>array('post_commit_sms'),'none'=>array());
         $expected=array();
         foreach ($names[$fault] as $name) { $expected[]=DiagnosticFixture::event('feedback','feedback.'.$name); }
         $fixture->events($expected,$private);
     }
     // The About mode still uses the real transaction, native message field and both queues.
-    DB::reset('none');$fixture->resetLog();$mailCalls=$crmCalls=$smsCalls=0;
+    DB::reset('none');$fixture->resetLog();$mailCalls=$smsCalls=0;
     putenv('HTTP_REFERER=https://nwdelectricity.ru/o-nas/');
     $input=array_merge($post,array('p8'=>'','p42'=>'','p67'=>'Проверка формы','nwd_about_service'=>'mounting'));
     $action=feedbackFixtureAction($input);$action->add();
@@ -163,12 +165,13 @@ try {
         && ($payload['message'] ?? null) === DB::$store['fields'][3]['value'], 'About multiline message preserves the delivery payload and its hash');
     $retry=feedbackFixtureAction($input);$retry->add();
     $fixture->check(!isset($retry->result['nwd_submission']), 'About retry has no new conversion');
-    $fixture->check(($retry->result['result']??null)==='success' && count(DB::$store['mail'])===1 && count(DB::$store['hub'])===1 && $mailCalls===1 && $crmCalls===1,'About retries do not duplicate deliveries');
-    DB::reset('none');$mailCalls=$crmCalls=$smsCalls=0;
+    $fixture->check(($retry->result['result']??null)==='success' && count(DB::$store['mail'])===1 && count(DB::$store['hub'])===1 && $mailCalls===1,'About retries do not duplicate deliveries');
+    DB::reset('none');$mailCalls=$smsCalls=0;
     foreach (array('unapproved', array('mounting')) as $bad) {
         $invalid=feedbackFixtureAction(array_merge($input,array('nwd_about_service'=>$bad)));$invalid->add();
         $fixture->check(!empty($invalid->result['errors']) && DB::$committed===0 && DB::$store['lead']===null,'About invalid selection rejected without writes');
     }
+    $fixture->check(empty($GLOBALS['legacyAdapterLoaded']),'retired adapter remains unused');
 } finally {
     putenv($oldLocal===false?'NWD_LOCAL':'NWD_LOCAL='.$oldLocal);
     putenv($oldReferer===false?'HTTP_REFERER':'HTTP_REFERER='.$oldReferer);

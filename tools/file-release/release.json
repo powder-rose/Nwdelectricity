@@ -1,10 +1,9 @@
 {
-  "base": "9e371e9b90a067279cd9d04896e160aa900e94a7",
+  "base": "68cbe54889d87c252c33382d920f80ccad717062",
   "files": [
-    "redaktsiya/lib/photo-bank.php",
-    "redaktsiya/assets/editor.css",
-    "redaktsiya/assets/editor.js",
-    "redaktsiya/index.php"
+    "custom/energo/modules/feedback/feedback.action.php",
+    "custom/energo/modules/feedback/lead.php",
+    "redaktsiya/lib/diagnostics.php"
   ],
   "check": {
     "type": "http-suite",
@@ -17,39 +16,21 @@
       },
       {
         "device": "desktop",
-        "path": "/redaktsiya/index.php",
+        "path": "/o-nas/",
         "status": 200,
-        "contains": "name=\"password\""
+        "contains": "id=\"nwd-about-form\""
       },
       {
         "device": "mobile",
-        "path": "/redaktsiya/index.php",
-        "status": 200,
-        "contains": "name=\"csrf\""
-      },
-      {
-        "device": "desktop",
-        "path": "/redaktsiya/assets/editor.js?v=photo-auto-20261222a",
-        "status": 200,
-        "contains": "generation-status"
-      },
-      {
-        "device": "desktop",
-        "path": "/redaktsiya/assets/editor.css?v=photo-auto-20261222a",
-        "status": 200,
-        "contains": ".bank-progress"
-      },
-      {
-        "device": "desktop",
-        "path": "/redaktsiya/api.php?resource=photo-bank",
-        "status": 401,
-        "contains": "Войдите в панель."
-      },
-      {
-        "device": "desktop",
-        "path": "/articles/dolzhnostnye-instruktsii-inzhenera-elektrika/",
+        "path": "/",
         "status": 200,
         "contains": "/redaktsiya/assets/traffic.js?v=2"
+      },
+      {
+        "device": "desktop",
+        "path": "/redaktsiya/index.php",
+        "status": 200,
+        "contains": "name=\"password\""
       }
     ]
   }
