@@ -40,6 +40,50 @@ class GateTest(unittest.TestCase):
             self.assertFalse(GATE.run_command("nonzero", [sys.executable, "-c", "print('TEST_OK=1');raise SystemExit(1)"], ("TEST_OK=",)))
             self.assertFalse(GATE.run_command("timeout", [sys.executable, "-c", "import time;time.sleep(5)"], timeout=0.1))
 
+    def test_php_targets_and_isolated_docker_command(self):
+        cases = [GATE.Case("scripts/test-example.php", (), ("TEST_OK=",))]
+        for version in ("7.3", "8.4"):
+            major, minor = version.split(".")
+            probe = GATE.php_probe(version)
+            self.assertIn(f"PHP_MAJOR_VERSION!=={major}||PHP_MINOR_VERSION!=={minor}", probe)
+            self.assertIn(f"Expected PHP {version}", probe)
+            self.assertIn("QUALITY_PHP_RUNTIME=", probe)
+            self.assertIn("pdo_sqlite", probe)
+        with self.assertRaises(ValueError):
+            GATE.php_probe("5.6")
+        with self.assertRaisesRegex(ValueError, "docker-legacy"):
+            GATE.run_php(cases, "docker-legacy", "8.4")
+        with mock.patch.object(GATE, "ROOT", Path("project with spaces")):
+            command = GATE.docker84_command("fixture-only")
+            self.assertEqual(command[:4], ["docker", "run", "--rm", "--interactive"])
+            self.assertEqual(command[command.index("--network") + 1], "none")
+            self.assertEqual(command[command.index("--pull") + 1], "never")
+            self.assertEqual(command[command.index("--mount") + 1],
+                             "type=bind,source=project with spaces,target=/var/www/html,readonly")
+            self.assertEqual(command[-4:], ["--entrypoint", "bash", GATE.PHP84_IMAGE, "-s"])
+            self.assertNotIn("compose", command)
+            self.assertNotIn("--env-file", command)
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()), \
+                mock.patch.object(GATE, "run_docker_batch", return_value=True) as batch, \
+                mock.patch.object(GATE, "cleanup_docker84") as cleanup:
+            self.assertTrue(GATE.run_php(cases, "docker"))
+            self.assertEqual(batch.call_args.kwargs, {"php_version": "7.3"})
+            self.assertTrue(GATE.run_php(cases, "docker", "8.4"))
+            args = batch.call_args.args
+            self.assertEqual(args[3], "8.4")
+            name = args[2][args[2].index("--name") + 1]
+            self.assertRegex(name, r"^nwd-quality-php84-[a-f0-9]{32}$")
+            cleanup.assert_not_called()
+            batch.return_value = False
+            self.assertFalse(GATE.run_php(cases, "docker", "8.4"))
+            failed_command = batch.call_args.args[2]
+            cleanup.assert_called_once_with(failed_command[failed_command.index("--name") + 1])
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()), \
+                mock.patch.object(GATE, "run_command", return_value=True) as run:
+            self.assertTrue(GATE.run_php(cases, "native", "8.4"))
+            self.assertEqual(run.call_args_list[0].args[1], ["php", "-r", GATE.php_probe("8.4")])
+            self.assertEqual(run.call_args_list[1].args[1], ["php", *GATE.PHP_OFFLINE_FLAGS, cases[0].path])
+
     def test_batch_protocol_rejects_false_green(self):
         cases = [GATE.Case("scripts/test-example.php", (), ("TEST_OK=",))]
         def frame(index, stdout, stderr=b"", rc=0):
@@ -107,10 +151,10 @@ class GateTest(unittest.TestCase):
                 output = io.StringIO()
                 errors = io.StringIO()
                 with contextlib.redirect_stdout(output), contextlib.redirect_stderr(errors):
-                    self.assertFalse(GATE.run_docker_batch(cases, [], ["bash", "-s"]))
+                    self.assertFalse(GATE.run_docker_batch(cases, [], ["bash", "-s"], "8.4"))
                 calls = [json.loads(line) for line in log.read_text(encoding="utf-8").splitlines()]
                 self.assertEqual(len(calls), 4)
-                self.assertEqual(calls[0][1], ["-r", GATE.PHP_PROBE])
+                self.assertEqual(calls[0][1], ["-r", GATE.php_probe("8.4")])
                 self.assertEqual([x[1] for x in calls[1:]], [
                     [*GATE.PHP_OFFLINE_FLAGS, case.path, *case.args] for case in cases
                 ])
