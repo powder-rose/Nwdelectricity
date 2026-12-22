@@ -1,6 +1,35 @@
 <?php
 if (!defined('NWD_PANEL')) { http_response_code(404); exit; }
 
+// HTTP boundary: authenticate and verify CSRF in api.php before reading input.
+function panelApiMethod($method) {
+    if (!in_array($method,array('GET','POST','PUT','DELETE'),true)) {
+        panelFail('Метод недоступен.',405);
+    }
+    return $method;
+}
+
+function panelApiInput($method, array $query, $contentType, callable $readBody) {
+    foreach ($query as $value) {
+        if (!is_string($value)) { panelFail('Некорректные параметры запроса.'); }
+    }
+    if ($method === 'GET' || $method === 'DELETE' ||
+        ($method === 'POST' && ($query['resource'] ?? '') === 'article-images')) {
+        return array();
+    }
+    if (!is_string($contentType) || strtolower(trim(explode(';',$contentType,2)[0])) !== 'application/json') {
+        panelFail('Ожидается JSON.',415);
+    }
+    $body = $readBody();
+    if (!is_string($body)) { panelFail('Не удалось прочитать поля статьи.'); }
+    if (strlen($body)>1800000) { panelFail('Текст слишком большой.',413); }
+    $input = json_decode($body,true);
+    if (!is_array($input) || substr(ltrim($body," \t\r\n"),0,1) !== '{') {
+        panelFail('Не удалось прочитать поля статьи.');
+    }
+    return $input;
+}
+
 // Dispatch only authenticated requests prepared by api.php.
 // Keep HTTP method, response shape and error status compatible with the editor.
 function panelApiDispatch($method, array $query, array $input) {
