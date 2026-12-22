@@ -75,6 +75,13 @@ export default function ArticleFields({
         <div className="article-text-field">
           <span>Текст статьи</span>
           <RichTextEditor
+            articleTitle={form.title}
+            cover={form.image}
+            coverAlt={form.imageAlt}
+            setCover={(src, alt) => {
+              onChange('image', src);
+              onChange('imageAlt', alt);
+            }}
             value={form.content}
             onChange={(html) => onChange('content', html)}
             disabled={disabled}

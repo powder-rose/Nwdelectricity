@@ -15,7 +15,7 @@ function panelPhotoRequest($suffix, $payload = null, $limit = 2097152) {
         CURLOPT_SSL_VERIFYPEER => true,
         CURLOPT_SSL_VERIFYHOST => 2,
         CURLOPT_CONNECTTIMEOUT => 5,
-        CURLOPT_TIMEOUT => $payload === null ? 15 : 90,
+        CURLOPT_TIMEOUT => $suffix === '/generation-status' ? 20 : ($payload === null ? 15 : 90),
         CURLOPT_WRITEFUNCTION => function ($handle, $part) use (&$response, $limit) {
             if (strlen($response) + strlen($part) > $limit) { return 0; }
             $response .= $part;
@@ -26,6 +26,7 @@ function panelPhotoRequest($suffix, $payload = null, $limit = 2097152) {
     $ok = curl_exec($curl);
     $code = curl_getinfo($curl, CURLINFO_HTTP_CODE);
     curl_close($curl);
+    if ($code === 429) { panelFail('Очередь генерации занята. Попробуйте позже.', 429); }
     if ($code === 404 || $code === 409) { panelFail('Фотобанк изменился. Откройте подбор заново.', 409); }
     if (!$ok || $code !== 200) { panelFail('Фотобанк временно недоступен.', 502); }
     return $response;
@@ -49,6 +50,56 @@ function panelPhotoBank($method, $id, $input) {
         $data = json_decode(panelPhotoRequest(''), true);
         if (!is_array($data['items'] ?? null)) { panelFail('Некорректный каталог.', 502); }
         return $data;
+    }
+    if ($method === 'POST' && $id === 'generate') {
+        $slots = $input['slots'] ?? null;
+        if (($input['confirmGeneration'] ?? null) !== true || !is_array($slots) ||
+            count($slots) < 1 || count($slots) > 4 || !is_string($input['title'] ?? null) ||
+            !is_string($input['version'] ?? null) || !preg_match('/^[a-f0-9]{64}$/D', $input['version'])) {
+            panelFail('Проверьте параметры генерации.');
+        }
+        $safe = array();
+        foreach ($slots as $slot) {
+            if (!is_string($slot['slot'] ?? null) || !is_string($slot['heading'] ?? null) ||
+                !is_string($slot['excerpt'] ?? null)) { panelFail('Проверьте контекст статьи.'); }
+            $safe[] = array('slot'=>$slot['slot'], 'heading'=>$slot['heading'], 'excerpt'=>$slot['excerpt']);
+        }
+        $data = json_decode(panelPhotoRequest('/generate', array('confirmGeneration'=>true,
+            'version'=>$input['version'], 'title'=>$input['title'], 'slots'=>$safe), 4096), true);
+        if (($data['error'] ?? '') === 'limited') { panelFail('Достигнут лимит генераций за сутки.', 429); }
+        if (($data['error'] ?? '') === 'full') { panelFail('В фотобанке недостаточно места.', 422); }
+        if (!is_array($data['tickets'] ?? null) || count($data['tickets']) !== count($safe)) {
+            panelFail('Не удалось запустить генерацию.', 502);
+        }
+        return array('tickets'=>$data['tickets']);
+    }
+    if ($method === 'POST' && $id === 'generation-status') {
+        $tickets = $input['tickets'] ?? null;
+        if (!is_array($tickets) || !count($tickets) || count($tickets) > 4) {
+            panelFail('Проверьте список заданий.');
+        }
+        foreach ($tickets as $ticket) {
+            if (!is_string($ticket) || !preg_match('/^[a-f0-9]{64}$/D', $ticket)) {
+                panelFail('Неверный номер задания.');
+            }
+        }
+        // api.php releases the session lock before this bounded wait.
+        $request = array('tickets' => array_values($tickets));
+        if (isset($input['since'])) {
+            if (!is_string($input['since']) || !preg_match('/^[a-z,]{1,80}$/D', $input['since'])) {
+                panelFail('Неверная версия статуса.');
+            }
+            $request['since'] = $input['since'];
+        }
+        $data = json_decode(panelPhotoRequest('/generation-status', $request, 4096), true);
+        if (!is_array($data['results'] ?? null) || count($data['results']) !== count($tickets)) {
+            panelFail('Не удалось получить состояние генерации.', 502);
+        }
+        $result = array('results' => $data['results']);
+        if (isset($data['revision']) && is_string($data['revision']) && preg_match('/^[a-z,]{1,80}$/D', $data['revision'])) {
+            $result['revision'] = $data['revision'];
+        }
+        return $result;
     }
     if ($method === 'POST' && $id === 'select') {
         if (($input['confirmText'] ?? null) !== true) { panelFail('Подтвердите подбор.'); }

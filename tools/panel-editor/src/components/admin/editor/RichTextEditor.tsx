@@ -1,6 +1,9 @@
 import PhotoPicker from './PhotoPicker';
+import type { PhotoProgress } from './generatePhotos';
 import '@/styles/photo-bank.css';
-import { useEffect, useReducer, useState } from 'react';
+import { useEffect, useReducer, useRef, useState } from 'react';
+import { isHistoryTransaction } from '@tiptap/pm/history';
+import type { Node as EditorNode } from '@tiptap/pm/model';
 import { EditorContent, useEditor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Image from '@tiptap/extension-image';
@@ -23,16 +26,32 @@ const ArticleImage = Image.extend({
   },
 });
 export default function RichTextEditor({
+  articleTitle,
+  cover,
+  coverAlt,
+  setCover,
   value,
   onChange,
   disabled = false,
 }: {
+  articleTitle: string;
+  cover: string;
+  coverAlt: string;
+  setCover: (src: string, alt: string) => void;
   value: string;
   onChange: (content: string) => void;
   disabled?: boolean;
 }) {
   const [, refresh] = useReducer((value) => value + 1, 0);
   const [bankOpen, setBankOpen] = useState(false);
+  const [autoPhotos, setAutoPhotos] = useState(false);
+  const [photoProgress, setPhotoProgress] = useState<PhotoProgress>();
+  const [photoNote, setPhotoNote] = useState('');
+  function togglePhotos(auto = false) {
+    setPhotoNote('');
+    setAutoPhotos(auto);
+    setBankOpen((open) => !open);
+  }
   const [linksOpen, setLinksOpen] = useState(false);
   const [link, setLink] = useState<{
     href: string;
@@ -42,6 +61,11 @@ export default function RichTextEditor({
   const [error, setError] = useState('');
   const [uploading, setUploading] = useState(false);
   const [documentDialog, setDocumentDialog] = useState<{ from: number; to: number; target?: DocumentTarget }>();
+  // The cover lives in the article form, outside the ProseMirror document.
+  // Couple it to this insertion only. Never undo a subsequent manual edit.
+  const coverChange = useRef<{
+    before: EditorNode; after: EditorNode; src: string; alt: string; previousAlt: string;
+  } | null>(null);
   const editor = useEditor({
     immediatelyRender: false,
     extensions: [
@@ -65,7 +89,25 @@ export default function RichTextEditor({
         'aria-multiline': 'true',
       },
     },
-    onTransaction: () => refresh(),
+    onTransaction: ({ transaction: tr, editor: current }) => {
+      // The trailing-node plugin may append a paragraph after a final image.
+      const after = current.state.doc;
+      const main = tr.getMeta('nwdPhotoCover');
+      const change = coverChange.current;
+      if (main) {
+        coverChange.current = { ...main, before: tr.before, after, previousAlt: coverAlt };
+        setCover(main.src, main.alt);
+      } else if (change && isHistoryTransaction(tr)) {
+        if (tr.before.eq(change.after) && after.eq(change.before)) {
+          if (cover === change.src && coverAlt === change.alt) setCover('', change.previousAlt);
+          else coverChange.current = null;
+        } else if (tr.before.eq(change.before) && after.eq(change.after)) {
+          if (!cover && coverAlt === change.previousAlt) setCover(change.src, change.alt);
+          else coverChange.current = null;
+        }
+      }
+      refresh();
+    },
     onUpdate: ({ editor }) => onChange(editor.getHTML()),
   });
   useEffect(() => {
@@ -134,7 +176,9 @@ export default function RichTextEditor({
         onLinks={() => setLinksOpen(!linksOpen)}
         onImage={addImage}
         bankOpen={bankOpen}
-        onBank={() => setBankOpen((open) => !open)}
+        onBank={() => togglePhotos()}
+        photoProgress={photoProgress}
+        onAutoPhotos={!bankOpen && !photoProgress && articleTitle.trim() ? () => togglePhotos(true) : undefined}
         onDocument={() => setDocumentDialog({ from: editor.state.selection.from, to: editor.state.selection.to, target: documentTarget(editor) })}
         disabled={disabled || uploading}
       />
@@ -153,7 +197,17 @@ export default function RichTextEditor({
           }
         />
       )}
-      {bankOpen && !disabled && <PhotoPicker editor={editor} />}
+      {(bankOpen || photoProgress) && !disabled && (
+        <PhotoPicker editor={editor} title={articleTitle} cover={cover} setCover={setCover}
+          open={bankOpen} autoStart={autoPhotos} onConsumed={() => setAutoPhotos(false)}
+          progress={photoProgress} setProgress={setPhotoProgress} onBackground={setPhotoNote} />
+      )}
+      {!bankOpen && !photoProgress && photoNote && (
+        <div role="status" className="bank-notice">
+          <span>{photoNote}</span>
+          <button type="button" className="bank-secondary" onClick={() => togglePhotos()}>Открыть подборку</button>
+        </div>
+      )}
       <EditorContent editor={editor} className="article-editor-content" />
       {documentDialog && <EditorDocumentDialog title={documentDialog.target?.title || 'Образец документа'} editing={documentDialog.target?.kind === 'documentCallout'} onClose={() => setDocumentDialog(undefined)} onSave={title => { const ok = applyDocument(editor, title, documentDialog, documentDialog.target); if (ok) setDocumentDialog(undefined); return ok; }} onRemove={documentDialog.target?.kind === 'documentCallout' ? () => { if (unwrapDocument(editor, documentDialog.target!)) setDocumentDialog(undefined); } : undefined} />}
       {uploading && <p role="status">Загрузка изображения…</p>}

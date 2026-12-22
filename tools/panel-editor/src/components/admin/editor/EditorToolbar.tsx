@@ -1,4 +1,5 @@
 import type { Editor } from '@tiptap/react';
+import type { PhotoProgress } from './generatePhotos';
 export default function EditorToolbar({
   editor,
   linksOpen,
@@ -8,6 +9,8 @@ export default function EditorToolbar({
   onImage,
   onBank,
   bankOpen,
+  onAutoPhotos,
+  photoProgress,
   onDocument,
   disabled,
 }: {
@@ -19,6 +22,8 @@ export default function EditorToolbar({
   onImage: (file: File) => void;
   onBank: () => void;
   bankOpen: boolean;
+  onAutoPhotos?: () => void;
+  photoProgress?: PhotoProgress;
   onDocument: () => void;
   disabled: boolean;
 }) {
@@ -176,6 +181,12 @@ export default function EditorToolbar({
       <button type="button" disabled={disabled} aria-expanded={bankOpen}
         onMouseDown={(event) => event.preventDefault()} onClick={onBank}>
         Взять из фотобанка
+      </button>
+      <button type="button" disabled={disabled || !onAutoPhotos}
+        title={photoProgress?.label || "Подобрать и вставить фото. Для недостающих отправить название, заголовки и отрывки статьи в ai.d1n0tf.ru. До 4 платных иллюстраций Sunburst."}
+        className={photoProgress ? 'bank-counter' : undefined}
+        onMouseDown={(event) => event.preventDefault()} onClick={onAutoPhotos}>
+        {photoProgress ? 'Фото · ' + photoProgress.ready + ' из ' + photoProgress.total : 'Автофото · платно'}
       </button>
       <button
         type="button"
