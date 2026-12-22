@@ -17,6 +17,7 @@ import sys
 import tempfile
 import threading
 import time
+import uuid
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "scripts/quality-gate-tests.json"
@@ -31,13 +32,22 @@ PHP_OFFLINE_FLAGS = [
 ]
 PHP_CASE_TIMEOUT = 120
 PHP_DOCKER_KILL_GRACE = 5
-PHP_PROBE = (
-    'if(PHP_MAJOR_VERSION!==7||PHP_MINOR_VERSION!==3){'
-    'fwrite(STDERR,"Expected PHP 7.3, got ".PHP_VERSION.PHP_EOL);exit(2);}'
-    'foreach(array("dom","libxml","mbstring","json","pdo_sqlite") as $ext){'
-    'if(!extension_loaded($ext)){fwrite(STDERR,"Missing PHP extension: ".$ext.PHP_EOL);exit(2);}}'
-    'echo "QUALITY_PHP_ENV_OK".PHP_EOL;'
-)
+PHP_VERSIONS = ("7.3", "8.4")
+PHP84_IMAGE = "nwd-php84-lab-web"
+
+
+def php_probe(version: str) -> str:
+    if version not in PHP_VERSIONS:
+        raise ValueError(f"Unsupported PHP target: {version}")
+    major, minor = version.split(".")
+    return (
+        f'if(PHP_MAJOR_VERSION!=={major}||PHP_MINOR_VERSION!=={minor}){{'
+        f'fwrite(STDERR,"Expected PHP {version}, got ".PHP_VERSION.PHP_EOL);exit(2);}}'
+        'foreach(array("dom","libxml","mbstring","json","pdo_sqlite") as $ext){'
+        'if(!extension_loaded($ext)){fwrite(STDERR,"Missing PHP extension: ".$ext.PHP_EOL);exit(2);}}'
+        'echo "QUALITY_PHP_RUNTIME=".PHP_VERSION.PHP_EOL;'
+        'echo "QUALITY_PHP_ENV_OK".PHP_EOL;'
+    )
 
 
 @dataclass(frozen=True)
@@ -185,13 +195,42 @@ def docker_prefix() -> list[str]:
     ]
 
 
+def docker84_command(name: str) -> list[str]:
+    # The lab image supplies the runtime, NOT the lab's old source snapshot,
+    # volumes, credentials, compose services or DB network. No image pulls.
+    if "," in str(ROOT):
+        raise ValueError("Docker bind path cannot contain a comma.")
+    return [
+        "docker", "run", "--rm", "--interactive", "--pull", "never",
+        "--network", "none", "--name", name, "-e", "NWD_LOCAL=1",
+        "--mount", f"type=bind,source={ROOT},target=/var/www/html,readonly",
+        "-w", "/var/www/html", "--entrypoint", "bash", PHP84_IMAGE, "-s",
+    ]
+
+
+def cleanup_docker84(name: str) -> None:
+    # Killing the client on a broken batch stream may leave a container alive.
+    # This is our unique generated name, never an existing lab/local service.
+    try:
+        result = subprocess.run(
+            ["docker", "rm", "-f", name], capture_output=True, timeout=20,
+            encoding="utf-8", errors="replace", check=False,
+        )
+        if result.returncode == 0:
+            print("QUALITY_PHP_DOCKER_CLEANUP_OK", flush=True)
+        elif "No such container" not in result.stderr:
+            print(f"QUALITY_PHP_DOCKER_CLEANUP_REVIEW={name}", file=sys.stderr, flush=True)
+    except (OSError, subprocess.TimeoutExpired):
+        print(f"QUALITY_PHP_DOCKER_CLEANUP_REVIEW={name}", file=sys.stderr, flush=True)
+
+
 def php_command(mode: str) -> list[str]:
     if mode in ("docker", "docker-legacy"):
         return docker_prefix() + ["php"]
     return ["php"]
 
 
-def docker_batch_script(cases: list[Case]) -> str:
+def docker_batch_script(cases: list[Case], php_version: str = "7.3") -> str:
     """Generate an offline, sequential worker for the Linux PHP container.
 
     Each PHP invocation is still independent and receives the old flags,
@@ -242,7 +281,7 @@ run_case() {
     header = header.replace("__GRACE__", str(PHP_DOCKER_KILL_GRACE)).replace(
         "__TIMEOUT__", str(PHP_CASE_TIMEOUT)
     )
-    commands = [shlex.join(["run_case", "0", "php", "-r", PHP_PROBE])]
+    commands = [shlex.join(["run_case", "0", "php", "-r", php_probe(php_version)])]
     for index, case in enumerate(cases, 1):
         commands.append(shlex.join(
             ["run_case", str(index), "php", *PHP_OFFLINE_FLAGS, case.path, *case.args]
@@ -294,11 +333,11 @@ def decode_batch_result(frame, expected_index: int) -> tuple[int, float, str, st
 
 def run_docker_batch(
     cases: list[Case], timings: list[tuple[str, float]],
-    command: list[str] | None = None,
+    command: list[str] | None = None, php_version: str = "7.3",
 ) -> bool:
-    """One compose exec; fail closed on a broken or incomplete result stream."""
+    """One Docker transport; fail closed on a broken or incomplete result stream."""
     command = command if command is not None else docker_prefix() + ["bash", "-s"]
-    expected = [("PHP 7.3 + extensions", ("QUALITY_PHP_ENV_OK",))] + [
+    expected = [(f"PHP {php_version} + extensions", ("QUALITY_PHP_ENV_OK",))] + [
         (case.name, case.markers) for case in cases
     ]
     results = []
@@ -309,7 +348,7 @@ def run_docker_batch(
     # or a pipe that could deadlock while the child starts emitting output.
     # Docker stderr is spooled separately from the framed stdout.
     with tempfile.TemporaryFile() as script, tempfile.TemporaryFile() as diagnostics:
-        script.write(docker_batch_script(cases).encode("utf-8"))
+        script.write(docker_batch_script(cases, php_version).encode("utf-8"))
         script.seek(0)
         try:
             process = subprocess.Popen(
@@ -371,19 +410,36 @@ def run_docker_batch(
     return healthy and probe_ok and len(results) == len(cases) and all(results)
 
 
-def run_php(cases: list[Case], mode: str) -> bool:
+def run_php(cases: list[Case], mode: str, php_version: str = "7.3") -> bool:
     start = time.monotonic()
     timings: list[tuple[str, float]] = []
     docker_execs = 0
-    print(f"QUALITY_PHP_RUNNER={'docker-batch' if mode == 'docker' else mode}", flush=True)
+    if php_version not in PHP_VERSIONS:
+        raise ValueError(f"Unsupported PHP target: {php_version}")
+    if mode == "docker-legacy" and php_version != "7.3":
+        raise ValueError("docker-legacy is only supported with PHP 7.3; use docker for PHP 8.4.")
+    isolated = mode == "docker" and php_version == "8.4"
+    runner = "docker84-isolated" if isolated else ("docker-batch" if mode == "docker" else mode)
+    print(f"QUALITY_PHP_TARGET={php_version}", flush=True)
+    print(f"QUALITY_PHP_RUNNER={runner}", flush=True)
     try:
         if mode == "docker":
             docker_execs = 1
-            return run_docker_batch(cases, timings)
+            if isolated:
+                name = "nwd-quality-php84-" + uuid.uuid4().hex
+                command = docker84_command(name)
+                passed = False
+                try:
+                    passed = run_docker_batch(cases, timings, command, php_version)
+                    return passed
+                finally:
+                    if not passed:
+                        cleanup_docker84(name)
+            return run_docker_batch(cases, timings, php_version=php_version)
         prefix = php_command(mode)
         if mode == "docker-legacy":
             docker_execs += 1
-        if not run_command("PHP 7.3 + extensions", prefix + ["-r", PHP_PROBE],
+        if not run_command(f"PHP {php_version} + extensions", prefix + ["-r", php_probe(php_version)],
                            ("QUALITY_PHP_ENV_OK",), timeout=PHP_CASE_TIMEOUT):
             return False
         results = []
@@ -446,6 +502,8 @@ def main() -> int:
     parser.add_argument("--suite", choices=("all", "php", "frontend", "shell"), default="all")
     parser.add_argument("--php-mode", choices=("native", "docker", "docker-legacy"), default="native",
                         help="docker: one container exec; docker-legacy: previous per-case exec for benchmarking")
+    parser.add_argument("--php-version", choices=PHP_VERSIONS, default="7.3",
+                        help="Expected PHP branch. Docker 8.4 uses the local lab image in an isolated container.")
     parser.add_argument("--list", action="store_true", help="List approved offline PHP cases without running them.")
     args = parser.parse_args()
     try:
@@ -456,7 +514,7 @@ def main() -> int:
             return 0
         results = []
         if args.suite in ("all", "php"):
-            results.append(run_php(cases, args.php_mode))
+            results.append(run_php(cases, args.php_mode, args.php_version))
         if args.suite in ("all", "frontend"):
             results.append(run_frontend())
         if args.suite in ("all", "shell"):
