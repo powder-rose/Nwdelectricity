@@ -10,6 +10,12 @@ AddDefaultCharset utf-8
 
 <IfModule mod_rewrite.c>
   RewriteEngine on
+# NWD 16.4.2: reject direct HTTP access before canonical redirects and CMS routing.
+# Public editor bundles live in redaktsiya/assets, not in tools/panel-editor.
+RewriteRule ^(?:docs|scripts|tools|backups?|logs|tmp/logs)(?:/|$) - [F,NC]
+RewriteRule ^config(?:[._~-][^/]*)?(?:/|$) - [F,NC]
+RewriteRule ^\.(?:env(?:\.[^/]*)?|git(?:ignore|attributes|modules)?|github|local|idea|vscode)(?:/|$) - [F,NC]
+# End NWD 16.4.2
 # NWD editorial /articles/
 RewriteRule ^(?:zhurnal|журнал)/?$ https://nwdelectricity.ru/articles/ [R=301,L,NC]
 RewriteRule ^(?:zhurnal|журнал)/([a-z0-9]+(?:-[a-z0-9]+)*)/?$ https://nwdelectricity.ru/articles/$1/ [R=301,L,NC]

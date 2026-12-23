@@ -2,6 +2,7 @@
 """Exercise the gate itself, including false-green and manifest regressions."""
 import base64
 import contextlib
+import hashlib
 import importlib.util
 import io
 import json
@@ -83,6 +84,26 @@ class GateTest(unittest.TestCase):
             self.assertTrue(GATE.run_php(cases, "native", "8.4"))
             self.assertEqual(run.call_args_list[0].args[1], ["php", "-r", GATE.php_probe("8.4")])
             self.assertEqual(run.call_args_list[1].args[1], ["php", *GATE.PHP_OFFLINE_FLAGS, cases[0].path])
+
+    def test_legacy_container_receives_exact_repository_htaccess(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            path = root / ".htaccess"
+            source = b"RewriteEngine On\r\nRewriteRule ^private/ - [F,NC]\n"
+            path.write_bytes(source)
+            with mock.patch.object(GATE, "ROOT", root):
+                command = GATE.docker_prefix()
+                encoded = next(a.split("=", 1)[1] for a in command if a.startswith("NWD_QG_HTACCESS_B64="))
+                digest = next(a.split("=", 1)[1] for a in command if a.startswith("NWD_QG_HTACCESS_SHA256="))
+                self.assertEqual(base64.b64decode(encoded, validate=True), source)
+                self.assertEqual(digest, hashlib.sha256(source).hexdigest())
+                self.assertEqual(command[-3:], ["-w", "/var/www/html", "web"])
+                path.unlink()
+                with self.assertRaisesRegex(ValueError, "Missing or unsafe repository"):
+                    GATE.docker_prefix()
+                path.write_bytes(b"x" * 16385)
+                with self.assertRaisesRegex(ValueError, "Invalid repository"):
+                    GATE.docker_prefix()
 
     def test_batch_protocol_rejects_false_green(self):
         cases = [GATE.Case("scripts/test-example.php", (), ("TEST_OK=",))]

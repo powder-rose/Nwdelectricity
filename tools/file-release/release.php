@@ -185,6 +185,25 @@ function releaseCmsMinifyScope(array $manifest) {
 		($manifest['check']['type'] ?? null) === 'http-suite';
 }
 
+// Stage 16.4.2: a single reviewed root Apache rule migration.
+// Configuration itself, other dotfiles and ordinary releases remain forbidden.
+const NWD_WEB_ACCESS_BASE = 'e9d48f955c69a194e9bf680c5e1c9e3324784930';
+const NWD_WEB_ACCESS_FILES = array('.htaccess');
+const NWD_WEB_ACCESS_REVIEW_FILES = array(
+	'docs/ARCHITECTURE.md',
+	'scripts/quality-gate.py',
+	'scripts/test-quality-gate.py',
+	'scripts/test-file-release.php',
+	'tools/file-release/release.php',
+	NWD_FILE_RELEASE_MANIFEST
+);
+
+function releaseWebAccessScope(array $manifest) {
+	return ($manifest['base'] ?? null) === NWD_WEB_ACCESS_BASE &&
+		($manifest['files'] ?? null) === NWD_WEB_ACCESS_FILES &&
+		($manifest['check']['type'] ?? null) === 'http-suite';
+}
+
 function releaseJson($path) {
 	return json_decode(file_get_contents($path), true, 512, JSON_THROW_ON_ERROR);
 }
@@ -229,7 +248,9 @@ function releaseManifest($value) {
 	$cmsLogin = releaseCmsLoginScope($value);
 	$cmsUpdate = releaseCmsUpdateScope($value);
 	$cmsMinify = releaseCmsMinifyScope($value);
+	$webAccess = releaseWebAccessScope($value);
 	$scopedFiles = $php84 ? NWD_PHP84_FILES : ($cmsSession ? NWD_CMS_SESSION_FILES : ($cmsLogin ? NWD_CMS_LOGIN_FILES : ($cmsUpdate ? NWD_CMS_UPDATE_FILES : ($cmsMinify ? NWD_CMS_MINIFY_FILES : null))));
+	if ($webAccess) { $scopedFiles = NWD_WEB_ACCESS_FILES; }
 	$limit = $php84 ? count(NWD_PHP84_FILES) : 40;
 	releaseRequire(is_array($files) && count($files) >= 1 && count($files) <= $limit && array_keys($files) === range(0,count($files)-1), 'Invalid ordered file list');
 	$seen = array();
@@ -316,6 +337,17 @@ function releasePlan(array $manifest, array $comparison) {
 	$cmsLogin = releaseCmsLoginScope($manifest);
 	$cmsUpdate = releaseCmsUpdateScope($manifest);
 	$cmsMinify = releaseCmsMinifyScope($manifest);
+	$webAccess = releaseWebAccessScope($manifest);
+	if ($webAccess) {
+		$actual = array_keys($changed);
+		$expected = array_merge(NWD_WEB_ACCESS_FILES,NWD_WEB_ACCESS_REVIEW_FILES);
+		sort($actual,SORT_STRING);
+		sort($expected,SORT_STRING);
+		releaseRequire($actual === $expected, 'Web access comparison has missing or unrelated files');
+		foreach ($expected as $path) {
+			releaseRequire(($changed[$path]['status'] ?? '') === 'modified' && releaseSha($changed[$path]['sha'] ?? null), 'Invalid web access file: '.$path);
+		}
+	}
 	if ($php84 || $cmsSession || $cmsLogin || $cmsUpdate || $cmsMinify) {
 		$actual = array_keys($changed);
 		$expected = $php84 ? array_merge(NWD_PHP84_FILES,NWD_PHP84_REVIEW_FILES) :
@@ -337,7 +369,7 @@ function releasePlan(array $manifest, array $comparison) {
 		$file = $changed[$path] ?? array();
 		$status = $file['status'] ?? '';
 		$sha = $file['sha'] ?? null;
-		releaseRequire((($php84 || $cmsSession || $cmsLogin || $cmsUpdate || $cmsMinify) ? $status === 'modified' : in_array($status,array('added','modified'),true)) && releaseSha($sha), 'Not an added or modified file: '.$path);
+		releaseRequire((($php84 || $cmsSession || $cmsLogin || $cmsUpdate || $cmsMinify || $webAccess) ? $status === 'modified' : in_array($status,array('added','modified'),true)) && releaseSha($sha), 'Not an added or modified file: '.$path);
 		$plan[] = array('path'=>$path,'status'=>$status,'blob'=>$sha);
 	}
 	return $plan;
@@ -345,7 +377,7 @@ function releasePlan(array $manifest, array $comparison) {
 
 function releaseLivePath($root, $path) {
 	// Validated migration journals need the same narrow allowlist during rollback.
-	releaseRequire(releasePathAllowed($path) || in_array($path,NWD_PHP84_FILES,true) || in_array($path,NWD_CMS_SESSION_FILES,true) || in_array($path,NWD_CMS_UPDATE_FILES,true) || in_array($path,NWD_CMS_MINIFY_FILES,true), 'Unsafe live path');
+	releaseRequire(releasePathAllowed($path) || in_array($path,NWD_PHP84_FILES,true) || in_array($path,NWD_CMS_SESSION_FILES,true) || in_array($path,NWD_CMS_UPDATE_FILES,true) || in_array($path,NWD_CMS_MINIFY_FILES,true) || in_array($path,NWD_WEB_ACCESS_FILES,true), 'Unsafe live path');
 	$parts = explode('/',$path);
 	foreach ($parts as $i=>$part) {
 		$root .= '/'.$part;
