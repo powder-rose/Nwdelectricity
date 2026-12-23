@@ -75,6 +75,17 @@ RewriteRule ^(.*)$ https://%1/$1 [R=301,L]
 </IfModule>
 
 <IfModule mod_headers.c>
+# NWD 16.4.3: public response headers; preserve editor and legacy admin policy.
+  Header onsuccess unset X-Content-Type-Options "expr=%{REQUEST_URI} !~ m#^/(?:redaktsiya|adm|admin)(?:/|$)#i && %{THE_REQUEST} !~ m#^[A-Z]+[[:space:]]+/(?:redaktsiya|adm|admin)(?:[/?[:space:]]|$)#i"
+  Header always set X-Content-Type-Options "nosniff" "expr=%{REQUEST_URI} !~ m#^/(?:redaktsiya|adm|admin)(?:/|$)#i && %{THE_REQUEST} !~ m#^[A-Z]+[[:space:]]+/(?:redaktsiya|adm|admin)(?:[/?[:space:]]|$)#i"
+  Header onsuccess unset X-Frame-Options "expr=%{REQUEST_URI} !~ m#^/(?:redaktsiya|adm|admin)(?:/|$)#i && %{THE_REQUEST} !~ m#^[A-Z]+[[:space:]]+/(?:redaktsiya|adm|admin)(?:[/?[:space:]]|$)#i"
+  Header always set X-Frame-Options "SAMEORIGIN" "expr=%{REQUEST_URI} !~ m#^/(?:redaktsiya|adm|admin)(?:/|$)#i && %{THE_REQUEST} !~ m#^[A-Z]+[[:space:]]+/(?:redaktsiya|adm|admin)(?:[/?[:space:]]|$)#i"
+  Header onsuccess unset Referrer-Policy "expr=%{REQUEST_URI} !~ m#^/(?:redaktsiya|adm|admin)(?:/|$)#i && %{THE_REQUEST} !~ m#^[A-Z]+[[:space:]]+/(?:redaktsiya|adm|admin)(?:[/?[:space:]]|$)#i"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin" "expr=%{REQUEST_URI} !~ m#^/(?:redaktsiya|adm|admin)(?:/|$)#i && %{THE_REQUEST} !~ m#^[A-Z]+[[:space:]]+/(?:redaktsiya|adm|admin)(?:[/?[:space:]]|$)#i"
+# Trial HSTS only on the canonical HTTPS origin; no subdomains or preload.
+  Header onsuccess unset Strict-Transport-Security "expr=req_novary('Host') =~ m#^nwdelectricity[.]ru(?::443)?$#i && (%{HTTPS} == 'on' || req_novary('X-Forwarded-Proto') == 'https')"
+  Header always set Strict-Transport-Security "max-age=300" "expr=req_novary('Host') =~ m#^nwdelectricity[.]ru(?::443)?$#i && (%{HTTPS} == 'on' || req_novary('X-Forwarded-Proto') == 'https')"
+# End NWD 16.4.3
 <FilesMatch "\.(flv|woff|woff2|eot|svg|otf|ttf|gif|jpg|jpeg|png|ico|swf|js|css|pdf|ico)$">
   Header append Cache-Control "public"
 </FilesMatch>
