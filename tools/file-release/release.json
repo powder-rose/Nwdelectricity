@@ -1,8 +1,7 @@
 {
-  "base": "c8edd07cfd60c44201783094cda84346917b3ac8",
+  "base": "e9d48f955c69a194e9bf680c5e1c9e3324784930",
   "files": [
-    "plugins/minify/php5.4/css.php",
-    "plugins/minify/php5.4/js.php"
+    ".htaccess"
   ],
   "check": {
     "type": "http-suite",
@@ -42,6 +41,48 @@
         "path": "/redaktsiya/api.php?resource=photo-bank",
         "status": 401,
         "contains": "Войдите в панель."
+      },
+      {
+        "device": "desktop",
+        "path": "/docs/ARCHITECTURE.md",
+        "status": 403,
+        "contains": "403"
+      },
+      {
+        "device": "desktop",
+        "path": "/scripts/quality-gate-tests.json",
+        "status": 403,
+        "contains": "403"
+      },
+      {
+        "device": "desktop",
+        "path": "/tools/file-release/release.json",
+        "status": 403,
+        "contains": "403"
+      },
+      {
+        "device": "desktop",
+        "path": "/config.php",
+        "status": 403,
+        "contains": "403"
+      },
+      {
+        "device": "desktop",
+        "path": "/config.php.bak",
+        "status": 403,
+        "contains": "403"
+      },
+      {
+        "device": "desktop",
+        "path": "/.env",
+        "status": 403,
+        "contains": "403"
+      },
+      {
+        "device": "desktop",
+        "path": "/tmp/logs/errors.log",
+        "status": 403,
+        "contains": "403"
       }
     ]
   }

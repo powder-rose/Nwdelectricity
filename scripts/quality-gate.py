@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import base64
 import binascii
+import hashlib
 from dataclasses import dataclass
 import json
 from pathlib import Path
@@ -187,11 +188,27 @@ def report_result(
     return True
 
 
+def repository_htaccess_env() -> list[str]:
+    # The PHP 7.3 Compose service may mount its own Apache configuration over
+    # the checkout. Transfer only the tracked web access rules, never config.php
+    # or other local/server configuration. Bound the Windows argument length.
+    path = ROOT / ".htaccess"
+    if not path.is_file() or path.is_symlink():
+        raise ValueError("Missing or unsafe repository .htaccess.")
+    source = path.read_bytes()
+    if not 0 < len(source) <= 16384:
+        raise ValueError("Invalid repository .htaccess size.")
+    return [
+        "-e", "NWD_QG_HTACCESS_B64=" + base64.b64encode(source).decode("ascii"),
+        "-e", "NWD_QG_HTACCESS_SHA256=" + hashlib.sha256(source).hexdigest(),
+    ]
+
+
 def docker_prefix() -> list[str]:
     return [
         "docker", "compose", "--env-file", ".local/docker.env", "-f",
-        "compose.local.yaml", "exec", "-T", "-e", "NWD_LOCAL=1", "-w",
-        "/var/www/html", "web",
+        "compose.local.yaml", "exec", "-T", "-e", "NWD_LOCAL=1",
+        *repository_htaccess_env(), "-w", "/var/www/html", "web",
     ]
 
 

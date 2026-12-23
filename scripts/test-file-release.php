@@ -451,6 +451,100 @@ releaseRollback($minifySite,$minifyBackup);
 foreach (NWD_CMS_MINIFY_FILES as $path) {
 	releaseCheck(file_get_contents($minifySite.'/'.$path)==='old','Minify repair rollback: '.$path);
 }
+// Stage 16.4.2: exact single-file Apache migration and protected scope.
+$accessManifest = array('base'=>NWD_WEB_ACCESS_BASE,'files'=>NWD_WEB_ACCESS_FILES,'check'=>$http['check']);
+$accessComparison = array('status'=>'ahead','base_commit'=>array('sha'=>NWD_WEB_ACCESS_BASE),
+	'merge_base_commit'=>array('sha'=>NWD_WEB_ACCESS_BASE),'files'=>array());
+$accessSite = $root.'/web-access-site';
+$accessBackup = $root.'/web-access-backup';
+$accessPath = '.htaccess';
+$accessBase = "RewriteEngine On\n";
+// The 7.3 Compose runtime can overlay .htaccess. The gate transfers the exact
+// checkout bytes with a checksum; native CI/isolated 8.4 use the checkout file.
+$accessEncoded = getenv('NWD_QG_HTACCESS_B64');
+$accessSha = getenv('NWD_QG_HTACCESS_SHA256');
+if ($accessEncoded !== false || $accessSha !== false) {
+	if (getenv('NWD_LOCAL') !== '1' || !is_string($accessEncoded) || !is_string($accessSha) ||
+		strlen($accessEncoded) > 21848 || !preg_match('/^[a-f0-9]{64}$/D',$accessSha)) {
+		throw new RuntimeException('Invalid repository web access source receipt');
+	}
+	$accessCandidate = base64_decode($accessEncoded,true);
+	if (!is_string($accessCandidate) || $accessCandidate === '' || strlen($accessCandidate) > 16384 ||
+		!hash_equals($accessSha,hash('sha256',$accessCandidate))) {
+		throw new RuntimeException('Repository web access source mismatch');
+	}
+	echo 'WEB_ACCESS_SOURCE=repository-transfer'.PHP_EOL;
+} else {
+	$accessCandidate = file_get_contents(__DIR__.'/../.htaccess');
+	if (!is_string($accessCandidate) || $accessCandidate === '') {
+		throw new RuntimeException('Missing checkout web access source');
+	}
+	echo 'WEB_ACCESS_SOURCE=checkout'.PHP_EOL;
+}
+foreach (array_merge(NWD_WEB_ACCESS_FILES,NWD_WEB_ACCESS_REVIEW_FILES) as $path) {
+	$value = $path === $accessPath ? $accessCandidate : 'review';
+	$accessComparison['files'][] = array('filename'=>$path,'status'=>'modified','sha'=>sha1('blob '.strlen($value)."\0".$value));
+}
+releaseCheck(!releasePathAllowed('.htaccess') && !releasePathAllowed('config.php'),'Ordinary releases still reject root configuration');
+$accessPlan = releasePlan($accessManifest,$accessComparison);
+releaseCheck(array_column($accessPlan,'path')===array('.htaccess'),'Exact root web access scope');
+foreach (array(
+	array_replace($accessManifest,array('base'=>str_repeat('e',40))),
+	array_replace($accessManifest,array('files'=>array('.htaccess','config.php'))),
+	array_replace($accessManifest,array('files'=>array('tools/.htaccess'))),
+	array_replace($accessManifest,array('check'=>array('type'=>'article-list')))
+) as $invalid) {
+	releaseCheck(releaseRejected(function () use ($invalid) { releaseManifest($invalid); },'allowlist'),'Reject out-of-scope web access manifest');
+}
+foreach (array('extra','missing','added','review-removed') as $mutation) {
+	$invalid = $accessComparison;
+	$message = 'unrelated';
+	if ($mutation === 'extra') {
+		$invalid['files'][] = array('filename'=>'config.php','status'=>'modified','sha'=>str_repeat('c',40));
+	} elseif ($mutation === 'missing') {
+		array_pop($invalid['files']);
+	} elseif ($mutation === 'added') {
+		$invalid['files'][0]['status'] = 'added'; $message = 'Invalid web access file';
+	} else {
+		$invalid['files'][1]['status'] = 'removed'; $message = 'Invalid web access file';
+	}
+	releaseCheck(releaseRejected(function () use ($accessManifest,$invalid) { releasePlan($accessManifest,$invalid); },$message),'Reject altered web access comparison: '.$mutation);
+}
+// The actual Apache execution is exercised separately in an isolated container.
+$accessDeny = strpos($accessCandidate,'# NWD 16.4.2:');
+$accessRedirects = strpos($accessCandidate,'# NWD editorial /articles/');
+releaseCheck($accessDeny !== false && $accessRedirects !== false && $accessDeny < $accessRedirects,'Deny rules precede public redirects');
+preg_match_all('~^RewriteRule (\S+) - \[F,NC\]\r?$~m',$accessCandidate,$accessRules);
+releaseCheck(count($accessRules[1])===3,'Three narrow denial patterns');
+foreach (array(
+	'docs','docs/ARCHITECTURE.md','scripts/quality-gate-tests.json','tools/file-release/release.json',
+	'config.php','config.php.bak','config.example.php','CONFIG.PHP/extra','config.php~',
+	'.env','.env.local','.git/config','.github/workflows/test.yml','.local/site/config.php',
+	'backups/export.sql','tmp/logs/errors.log'
+) as $path) {
+	$blocked=false;
+	foreach ($accessRules[1] as $rule) { if (preg_match('~'.str_replace('~','\\~',$rule).'~i',$path)) { $blocked=true; break; } }
+	releaseCheck($blocked,'Block internal path: '.$path);
+}
+foreach (array(
+	'','articles/','services/','biblioteka/','redaktsiya/index.php','redaktsiya/assets/app.js',
+	'custom/energo/js/site.js','userfls/ufiles/file.pdf','cache/css/site.css','robots.txt','sitemap.xml',
+	'.well-known/acme-challenge/file','toolshed/','docs-public/','configurator/','tmp/public.pdf'
+) as $path) {
+	$blocked=false;
+	foreach ($accessRules[1] as $rule) { if (preg_match('~'.str_replace('~','\\~',$rule).'~i',$path)) { $blocked=true; break; } }
+	releaseCheck(!$blocked,'Keep public path: '.$path);
+}
+fixtureWrite($accessSite.'/'.$accessPath,$accessBase);
+fixtureWrite($accessBackup.'/base/'.$accessPath,$accessBase);
+fixtureWrite($accessBackup.'/source/'.$accessPath,$accessCandidate);
+releasePreflight($accessSite,$accessBackup,$accessPlan);
+releaseCheck(file_get_contents($accessSite.'/'.$accessPath)===$accessBase,'Web access preflight read-only');
+ob_start();
+try { releaseActivate($accessSite,$accessBackup); } finally { ob_end_clean(); }
+releaseCheck(file_get_contents($accessSite.'/'.$accessPath)===$accessCandidate,'Web access activation');
+releaseRollback($accessSite,$accessBackup);
+releaseCheck(file_get_contents($accessSite.'/'.$accessPath)===$accessBase,'Web access rollback');
 echo 'FILE_RELEASE_BEHAVIOR_OK='.$checks.PHP_EOL;
 } finally {
 	if (is_dir($root)) {
