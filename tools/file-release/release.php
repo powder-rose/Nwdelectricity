@@ -204,6 +204,22 @@ function releaseWebAccessScope(array $manifest) {
 		($manifest['check']['type'] ?? null) === 'http-suite';
 }
 
+// Stage 16.4.3: a separate, exact, single root header migration.
+const NWD_SECURITY_HEADERS_BASE = '729e80a3604dd020904d55f1421382a2c89b8a45';
+const NWD_SECURITY_HEADERS_FILES = array('.htaccess');
+const NWD_SECURITY_HEADERS_REVIEW_FILES = array(
+	'docs/ARCHITECTURE.md',
+	'scripts/test-file-release.php',
+	'tools/file-release/release.php',
+	NWD_FILE_RELEASE_MANIFEST
+);
+
+function releaseSecurityHeadersScope(array $manifest) {
+	return ($manifest['base'] ?? null) === NWD_SECURITY_HEADERS_BASE &&
+		($manifest['files'] ?? null) === NWD_SECURITY_HEADERS_FILES &&
+		($manifest['check']['type'] ?? null) === 'http-suite';
+}
+
 function releaseJson($path) {
 	return json_decode(file_get_contents($path), true, 512, JSON_THROW_ON_ERROR);
 }
@@ -229,13 +245,13 @@ function releasePathAllowed($path) {
 }
 
 // A suite may use only fixed GET probes on the existing public origin.
-function releaseHttpCheck(array $check, $suite = false, $webAccess = false) {
+function releaseHttpCheck(array $check, $suite = false, $begetEnvScope = false) {
 	$path = $check['path'] ?? null;
 	$marker = $check['contains'] ?? null;
 	$status = $check['status'] ?? null;
 	// Beget's nginx already denies the exact /.env probe with 405 before
-	// Apache. Only the reviewed web access migration may expect that response.
-	$begetEnvDenied = $webAccess && $suite && $path === '/.env' &&
+	// Apache. Only the two exact reviewed root migrations may expect that response.
+	$begetEnvDenied = $begetEnvScope && $suite && $path === '/.env' &&
 		($check['device'] ?? null) === 'desktop' && $status === 405 && $marker === '405';
 	releaseRequire(count($check) === 4 && is_string($path) && preg_match('~^/(?!/)[A-Za-z0-9/_?&=.%+\-]*$~D', $path) && strpos($path,'..') === false
 		&& (in_array($status, array(200,401,403,404), true) || $begetEnvDenied) && is_string($marker) && $marker !== '' && strlen($marker) <= 240 && !preg_match('/[\x00-\x1f\x7f]/', $marker), 'Invalid HTTP smoke check');
@@ -254,8 +270,10 @@ function releaseManifest($value) {
 	$cmsUpdate = releaseCmsUpdateScope($value);
 	$cmsMinify = releaseCmsMinifyScope($value);
 	$webAccess = releaseWebAccessScope($value);
+	$securityHeaders = releaseSecurityHeadersScope($value);
 	$scopedFiles = $php84 ? NWD_PHP84_FILES : ($cmsSession ? NWD_CMS_SESSION_FILES : ($cmsLogin ? NWD_CMS_LOGIN_FILES : ($cmsUpdate ? NWD_CMS_UPDATE_FILES : ($cmsMinify ? NWD_CMS_MINIFY_FILES : null))));
 	if ($webAccess) { $scopedFiles = NWD_WEB_ACCESS_FILES; }
+	if ($securityHeaders) { $scopedFiles = NWD_SECURITY_HEADERS_FILES; }
 	$limit = $php84 ? count(NWD_PHP84_FILES) : 40;
 	releaseRequire(is_array($files) && count($files) >= 1 && count($files) <= $limit && array_keys($files) === range(0,count($files)-1), 'Invalid ordered file list');
 	$seen = array();
@@ -276,7 +294,7 @@ function releaseManifest($value) {
 		$seenProbes = array();
 		foreach ($probes as $probe) {
 			releaseRequire(is_array($probe), 'Invalid HTTP smoke probe');
-			releaseHttpCheck($probe,true,$webAccess);
+			releaseHttpCheck($probe,true,$webAccess || $securityHeaders);
 			$key = $probe['device'].":".$probe['path'];
 			releaseRequire(!isset($seenProbes[$key]), 'Duplicate HTTP smoke probe');
 			$seenProbes[$key] = true;
@@ -343,14 +361,16 @@ function releasePlan(array $manifest, array $comparison) {
 	$cmsUpdate = releaseCmsUpdateScope($manifest);
 	$cmsMinify = releaseCmsMinifyScope($manifest);
 	$webAccess = releaseWebAccessScope($manifest);
-	if ($webAccess) {
+	$securityHeaders = releaseSecurityHeadersScope($manifest);
+	if ($webAccess || $securityHeaders) {
 		$actual = array_keys($changed);
-		$expected = array_merge(NWD_WEB_ACCESS_FILES,NWD_WEB_ACCESS_REVIEW_FILES);
+		$expected = $securityHeaders ? array_merge(NWD_SECURITY_HEADERS_FILES,NWD_SECURITY_HEADERS_REVIEW_FILES) :
+			array_merge(NWD_WEB_ACCESS_FILES,NWD_WEB_ACCESS_REVIEW_FILES);
 		sort($actual,SORT_STRING);
 		sort($expected,SORT_STRING);
-		releaseRequire($actual === $expected, 'Web access comparison has missing or unrelated files');
+		releaseRequire($actual === $expected, ($securityHeaders ? 'Security headers' : 'Web access').' comparison has missing or unrelated files');
 		foreach ($expected as $path) {
-			releaseRequire(($changed[$path]['status'] ?? '') === 'modified' && releaseSha($changed[$path]['sha'] ?? null), 'Invalid web access file: '.$path);
+			releaseRequire(($changed[$path]['status'] ?? '') === 'modified' && releaseSha($changed[$path]['sha'] ?? null), ($securityHeaders ? 'Invalid security headers file: ' : 'Invalid web access file: ').$path);
 		}
 	}
 	if ($php84 || $cmsSession || $cmsLogin || $cmsUpdate || $cmsMinify) {
@@ -374,7 +394,7 @@ function releasePlan(array $manifest, array $comparison) {
 		$file = $changed[$path] ?? array();
 		$status = $file['status'] ?? '';
 		$sha = $file['sha'] ?? null;
-		releaseRequire((($php84 || $cmsSession || $cmsLogin || $cmsUpdate || $cmsMinify || $webAccess) ? $status === 'modified' : in_array($status,array('added','modified'),true)) && releaseSha($sha), 'Not an added or modified file: '.$path);
+		releaseRequire((($php84 || $cmsSession || $cmsLogin || $cmsUpdate || $cmsMinify || $webAccess || $securityHeaders) ? $status === 'modified' : in_array($status,array('added','modified'),true)) && releaseSha($sha), 'Not an added or modified file: '.$path);
 		$plan[] = array('path'=>$path,'status'=>$status,'blob'=>$sha);
 	}
 	return $plan;

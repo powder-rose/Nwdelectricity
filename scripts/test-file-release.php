@@ -569,6 +569,52 @@ try { releaseActivate($accessSite,$accessBackup); } finally { ob_end_clean(); }
 releaseCheck(file_get_contents($accessSite.'/'.$accessPath)===$accessCandidate,'Web access activation');
 releaseRollback($accessSite,$accessBackup);
 releaseCheck(file_get_contents($accessSite.'/'.$accessPath)===$accessBase,'Web access rollback');
+// Stage 16.4.3: independent exact root header release, preserving earlier access rules.
+$headersManifest = array('base'=>NWD_SECURITY_HEADERS_BASE,'files'=>NWD_SECURITY_HEADERS_FILES,'check'=>$begetEnvManifest['check']);
+$headersComparison = array('status'=>'ahead','base_commit'=>array('sha'=>NWD_SECURITY_HEADERS_BASE),
+	'merge_base_commit'=>array('sha'=>NWD_SECURITY_HEADERS_BASE),'files'=>array());
+foreach (array_merge(NWD_SECURITY_HEADERS_FILES,NWD_SECURITY_HEADERS_REVIEW_FILES) as $path) {
+	$value = $path === '.htaccess' ? $accessCandidate : 'review';
+	$headersComparison['files'][] = array('filename'=>$path,'status'=>'modified','sha'=>sha1('blob '.strlen($value)."\0".$value));
+}
+$headersPlan=releasePlan($headersManifest,$headersComparison);
+releaseCheck(array_column($headersPlan,'path')===array('.htaccess'),'Exact security headers scope');
+$headersProbes=releaseHttpPlan($headersManifest);
+releaseCheck(end($headersProbes)===$begetEnvProbe,'Security headers retains exact Beget env exception');
+foreach (array(
+	array_replace($headersManifest,array('base'=>str_repeat('e',40))),
+	array_replace($headersManifest,array('files'=>array('.htaccess','config.php'))),
+	array_replace($headersManifest,array('check'=>array('type'=>'article-list')))
+) as $invalid) {
+	releaseCheck(releaseRejected(function () use ($invalid) { releaseManifest($invalid); },'allowlist'),'Reject out-of-scope security headers manifest');
+}
+$invalid=$headersManifest;
+$invalid['check']['checks'][count($invalid['check']['checks'])-1]['path']='/docs/ARCHITECTURE.md';
+releaseCheck(releaseRejected(function () use ($invalid) { releaseManifest($invalid); },'Invalid HTTP smoke check'),'Security headers cannot accept unrelated 405');
+foreach (array('extra','missing','added','review-removed') as $mutation) {
+	$invalid=$headersComparison;$message='unrelated';
+	if ($mutation==='extra') $invalid['files'][]=array('filename'=>'config.php','status'=>'modified','sha'=>str_repeat('c',40));
+	elseif ($mutation==='missing') array_pop($invalid['files']);
+	elseif ($mutation==='added') { $invalid['files'][0]['status']='added';$message='Invalid security headers file'; }
+	else { $invalid['files'][1]['status']='removed';$message='Invalid security headers file'; }
+	releaseCheck(releaseRejected(function () use ($headersManifest,$invalid) { releasePlan($headersManifest,$invalid); },$message),'Reject altered security headers comparison: '.$mutation);
+}
+$headersStart=strpos($accessCandidate,'# NWD 16.4.3:');
+$headersEnd=strpos($accessCandidate,'# End NWD 16.4.3');
+releaseCheck($headersStart!==false && $headersEnd!==false && $headersStart<$headersEnd &&
+	strpos($accessCandidate,'<IfModule mod_headers.c>')<$headersStart,'Security headers inside mod_headers block');
+$headersBlock=substr($accessCandidate,$headersStart,$headersEnd-$headersStart);
+foreach (array('X-Content-Type-Options'=>'nosniff','X-Frame-Options'=>'SAMEORIGIN','Referrer-Policy'=>'strict-origin-when-cross-origin') as $header=>$value) {
+	releaseCheck(substr_count($headersBlock,'Header onsuccess unset '.$header.' "')===1 &&
+		substr_count($headersBlock,'Header always set '.$header.' "'.$value.'"')===1,'Normalize public header: '.$header);
+}
+releaseCheck(substr_count($headersBlock,'(?:redaktsiya|adm|admin)')===12 &&
+	substr_count($headersBlock,'%{THE_REQUEST}')===6,'Exclude editor and legacy admin on both header tables');
+releaseCheck(substr_count($headersBlock,'Header always set Strict-Transport-Security "max-age=300"')===1 &&
+	substr_count($headersBlock,"req_novary('X-Forwarded-Proto')")===2 &&
+	substr_count($headersBlock,'nwdelectricity[.]ru')===2,'Short HSTS on canonical HTTPS only');
+releaseCheck(stripos($headersBlock,'includeSubDomains')===false && stripos($headersBlock,'Permissions-Policy')===false &&
+	stripos($headersBlock,'Content-Security-Policy')===false,'Do not deploy broader policies');
 echo 'FILE_RELEASE_BEHAVIOR_OK='.$checks.PHP_EOL;
 } finally {
 	if (is_dir($root)) {
