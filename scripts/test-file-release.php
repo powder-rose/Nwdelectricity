@@ -486,6 +486,30 @@ foreach (array_merge(NWD_WEB_ACCESS_FILES,NWD_WEB_ACCESS_REVIEW_FILES) as $path)
 	$accessComparison['files'][] = array('filename'=>$path,'status'=>'modified','sha'=>sha1('blob '.strlen($value)."\0".$value));
 }
 releaseCheck(!releasePathAllowed('.htaccess') && !releasePathAllowed('config.php'),'Ordinary releases still reject root configuration');
+// The Beget frontend returns 405 for /.env before Apache processes the
+// candidate. The exception must not change any other probe or release scope.
+$begetEnvProbe = array('device'=>'desktop','path'=>'/.env','status'=>405,'contains'=>'405');
+$begetEnvManifest = $accessManifest;
+$begetEnvManifest['check']['checks'][] = $begetEnvProbe;
+$begetEnvPlan = releaseHttpPlan($begetEnvManifest);
+releaseCheck(end($begetEnvPlan)===$begetEnvProbe,'Scoped Beget env denial is accepted');
+foreach (array(
+	array('path'=>'/docs/ARCHITECTURE.md'),
+	array('path'=>'/.env.local'),
+	array('device'=>'mobile'),
+	array('contains'=>'403'),
+	array('status'=>301)
+) as $mutation) {
+	$invalid = $accessManifest;
+	$invalid['check']['checks'][] = array_replace($begetEnvProbe,$mutation);
+	releaseCheck(releaseRejected(function () use ($invalid) { releaseManifest($invalid); },'Invalid HTTP smoke check'),'Reject unrelated Beget denial exception');
+}
+$invalid = $http;
+$invalid['check']['checks'][] = $begetEnvProbe;
+releaseCheck(releaseRejected(function () use ($invalid) { releaseManifest($invalid); },'Invalid HTTP smoke check'),'Ordinary release cannot expect 405');
+$invalid = $http;
+$invalid['check'] = array('type'=>'http','path'=>'/.env','status'=>405,'contains'=>'405');
+releaseCheck(releaseRejected(function () use ($invalid) { releaseManifest($invalid); },'Invalid HTTP smoke check'),'Single HTTP check cannot expect 405');
 $accessPlan = releasePlan($accessManifest,$accessComparison);
 releaseCheck(array_column($accessPlan,'path')===array('.htaccess'),'Exact root web access scope');
 foreach (array(

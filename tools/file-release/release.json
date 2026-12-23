@@ -75,8 +75,8 @@
       {
         "device": "desktop",
         "path": "/.env",
-        "status": 403,
-        "contains": "403"
+        "status": 405,
+        "contains": "405"
       },
       {
         "device": "desktop",

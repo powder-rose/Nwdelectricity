@@ -229,11 +229,16 @@ function releasePathAllowed($path) {
 }
 
 // A suite may use only fixed GET probes on the existing public origin.
-function releaseHttpCheck(array $check, $suite = false) {
+function releaseHttpCheck(array $check, $suite = false, $webAccess = false) {
 	$path = $check['path'] ?? null;
 	$marker = $check['contains'] ?? null;
+	$status = $check['status'] ?? null;
+	// Beget's nginx already denies the exact /.env probe with 405 before
+	// Apache. Only the reviewed web access migration may expect that response.
+	$begetEnvDenied = $webAccess && $suite && $path === '/.env' &&
+		($check['device'] ?? null) === 'desktop' && $status === 405 && $marker === '405';
 	releaseRequire(count($check) === 4 && is_string($path) && preg_match('~^/(?!/)[A-Za-z0-9/_?&=.%+\-]*$~D', $path) && strpos($path,'..') === false
-		&& in_array($check['status'] ?? null, array(200,401,403,404), true) && is_string($marker) && $marker !== '' && strlen($marker) <= 240 && !preg_match('/[\x00-\x1f\x7f]/', $marker), 'Invalid HTTP smoke check');
+		&& (in_array($status, array(200,401,403,404), true) || $begetEnvDenied) && is_string($marker) && $marker !== '' && strlen($marker) <= 240 && !preg_match('/[\x00-\x1f\x7f]/', $marker), 'Invalid HTTP smoke check');
 	releaseRequire($suite ? in_array($check['device'] ?? null,array('desktop','mobile'),true) : ($check['type'] ?? null) === 'http', 'Invalid HTTP smoke device');
 }
 
@@ -271,7 +276,7 @@ function releaseManifest($value) {
 		$seenProbes = array();
 		foreach ($probes as $probe) {
 			releaseRequire(is_array($probe), 'Invalid HTTP smoke probe');
-			releaseHttpCheck($probe,true);
+			releaseHttpCheck($probe,true,$webAccess);
 			$key = $probe['device'].":".$probe['path'];
 			releaseRequire(!isset($seenProbes[$key]), 'Duplicate HTTP smoke probe');
 			$seenProbes[$key] = true;
