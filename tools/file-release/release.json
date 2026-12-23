@@ -1,7 +1,8 @@
 {
-  "base": "fd81611774a10033ff9f7ab0ff1bb2100682236e",
+  "base": "c8edd07cfd60c44201783094cda84346917b3ac8",
   "files": [
-    "modules/update/admin/update.admin.action.php"
+    "plugins/minify/php5.4/css.php",
+    "plugins/minify/php5.4/js.php"
   ],
   "check": {
     "type": "http-suite",
