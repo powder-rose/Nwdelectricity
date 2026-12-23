@@ -107,8 +107,23 @@ class Users_inc extends Model
 	 * @param object $user данные о текущем пользователе
 	 * @return void
 	 */
-	public function set($user)
+	public function set($user, $fromSession = false)
 	{
+		if (! is_object($user) || empty($user->id))
+		{
+			throw new RuntimeException('Invalid CMS user identity');
+		}
+		if ($fromSession !== true)
+		{
+			// All verified identity transitions use this method, including
+			// registration activation and the existing integration logins.
+			$this->diafan->_session->rotateForLogin();
+			if ($this->id && (int) $this->id !== (int) $user->id)
+			{
+				$_SESSION = array(); // Never carry private state between accounts.
+			}
+		}
+		$this->clearIdentity();
 		$this->user = $user;
 		if(! empty($user->session))
 		{
@@ -164,6 +179,24 @@ class Users_inc extends Model
 		{
 			unset($_COOKIE['dev']);
 		}
+	}
+
+	/**
+	 * Clear identity and cached permissions without touching the native session.
+	 */
+	public function clearIdentity()
+	{
+		$this->id = 0;
+		$this->role_id = 0;
+		$this->session = null;
+		$this->checked = false;
+		$this->hash = null;
+		$this->admin = false;
+		$this->errauth = null;
+		$this->user = null;
+		$this->roles = array();
+		$this->module_roles = array();
+		unset($_COOKIE['dev']);
 	}
 
 	/**
@@ -229,7 +262,8 @@ class Users_inc extends Model
 	 */
 	public function auth($form_values)
 	{
-		if (! $form_values['name'] || ! $form_values['pass'])
+		if (! is_array($form_values) || ! is_string($form_values['name'] ?? null) ||
+			 ! is_string($form_values['pass'] ?? null) || ! $form_values['name'] || ! $form_values['pass'])
 		{
 			$result["result"] = false;
 			$result["error_code"] = 'wrong_login_or_pass';

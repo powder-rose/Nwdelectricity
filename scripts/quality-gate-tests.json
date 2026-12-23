@@ -27,7 +27,7 @@
   {"path": "scripts/test-cables.php", "args": [], "markers": ["CABLES_BEHAVIOR_OK="]},
   {"path": "scripts/test-cms-admin-error.php", "args": [], "markers": ["CMS_ADMIN_ERROR_OK"]},
   {"path": "scripts/test-cms-runtime-compatibility.php", "args": [], "markers": ["CMS_RUNTIME_COMPATIBILITY_OK="]},
-  {"path": "scripts/test-cms-session-runtime.php", "args": [], "markers": ["CMS_SESSION_RUNTIME_OK"]},
+  {"path": "scripts/test-cms-session-runtime.php", "args": [], "markers": ["CMS_SESSION_RUNTIME_OK", "CMS_SESSION_SECURITY_OK="]},
   {"path": "scripts/test-commissioning-page.php", "args": [], "markers": ["COMMISSIONING_PAGE_OK="]},
   {"path": "scripts/test-commissioning-public.php", "args": [], "markers": ["COMMISSIONING_RENDER_OK=", "COMMISSIONING_SHELL_OK=desktop", "COMMISSIONING_PUBLIC_BEHAVIOR_OK="], "covers": ["scripts/test-commissioning-render.php", "scripts/test-commissioning-shell.php"]},
   {"path": "scripts/test-commissioning-shell.php", "args": ["--mobile"], "markers": ["COMMISSIONING_RENDER_OK=", "COMMISSIONING_SHELL_OK=mobile"]},
