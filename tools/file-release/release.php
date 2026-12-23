@@ -152,6 +152,23 @@ function releaseCmsLoginScope(array $manifest) {
 		($manifest['check']['type'] ?? null) === 'http-suite';
 }
 
+// One-time follow-up: report unavailable legacy update lookup without
+// changing CMS authentication, licensing, or the ordinary release allowlist.
+const NWD_CMS_UPDATE_BASE = 'fd81611774a10033ff9f7ab0ff1bb2100682236e';
+const NWD_CMS_UPDATE_FILES = array('modules/update/admin/update.admin.action.php');
+const NWD_CMS_UPDATE_REVIEW_FILES = array(
+	'scripts/test-cms-session-runtime.php',
+	'scripts/test-file-release.php',
+	'tools/file-release/release.php',
+	NWD_FILE_RELEASE_MANIFEST
+);
+
+function releaseCmsUpdateScope(array $manifest) {
+	return ($manifest['base'] ?? null) === NWD_CMS_UPDATE_BASE &&
+		($manifest['files'] ?? null) === NWD_CMS_UPDATE_FILES &&
+		($manifest['check']['type'] ?? null) === 'http-suite';
+}
+
 function releaseJson($path) {
 	return json_decode(file_get_contents($path), true, 512, JSON_THROW_ON_ERROR);
 }
@@ -194,7 +211,8 @@ function releaseManifest($value) {
 	$php84 = $type === 'php-compatibility';
 	$cmsSession = releaseCmsSessionScope($value);
 	$cmsLogin = releaseCmsLoginScope($value);
-	$scopedFiles = $php84 ? NWD_PHP84_FILES : ($cmsSession ? NWD_CMS_SESSION_FILES : ($cmsLogin ? NWD_CMS_LOGIN_FILES : null));
+	$cmsUpdate = releaseCmsUpdateScope($value);
+	$scopedFiles = $php84 ? NWD_PHP84_FILES : ($cmsSession ? NWD_CMS_SESSION_FILES : ($cmsLogin ? NWD_CMS_LOGIN_FILES : ($cmsUpdate ? NWD_CMS_UPDATE_FILES : null)));
 	$limit = $php84 ? count(NWD_PHP84_FILES) : 40;
 	releaseRequire(is_array($files) && count($files) >= 1 && count($files) <= $limit && array_keys($files) === range(0,count($files)-1), 'Invalid ordered file list');
 	$seen = array();
@@ -279,17 +297,19 @@ function releasePlan(array $manifest, array $comparison) {
 	$php84 = $manifest['check']['type'] === 'php-compatibility';
 	$cmsSession = releaseCmsSessionScope($manifest);
 	$cmsLogin = releaseCmsLoginScope($manifest);
-	if ($php84 || $cmsSession || $cmsLogin) {
+	$cmsUpdate = releaseCmsUpdateScope($manifest);
+	if ($php84 || $cmsSession || $cmsLogin || $cmsUpdate) {
 		$actual = array_keys($changed);
 		$expected = $php84 ? array_merge(NWD_PHP84_FILES,NWD_PHP84_REVIEW_FILES) :
 			($cmsSession ? array_merge(NWD_CMS_SESSION_FILES,NWD_CMS_SESSION_REVIEW_FILES) :
-				array_merge(NWD_CMS_LOGIN_FILES,NWD_CMS_LOGIN_REVIEW_FILES));
+				($cmsLogin ? array_merge(NWD_CMS_LOGIN_FILES,NWD_CMS_LOGIN_REVIEW_FILES) :
+					array_merge(NWD_CMS_UPDATE_FILES,NWD_CMS_UPDATE_REVIEW_FILES)));
 		sort($actual,SORT_STRING);
 		sort($expected,SORT_STRING);
-		releaseRequire($actual === $expected, ($php84 ? 'PHP 8.4' : ($cmsSession ? 'CMS session' : 'CMS login')).' comparison has missing or unrelated files');
-		if ($cmsLogin) {
-			foreach (NWD_CMS_LOGIN_REVIEW_FILES as $path) {
-				releaseRequire(($changed[$path]['status'] ?? '') === 'modified' && releaseSha($changed[$path]['sha'] ?? null), 'Invalid CMS login review file: '.$path);
+		releaseRequire($actual === $expected, ($php84 ? 'PHP 8.4' : ($cmsSession ? 'CMS session' : ($cmsLogin ? 'CMS login' : 'CMS update'))).' comparison has missing or unrelated files');
+		if ($cmsLogin || $cmsUpdate) {
+			foreach (($cmsLogin ? NWD_CMS_LOGIN_REVIEW_FILES : NWD_CMS_UPDATE_REVIEW_FILES) as $path) {
+				releaseRequire(($changed[$path]['status'] ?? '') === 'modified' && releaseSha($changed[$path]['sha'] ?? null), ($cmsLogin ? 'Invalid CMS login review file: ' : 'Invalid CMS update review file: ').$path);
 			}
 		}
 	}
@@ -298,7 +318,7 @@ function releasePlan(array $manifest, array $comparison) {
 		$file = $changed[$path] ?? array();
 		$status = $file['status'] ?? '';
 		$sha = $file['sha'] ?? null;
-		releaseRequire((($php84 || $cmsSession || $cmsLogin) ? $status === 'modified' : in_array($status,array('added','modified'),true)) && releaseSha($sha), 'Not an added or modified file: '.$path);
+		releaseRequire((($php84 || $cmsSession || $cmsLogin || $cmsUpdate) ? $status === 'modified' : in_array($status,array('added','modified'),true)) && releaseSha($sha), 'Not an added or modified file: '.$path);
 		$plan[] = array('path'=>$path,'status'=>$status,'blob'=>$sha);
 	}
 	return $plan;
@@ -306,7 +326,7 @@ function releasePlan(array $manifest, array $comparison) {
 
 function releaseLivePath($root, $path) {
 	// Validated migration journals need the same narrow allowlist during rollback.
-	releaseRequire(releasePathAllowed($path) || in_array($path,NWD_PHP84_FILES,true) || in_array($path,NWD_CMS_SESSION_FILES,true), 'Unsafe live path');
+	releaseRequire(releasePathAllowed($path) || in_array($path,NWD_PHP84_FILES,true) || in_array($path,NWD_CMS_SESSION_FILES,true) || in_array($path,NWD_CMS_UPDATE_FILES,true), 'Unsafe live path');
 	$parts = explode('/',$path);
 	foreach ($parts as $i=>$part) {
 		$root .= '/'.$part;
