@@ -298,6 +298,54 @@ releaseCheck(file_get_contents($cmsSite.'/includes/session.php')==='new' &&
 releaseRollback($cmsSite,$cmsBackup);
 releaseCheck(file_get_contents($cmsSite.'/includes/session.php')==='old' &&
 	file_get_contents($cmsSite.'/modules/users/users.inc.php')==='old','CMS session rollback');
+// Follow-up: same exact live path, different baseline and restricted review set.
+$loginManifest = array('base'=>NWD_CMS_LOGIN_BASE,'files'=>NWD_CMS_LOGIN_FILES,'check'=>$http['check']);
+$loginComparison = array('status'=>'ahead','base_commit'=>array('sha'=>NWD_CMS_LOGIN_BASE),
+	'merge_base_commit'=>array('sha'=>NWD_CMS_LOGIN_BASE),'files'=>array());
+$loginSite = $root.'/cms-login-site';
+$loginBackup = $root.'/cms-login-backup';
+$loginPath = NWD_CMS_LOGIN_FILES[0];
+fixtureWrite($loginSite.'/'.$loginPath,'old');
+fixtureWrite($loginBackup.'/base/'.$loginPath,'old');
+fixtureWrite($loginBackup.'/source/'.$loginPath,'new');
+foreach (array_merge(NWD_CMS_LOGIN_FILES,NWD_CMS_LOGIN_REVIEW_FILES) as $path) {
+	$loginComparison['files'][] = array('filename'=>$path,'status'=>'modified','sha'=>sha1("blob 3\0new"));
+}
+$loginPlan = releasePlan($loginManifest,$loginComparison);
+releaseCheck(array_column($loginPlan,'path')===NWD_CMS_LOGIN_FILES,'Exact CMS login scope');
+foreach (array(
+	array_replace($loginManifest,array('base'=>str_repeat('e',40))),
+	array_replace($loginManifest,array('files'=>array('includes/session.php'))),
+	array_replace($loginManifest,array('files'=>array($loginPath,'config.php'))),
+	array_replace($loginManifest,array('check'=>array('type'=>'article-list')))
+) as $invalid) {
+	releaseCheck(releaseRejected(function () use ($invalid) { releaseManifest($invalid); },'allowlist'),
+		'Reject out-of-scope login repair');
+}
+foreach (array('extra','missing','added','review-removed') as $mutation) {
+	$invalid = $loginComparison;
+	$message = 'unrelated';
+	if ($mutation === 'extra') {
+		$invalid['files'][] = array('filename'=>'includes/core.php','status'=>'modified','sha'=>str_repeat('c',40));
+	} elseif ($mutation === 'missing') {
+		array_pop($invalid['files']);
+	} elseif ($mutation === 'added') {
+		$invalid['files'][0]['status'] = 'added';
+		$message = 'Not an added or modified file';
+	} else {
+		$invalid['files'][1]['status'] = 'removed';
+		$message = 'Invalid CMS login review file';
+	}
+	releaseCheck(releaseRejected(function () use ($loginManifest,$invalid) { releasePlan($loginManifest,$invalid); },$message),
+		'Reject altered login comparison: '.$mutation);
+}
+releasePreflight($loginSite,$loginBackup,$loginPlan);
+releaseCheck(file_get_contents($loginSite.'/'.$loginPath)==='old','Login preflight read-only');
+ob_start();
+try { releaseActivate($loginSite,$loginBackup); } finally { ob_end_clean(); }
+releaseCheck(file_get_contents($loginSite.'/'.$loginPath)==='new','Login repair activation');
+releaseRollback($loginSite,$loginBackup);
+releaseCheck(file_get_contents($loginSite.'/'.$loginPath)==='old','Login repair rollback');
 echo 'FILE_RELEASE_BEHAVIOR_OK='.$checks.PHP_EOL;
 } finally {
 	if (is_dir($root)) {
