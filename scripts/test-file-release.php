@@ -394,6 +394,63 @@ try { releaseActivate($updateSite,$updateBackup); } finally { ob_end_clean(); }
 releaseCheck(file_get_contents($updateSite.'/'.$updatePath)==='new','Update repair activation');
 releaseRollback($updateSite,$updateBackup);
 releaseCheck(file_get_contents($updateSite.'/'.$updatePath)==='old','Update repair rollback');
+// Exact minifier repair; no ordinary plugins/core/config allowlist expansion.
+$minifyManifest = array('base'=>NWD_CMS_MINIFY_BASE,'files'=>NWD_CMS_MINIFY_FILES,'check'=>$http['check']);
+$minifyComparison = array('status'=>'ahead','base_commit'=>array('sha'=>NWD_CMS_MINIFY_BASE),
+	'merge_base_commit'=>array('sha'=>NWD_CMS_MINIFY_BASE),'files'=>array());
+$minifySite = $root.'/cms-minify-site';
+$minifyBackup = $root.'/cms-minify-backup';
+foreach (NWD_CMS_MINIFY_FILES as $path) {
+	fixtureWrite($minifySite.'/'.$path,'old');
+	fixtureWrite($minifyBackup.'/base/'.$path,'old');
+	fixtureWrite($minifyBackup.'/source/'.$path,'new');
+}
+foreach (array_merge(NWD_CMS_MINIFY_FILES,NWD_CMS_MINIFY_REVIEW_FILES) as $path) {
+	$minifyComparison['files'][] = array('filename'=>$path,'status'=>'modified','sha'=>sha1("blob 3\0new"));
+}
+$minifyPlan = releasePlan($minifyManifest,$minifyComparison);
+releaseCheck(array_column($minifyPlan,'path')===NWD_CMS_MINIFY_FILES,'Exact CMS minify scope');
+foreach (array(
+	array_replace($minifyManifest,array('base'=>str_repeat('e',40))),
+	array_replace($minifyManifest,array('files'=>array(NWD_CMS_MINIFY_FILES[0]))),
+	array_replace($minifyManifest,array('files'=>array_reverse(NWD_CMS_MINIFY_FILES))),
+	array_replace($minifyManifest,array('files'=>array_merge(NWD_CMS_MINIFY_FILES,array('config.php')))),
+	array_replace($minifyManifest,array('files'=>array_merge(NWD_CMS_MINIFY_FILES,array('plugins/minify/php5.4/minify.php')))),
+	array_replace($minifyManifest,array('check'=>array('type'=>'article-list')))
+) as $invalid) {
+	releaseCheck(releaseRejected(function () use ($invalid) { releaseManifest($invalid); },'allowlist'),
+		'Reject out-of-scope minify repair');
+}
+foreach (array('extra','missing','added','review-removed') as $mutation) {
+	$invalid = $minifyComparison;
+	$message = 'unrelated';
+	if ($mutation === 'extra') {
+		$invalid['files'][] = array('filename'=>'includes/core.php','status'=>'modified','sha'=>str_repeat('c',40));
+	} elseif ($mutation === 'missing') {
+		array_pop($invalid['files']);
+	} elseif ($mutation === 'added') {
+		$invalid['files'][0]['status'] = 'added';
+		$message = 'Not an added or modified file';
+	} else {
+		$invalid['files'][2]['status'] = 'removed';
+		$message = 'Invalid CMS minify review file';
+	}
+	releaseCheck(releaseRejected(function () use ($minifyManifest,$invalid) { releasePlan($minifyManifest,$invalid); },$message),
+		'Reject altered minify comparison: '.$mutation);
+}
+releasePreflight($minifySite,$minifyBackup,$minifyPlan);
+foreach (NWD_CMS_MINIFY_FILES as $path) {
+	releaseCheck(file_get_contents($minifySite.'/'.$path)==='old','Minify preflight read-only: '.$path);
+}
+ob_start();
+try { releaseActivate($minifySite,$minifyBackup); } finally { ob_end_clean(); }
+foreach (NWD_CMS_MINIFY_FILES as $path) {
+	releaseCheck(file_get_contents($minifySite.'/'.$path)==='new','Minify repair activation: '.$path);
+}
+releaseRollback($minifySite,$minifyBackup);
+foreach (NWD_CMS_MINIFY_FILES as $path) {
+	releaseCheck(file_get_contents($minifySite.'/'.$path)==='old','Minify repair rollback: '.$path);
+}
 echo 'FILE_RELEASE_BEHAVIOR_OK='.$checks.PHP_EOL;
 } finally {
 	if (is_dir($root)) {

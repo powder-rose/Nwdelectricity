@@ -169,6 +169,22 @@ function releaseCmsUpdateScope(array $manifest) {
 		($manifest['check']['type'] ?? null) === 'http-suite';
 }
 
+// One-time follow-up: repair legacy compression activated outside developer mode.
+const NWD_CMS_MINIFY_BASE = 'c8edd07cfd60c44201783094cda84346917b3ac8';
+const NWD_CMS_MINIFY_FILES = array('plugins/minify/php5.4/css.php','plugins/minify/php5.4/js.php');
+const NWD_CMS_MINIFY_REVIEW_FILES = array(
+	'scripts/test-cms-runtime-compatibility.php',
+	'scripts/test-file-release.php',
+	'tools/file-release/release.php',
+	NWD_FILE_RELEASE_MANIFEST
+);
+
+function releaseCmsMinifyScope(array $manifest) {
+	return ($manifest['base'] ?? null) === NWD_CMS_MINIFY_BASE &&
+		($manifest['files'] ?? null) === NWD_CMS_MINIFY_FILES &&
+		($manifest['check']['type'] ?? null) === 'http-suite';
+}
+
 function releaseJson($path) {
 	return json_decode(file_get_contents($path), true, 512, JSON_THROW_ON_ERROR);
 }
@@ -212,7 +228,8 @@ function releaseManifest($value) {
 	$cmsSession = releaseCmsSessionScope($value);
 	$cmsLogin = releaseCmsLoginScope($value);
 	$cmsUpdate = releaseCmsUpdateScope($value);
-	$scopedFiles = $php84 ? NWD_PHP84_FILES : ($cmsSession ? NWD_CMS_SESSION_FILES : ($cmsLogin ? NWD_CMS_LOGIN_FILES : ($cmsUpdate ? NWD_CMS_UPDATE_FILES : null)));
+	$cmsMinify = releaseCmsMinifyScope($value);
+	$scopedFiles = $php84 ? NWD_PHP84_FILES : ($cmsSession ? NWD_CMS_SESSION_FILES : ($cmsLogin ? NWD_CMS_LOGIN_FILES : ($cmsUpdate ? NWD_CMS_UPDATE_FILES : ($cmsMinify ? NWD_CMS_MINIFY_FILES : null))));
 	$limit = $php84 ? count(NWD_PHP84_FILES) : 40;
 	releaseRequire(is_array($files) && count($files) >= 1 && count($files) <= $limit && array_keys($files) === range(0,count($files)-1), 'Invalid ordered file list');
 	$seen = array();
@@ -298,18 +315,20 @@ function releasePlan(array $manifest, array $comparison) {
 	$cmsSession = releaseCmsSessionScope($manifest);
 	$cmsLogin = releaseCmsLoginScope($manifest);
 	$cmsUpdate = releaseCmsUpdateScope($manifest);
-	if ($php84 || $cmsSession || $cmsLogin || $cmsUpdate) {
+	$cmsMinify = releaseCmsMinifyScope($manifest);
+	if ($php84 || $cmsSession || $cmsLogin || $cmsUpdate || $cmsMinify) {
 		$actual = array_keys($changed);
 		$expected = $php84 ? array_merge(NWD_PHP84_FILES,NWD_PHP84_REVIEW_FILES) :
 			($cmsSession ? array_merge(NWD_CMS_SESSION_FILES,NWD_CMS_SESSION_REVIEW_FILES) :
 				($cmsLogin ? array_merge(NWD_CMS_LOGIN_FILES,NWD_CMS_LOGIN_REVIEW_FILES) :
-					array_merge(NWD_CMS_UPDATE_FILES,NWD_CMS_UPDATE_REVIEW_FILES)));
+					($cmsUpdate ? array_merge(NWD_CMS_UPDATE_FILES,NWD_CMS_UPDATE_REVIEW_FILES) :
+					array_merge(NWD_CMS_MINIFY_FILES,NWD_CMS_MINIFY_REVIEW_FILES))));
 		sort($actual,SORT_STRING);
 		sort($expected,SORT_STRING);
-		releaseRequire($actual === $expected, ($php84 ? 'PHP 8.4' : ($cmsSession ? 'CMS session' : ($cmsLogin ? 'CMS login' : 'CMS update'))).' comparison has missing or unrelated files');
-		if ($cmsLogin || $cmsUpdate) {
-			foreach (($cmsLogin ? NWD_CMS_LOGIN_REVIEW_FILES : NWD_CMS_UPDATE_REVIEW_FILES) as $path) {
-				releaseRequire(($changed[$path]['status'] ?? '') === 'modified' && releaseSha($changed[$path]['sha'] ?? null), ($cmsLogin ? 'Invalid CMS login review file: ' : 'Invalid CMS update review file: ').$path);
+		releaseRequire($actual === $expected, ($php84 ? 'PHP 8.4' : ($cmsSession ? 'CMS session' : ($cmsLogin ? 'CMS login' : ($cmsUpdate ? 'CMS update' : 'CMS minify')))).' comparison has missing or unrelated files');
+		if ($cmsLogin || $cmsUpdate || $cmsMinify) {
+			foreach (($cmsLogin ? NWD_CMS_LOGIN_REVIEW_FILES : ($cmsUpdate ? NWD_CMS_UPDATE_REVIEW_FILES : NWD_CMS_MINIFY_REVIEW_FILES)) as $path) {
+				releaseRequire(($changed[$path]['status'] ?? '') === 'modified' && releaseSha($changed[$path]['sha'] ?? null), ($cmsLogin ? 'Invalid CMS login review file: ' : ($cmsUpdate ? 'Invalid CMS update review file: ' : 'Invalid CMS minify review file: ')).$path);
 			}
 		}
 	}
@@ -318,7 +337,7 @@ function releasePlan(array $manifest, array $comparison) {
 		$file = $changed[$path] ?? array();
 		$status = $file['status'] ?? '';
 		$sha = $file['sha'] ?? null;
-		releaseRequire((($php84 || $cmsSession || $cmsLogin || $cmsUpdate) ? $status === 'modified' : in_array($status,array('added','modified'),true)) && releaseSha($sha), 'Not an added or modified file: '.$path);
+		releaseRequire((($php84 || $cmsSession || $cmsLogin || $cmsUpdate || $cmsMinify) ? $status === 'modified' : in_array($status,array('added','modified'),true)) && releaseSha($sha), 'Not an added or modified file: '.$path);
 		$plan[] = array('path'=>$path,'status'=>$status,'blob'=>$sha);
 	}
 	return $plan;
@@ -326,7 +345,7 @@ function releasePlan(array $manifest, array $comparison) {
 
 function releaseLivePath($root, $path) {
 	// Validated migration journals need the same narrow allowlist during rollback.
-	releaseRequire(releasePathAllowed($path) || in_array($path,NWD_PHP84_FILES,true) || in_array($path,NWD_CMS_SESSION_FILES,true) || in_array($path,NWD_CMS_UPDATE_FILES,true), 'Unsafe live path');
+	releaseRequire(releasePathAllowed($path) || in_array($path,NWD_PHP84_FILES,true) || in_array($path,NWD_CMS_SESSION_FILES,true) || in_array($path,NWD_CMS_UPDATE_FILES,true) || in_array($path,NWD_CMS_MINIFY_FILES,true), 'Unsafe live path');
 	$parts = explode('/',$path);
 	foreach ($parts as $i=>$part) {
 		$root .= '/'.$part;
