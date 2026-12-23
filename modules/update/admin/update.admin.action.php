@@ -35,6 +35,16 @@ class Update_admin_action extends Action_admin
 	{
 		if (! empty($_POST["action"]))
 		{
+			// The legacy update lookup expects a vendor-provided runtime function.
+			// Without it the warning-driven lookup fatals after the dispatcher has
+			// accepted the user's hash. Report unavailability, not "no updates",
+			// and let the normal dispatcher return its replacement hash.
+			if (! IS_DEMO && in_array($_POST["action"], array('count', 'update'), true) && ! function_exists('sgi'))
+			{
+				$this->result["result"] = "error";
+				$this->result["messages"] = '<div class="commentary">'.$this->diafan->_('Проверка обновлений CMS недоступна. Обратитесь в техническую поддержку DIAFAN.').'</div>';
+				return;
+			}
 			switch($_POST["action"])
 			{
 				case 'current':

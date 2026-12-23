@@ -346,6 +346,54 @@ try { releaseActivate($loginSite,$loginBackup); } finally { ob_end_clean(); }
 releaseCheck(file_get_contents($loginSite.'/'.$loginPath)==='new','Login repair activation');
 releaseRollback($loginSite,$loginBackup);
 releaseCheck(file_get_contents($loginSite.'/'.$loginPath)==='old','Login repair rollback');
+// Update-lookup failure is a separate, exact one-file migration.
+$updateManifest = array('base'=>NWD_CMS_UPDATE_BASE,'files'=>NWD_CMS_UPDATE_FILES,'check'=>$http['check']);
+$updateComparison = array('status'=>'ahead','base_commit'=>array('sha'=>NWD_CMS_UPDATE_BASE),
+	'merge_base_commit'=>array('sha'=>NWD_CMS_UPDATE_BASE),'files'=>array());
+$updateSite = $root.'/cms-update-site';
+$updateBackup = $root.'/cms-update-backup';
+$updatePath = NWD_CMS_UPDATE_FILES[0];
+fixtureWrite($updateSite.'/'.$updatePath,'old');
+fixtureWrite($updateBackup.'/base/'.$updatePath,'old');
+fixtureWrite($updateBackup.'/source/'.$updatePath,'new');
+foreach (array_merge(NWD_CMS_UPDATE_FILES,NWD_CMS_UPDATE_REVIEW_FILES) as $path) {
+	$updateComparison['files'][] = array('filename'=>$path,'status'=>'modified','sha'=>sha1("blob 3\0new"));
+}
+$updatePlan = releasePlan($updateManifest,$updateComparison);
+releaseCheck(array_column($updatePlan,'path')===NWD_CMS_UPDATE_FILES,'Exact CMS update scope');
+foreach (array(
+	array_replace($updateManifest,array('base'=>str_repeat('e',40))),
+	array_replace($updateManifest,array('files'=>array('includes/session.php'))),
+	array_replace($updateManifest,array('files'=>array($updatePath,'config.php'))),
+	array_replace($updateManifest,array('check'=>array('type'=>'article-list')))
+) as $invalid) {
+	releaseCheck(releaseRejected(function () use ($invalid) { releaseManifest($invalid); },'allowlist'),
+		'Reject out-of-scope update repair');
+}
+foreach (array('extra','missing','added','review-removed') as $mutation) {
+	$invalid = $updateComparison;
+	$message = 'unrelated';
+	if ($mutation === 'extra') {
+		$invalid['files'][] = array('filename'=>'includes/core.php','status'=>'modified','sha'=>str_repeat('c',40));
+	} elseif ($mutation === 'missing') {
+		array_pop($invalid['files']);
+	} elseif ($mutation === 'added') {
+		$invalid['files'][0]['status'] = 'added';
+		$message = 'Not an added or modified file';
+	} else {
+		$invalid['files'][1]['status'] = 'removed';
+		$message = 'Invalid CMS update review file';
+	}
+	releaseCheck(releaseRejected(function () use ($updateManifest,$invalid) { releasePlan($updateManifest,$invalid); },$message),
+		'Reject altered update comparison: '.$mutation);
+}
+releasePreflight($updateSite,$updateBackup,$updatePlan);
+releaseCheck(file_get_contents($updateSite.'/'.$updatePath)==='old','Update preflight read-only');
+ob_start();
+try { releaseActivate($updateSite,$updateBackup); } finally { ob_end_clean(); }
+releaseCheck(file_get_contents($updateSite.'/'.$updatePath)==='new','Update repair activation');
+releaseRollback($updateSite,$updateBackup);
+releaseCheck(file_get_contents($updateSite.'/'.$updatePath)==='old','Update repair rollback');
 echo 'FILE_RELEASE_BEHAVIOR_OK='.$checks.PHP_EOL;
 } finally {
 	if (is_dir($root)) {

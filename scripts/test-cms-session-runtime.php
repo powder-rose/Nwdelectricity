@@ -4,6 +4,7 @@ define('DIAFAN', 1);
 define('MOBILE_VERSION', false);
 define('REVATIVE_PATH', '/');
 define('IS_ADMIN', true);
+define('IS_DEMO', false);
 define('ADMIN_FOLDER', 'admin');
 define('BASE_PATH', 'https://example.invalid/');
 define('ROUTE_END', '/');
@@ -22,12 +23,18 @@ abstract class Model extends Diafan {}
 class Dev
 {
     public static $shutdown = array();
-    public static function register_shutdown_function($callback) { self::$shutdown[] = $callback; }
+    public static $is_error = false;
+    public static function register_shutdown_function($callback, $param = null)
+    {
+        self::$shutdown[] = $param === null ? $callback : array($callback, $param);
+    }
 }
 class DB
 {
     public static $sessions = array();
     public static $users = array();
+    public static $hashes = array();
+    private static $nextHash = 1;
     public static $queries = array();
     public static $languageReads = 0;
     private static $affected = 0;
@@ -59,6 +66,15 @@ class DB
             return $row && $row['user_agent'] === $args[1] && $row['timestamp'] >= $args[2] &&
                 $row['user_id'] === 0 ? $row['session'] : false;
         }
+        if (strpos($query, 'SELECT id FROM {sessions_hash} WHERE') === 0) {
+            foreach (self::$hashes as $id=>$row) {
+                if ($row[0] === $args[0] && $row[1] > $args[1] && $row[2] === $args[2]) { return $id; }
+            }
+            return false;
+        }
+        if (strpos($query, 'SELECT password FROM {users} WHERE') === 0) {
+            return self::$users[$args[0]]['password'];
+        }
         if (strpos($query, 'SELECT id FROM {users} WHERE') === 0) { return false; }
         throw new RuntimeException('Unexpected fixture scalar query');
     }
@@ -83,6 +99,14 @@ class DB
         } elseif ($query === 'DELETE FROM {sessions} WHERE timestamp<%d') {
             foreach (self::$sessions as $key=>$row) {
                 if ($row['timestamp'] < $args[0]) { unset(self::$sessions[$key]); self::$affected++; }
+            }
+        } elseif (strpos($query, 'INSERT INTO {sessions_hash}') === 0) {
+            self::$hashes[self::$nextHash++] = $args;
+        } elseif ($query === 'DELETE FROM {sessions_hash} WHERE id=%d') {
+            unset(self::$hashes[$args[0]]);
+        } elseif ($query === 'DELETE FROM {sessions_hash} WHERE created<%d') {
+            foreach (self::$hashes as $id=>$row) {
+                if ($row[1] < $args[0]) { unset(self::$hashes[$id]); }
             }
         } elseif (strpos($query, 'SELECT * FROM {users} u WHERE') === 0) {
             foreach (self::$users as $user) {
@@ -122,7 +146,7 @@ class NwdSessionCms extends Core
     public $_users;
     public $_session;
     public $redirectTo;
-    public function configmodules(...$args) { return false; }
+    public function configmodules($name, $module_name = '', $site_id = false, $lang_id = false, $value = false) { return false; }
     public function _($message, ...$args) { return $message; }
     public function redirect($url = '', $http_response_code = 302) { $this->redirectTo=$url; }
 }
@@ -150,7 +174,7 @@ DB::$users = array(
 );
 function startFixture($id = '', array $post = array())
 {
-    $_POST = $post;
+    $_POST = $_REQUEST = $post;
     $_COOKIE = $id === '' ? array() : array('SESS'.md5('localhost'.REVATIVE_PATH)=>$id);
     session_id($id);
     $cms = new NwdSessionCms();
@@ -302,6 +326,73 @@ verify($languages->site === 1 && $languages->admin === 1,'Lazy base language loo
 $list[0]['page_act'] = 1;
 $languages->set_page_languages($list);
 verify($languages->all === $list && DB::$languageReads === 1,'Page language cache');
+// Exercise the real administrator dispatcher and real Users_inc hash
+// validation with a disposable DB. The vendor provider was never loaded;
+// no network, encoded callbacks, or live CMS configuration are used.
+class Theme_admin extends Diafan {}
+class Custom
+{
+    public static function exists($path) { return $path === 'modules/update/admin/update.admin.action.php'; }
+    public static function inc($path)
+    {
+        if (!self::exists($path)) { throw new RuntimeException('Unexpected fixture include'); }
+        require_once __DIR__.'/../'.$path;
+    }
+}
+require __DIR__.'/../adm/includes/action.php';
+class NwdAdminResponse extends RuntimeException
+{
+    public $response;
+    public function __construct($response) { parent::__construct('Fixture response'); $this->response = $response; }
+}
+class NwdAdminRouter extends Action_admin
+{
+    protected function end() { throw new NwdAdminResponse($this->result); }
+}
+function updateActionFixture($sessionId, $action, $hash)
+{
+    $post = array('module'=>'update', 'action'=>$action);
+    if ($hash !== null) { $post['check_hash_user'] = $hash; }
+    $cms = startFixture($sessionId, $post);
+    verify($cms->_users->id === 42 && $cms->_users->admin, 'Fixture admin identity persists');
+    try {
+        $router = new NwdAdminRouter($cms);
+        $router->init();
+        throw new LogicException('Expected admin response');
+    } catch (NwdAdminResponse $result) {
+        $response = $result->response;
+    }
+    // Real delete_session_hash callback, with the same ordering as Dev.
+    foreach (array_reverse(Dev::$shutdown) as $callback) {
+        if (is_array($callback)) { call_user_func($callback[0], $callback[1]); }
+    }
+    closeFixture();
+    return $response;
+}
+DB::$users[42]['act'] = 1;
+$cms = startFixture();
+verify($cms->_users->auth(array('name'=>'fixture-admin','pass'=>'fixture-password','is_admin'=>1))['result'], 'Update fixture logs in normally');
+$updateSession = $cms->_session->id;
+$token = $cms->_users->get_hash();
+verify(strlen($token) === 32, 'Original admin page token');
+closeFixture();
+verify(!function_exists('sgi'), 'Vendor lookup unavailable in isolated fixture');
+foreach (array('count', 'update') as $action) {
+    $missing = updateActionFixture($updateSession, $action, null);
+    verify(($missing['errors'][0] ?? null) === 'ERROR_HASH' && !isset($missing['hash']), 'Missing hash rejected: '.$action);
+    $bad = updateActionFixture($updateSession, $action, str_repeat('z',32));
+    verify(($bad['errors'][0] ?? null) === 'ERROR_HASH' && !isset($bad['hash']), 'Invalid hash rejected: '.$action);
+    $response = updateActionFixture($updateSession, $action, $token);
+    verify(($response['result'] ?? null) === 'error' &&
+        strpos($response['messages'] ?? '', 'Проверка обновлений CMS недоступна') !== false &&
+        !isset($response['rows']) && !isset($response['redirect']) && !isset($response['data']),
+        'Explicit unavailable status, not false no-updates or redirect: '.$action);
+    verify(isset($response['hash']) && strlen($response['hash']) === 32 && $response['hash'] !== $token,
+        'Normal dispatcher issues replacement hash: '.$action);
+    $replay = updateActionFixture($updateSession, $action, $token);
+    verify(($replay['errors'][0] ?? null) === 'ERROR_HASH' && !isset($replay['hash']), 'Consumed hash remains rejected: '.$action);
+    $token = $response['hash'];
+}
 restore_error_handler();
 echo "CMS_SESSION_SECURITY_OK=".$checks.PHP_EOL;
 echo "CMS_SESSION_RUNTIME_OK\n";
