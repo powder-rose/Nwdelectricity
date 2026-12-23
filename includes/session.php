@@ -25,7 +25,7 @@ if (! defined('DIAFAN'))
  *
  * Работа с сессиями в пользовательской части
  */
-class Session extends Diafan implements SessionHandlerInterface
+class Session extends Diafan implements SessionHandlerInterface, SessionUpdateTimestampHandlerInterface
 {
 	/*
 	 * @var string название сессии
@@ -37,6 +37,12 @@ class Session extends Diafan implements SessionHandlerInterface
 	 */
 	public $id;
 
+	const RETENTION_SECONDS = 604800;
+	// IDs validated or destroyed during this request must never be recreated
+	// by a late write after logout, rotation or concurrent cleanup.
+	private $knownIds = array();
+	private $shutdownRegistered = false;
+
 	/**
 	 * Стартует сессию
 	 *
@@ -44,22 +50,46 @@ class Session extends Diafan implements SessionHandlerInterface
 	 */
 	public function init()
 	{
+		if (session_status() === PHP_SESSION_ACTIVE)
+		{
+			throw new RuntimeException('Unexpected active CMS session');
+		}
 		ini_set("session.gc_divisor", 1000);
 		ini_set("session.gc_probability", 1);
-		ini_set('session.cookie_httponly', 1);
+		foreach (array('session.use_strict_mode'=>'1', 'session.use_cookies'=>'1',
+			'session.use_only_cookies'=>'1', 'session.use_trans_sid'=>'0') as $option=>$value)
+		{
+			if (ini_set($option, $value) === false || ini_get($option) !== $value)
+			{
+				throw new RuntimeException('Cannot configure CMS session');
+			}
+		}
+		$params = session_get_cookie_params();
+		$params['domain'] = '';
 		if(MOBILE_VERSION && defined('MOBILE_SUBDOMAIN') && MOBILE_SUBDOMAIN)
 		{
-			ini_set('session.cookie_domain', '.' . $this->HTTP_HOST() );
+			$params['domain'] = '.'.$this->HTTP_HOST();
+		}
+		$params['secure'] = (defined('IS_HTTPS') && IS_HTTPS) ||
+			(! empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
+		$params['httponly'] = true;
+		$params['samesite'] = 'Lax';
+		if (! session_set_cookie_params($params))
+		{
+			throw new RuntimeException('Cannot configure CMS session cookie');
 		}
 
 		session_cache_limiter('private_no_expire');
-		//$this->name = 'SESS'.md5(getenv('HTTP_HOST').REVATIVE_PATH);
-		$this->name = 'SESS'.md5( $this->HTTP_HOST() . REVATIVE_PATH );
-		session_name($this->name);
-		// read() registers the existing CMS shutdown callback.
-		session_set_save_handler($this, false);
+		$this->name = 'SESS'.md5($this->HTTP_HOST() . REVATIVE_PATH);
+		if (session_name($this->name) === false || ! session_set_save_handler($this, false))
+		{
+			throw new RuntimeException('Cannot configure CMS session handler');
+		}
 		$this->duration();
-		session_start();
+		if (! session_start())
+		{
+			throw new RuntimeException('Cannot start CMS session');
+		}
 		$this->id = session_id();
 	}
 
@@ -83,74 +113,125 @@ class Session extends Diafan implements SessionHandlerInterface
 		return true;
 	}
 
-	/**
-	 * Читает сессию
-	 *
-	 * @param string $key идентификатор сессии
-	 * @return string
-	 */
-	public function read($key): string
+	// Keep ordinary stored values compatible with existing sessions. Bound
+	// unusual headers to the legacy VARCHAR(255) and valid UTF-8; the hash
+	// is only a consistent comparison value, not an authentication factor.
+	private function userAgent()
 	{
-		Dev::register_shutdown_function('session_write_close');
-
-		if (! isset($_COOKIE[$this->name]))
+		$agent = (string) getenv('HTTP_USER_AGENT');
+		if (strlen($agent) > 255 || preg_match('//u', $agent) !== 1 || strpos($agent, 'nwd-sha256:') === 0)
 		{
-			return '';
+			return 'nwd-sha256:'.hash('sha256', $agent);
 		}
-
-		$user = DB::query_fetch_object("SELECT u.*, s.* FROM {users} u INNER JOIN {sessions} s ON u.id=s.user_id"
-		    ." WHERE s.session_id='%s' AND s.user_agent='%s' AND u.trash='0' AND u.act='1'",
-		    $key, getenv('HTTP_USER_AGENT'));
-		if ($user && $user->id > 0)
-		{
-			$this->diafan->_users->set($user);
-			return (string) $user->session;
-		}
-		else
-		{
-			$session = DB::query_result("SELECT session FROM {sessions} WHERE session_id='%s' AND user_agent='%s' LIMIT 1",
-				$key, getenv('HTTP_USER_AGENT'));
-			return ($session ? (string) $session : '');
-		}
-		return '';
+		return $agent;
 	}
 
 	/**
-	 * Записывает данные в сессию
-	 *
-	 * @param string $key идентификатор сессии
-	 * @param string $value серилизованные данные сессии
-	 * @return return true
+	 * Strict mode for the actual database-backed handler, including UA and
+	 * retention checks. A client-supplied unknown ID is not a new session.
+	 */
+	public function validateId($key): bool
+	{
+		if (! is_string($key) || ! preg_match('/^[a-zA-Z0-9,-]{1,64}$/D', $key))
+		{
+			return false;
+		}
+		$row = DB::query_fetch_array("SELECT session_id, user_agent, timestamp FROM {sessions} WHERE session_id='%s'", $key);
+		if (! $row || $row['session_id'] !== $key || $row['user_agent'] !== $this->userAgent() ||
+			(int) $row['timestamp'] < time() - self::RETENTION_SECONDS)
+		{
+			return false;
+		}
+		$this->knownIds[$key] = true;
+		return true;
+	}
+
+	/**
+	 * Read a validated existing session; PHP-created IDs start empty.
+	 */
+	public function read($key): string
+	{
+		if (! $this->shutdownRegistered)
+		{
+			Dev::register_shutdown_function('session_write_close');
+			$this->shutdownRegistered = true;
+		}
+		if (! isset($this->knownIds[$key]))
+		{
+			return '';
+		}
+		$agent = $this->userAgent();
+		$cutoff = time() - self::RETENTION_SECONDS;
+		$user = DB::query_fetch_object("SELECT u.*, s.* FROM {users} u INNER JOIN {sessions} s ON u.id=s.user_id"
+		    ." WHERE s.session_id='%s' AND s.user_agent='%s' AND s.timestamp>=%d AND u.trash='0' AND u.act='1'",
+		    $key, $agent, $cutoff);
+		if ($user && $user->id > 0)
+		{
+			$this->diafan->_users->set($user, true);
+			return (string) $user->session;
+		}
+		// Do not restore the payload of a disabled/deleted user as a guest.
+		$session = DB::query_result("SELECT session FROM {sessions} WHERE session_id='%s' AND user_agent='%s' AND timestamp>=%d AND user_id=0 LIMIT 1",
+			$key, $agent, $cutoff);
+		return (string) $session;
+	}
+
+	/**
+	 * Persist even an empty anonymous session so strict mode does not break
+	 * cookie continuity, guest forms or CMS state keyed by the session ID.
 	 */
 	public function write($key, $value): bool
 	{
-		$row = DB::query_fetch_array("SELECT session_id, user_agent FROM {sessions} WHERE session_id='%s'", $key);
+		$agent = $this->userAgent();
+		$row = DB::query_fetch_array("SELECT session_id, user_agent, timestamp FROM {sessions} WHERE session_id='%s'", $key);
+		if ($row)
+		{
+			// An ID collision or different browser must not delete/replace this row.
+			if ($row['session_id'] !== $key || $row['user_agent'] !== $agent)
+			{
+				return false;
+			}
+			return DB::query("UPDATE {sessions} SET user_id=%d, session='%s', timestamp=%d, hostname='%s' WHERE session_id='%s' AND user_agent='%s'",
+				$this->diafan->_users->id, $value, time(), getenv('REMOTE_ADDR'), $key, $agent) !== false;
+		}
+		if (isset($this->knownIds[$key]))
+		{
+			return true; // An existing ID was revoked; never recreate it.
+		}
+		if (DB::query("INSERT INTO {sessions} (session_id, user_id, hostname, user_agent, session, timestamp)"
+			." VALUES ('%s', %d, '%s', '%s', '%s', %d)",
+			$key, $this->diafan->_users->id, getenv("REMOTE_ADDR"), $agent, $value, time()) === false)
+		{
+			return false;
+		}
+		$this->knownIds[$key] = true;
+		return true;
+	}
 
-		if(empty($row) || getenv('HTTP_USER_AGENT') != $row["user_agent"])
+	public function updateTimestamp($key, $value): bool
+	{
+		// PHP lazy-write may see identical serialized data even when user_id
+		// changed (login). Persist both pieces of state through one path.
+		return $this->write($key, $value);
+	}
+
+	/**
+	 * Rotate before granting a new identity. The native destroy callback
+	 * deletes only the old database row, not the current in-memory payload.
+	 */
+	public function rotateForLogin()
+	{
+		if (session_status() !== PHP_SESSION_ACTIVE || session_name() !== $this->name ||
+			$this->id !== session_id() || $this->id === '')
 		{
-			if (! empty($row))
-			{
-				DB::query("DELETE FROM {sessions} WHERE session_id='%s'", $key);
-			}
-			if ($this->diafan->_users->id || $value)
-			{
-				DB::query("INSERT INTO {sessions} (session_id, user_id, hostname, user_agent, session, timestamp)"
-				." VALUES ('%s', %d, '%s', '%s', '%s', %d)",
-				$key, $this->diafan->_users->id, getenv("REMOTE_ADDR"), getenv('HTTP_USER_AGENT'), $value, time());
-			}
+			throw new RuntimeException('CMS session not active at login');
 		}
-		else
+		$previous = $this->id;
+		if (! session_regenerate_id(true) || session_id() === $previous)
 		{
-			if (! $this->diafan->_users->id && ! $value)
-			{
-				DB::query("DELETE FROM {sessions} WHERE session_id='%s'", $key);
-			}
-			else
-			{
-				DB::query("UPDATE {sessions} SET user_id=%d, session='%s', timestamp=%d, hostname='%s' WHERE session_id='%s'", $this->diafan->_users->id, $value, time(), getenv('REMOTE_ADDR'), $key);
-			}
+			throw new RuntimeException('Cannot rotate CMS session');
 		}
-        return true;
+		$this->id = session_id();
 	}
 
 	/**
@@ -159,9 +240,7 @@ class Session extends Diafan implements SessionHandlerInterface
 	 */
 	public function gc($max_lifetime = 0): int
 	{
-		//$lifetime = 1209600; // 2 weeks
-		$lifetime = 604800; // 1 weeks
-		DB::query("DELETE FROM {sessions} WHERE timestamp<%d", time() - $lifetime);
+		DB::query("DELETE FROM {sessions} WHERE timestamp<%d", time() - self::RETENTION_SECONDS);
 		return (int) DB::affected_rows();
 	}
 
@@ -172,13 +251,48 @@ class Session extends Diafan implements SessionHandlerInterface
 	 */
 	public function destroy($key = ''): bool
 	{
-		if(! $key)
+		if ($key === '')
 		{
-			$key = $this->id;
+			return $this->logout();
 		}
-		DB::query("DELETE FROM {sessions} WHERE session_id='%s' AND user_agent='%s'", $key, getenv('HTTP_USER_AGENT'));
-		$_SESSION = null;
-		$this->diafan->_users->id = 0;
+		// PHP calls this during session_regenerate_id(true) as well as
+		// session_destroy(). Never clear the new identity or payload here.
+		$this->knownIds[$key] = true;
+		return DB::query("DELETE FROM {sessions} WHERE session_id='%s' AND user_agent='%s'", $key, $this->userAgent()) !== false;
+	}
+
+	private function logout(): bool
+	{
+		$active = session_status() === PHP_SESSION_ACTIVE;
+		if ($active && session_name() !== $this->name)
+		{
+			throw new RuntimeException('Cannot logout a foreign session');
+		}
+		if (! $this->id || ! $this->name)
+		{
+			throw new RuntimeException('CMS session not initialized');
+		}
+		$_SESSION = array();
+		if (method_exists($this->diafan->_users, 'clearIdentity'))
+		{
+			$this->diafan->_users->clearIdentity();
+		}
+		else
+		{
+			// Compatible with the previous Users_inc during file-by-file rollout.
+			$this->diafan->_users->id = 0;
+		}
+		$removed = $active ? session_destroy() : $this->destroy($this->id);
+		$params = session_get_cookie_params();
+		unset($params['lifetime']);
+		$params['expires'] = time() - 3600;
+		$cookieRemoved = setcookie($this->name, '', $params);
+		unset($_COOKIE[$this->name]);
+		$this->id = '';
+		if (! $removed || ! $cookieRemoved)
+		{
+			throw new RuntimeException('Cannot complete CMS logout');
+		}
 		return true;
 	}
 
@@ -202,7 +316,11 @@ class Session extends Diafan implements SessionHandlerInterface
 			$params = session_get_cookie_params();
 			if($params['lifetime'] != $duration)
 			{
-				session_set_cookie_params($duration);
+				$params['lifetime'] = $duration;
+				if (! session_set_cookie_params($params))
+				{
+					throw new RuntimeException('Cannot configure CMS session lifetime');
+				}
 			}
 		}
 	}

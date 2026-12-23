@@ -252,7 +252,53 @@ try {
 		if (file_get_contents($migrationSite.'/'.$path)!=='old') { throw new RuntimeException('Migration rollback failed'); }
 	}
 	releaseCheck(true,'full migration backup activation and rollback');
-	echo 'FILE_RELEASE_BEHAVIOR_OK='.$checks.PHP_EOL;
+	// Stage 16.2b: exact two-file core migration, never a general core allowlist.
+$cmsManifest = array('base'=>NWD_CMS_SESSION_BASE,'files'=>NWD_CMS_SESSION_FILES,'check'=>$http['check']);
+$cmsComparison = array('status'=>'ahead','base_commit'=>array('sha'=>NWD_CMS_SESSION_BASE),
+	'merge_base_commit'=>array('sha'=>NWD_CMS_SESSION_BASE),'files'=>array());
+$cmsSite = $root.'/cms-session-site';
+$cmsBackup = $root.'/cms-session-backup';
+foreach (NWD_CMS_SESSION_FILES as $path) {
+	fixtureWrite($cmsSite.'/'.$path,'old');
+	fixtureWrite($cmsBackup.'/base/'.$path,'old');
+	fixtureWrite($cmsBackup.'/source/'.$path,'new');
+	$cmsComparison['files'][] = array('filename'=>$path,'status'=>'modified','sha'=>sha1("blob 3\0new"));
+}
+foreach (NWD_CMS_SESSION_REVIEW_FILES as $path) {
+	$cmsComparison['files'][] = array('filename'=>$path,'status'=>'modified','sha'=>str_repeat('c',40));
+}
+$cmsPlan=releasePlan($cmsManifest,$cmsComparison);
+releaseCheck(array_column($cmsPlan,'path')===NWD_CMS_SESSION_FILES,'Exact CMS session migration');
+foreach (array(
+	array_replace($cmsManifest,array('base'=>str_repeat('e',40))),
+	array_replace($cmsManifest,array('files'=>array_reverse(NWD_CMS_SESSION_FILES))),
+	array_replace($cmsManifest,array('files'=>array('includes/session.php'))),
+	array_replace($cmsManifest,array('files'=>array('includes/session.php','config.php'))),
+	array_replace($cmsManifest,array('check'=>array('type'=>'article-list')))
+) as $invalid) {
+	releaseCheck(releaseRejected(function () use ($invalid) { releaseManifest($invalid); },'allowlist'),
+		'Reject out-of-scope core migration');
+}
+$extraCms = $cmsComparison;
+$extraCms['files'][]=array('filename'=>'includes/core.php','status'=>'modified','sha'=>str_repeat('c',40));
+releaseCheck(releaseRejected(function () use ($cmsManifest,$extraCms) {
+	releasePlan($cmsManifest,$extraCms);
+},'unrelated'),'Reject unrelated core change');
+$addedCms = $cmsComparison;
+$addedCms['files'][0]['status']='added';
+releaseCheck(releaseRejected(function () use ($cmsManifest,$addedCms) {
+	releasePlan($cmsManifest,$addedCms);
+},'Not an added or modified file'),'Migration modifies existing files only');
+releasePreflight($cmsSite,$cmsBackup,$cmsPlan);
+releaseCheck(file_get_contents($cmsSite.'/includes/session.php')==='old','CMS preflight read-only');
+ob_start();
+try { releaseActivate($cmsSite,$cmsBackup); } finally { ob_end_clean(); }
+releaseCheck(file_get_contents($cmsSite.'/includes/session.php')==='new' &&
+	file_get_contents($cmsSite.'/modules/users/users.inc.php')==='new','CMS session activation');
+releaseRollback($cmsSite,$cmsBackup);
+releaseCheck(file_get_contents($cmsSite.'/includes/session.php')==='old' &&
+	file_get_contents($cmsSite.'/modules/users/users.inc.php')==='old','CMS session rollback');
+echo 'FILE_RELEASE_BEHAVIOR_OK='.$checks.PHP_EOL;
 } finally {
 	if (is_dir($root)) {
 		$items = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root,FilesystemIterator::SKIP_DOTS),RecursiveIteratorIterator::CHILD_FIRST);
