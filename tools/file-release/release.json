@@ -35,6 +35,12 @@
         "path": "/redaktsiya/api.php?resource=articles",
         "status": 401,
         "contains": "Войдите в панель."
+      },
+      {
+        "device": "desktop",
+        "path": "/redaktsiya/api.php?resource=photo-bank",
+        "status": 401,
+        "contains": "Войдите в панель."
       }
     ]
   }
