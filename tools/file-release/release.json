@@ -1,7 +1,6 @@
 {
-  "base": "fac10b7489abc22f7fec662c899f8424d9000e6c",
+  "base": "f85cd56697bcdac6757d6ae36027acfc0bf23b48",
   "files": [
-    "includes/session.php",
     "modules/users/users.inc.php"
   ],
   "check": {

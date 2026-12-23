@@ -116,15 +116,15 @@ class DB
         throw new RuntimeException('Unexpected fixture list query');
     }
 }
-function encrypt($value) { return hash('sha256', $value); } // Fixture credentials only.
-class NwdSessionCms
+require __DIR__.'/../includes/core.php';
+class NwdSessionCms extends Core
 {
     public $_users;
     public $_session;
     public $redirectTo;
     public function configmodules(...$args) { return false; }
     public function _($message, ...$args) { return $message; }
-    public function redirect($url) { $this->redirectTo=$url; }
+    public function redirect($url = '', $http_response_code = 302) { $this->redirectTo=$url; }
 }
 $checks = 0;
 function verify($condition, $message)
@@ -142,9 +142,11 @@ putenv('HTTP_USER_AGENT=NWD-offline-probe');
 putenv('REMOTE_ADDR=127.0.0.1');
 $_GET = $_POST = $_REQUEST = $_COOKIE = array();
 $_SERVER['HTTPS'] = 'on';
+$fixtureCore = new NwdSessionCms();
+verify(!function_exists('encrypt'), 'No synthetic global password function');
 DB::$users = array(
-    42=>array('id'=>42,'role_id'=>1,'name'=>'fixture-admin','password'=>encrypt('fixture-password'),'act'=>1),
-    43=>array('id'=>43,'role_id'=>2,'name'=>'fixture-user','password'=>encrypt('fixture-second'),'act'=>1)
+    42=>array('id'=>42,'role_id'=>1,'name'=>'fixture-admin','password'=>$fixtureCore->encrypt('fixture-password'),'act'=>1),
+    43=>array('id'=>43,'role_id'=>2,'name'=>'fixture-user','password'=>$fixtureCore->encrypt('fixture-second'),'act'=>1)
 );
 function startFixture($id = '', array $post = array())
 {
@@ -185,6 +187,9 @@ $cms = startFixture($guest,array('action'=>'auth','not_my_computer'=>'1'));
 verify(session_get_cookie_params()['lifetime'] === 0 && $_SESSION['probe'] === 'example','Session-only login and guest payload');
 $bad = $cms->_users->auth(array('name'=>'fixture-admin','pass'=>'wrong','is_admin'=>1));
 verify(!$bad['result'] && $cms->_session->id === $guest && $cms->_users->id === 0,'Wrong password never rotates or authenticates');
+verify($cms->_users->auth_api('fixture-admin','wrong') === 'wrong_login_or_pass' &&
+    $cms->_users->auth_api('fixture-admin','fixture-password') === 42 &&
+    $cms->_session->id === $guest && $cms->_users->id === 0,'API verifies real core password without changing identity');
 $malformed = $cms->_users->auth(array('name'=>array('fixture-admin'),'pass'=>'fixture-password'));
 verify(!$malformed['result'] && $cms->_session->id === $guest && $cms->_users->id === 0,'Array credential rejected without rotation');
 $ok = $cms->_users->auth(array('name'=>'fixture-admin','pass'=>'fixture-password','is_admin'=>1));

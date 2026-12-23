@@ -302,7 +302,7 @@ class Users_inc extends Model
 			return $result;
 		}
 
-		$result_sql = DB::query("SELECT * FROM {users} u WHERE trash='0' AND act='1' AND LOWER(".$name.")=LOWER('%s') AND password='%s'", trim($form_values['name']), encrypt(trim($form_values['pass'])));
+		$result_sql = DB::query("SELECT * FROM {users} u WHERE trash='0' AND act='1' AND LOWER(".$name.")=LOWER('%s') AND password='%s'", trim($form_values['name']), $this->diafan->encrypt(trim($form_values['pass'])));
 
 		if (DB::num_rows($result_sql))
 		{
@@ -472,7 +472,7 @@ class Users_inc extends Model
 		{
 			return "blocked_30_min";
 		}
-		$result_sql = DB::query("SELECT * FROM {users} u WHERE trash='0' AND act='1' AND LOWER(".$field.")=LOWER('%s') AND password='%s'", trim($name), encrypt(trim($pass)));
+		$result_sql = DB::query("SELECT * FROM {users} u WHERE trash='0' AND act='1' AND LOWER(".$field.")=LOWER('%s') AND password='%s'", trim($name), $this->diafan->encrypt(trim($pass)));
 		if (DB::num_rows($result_sql))
 		{
 			$user = DB::fetch_object($result_sql);
