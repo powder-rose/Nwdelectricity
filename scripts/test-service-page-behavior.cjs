@@ -26,6 +26,7 @@ const services = [
   ["avr", "avr", "/services/ispytanie-ustroystv-avr/", "D", "Испытания устройств АВР", "avr_price_click", "avr_form_submit", null, "Спасибо, заявка на проверку АВР отправлена. Специалист свяжется с вами по указанному телефону."],
   ["relay", "relay", "/services/proverka-releynoy-apparatury/", "D", "Проверка релейной аппаратуры", "releynaya_apparatura_price_click", "releynaya_apparatura_form_submit", null, "Спасибо, заявка на проверку релейной аппаратуры отправлена. Специалист свяжется с вами по указанному телефону."],
   ["phasing", "phasing", "/services/proverka-fazirovki/", "D", "Проверка фазировки электрооборудования", "fazirovka_price_click", "fazirovka_form_submit", null, "Спасибо, заявка на проверку фазировки отправлена. Специалист свяжется с вами по указанному телефону."],
+  ["soil-resistivity", "soil-resistivity", "/services/izmerenie-udelnogo-soprotivleniya-grunta/", "D", "Измерение удельного сопротивления грунта", "soil_resistivity_calc_click", "soil_resistivity_form_submit", "soil_resistivity_phone_click", "Спасибо! Заявка принята. Специалист свяжется с вами для уточнения объёма измерений и расчёта стоимости."],
   ["grounding-passport", "grounding-passport", "/services/sostavlenie-pasporta-zazemlyayuschego-ustroystva/", "D", "Составление паспорта заземляющего устройства", "grounding_passport_calc_click", "grounding_passport_form_submit", null, "Спасибо! Заявка принята. Специалист свяжется с вами для уточнения задачи и расчёта стоимости оформления паспорта."],
   ["cable-repair", "cable-repair", "/services/remont-silovogo-kabelya-i-ustanovka-kabelnykh-muft/", "D", "Ремонт силового кабеля и монтаж кабельных муфт", "cable_repair_calc_click", "cable_repair_form_submit", null, "Спасибо! Заявка принята. Специалист свяжется с вами для уточнения обстоятельств повреждения и условий проведения ремонта."],
   ["industrial", "industrial", "/services/ispytaniya-promyshlennykh-obektov/", "D", "Электроизмерения на промышленных предприятиях", "industrial_calc_click", "industrial_form_submit", null, "Спасибо! Заявка принята. Специалист свяжется с вами для уточнения объёма электроизмерений и подготовки коммерческого предложения."],
@@ -152,7 +153,7 @@ function page(spec, options = {}) {
     querySelectorAll(selector) {
       if (selector === 'a[href^="tel:"]') return tel;
       if (selector === '[data-fn-price]') return options.noPrice ? [] : [price];
-      if (selector === 'a[href="#svidetelstvo-etl"]' || selector === 'a[href="#protokol-osveshchennosti"]' || selector === 'a[href="#sostav-ispytaniy"]' || selector === 'a[href="#sostav-pasporta"]') return [];
+      if (selector === 'a[href="#svidetelstvo-etl"]' || selector === 'a[href="#protokol-osveshchennosti"]' || selector === 'a[href="#sostav-ispytaniy"]' || selector === 'a[href="#sostav-pasporta"]' || selector === 'a[href="#protokol-grunta"]') return [];
       if (selector === '[data-fn-reveal]') return sections;
       if (selector === 'form') return options.noForm ? [] : [form];
       throw new Error('Unmodelled document selector: ' + selector);
@@ -301,11 +302,11 @@ function expectMessage(app, text, ok = false) {
   assert.equal(app.message.getAttribute('role'), ok ? 'status' : 'alert');
 }
 
-test('frozen catalog contains all 23 distinct modes and goals in the 3/4/1/15 groups', () => {
-  assert.equal(services.length, 23);
-  for (const key of ['mode','asset','url','price','submit']) assert.equal(new Set(services.map(s => s[key])).size, 23);
-  assert.deepEqual(['A','B','C','D'].map(group => services.filter(s => s.group === group).length), [3,4,1,15]);
-  assert.equal(services.filter(s => s.tel).length, 4);
+test('frozen catalog contains all 24 distinct modes and goals in the 3/4/1/16 groups', () => {
+  assert.equal(services.length, 24);
+  for (const key of ['mode','asset','url','price','submit']) assert.equal(new Set(services.map(s => s[key])).size, 24);
+  assert.deepEqual(['A','B','C','D'].map(group => services.filter(s => s.group === group).length), [3,4,1,16]);
+  assert.equal(services.filter(s => s.tel).length, 5);
   // Unknown identifiers, prototype names and absence of a selecting script
   // must not attach handlers or modify attribution on unrelated pages.
   for (const opts of [{ noCurrentScript: true }, { serviceMode: 'constructor' }, { serviceMode: '__proto__' }, { serviceMode: 'unlisted' }]) {
@@ -319,9 +320,9 @@ test('frozen catalog contains all 23 distinct modes and goals in the 3/4/1/15 gr
 });
 
 for (const spec of services) {
-  const modeFailure = ["single-line","registration-etl","illumination","industrial","cable-repair","grounding-passport"].includes(spec.mode) ? "Не удалось отправить заявку. Попробуйте ещё раз или позвоните нам по номеру 8 800 201-20-69." : failure;
-  const modePhoneEmpty = ["single-line","registration-etl","illumination","industrial","cable-repair","grounding-passport"].includes(spec.mode) ? "Укажите номер телефона для связи." : phoneEmpty;
-  const modePhoneInvalid = ["single-line","registration-etl","illumination","industrial","cable-repair","grounding-passport"].includes(spec.mode) ? "Проверьте правильность номера телефона." : phoneInvalid;
+  const modeFailure = ["single-line","registration-etl","illumination","industrial","cable-repair","grounding-passport","soil-resistivity"].includes(spec.mode) ? "Не удалось отправить заявку. Попробуйте ещё раз или позвоните нам по номеру 8 800 201-20-69." : failure;
+  const modePhoneEmpty = ["single-line","registration-etl","illumination","industrial","cable-repair","grounding-passport","soil-resistivity"].includes(spec.mode) ? "Укажите номер телефона для связи." : phoneEmpty;
+  const modePhoneInvalid = ["single-line","registration-etl","illumination","industrial","cable-repair","grounding-passport","soil-resistivity"].includes(spec.mode) ? "Проверьте правильность номера телефона." : phoneInvalid;
   test(spec.mode + ': click, capture, missing anchor, reduced motion and Yandex payload', () => {
     for (const opts of [{}, { reduce: true }, { noTarget: true }, { noForm: true }, { noAjax: true }, { noJquery: true }]) {
       const app = page(spec, opts);
@@ -723,4 +724,71 @@ test('grounding passport table selection, non-destructive task prefill and stick
   assert(figure.classes.has('gp-ground-sticky-ready') && panel.classes.has('gp-ground-sticky-ready'));
   window.innerHeight=730;resize();assert(figure.classes.has('gp-ground-sticky-ready') && !panel.classes.has('gp-ground-sticky-ready'));
   window.innerWidth=390;resize();assert(!figure.classes.has('gp-ground-sticky-ready') && !panel.classes.has('gp-ground-sticky-ready'));
+});
+
+test('soil resistivity plan, Wenner diagram spacing, and viewport-bounded sticky panels', () => {
+  function node(dataset = {}, height = 100) {
+    const attrs = {}, events = {}, classes = new Set();
+    return {dataset, height, attrs, classes, textContent: '',
+      classList: {toggle(name,on) { if (on) classes.add(name); else classes.delete(name); }},
+      setAttribute(k,v) {attrs[k]=v;}, removeAttribute(k) {delete attrs[k];},
+      addEventListener(k,f) {events[k]=f;}, fire(k) {events[k]();},
+      getBoundingClientRect() {return {height: this.height};}};
+  }
+  const points=['1','2'].map(point=>node({point}));
+  const spacing=['near','far'].map(spacing=>node({spacing}));
+  const diagrams=['near','far'].map(method=>node({method}));
+  diagrams[1].setAttribute('hidden','');
+  const label=node(), description=node(), caption=node(), figure=node({},510), panel=node({},630), header=node({},104), props={};
+  const interestHandlers={}, interestEvents=[], interestGoals=[];
+  const root={addEventListener:(type, cb)=>{interestHandlers[type]=cb;},style:{setProperty:(name,value)=>{props[name]=value;}},
+    querySelector:s=>({'#soil-point-name':label,'#soil-point-description':description,'#soil-method-caption':caption})[s],
+    querySelectorAll:s=>({'[data-point]':points,'[data-spacing]':spacing,'[data-method]':diagrams,'.sr-soil-plan, .sr-form-panel':[figure,panel]})[s]};
+  let resize;
+  const window={location:{origin:'https://nwdelectricity.ru',pathname:'/services/izmerenie-udelnogo-soprotivleniya-grunta/'},navigator:{},CustomEvent:class{constructor(type,options){this.type=type;this.detail=options.detail;}},ym:(...args)=>interestGoals.push(args),innerWidth:1440,innerHeight:900,addEventListener:(name,cb)=>{assert.equal(name,'resize');resize=cb;},
+    ResizeObserver:class{observe(){}}};
+  const document={dispatchEvent:e=>interestEvents.push(e.detail),querySelector:s=>({'.sr-content':root,'.page-header':header})[s]};
+  vm.runInNewContext(source('soil-resistivity-interactions.js'),{window,document});
+  const target={closest:()=>({dataset:{soilInterest:'soil_protocol_click'}})};
+  interestHandlers.click({isTrusted:true,target});
+  interestHandlers.click({isTrusted:false,target});
+  interestHandlers.input({isTrusted:true,target});
+  interestHandlers.input({isTrusted:true,target});
+  assert.deepEqual(interestEvents,['soil_protocol_click','soil_form_start']);
+  assert.deepEqual(interestGoals.map(args=>args[2]),interestEvents);
+  window.navigator.globalPrivacyControl=true;interestHandlers.click({isTrusted:true,target});
+  assert.equal(interestEvents.length,2);
+  points[1].fire('click');
+  assert.match(label.textContent,/Т-02/);
+  assert.match(description.textContent,/электрооборудования/);
+  assert.equal(points[0].attrs['aria-pressed'],'false');
+  assert.equal(points[1].attrs['aria-pressed'],'true');
+  points[0].fire('click');assert.match(label.textContent,/Т-01/);
+  spacing[1].fire('click');
+  assert.equal(spacing[1].attrs['aria-pressed'],'true');
+  assert.equal(diagrams[0].attrs.hidden,'');
+  assert.equal(diagrams[1].attrs.hidden,undefined);
+  assert.match(caption.textContent,/более глубоких/);
+  spacing[0].fire('click');assert.equal(diagrams[0].attrs.hidden,undefined);
+  assert.equal(props['--soil-sticky-top'],'124px');
+  assert(figure.classes.has('sr-soil-sticky-ready') && panel.classes.has('sr-soil-sticky-ready'));
+  window.innerHeight=730;resize();assert(figure.classes.has('sr-soil-sticky-ready') && !panel.classes.has('sr-soil-sticky-ready'));
+  window.innerWidth=390;resize();assert(!figure.classes.has('sr-soil-sticky-ready') && !panel.classes.has('sr-soil-sticky-ready'));
+});
+
+test('soil interest extends the existing GA4 tracker with fixed event names and no extra page view', () => {
+  const calls=[],handlers={};
+  const document={referrer:'https://example.invalid/?name=PRIVATE',addEventListener:(name,cb)=>{handlers[name]=cb;}};
+  const location={origin:'https://nwdelectricity.ru',pathname:'/services/izmerenie-udelnogo-soprotivleniya-grunta/'};
+  const navigator={};
+  const window={gtag:(...args)=>{calls.push(json(args));}};
+  vm.runInNewContext(source('google-conversions.js'),{window,document,location,navigator});
+  handlers['nwd:soil-interest']({detail:'soil_certificate_click'});
+  handlers['nwd:soil-interest']({detail:'PRIVATE'});
+  handlers['nwd:soil-interest']({detail:'soil_form_start'});
+  assert.deepEqual(calls.map(x=>[x[0],x[1]]),[['config','G-YJ6FP6FJJZ'],['event','soil_certificate_click'],['event','soil_form_start']]);
+  assert.ok(!JSON.stringify(calls).includes('PRIVATE'));
+  navigator.doNotTrack='1';handlers['nwd:soil-interest']({detail:'soil_email_click'});
+  navigator.doNotTrack='0';location.pathname='/services/';handlers['nwd:soil-interest']({detail:'soil_protocol_click'});
+  assert.equal(calls.length,3);
 });

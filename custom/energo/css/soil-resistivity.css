@@ -1,0 +1,536 @@
+/* Scoped editorial composition for service 022; shared shell, CTA and form. */
+.page-soil-resistivity .sr-content{--paper:#f4f2ed;--ink:#151713;--muted:#62695e;--line:#d5d7ce;--lime:var(--home-lime,#a7ef43);--dark:#141612;--sage:#e8eddf;--green:#59723e;--graphite:#202222;--industrial-light:#f5f5f0;--industrial-line:#d8dbd4;--cable-line:#d8ddd2;--cable-paper:#f2f3ed;--soil-sticky-top:130px;color:var(--ink);font:400 16px/1.72 "Nwd Inter",Arial,sans-serif}
+.page-soil-resistivity .sr-content :where(h1,h2,h3,p,figure,ul,ol){margin:0}
+.page-soil-resistivity .sr-content :where(h1,h2,h3){font-weight:550;letter-spacing:-.03em;line-height:1.16}
+.page-soil-resistivity .sr-content a:not(.fn-button){text-decoration-color:#8ba960;text-underline-offset:4px}
+.page-soil-resistivity .sr-content [hidden]{display:none!important}
+.page-soil-resistivity .sr-content h1,.page-soil-resistivity .sr-content h2,.page-soil-resistivity .sr-content h3{margin:0}
+.page-soil-resistivity .sr-content h1,.page-soil-resistivity .sr-content h2,.page-soil-resistivity .sr-content h3{font-weight:550;letter-spacing:-.03em;line-height:1.16}
+.page-soil-resistivity .sr-content h1{font-size:clamp(39px,4.35vw,62px);letter-spacing:-.038em;line-height:1.10}
+.page-soil-resistivity .sr-content h2{font-size:clamp(33px,3.55vw,49px);max-width:1070px;line-height:1.15}
+.page-soil-resistivity .sr-content h3{font-size:clamp(21px,1.85vw,27px);line-height:1.28}
+.page-soil-resistivity .sr-content p+p{margin-top:14px}
+.page-soil-resistivity .sr-content .sr-section{padding:82px 0}
+.page-soil-resistivity .sr-content .sr-lead{font-size:18px;line-height:1.78;color:#56614f;margin-top:24px;max-width:1110px}
+.page-soil-resistivity .sr-content .sr-square-list{list-style:none;padding:0;display:grid;gap:12px}
+.page-soil-resistivity .sr-content .sr-square-list li{position:relative;padding-left:22px;min-width:0}
+.page-soil-resistivity .sr-content .sr-square-list li:before{content:"";position:absolute;left:0;top:.68em;width:6px;height:6px;background:var(--lime)}
+.page-soil-resistivity .sr-content .sr-breadcrumbs{padding:20px 0;font-size:12px;color:#787e70}
+.page-soil-resistivity .sr-content .sr-breadcrumbs ol{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:5px 13px;align-items:center}
+.page-soil-resistivity .sr-content .sr-breadcrumbs li+li:before{content:"/";color:#afb6a5;margin-right:13px}
+.page-soil-resistivity .sr-content .sr-breadcrumbs a{text-decoration:none;color:#666c60}
+.page-soil-resistivity .sr-content .sr-breadcrumbs a:hover{text-decoration:underline}
+.page-soil-resistivity .sr-content .sr-hero{background:var(--dark);color:var(--paper);padding:62px 0 66px}
+.page-soil-resistivity .sr-content .sr-hero-grid{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:32px;align-items:center}
+.page-soil-resistivity .sr-content .sr-hero h1 span{color:var(--lime)}
+.page-soil-resistivity .sr-content .sr-hero .sr-intro{font-size:17px;color:#e0e5d8;line-height:1.72;max-width:715px;margin-top:25px}
+.page-soil-resistivity .sr-content .sr-hero .sr-square-list{margin-top:24px;color:#d4dec7;font-size:14px;gap:9px}
+.page-soil-resistivity .sr-content .sr-hero-offer{display:flex;flex-wrap:wrap;align-items:center;gap:16px 27px;margin-top:30px}
+.page-soil-resistivity .sr-content .sr-price{font-weight:650;letter-spacing:-.045em;line-height:1.05;font-size:43px;color:var(--lime);font-variant-numeric:lining-nums}
+.page-soil-resistivity .sr-content .sr-hero-offer .sr-price-caption{margin-top:7px;max-width:240px;font-size:12px;line-height:1.5;color:#c0cbb3}
+.page-soil-resistivity .sr-content .fn-button .sr-arr{font-size:22px;font-weight:400;line-height:1;flex-shrink:0}
+.page-soil-resistivity .sr-content .sr-hero-photo{position:relative;min-width:0}
+.page-soil-resistivity .sr-content .sr-hero-photo:before{content:"";position:absolute;width:55px;height:3px;top:-17px;left:0;background:var(--lime)}
+.page-soil-resistivity .sr-content .sr-hero-photo img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;filter:saturate(.69) brightness(.97)}
+.page-soil-resistivity .sr-content .sr-number-tag{color:#71943d;font-weight:400;font-size:40px;line-height:1;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
+.page-soil-resistivity .sr-content .sr-cost{background:var(--dark);color:var(--paper)}
+.page-soil-resistivity .sr-content .sr-cost-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:64px;align-items:start}
+.page-soil-resistivity .sr-content .sr-cost h2{max-width:680px;font-size:clamp(31px,3.5vw,47px)}
+.page-soil-resistivity .sr-content .sr-cost .sr-price{font-size:clamp(44px,5vw,67px);margin-top:30px}
+.page-soil-resistivity .sr-content .sr-cost .sr-price-details{margin-top:17px;color:#e2ead7;font-size:17px;line-height:1.75;max-width:600px}
+.page-soil-resistivity .sr-content .sr-cost .sr-price-details+p{margin-top:14px;font-size:15px;color:#b8c5ac}
+.page-soil-resistivity .sr-content .sr-cost .sr-factors-heading{margin-top:30px;font-size:24px}
+.page-soil-resistivity .sr-content .sr-cost .sr-square-list{margin-top:17px;grid-template-columns:repeat(2,minmax(0,1fr));font-size:14px;color:#dce3d3;gap:13px 22px}
+.page-soil-resistivity .sr-content .sr-form-panel{background:var(--paper);color:var(--ink);padding:32px 32px 30px;position:relative;min-width:0}
+.page-soil-resistivity .sr-content .sr-form-panel:before{content:"";height:4px;width:38px;position:absolute;top:0;left:32px;background:var(--lime)}
+.page-soil-resistivity .sr-content .sr-form-panel h3{font-size:29px}
+.page-soil-resistivity .sr-content .sr-form-panel>p{font-size:15px;line-height:1.7;color:#656f5c;margin-top:14px}
+.page-soil-resistivity .sr-content .sr-form-panel form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 13px;margin-top:25px}
+.page-soil-resistivity .sr-content .sr-form-panel .fn-button{width:100%;justify-content:space-between;margin-top:1px}
+.page-soil-resistivity .sr-content .sr-faq{background:var(--paper)}
+.page-soil-resistivity .sr-content .sr-faq-grid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.35fr);gap:64px;align-items:start}
+.page-soil-resistivity .sr-content .sr-faq-list{border-top:1px solid var(--line)}
+.page-soil-resistivity .sr-content .sr-faq-list details{border-bottom:1px solid var(--line)}
+.page-soil-resistivity .sr-content .sr-faq-list summary{display:flex;align-items:center;justify-content:space-between;gap:24px;list-style:none;cursor:pointer;padding:22px 0}
+.page-soil-resistivity .sr-content .sr-faq-list summary::-webkit-details-marker{display:none}
+.page-soil-resistivity .sr-content .sr-faq-list summary h3{font-size:19px;font-weight:550;line-height:1.5;letter-spacing:-.025em}
+.page-soil-resistivity .sr-content .sr-faq-list summary:after{content:"+";font-size:28px;color:#789348;line-height:1;flex-shrink:0;transition:transform .18s}
+.page-soil-resistivity .sr-content .sr-faq-list details[open] summary:after{transform:rotate(45deg)}
+.page-soil-resistivity .sr-content .sr-faq-list .sr-answer{padding:0 34px 22px 0;font-size:15px;line-height:1.8;color:#5f6859}
+.page-soil-resistivity .sr-content .sr-faq-action{margin-top:28px}
+@media(max-width:1180px){
+.page-soil-resistivity .sr-content .sr-hero h1{font-size:clamp(39px,4.7vw,56px)}
+.page-soil-resistivity .sr-content .sr-hero-offer{align-items:flex-start}
+.page-soil-resistivity .sr-content .sr-cost-grid,.page-soil-resistivity .sr-content .sr-faq-grid{gap:40px}
+.page-soil-resistivity .sr-content .sr-form-panel{padding:29px 25px}
+.page-soil-resistivity .sr-content .sr-form-panel:before{left:25px}
+}
+@media(max-width:1000px){
+.page-soil-resistivity .sr-content .sr-hero-grid{grid-template-columns:minmax(0,1fr);gap:36px}
+.page-soil-resistivity .sr-content .sr-hero-photo{max-width:680px}
+.page-soil-resistivity .sr-content .sr-hero h1{max-width:790px;font-size:clamp(42px,6.1vw,56px)}
+.page-soil-resistivity .sr-content .sr-hero .sr-intro{max-width:790px}
+.page-soil-resistivity .sr-content .sr-cost-grid{grid-template-columns:minmax(0,1fr);gap:36px}
+.page-soil-resistivity .sr-content .sr-form-panel{max-width:680px}
+.page-soil-resistivity .sr-content .sr-faq-grid{grid-template-columns:minmax(0,1fr);gap:28px}
+.page-soil-resistivity .sr-content .sr-faq-grid h2{max-width:740px}
+}
+@media(max-width:650px){
+.page-soil-resistivity .sr-content .sr-section{padding:51px 0}
+.page-soil-resistivity .sr-content .sr-breadcrumbs{padding:14px 0;font-size:10px}
+.page-soil-resistivity .sr-content .sr-breadcrumbs ol{gap:3px 7px}
+.page-soil-resistivity .sr-content .sr-breadcrumbs li+li:before{margin-right:7px}
+.page-soil-resistivity .sr-content .sr-hero{padding:34px 0 40px}
+.page-soil-resistivity .sr-content .sr-hero-grid{gap:35px}
+.page-soil-resistivity .sr-content .sr-hero h1{font-size:clamp(28px,7.8vw,42px);letter-spacing:-.025em;line-height:1.13}
+.page-soil-resistivity .sr-content .sr-hero .sr-intro{margin-top:19px;font-size:15px;line-height:1.72}
+.page-soil-resistivity .sr-content .sr-hero .sr-square-list{margin-top:20px;font-size:13.5px;gap:10px}
+.page-soil-resistivity .sr-content .sr-hero-offer{flex-direction:column;gap:18px;margin-top:25px}
+.page-soil-resistivity .sr-content .sr-hero-offer .sr-price{font-size:39px}
+.page-soil-resistivity .sr-content .sr-hero-offer .sr-price-caption{max-width:none}
+.page-soil-resistivity .sr-content .sr-hero-photo:before{top:-12px;width:44px}
+.page-soil-resistivity .sr-content h2{font-size:clamp(28px,7.6vw,38px);letter-spacing:-.026em}
+.page-soil-resistivity .sr-content .sr-lead{font-size:16px;line-height:1.75;margin-top:19px}
+.page-soil-resistivity .sr-content .sr-number-tag{font-size:31px}
+.page-soil-resistivity .sr-content .sr-cost-grid{gap:29px}
+.page-soil-resistivity .sr-content .sr-cost .sr-price{margin-top:23px;font-size:45px}
+.page-soil-resistivity .sr-content .sr-cost .sr-price-details{font-size:15px;margin-top:14px}
+.page-soil-resistivity .sr-content .sr-cost .sr-price-details+p{font-size:14px}
+.page-soil-resistivity .sr-content .sr-cost .sr-square-list{grid-template-columns:minmax(0,1fr);gap:10px}
+.page-soil-resistivity .sr-content .sr-cost .sr-factors-heading{font-size:23px;margin-top:25px}
+.page-soil-resistivity .sr-content .sr-form-panel{padding:26px 20px}
+.page-soil-resistivity .sr-content .sr-form-panel:before{left:20px}
+.page-soil-resistivity .sr-content .sr-form-panel h3{font-size:25px}
+.page-soil-resistivity .sr-content .sr-form-panel>p{font-size:14px}
+.page-soil-resistivity .sr-content .sr-form-panel form{grid-template-columns:minmax(0,1fr);gap:14px;margin-top:22px}
+.page-soil-resistivity .sr-content .sr-faq-grid{gap:24px}
+.page-soil-resistivity .sr-content .sr-faq-list summary{padding:19px 0;gap:15px}
+.page-soil-resistivity .sr-content .sr-faq-list summary h3{font-size:17px}
+.page-soil-resistivity .sr-content .sr-faq-list .sr-answer{font-size:14px;padding-right:24px}
+}
+@media(max-width:360px){
+.page-soil-resistivity .sr-content .sr-hero h1{font-size:28px}
+.page-soil-resistivity .sr-content .sr-form-panel{padding:24px 17px}
+}
+.page-soil-resistivity .sr-content .sr-technical-art{display:block;width:100%;height:auto;color:#536c3d;overflow:visible}
+.page-soil-resistivity .sr-content .sr-faq{background:#f8f8f4}
+.page-soil-resistivity .sr-content .sr-hero{padding:53px 0 58px}
+.page-soil-resistivity .sr-content .sr-hero-grid{grid-template-columns:minmax(0,1.25fr) minmax(0,.95fr);gap:42px}
+.page-soil-resistivity .sr-content .sr-hero h1{font-size:clamp(39px,4.2vw,59px);line-height:1.08;overflow-wrap:normal}
+.page-soil-resistivity .sr-content .sr-hero .sr-intro{font-size:16px;margin-top:22px}
+.page-soil-resistivity .sr-content .sr-hero .sr-square-list{gap:7px;margin-top:20px}
+.page-soil-resistivity .sr-content .sr-hero-offer{margin-top:24px}
+.page-soil-resistivity .sr-content .sr-hero-offer .sr-price-caption{max-width:none;font-size:13px}
+.page-soil-resistivity .sr-content .sr-hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.page-soil-resistivity .sr-content .sr-hero-actions .fn-button{gap:18px}
+.page-soil-resistivity .sr-content .sr-button-outline{background:transparent;border-color:#789353;color:#e4ecdb}
+.page-soil-resistivity .sr-content .sr-button-outline:hover{color:var(--ink)}
+.page-soil-resistivity .sr-content .sr-hero-evidence{min-width:0}
+.page-soil-resistivity .sr-content .sr-hero-photo img{aspect-ratio:4/3;object-fit:cover}
+.page-soil-resistivity .sr-content .sr-hero-geo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:25px;border-top:1px solid #48523d;padding-top:19px;margin-top:24px;align-items:center}
+.page-soil-resistivity .sr-content .sr-hero-geo>span{font-size:28px;letter-spacing:-.05em;line-height:1.12;color:var(--lime);font-weight:550}
+.page-soil-resistivity .sr-content .sr-hero-geo p{font-size:13px;color:#d4dec7;line-height:1.55;border-left:1px solid #48523d;padding-left:22px}
+.page-soil-resistivity .sr-content .sr-certificate-copy>p{color:#d2dbc8;font-size:15px;line-height:1.75;margin-top:19px}
+.page-soil-resistivity .sr-content .sr-certificate-figure{margin:0;min-width:0}
+.page-soil-resistivity .sr-content .sr-certificate-preview{display:block;position:relative;background:#e5e9dd;border:0;padding:13px;cursor:zoom-in;width:100%;box-shadow:0 8px 30px #0005}
+.page-soil-resistivity .sr-content .sr-certificate-preview img{display:block;width:100%;height:auto;object-fit:contain}
+.page-soil-resistivity .sr-content .sr-certificate-preview span{position:absolute;right:13px;bottom:13px;width:45px;height:45px;display:grid;place-items:center;background:var(--lime);color:#141612;font-size:24px}
+.page-soil-resistivity .sr-content .sr-certificate-figure figcaption{text-align:center;margin-top:13px;font-size:13px;color:#c2d0b6}
+.page-soil-resistivity .sr-content .sr-registration-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 29px;list-style:none;margin:37px 0 0;padding:0}
+.page-soil-resistivity .sr-content .sr-registration-steps li{min-width:0;border-top:1px solid #c9d2bc;padding:18px 0 0}
+.page-soil-resistivity .sr-content .sr-step-top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;min-height:105px;margin-bottom:9px}
+.page-soil-resistivity .sr-content .sr-step-top .sr-number-tag{font-size:52px;color:#71943d}
+.page-soil-resistivity .sr-content .sr-step-top .sr-technical-art{height:99px;width:150px;color:#597049}
+.page-soil-resistivity .sr-content .sr-registration-steps h3{font-size:23px;line-height:1.25}
+.page-soil-resistivity .sr-content .sr-registration-steps p{color:#5d6a53;font-size:15px;line-height:1.72;margin-top:10px}
+.page-soil-resistivity .sr-content .sr-cost-grid{gap:50px}
+.page-soil-resistivity .sr-content .sr-faq-visual{background:#e6ecdc;margin-top:31px;padding:10px;display:grid;place-items:center;max-width:300px}
+.page-soil-resistivity .sr-content .sr-faq-visual .sr-technical-art{max-width:225px;height:205px}
+@media(max-width:1180px){
+.page-soil-resistivity .sr-content .sr-hero-grid{gap:30px}
+.page-soil-resistivity .sr-content .sr-hero h1{font-size:clamp(39px,4.35vw,55px)}
+.page-soil-resistivity .sr-content .sr-cost-grid{gap:37px}
+}
+@media(max-width:1000px){
+.page-soil-resistivity .sr-content .sr-hero-grid{grid-template-columns:minmax(0,1fr)}
+.page-soil-resistivity .sr-content .sr-hero-evidence{max-width:680px}
+.page-soil-resistivity .sr-content .sr-hero h1{font-size:clamp(40px,6.1vw,56px)}
+.page-soil-resistivity .sr-content .sr-certificate-figure{max-width:430px}
+.page-soil-resistivity .sr-content .sr-registration-steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 24px}
+.page-soil-resistivity .sr-content .sr-faq-visual{display:none}
+}
+@media(max-width:650px){
+.page-soil-resistivity .sr-content .sr-hero{padding:34px 0 40px}
+.page-soil-resistivity .sr-content .sr-hero-grid{gap:30px}
+.page-soil-resistivity .sr-content .sr-hero h1{font-size:clamp(28px,7.7vw,41px);line-height:1.12;letter-spacing:-.035em}
+.page-soil-resistivity .sr-content .sr-hero .sr-intro{font-size:15px}
+.page-soil-resistivity .sr-content .sr-hero .sr-square-list{font-size:13.5px;line-height:1.65}
+.page-soil-resistivity .sr-content .sr-hero-actions{gap:10px}
+.page-soil-resistivity .sr-content .sr-hero-geo{margin-top:15px;padding-top:15px;gap:13px}
+.page-soil-resistivity .sr-content .sr-hero-geo>span{font-size:23px}
+.page-soil-resistivity .sr-content .sr-hero-geo p{font-size:12px;padding-left:13px}
+.page-soil-resistivity .sr-content .sr-certificate-copy>p{font-size:14px;margin-top:14px}
+.page-soil-resistivity .sr-content .sr-certificate-preview{padding:9px}
+.page-soil-resistivity .sr-content .sr-certificate-preview span{right:9px;bottom:9px}
+.page-soil-resistivity .sr-content .sr-registration-steps{grid-template-columns:1fr;gap:19px;margin-top:26px}
+.page-soil-resistivity .sr-content .sr-registration-steps li{display:grid;grid-template-columns:84px minmax(0,1fr);gap:17px;padding-top:17px}
+.page-soil-resistivity .sr-content .sr-step-top{flex-direction:column;gap:4px;min-height:0;justify-content:flex-start}
+.page-soil-resistivity .sr-content .sr-step-top .sr-number-tag{font-size:35px}
+.page-soil-resistivity .sr-content .sr-step-top .sr-technical-art{width:80px;height:60px}
+.page-soil-resistivity .sr-content .sr-registration-steps h3{font-size:21px}
+.page-soil-resistivity .sr-content .sr-registration-steps p{font-size:14px;margin-top:7px}
+.page-soil-resistivity .sr-content .sr-cost-grid{gap:27px}
+}
+@media(max-width:360px){
+.page-soil-resistivity .sr-content .sr-hero h1{font-size:28px}
+.page-soil-resistivity .sr-content .sr-hero-actions .fn-button{padding:12px 14px}
+.page-soil-resistivity .sr-content .sr-registration-steps li{grid-template-columns:68px minmax(0,1fr);gap:12px}
+.page-soil-resistivity .sr-content .sr-step-top .sr-technical-art{width:66px}
+.page-soil-resistivity .sr-content .sr-certificate-preview span{width:37px;height:37px}
+}
+.page-soil-resistivity .sr-content .sr-hero h1 span{display:inline-block;white-space:nowrap}
+@media(max-width:360px){
+.page-soil-resistivity .sr-content .sr-hero h1{font-size:clamp(23px,7.3vw,26px)}
+}
+.page-soil-resistivity .sr-content .sr-hero h1{font-size:clamp(39px,4.4vw,63px)}
+.page-soil-resistivity .sr-content .sr-hero h1 span{display:inline;white-space:normal}
+.page-soil-resistivity .sr-content .sr-hero-grid{grid-template-columns:minmax(0,1.22fr) minmax(0,1fr)}
+.page-soil-resistivity .sr-content .sr-hero-actions .fn-button{gap:15px}
+.page-soil-resistivity .sr-content .sr-hero-photo img{filter:saturate(.77)}
+.page-soil-resistivity .sr-content .sr-measurement-steps{grid-template-columns:repeat(5,minmax(0,1fr));gap:20px}
+.page-soil-resistivity .sr-content .sr-measurement-steps .sr-step-top{gap:6px;min-height:78px}
+.page-soil-resistivity .sr-content .sr-measurement-steps .sr-step-top .sr-technical-art{max-width:100px;height:72px}
+.page-soil-resistivity .sr-content .sr-measurement-steps h3{font-size:20px}
+.page-soil-resistivity .sr-content .sr-measurement-steps p{font-size:14px;line-height:1.65}
+.page-soil-resistivity .sr-content .sr-certificate-strip{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.6fr);gap:36px;align-items:center;background:#27301f;color:#f6f7f0;margin-top:30px;padding:32px 38px}
+.page-soil-resistivity .sr-content .sr-certificate-strip .sr-certificate-number{display:block;color:var(--lime);font-size:42px;font-weight:550;letter-spacing:-.05em;margin-bottom:8px;line-height:1.15}
+.page-soil-resistivity .sr-content .sr-certificate-copy h3{font-size:26px}
+.page-soil-resistivity .sr-content .sr-certificate-strip .sr-certificate-copy p{font-size:15px;color:#d5dfcc;line-height:1.7}
+.page-soil-resistivity .sr-content .sr-certificate-actions{display:flex;flex-direction:column;align-items:flex-start;gap:17px;margin-top:23px}
+.page-soil-resistivity .sr-content .sr-certificate-strip .sr-certificate-figure{width:100%;max-width:280px;justify-self:end}
+.page-soil-resistivity .sr-content .sr-certificate-strip figcaption{color:#d6e5cb;font-size:12px;line-height:1.4}
+.page-soil-resistivity .sr-content .sr-certificate-strip .sr-certificate-preview{display:block;padding:8px;background:#f7f7f3;width:100%;border:0;position:relative}
+.page-soil-resistivity .sr-content .sr-certificate-strip .sr-certificate-preview img{width:100%;height:auto;display:block}
+.page-soil-resistivity .sr-content .sr-cost-grid h3:not(.sr-factors-heading):not(#form-title){font-size:23px;margin-top:25px;color:#f4f6ed}
+.page-soil-resistivity .sr-content .sr-cost-grid .sr-form-panel{align-self:start}
+@media(max-width:1180px){
+.page-soil-resistivity .sr-content .sr-hero h1{font-size:clamp(38px,4.35vw,56px)}
+.page-soil-resistivity .sr-content .sr-measurement-steps{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:1000px){
+.page-soil-resistivity .sr-content .sr-hero-grid{grid-template-columns:1fr}
+.page-soil-resistivity .sr-content .sr-hero h1{font-size:clamp(39px,6.1vw,56px)}
+.page-soil-resistivity .sr-content .sr-measurement-steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+.page-soil-resistivity .sr-content .sr-certificate-strip{gap:24px;padding:26px}
+.page-soil-resistivity .sr-content .sr-cost-grid h3:not(.sr-factors-heading):not(#form-title){margin-top:22px}
+}
+@media(max-width:650px){
+.page-soil-resistivity .sr-content .sr-hero h1{font-size:clamp(31px,8.5vw,41px);line-height:1.12}
+.page-soil-resistivity .sr-content .sr-hero-actions .fn-button{width:100%;gap:10px}
+.page-soil-resistivity .sr-content .sr-hero-actions .sr-button-outline{width:100%}
+.page-soil-resistivity .sr-content .sr-measurement-steps{grid-template-columns:1fr}
+.page-soil-resistivity .sr-content .sr-measurement-steps .sr-step-top{min-height:0}
+.page-soil-resistivity .sr-content .sr-measurement-steps .sr-step-top .sr-technical-art{width:80px;height:60px}
+.page-soil-resistivity .sr-content .sr-certificate-strip{grid-template-columns:1fr;padding:23px 20px;gap:23px}
+.page-soil-resistivity .sr-content .sr-certificate-strip .sr-certificate-figure{justify-self:start;max-width:260px}
+.page-soil-resistivity .sr-content .sr-certificate-strip .sr-certificate-number{font-size:38px}
+.page-soil-resistivity .sr-content .sr-certificate-copy h3{font-size:23px}
+.page-soil-resistivity .sr-content .sr-certificate-strip .sr-certificate-copy p{font-size:14px}
+.page-soil-resistivity .sr-content .sr-certificate-actions .fn-button{font-size:13px;width:100%}
+.page-soil-resistivity .sr-content .sr-cost-grid h3:not(.sr-factors-heading):not(#form-title){font-size:20px}
+}
+@media(max-width:360px){
+.page-soil-resistivity .sr-content .sr-hero h1{font-size:clamp(26px,8.3vw,30px)}
+.page-soil-resistivity .sr-content .sr-certificate-strip{padding:18px}
+.page-soil-resistivity .sr-content .sr-measurement-steps .sr-step-top .sr-technical-art{width:65px}
+}
+.page-soil-resistivity .sr-content .sr-hero-grid{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:38px}
+.page-soil-resistivity .sr-content .sr-hero h1{font-size:clamp(39px,3.8vw,56px);line-height:1.10;letter-spacing:-.043em;overflow-wrap:normal}
+.page-soil-resistivity .sr-content .sr-hero .sr-intro{margin-top:22px}
+.page-soil-resistivity .sr-content .sr-hero .sr-square-list{gap:9px}
+.page-soil-resistivity .sr-content .sr-hero-offer .sr-price-caption{max-width:435px}
+.page-soil-resistivity .sr-content .sr-hero-actions{gap:12px}
+.page-soil-resistivity .sr-content .sr-hero-actions .fn-button{gap:12px;font-size:13px}
+.page-soil-resistivity .sr-content .sr-hero-evidence{min-width:0}
+.page-soil-resistivity .sr-content .sr-hero-photo img{filter:saturate(.8);aspect-ratio:4/3}
+.page-soil-resistivity .sr-content .sr-photo-caption{font-size:11px;color:#b9c1b6;line-height:1.45;margin-top:8px}
+.page-soil-resistivity .sr-content .sr-hero-geo{margin-top:20px}
+.page-soil-resistivity .sr-content .sr-certificate-strip{background:#202222}
+.page-soil-resistivity .sr-content .sr-cost-grid{align-items:stretch}
+.page-soil-resistivity .sr-content .sr-cost-grid .sr-form-column{min-width:0;align-self:stretch}
+.page-soil-resistivity .sr-content .sr-cost-grid .sr-form-panel{max-width:none;align-self:start;scroll-margin-top:calc(var(--head-height) + 18px)}
+.page-soil-resistivity .sr-content .sr-cost-grid .sr-form-panel h3{color:var(--ink);margin-top:0}
+.page-soil-resistivity .sr-content .sr-quote-note{border-left:3px solid var(--lime);background:#272c27;padding:20px 23px;margin-top:24px}
+.page-soil-resistivity .sr-content .sr-quote-note h3{margin-top:0!important;color:var(--lime)!important}
+.page-soil-resistivity .sr-content .sr-quote-note p{font-size:14px;color:#d2ddcb;line-height:1.72}
+.page-soil-resistivity .sr-content .sr-quote-note a{color:var(--lime);overflow-wrap:anywhere}
+@media(max-width:1180px){
+.page-soil-resistivity .sr-content .sr-hero h1{font-size:clamp(38px,4vw,51px)}
+.page-soil-resistivity .sr-content .sr-hero-grid{gap:27px}
+}
+@media(max-width:1000px){
+.page-soil-resistivity .sr-content .sr-hero-grid{grid-template-columns:1fr}
+.page-soil-resistivity .sr-content .sr-hero h1{font-size:clamp(34px,5.6vw,52px)}
+.page-soil-resistivity .sr-content .sr-hero-photo img{max-height:510px}
+}
+@media(max-width:650px){
+.page-soil-resistivity .sr-content .sr-hero h1{font-size:clamp(28px,7vw,39px);line-height:1.13;letter-spacing:-.035em;overflow-wrap:anywhere}
+.page-soil-resistivity .sr-content .sr-hero-grid{gap:26px}
+.page-soil-resistivity .sr-content .sr-hero-actions .fn-button{width:100%}
+.page-soil-resistivity .sr-content .sr-certificate-actions .fn-button{font-size:12px}
+.page-soil-resistivity .sr-content .sr-quote-note{padding:18px}
+}
+.page-soil-resistivity .sr-content .sr-hero .sr-price{white-space:nowrap}
+@media(max-width:360px){
+.page-soil-resistivity .sr-content .sr-hero h1{font-size:27px}
+.page-soil-resistivity .sr-content .sr-hero .sr-price{font-size:39px}
+}
+.page-soil-resistivity .sr-content .sr-hero h1{font-size:clamp(39px,3.8vw,56px);line-height:1.10;letter-spacing:-.043em}
+.page-soil-resistivity .sr-content .sr-hero .sr-hero-actions .fn-button{min-width:0;white-space:normal}
+.page-soil-resistivity .sr-content .sr-hero .sr-hero-offer{margin-top:24px}
+.page-soil-resistivity .sr-content .sr-cost-grid{grid-template-columns:minmax(0,1.16fr) minmax(0,.84fr);gap:40px}
+.page-soil-resistivity .sr-content .sr-cost-grid .sr-form-panel{max-width:none;padding:25px 28px 23px}
+.page-soil-resistivity .sr-content .sr-cost-grid .sr-form-panel h3{font-size:25px;margin-bottom:9px}
+.page-soil-resistivity .sr-content .sr-cost-grid .sr-form-panel>p{font-size:13px;line-height:1.55;margin-bottom:17px}
+.page-soil-resistivity .sr-content .sr-cost-grid .sr-form-panel form{gap:11px 12px;margin-top:16px}
+.page-soil-resistivity .sr-content .sr-cost-grid .sr-form-panel label{font-size:12px}
+.page-soil-resistivity .sr-content .sr-cost-grid .sr-form-panel input:not([type=checkbox]),.page-soil-resistivity .sr-content .sr-cost-grid .sr-form-panel select{min-width:0;min-height:42px;width:100%;font:inherit;font-size:13px;padding:10px;background:#f8f9f4;border:1px solid #ccd1c7;color:#222920}
+.page-soil-resistivity .sr-content .sr-cost-grid .sr-form-panel textarea{min-height:84px;font-size:13px}
+.page-soil-resistivity .sr-content :focus-visible{outline:2px solid #82b840;outline-offset:3px}
+@media(max-width:1180px){
+.page-soil-resistivity .sr-content .sr-hero h1{font-size:clamp(37px,4vw,51px)}
+.page-soil-resistivity .sr-content .sr-cost-grid{gap:25px}
+}
+@media(max-width:1000px){
+.page-soil-resistivity .sr-content .sr-hero h1{font-size:clamp(34px,5.6vw,52px)}
+.page-soil-resistivity .sr-content .sr-cost-grid{grid-template-columns:1fr;gap:22px}
+}
+@media(max-width:650px){
+.page-soil-resistivity .sr-content .sr-hero h1{font-size:clamp(28px,7vw,39px);line-height:1.13}
+.page-soil-resistivity .sr-content .sr-cost-grid .sr-form-panel{padding:22px 18px}
+.page-soil-resistivity .sr-content .sr-cost-grid .sr-form-panel h3{font-size:23px}
+.page-soil-resistivity .sr-content .sr-cost-grid .sr-form-panel form{gap:10px}
+}
+@media(max-width:360px){
+.page-soil-resistivity .sr-content .sr-hero h1{font-size:27px}
+.page-soil-resistivity .sr-content .sr-hero .sr-price{font-size:39px}
+.page-soil-resistivity .sr-content .sr-cost-grid .sr-form-panel{padding:20px 14px}
+}
+.page-soil-resistivity .sr-content .sr-cost-grid .sr-form-panel textarea{height:88px}
+.page-soil-resistivity .sr-content .sr-cost-grid .sr-form-panel select{max-width:100%}
+.page-soil-resistivity .sr-content .sr-hero{background:#151714}
+.page-soil-resistivity .sr-content .sr-hero h1{max-width:760px;font-size:clamp(39px,4vw,55px);overflow-wrap:normal}
+.page-soil-resistivity .sr-content .sr-hero .sr-hero-photo img{filter:none}
+.page-soil-resistivity .sr-content .sr-photo-caption{font-size:11px;color:#aab4a2;line-height:1.55;margin-top:8px}
+.page-soil-resistivity .sr-content .sr-ground-certificate{margin-top:40px;background:#202222}
+.page-soil-resistivity .sr-content .sr-ground-certificate .sr-certificate-copy>p{margin-top:10px}
+.page-soil-resistivity .sr-content .sr-ground-certificate .sr-certificate-actions{margin-top:24px}
+.page-soil-resistivity .sr-content .sr-cost{background:#151714}
+.page-soil-resistivity .sr-content .sr-cost .sr-quote-note{margin-top:28px;margin-bottom:26px;background:#252924;padding:23px 25px;border-left:2px solid #8cb45b}
+.page-soil-resistivity .sr-content .sr-cost .sr-quote-note h3{font-size:21px}
+.page-soil-resistivity .sr-content .sr-cost .sr-quote-note p{font-size:14px;color:#d0dbca;line-height:1.7;margin-top:10px}
+.page-soil-resistivity .sr-content .sr-cost h3+p,.page-soil-resistivity .sr-content .sr-cost p+p{color:#c3cfbd;font-size:15px;line-height:1.75;margin-top:13px}
+.page-soil-resistivity .sr-content .sr-cost .sr-form-panel form{margin-top:24px}
+.page-soil-resistivity .sr-content .sr-cost .sr-form-panel>p{color:#656f5c}
+.page-soil-resistivity .sr-content .sr-faq-grid{grid-template-columns:minmax(0,.85fr) minmax(0,1.35fr)}
+@media(max-width:1000px){
+.page-soil-resistivity .sr-content .sr-hero h1{font-size:clamp(37px,6.1vw,56px)}
+.page-soil-resistivity .sr-content .sr-faq-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:650px){
+.page-soil-resistivity .sr-content .sr-hero h1{font-size:clamp(28px,7.6vw,41px);overflow-wrap:normal}
+.page-soil-resistivity .sr-content .sr-hero-photo .sr-photo-caption{font-size:10px}
+.page-soil-resistivity .sr-content .sr-ground-certificate{margin-top:28px}
+.page-soil-resistivity .sr-content .sr-ground-certificate .sr-certificate-actions .fn-button{width:100%}
+.page-soil-resistivity .sr-content .sr-cost .sr-quote-note{padding:19px}
+.page-soil-resistivity .sr-content .sr-cost .sr-square-list{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:360px){
+.page-soil-resistivity .sr-content .sr-hero h1{font-size:26px}
+}
+.page-soil-resistivity .sr-content .sr-ground-certificate .sr-certificate-actions .fn-button{white-space:normal}
+.page-soil-resistivity .sr-content .sr-soil-hero h1{font-size:clamp(39px,4.0vw,56px);line-height:1.07;max-width:760px}
+.page-soil-resistivity .sr-content .sr-soil-hero .sr-hero-photo img{object-fit:cover;aspect-ratio:4/3;width:100%;height:auto}
+.page-soil-resistivity .sr-content .sr-soil-uses{background:#f8f9f4}
+.page-soil-resistivity .sr-content .sr-soil-definition{display:grid;grid-template-columns:150px minmax(0,1fr);gap:30px;align-items:center;margin:26px 0 34px;max-width:1040px}
+.page-soil-resistivity .sr-content .sr-soil-rho{border-left:3px solid #a9ed43;display:flex;align-items:center;justify-content:center;gap:12px;background:#e6ecdf;min-height:120px;color:#273926;padding:18px}
+.page-soil-resistivity .sr-content .sr-soil-rho span{font-size:64px;line-height:1;font-family:Arial,sans-serif;font-weight:400}
+.page-soil-resistivity .sr-content .sr-soil-rho b{font-size:17px;font-weight:500;white-space:nowrap}
+.page-soil-resistivity .sr-content .sr-soil-definition p,.page-soil-resistivity .sr-content .sr-soil-project p,.page-soil-resistivity .sr-content .sr-soil-method-grid p,.page-soil-resistivity .sr-content .sr-soil-protocol p{line-height:1.72}
+.page-soil-resistivity .sr-content .sr-soil-definition p+p{margin-top:13px}
+.page-soil-resistivity .sr-content .sr-soil-purpose-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:#d9dfd4;border:1px solid #d9dfd4}
+.page-soil-resistivity .sr-content .sr-soil-purpose{display:grid;grid-template-columns:140px minmax(0,1fr);gap:24px;padding:24px;background:#fff;align-items:center}
+.page-soil-resistivity .sr-content .sr-soil-purpose-art{background:#edf1e8;min-height:142px;display:grid;place-items:center;color:#5c744e}
+.page-soil-resistivity .sr-content .sr-soil-purpose-art svg{width:125px;height:120px}
+.page-soil-resistivity .sr-content .sr-soil-purpose h3{font-size:23px;margin:0 0 10px}
+.page-soil-resistivity .sr-content .sr-soil-purpose p{font-size:15px;line-height:1.65;color:#5c6658}
+.page-soil-resistivity .sr-content .sr-soil-compare{margin-top:32px;padding:28px 32px;background:#e8eddf;border-left:3px solid #9edb40}
+.page-soil-resistivity .sr-content .sr-soil-compare h3{margin-bottom:20px}
+.page-soil-resistivity .sr-content .sr-soil-compare-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:25px;margin-bottom:20px}
+.page-soil-resistivity .sr-content .sr-soil-compare-grid article{display:grid;grid-template-columns:112px minmax(0,1fr);align-items:center;gap:20px}
+.page-soil-resistivity .sr-content .sr-soil-compare-grid article+article{border-left:1px solid #b9c3b0;padding-left:25px}
+.page-soil-resistivity .sr-content .sr-soil-unit{display:flex;gap:10px;align-items:baseline;color:#263223;font-size:43px;line-height:1}
+.page-soil-resistivity .sr-content .sr-soil-unit span{font-size:17px;white-space:nowrap}
+.page-soil-resistivity .sr-content .sr-soil-compare p{font-size:15px;line-height:1.65}
+.page-soil-resistivity .sr-content .sr-soil-compare a,.page-soil-resistivity .sr-content .sr-soil-act a{color:#376422;text-decoration:underline;text-underline-offset:3px}
+.page-soil-resistivity .sr-content .sr-soil-project{background:#151714;color:#f5f7f1}
+.page-soil-resistivity .sr-content .sr-soil-project h2,.page-soil-resistivity .sr-content .sr-soil-project h3,.page-soil-resistivity .sr-content .sr-soil-project h4{color:#f5f7f1}
+.page-soil-resistivity .sr-content .sr-soil-project .sr-lead{max-width:1050px;color:#c3ccbd}
+.page-soil-resistivity .sr-content .sr-soil-project .sr-lead p+p{margin-top:10px}
+.page-soil-resistivity .sr-content .sr-soil-project .container>h3{margin:28px 0 22px}
+.page-soil-resistivity .sr-content .sr-soil-project-grid,.page-soil-resistivity .sr-content .sr-soil-method-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:34px;align-items:start}
+.page-soil-resistivity .sr-content .sr-soil-plan,.page-soil-resistivity .sr-content .sr-soil-method{margin:0;padding:24px;background:#242a27;color:#e3e9de;min-width:0}
+.page-soil-resistivity .sr-content .sr-soil-figure-title{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;line-height:1.4;margin-bottom:18px}
+.page-soil-resistivity .sr-content .sr-soil-figure-title span{font-size:12px;color:#c2ccbb;display:flex;align-items:center;gap:7px}
+.page-soil-resistivity .sr-content .sr-soil-figure-title i,.page-soil-resistivity .sr-content .sr-soil-method-legend i{width:10px;height:10px;background:#a9ef43;display:inline-block;flex:none}
+.page-soil-resistivity .sr-content .sr-soil-plan-drawing{position:relative;border:1px solid #6d7a68;background:#222924}
+.page-soil-resistivity .sr-content .sr-soil-plan-drawing svg,.page-soil-resistivity .sr-content .sr-soil-method-svg{display:block;width:100%;height:auto}
+.page-soil-resistivity .sr-content .sr-soil-point{position:absolute;transform:translate(-50%,-50%);border:1px solid #a1af9a;color:#e5efdf;background:#353f33;font-family:inherit;font-weight:700;font-size:14px;min-width:57px;min-height:37px;padding:5px 9px;cursor:pointer;box-shadow:0 0 0 6px #22292488}
+.page-soil-resistivity .sr-content .sr-soil-point-one{top:48%;left:35%}
+.page-soil-resistivity .sr-content .sr-soil-point-two{top:40%;left:78%}
+.page-soil-resistivity .sr-content .sr-soil-point[aria-pressed=true]{background:#a9ef43;color:#182315;border-color:#a9ef43;box-shadow:0 0 0 8px #a9ef433b}
+.page-soil-resistivity .sr-content .sr-soil-plan-selected{margin-top:17px;padding:14px 0 0;border-top:1px solid #586452;min-height:100px}
+.page-soil-resistivity .sr-content .sr-soil-plan-selected strong{color:#b4ed64;font-size:16px;display:block;margin-bottom:5px}
+.page-soil-resistivity .sr-content .sr-soil-plan-selected p,.page-soil-resistivity .sr-content .sr-soil-method #soil-method-caption{font-size:14px;line-height:1.55;color:#d0dacc}
+.page-soil-resistivity .sr-content .sr-soil-plan figcaption,.page-soil-resistivity .sr-content .sr-soil-method figcaption{font-size:12px;color:#aab8a4;line-height:1.55;margin-top:12px}
+.page-soil-resistivity .sr-content .sr-soil-data-list{list-style:none;padding:0;margin:0 0 25px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 22px}
+.page-soil-resistivity .sr-content .sr-soil-data-list li{border-top:1px solid #424943;padding:17px 0 19px;min-width:0}
+.page-soil-resistivity .sr-content .sr-soil-data-list h4{font-size:17px;line-height:1.35;font-weight:560;margin:0 0 5px}
+.page-soil-resistivity .sr-content .sr-soil-data-list p{font-size:14px;color:#b9c3b5;line-height:1.6;margin:0}
+.page-soil-resistivity .sr-content .sr-soil-project-grid>div>h3{font-size:25px;margin-bottom:14px}
+.page-soil-resistivity .sr-content .sr-soil-project-grid>div>p{font-size:15px;color:#c4cbbf;margin-bottom:12px}
+.page-soil-resistivity .sr-content .sr-soil-project-note{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:28px;margin-top:30px;background:#242923;border-left:3px solid #a9ed43;padding:25px 28px}
+.page-soil-resistivity .sr-content .sr-soil-project-note h3{margin:0 0 12px;color:#b4ed64}
+.page-soil-resistivity .sr-content .sr-soil-project-note p{font-size:15px;color:#c4cbbf;margin:6px 0}
+.page-soil-resistivity .sr-content .sr-soil-process{background:#f1f3eb}
+.page-soil-resistivity .sr-content .sr-soil-steps{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:36px;margin-bottom:42px}
+.page-soil-resistivity .sr-content .sr-soil-method-grid{align-items:start}
+.page-soil-resistivity .sr-content .sr-soil-method{border:1px solid #364137}
+.page-soil-resistivity .sr-content .sr-soil-method-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:15px}
+.page-soil-resistivity .sr-content .sr-soil-method-tabs button{font:inherit;font-size:14px;color:#dce7d7;background:#343e34;border:1px solid #667761;padding:11px 6px;cursor:pointer}
+.page-soil-resistivity .sr-content .sr-soil-method-tabs button[aria-pressed=true]{color:#1b2718;background:#a9ed43;border-color:#a9ed43;font-weight:600}
+.page-soil-resistivity .sr-content .sr-soil-method-svg{border:1px solid #62705d}
+.page-soil-resistivity .sr-content .sr-soil-method-svg[hidden]{display:none}
+.page-soil-resistivity .sr-content .sr-soil-method-legend{display:flex;flex-wrap:wrap;gap:9px 16px;font-size:12px;line-height:1.4;margin:13px 0;color:#d9e3d3}
+.page-soil-resistivity .sr-content .sr-soil-method-legend span{display:flex;gap:6px;align-items:center}
+.page-soil-resistivity .sr-content .sr-soil-method-legend span+span i{background:#a7bba0}
+.page-soil-resistivity .sr-content .sr-soil-method-grid>div>h3{font-size:27px;margin-bottom:15px}
+.page-soil-resistivity .sr-content .sr-soil-method-grid>div>p{font-size:16px;margin:0 0 13px;color:#586052}
+.page-soil-resistivity .sr-content .sr-soil-season{background:#e2e8da;padding:23px;border-left:3px solid #98be66;margin-top:25px}
+.page-soil-resistivity .sr-content .sr-soil-season h3{font-size:22px;margin-bottom:13px}
+.page-soil-resistivity .sr-content .sr-soil-season p{font-size:14px;margin:8px 0}
+.page-soil-resistivity .sr-content .sr-soil-protocol{background:#f8f9f4}
+.page-soil-resistivity .sr-content .sr-soil-document-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:35px;align-items:stretch;margin:32px 0}
+.page-soil-resistivity .sr-content .sr-soil-document-art{display:flex;flex-direction:column;justify-content:center;align-items:center;border:1px solid #d9e0d1;background:#e6ecdf;color:#58734b;padding:25px;text-align:center}
+.page-soil-resistivity .sr-content .sr-soil-document-art .sr-technical-art{max-width:250px;height:220px}
+.page-soil-resistivity .sr-content .sr-soil-document-art span{font-size:13px;font-weight:600;letter-spacing:.045em}
+.page-soil-resistivity .sr-content .sr-soil-document-art small{font-size:12px;margin-top:7px}
+.page-soil-resistivity .sr-content .sr-soil-document-grid h3{margin-bottom:18px}
+.page-soil-resistivity .sr-content .sr-soil-document-grid ul{display:grid;grid-template-columns:1fr 1fr;gap:13px 22px;margin-bottom:17px}
+.page-soil-resistivity .sr-content .sr-soil-document-grid li,.page-soil-resistivity .sr-content .sr-soil-document-grid p{font-size:15px}
+.page-soil-resistivity .sr-content .sr-soil-example{margin:38px 0}
+.page-soil-resistivity .sr-content .sr-soil-example h3{margin-bottom:15px}
+.page-soil-resistivity .sr-content .sr-soil-example-note{border-left:3px solid #a59366;background:#eaece3;padding:14px 16px;margin:0 0 13px;font-size:14px}
+.page-soil-resistivity .sr-content .sr-soil-example-note p{margin:0}
+.page-soil-resistivity .sr-content .sr-soil-table-wrap{overflow:auto;max-width:100%}
+.page-soil-resistivity .sr-content .sr-soil-table-wrap table{border-collapse:collapse;width:100%;min-width:600px;background:#fff;font-size:15px;line-height:1.5;text-align:left}
+.page-soil-resistivity .sr-content .sr-soil-table-wrap thead{background:#263027;color:#eff4e8}
+.page-soil-resistivity .sr-content .sr-soil-table-wrap th,.page-soil-resistivity .sr-content .sr-soil-table-wrap td{padding:16px 19px;border-bottom:1px solid #dce1d7}
+.page-soil-resistivity .sr-content .sr-soil-table-wrap th{font-weight:550}
+.page-soil-resistivity .sr-content .sr-soil-table-wrap tbody tr:nth-child(n+3){background:#f0f3eb}
+.page-soil-resistivity .sr-content .sr-soil-table-wrap td:last-child{font-weight:650;color:#426c2d;white-space:nowrap}
+.page-soil-resistivity .sr-content .sr-soil-act{margin:30px 0 36px;max-width:1050px}
+.page-soil-resistivity .sr-content .sr-soil-act h3{margin-bottom:14px}
+.page-soil-resistivity .sr-content .sr-soil-act p+p{margin-top:10px}
+.page-soil-resistivity .sr-content .sr-soil-cost .sr-quote-note{margin-top:26px}
+.page-soil-resistivity .sr-content .sr-soil-cost .sr-quote-note a{color:#b5ed65;text-decoration:underline;overflow-wrap:anywhere}
+.page-soil-resistivity .sr-content .sr-soil-plan.sr-soil-sticky-ready,.page-soil-resistivity .sr-content .sr-soil-cost .sr-form-panel.sr-soil-sticky-ready{position:sticky;top:var(--soil-sticky-top);align-self:start}
+.page-soil-resistivity .sr-content .sr-soil-cost .sr-form-column{align-self:stretch}
+.page-soil-resistivity .sr-content .sr-soil-cost .sr-form-panel textarea{min-height:115px}
+@media(max-width:1180px){
+.page-soil-resistivity .sr-content .sr-soil-purpose{grid-template-columns:100px minmax(0,1fr);gap:18px;padding:20px}
+.page-soil-resistivity .sr-content .sr-soil-purpose-art svg{width:94px}
+.page-soil-resistivity .sr-content .sr-soil-purpose-art{min-height:112px}
+.page-soil-resistivity .sr-content .sr-soil-purpose h3{font-size:21px}
+.page-soil-resistivity .sr-content .sr-soil-plan,.page-soil-resistivity .sr-content .sr-soil-method{padding:18px}
+.page-soil-resistivity .sr-content .sr-soil-data-list{gap:0 14px}
+.page-soil-resistivity .sr-content .sr-soil-project-grid,.page-soil-resistivity .sr-content .sr-soil-method-grid{gap:25px}
+.page-soil-resistivity .sr-content .sr-soil-compare-grid article{grid-template-columns:92px minmax(0,1fr);gap:15px}
+}
+@media(max-width:1000px){
+.page-soil-resistivity .sr-content .sr-soil-hero h1{font-size:clamp(36px,6.1vw,56px)}
+.page-soil-resistivity .sr-content .sr-soil-project-grid,.page-soil-resistivity .sr-content .sr-soil-method-grid,.page-soil-resistivity .sr-content .sr-soil-document-grid{grid-template-columns:1fr}
+.page-soil-resistivity .sr-content .sr-soil-plan,.page-soil-resistivity .sr-content .sr-soil-method{max-width:720px;width:100%}
+.page-soil-resistivity .sr-content .sr-soil-project-note{grid-template-columns:1fr}
+.page-soil-resistivity .sr-content .sr-soil-project-note .fn-button{justify-self:start}
+.page-soil-resistivity .sr-content .sr-soil-steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+.page-soil-resistivity .sr-content .sr-soil-document-art{padding:20px;min-height:210px}
+.page-soil-resistivity .sr-content .sr-soil-document-art .sr-technical-art{height:150px}
+.page-soil-resistivity .sr-content .sr-soil-compare-grid article{grid-template-columns:1fr}
+.page-soil-resistivity .sr-content .sr-soil-compare-grid article+article{padding-left:22px}
+.page-soil-resistivity .sr-content .sr-soil-plan-selected{min-height:0}
+}
+@media(max-width:640px){
+.page-soil-resistivity .sr-content .sr-soil-hero h1{font-size:clamp(32px,8.2vw,44px)}
+.page-soil-resistivity .sr-content .sr-soil-definition{grid-template-columns:1fr;gap:16px}
+.page-soil-resistivity .sr-content .sr-soil-rho{min-height:85px;justify-content:flex-start}
+.page-soil-resistivity .sr-content .sr-soil-rho span{font-size:48px}
+.page-soil-resistivity .sr-content .sr-soil-purpose-grid{grid-template-columns:1fr}
+.page-soil-resistivity .sr-content .sr-soil-purpose{grid-template-columns:84px minmax(0,1fr);padding:16px;gap:15px}
+.page-soil-resistivity .sr-content .sr-soil-purpose-art svg{width:78px;height:90px}
+.page-soil-resistivity .sr-content .sr-soil-purpose-art{min-height:95px}
+.page-soil-resistivity .sr-content .sr-soil-purpose h3{font-size:19px}
+.page-soil-resistivity .sr-content .sr-soil-compare{padding:18px}
+.page-soil-resistivity .sr-content .sr-soil-compare-grid{grid-template-columns:1fr;gap:18px}
+.page-soil-resistivity .sr-content .sr-soil-compare-grid article+article{border-left:0;border-top:1px solid #bac4b3;padding:18px 0 0}
+.page-soil-resistivity .sr-content .sr-soil-compare-grid article{grid-template-columns:82px minmax(0,1fr);gap:14px}
+.page-soil-resistivity .sr-content .sr-soil-unit{font-size:35px}
+.page-soil-resistivity .sr-content .sr-soil-unit span{font-size:14px}
+.page-soil-resistivity .sr-content .sr-soil-project-grid,.page-soil-resistivity .sr-content .sr-soil-method-grid{gap:23px}
+.page-soil-resistivity .sr-content .sr-soil-plan,.page-soil-resistivity .sr-content .sr-soil-method{padding:14px}
+.page-soil-resistivity .sr-content .sr-soil-figure-title{flex-wrap:wrap;margin-bottom:12px}
+.page-soil-resistivity .sr-content .sr-soil-point{min-width:43px;min-height:32px;font-size:12px}
+.page-soil-resistivity .sr-content .sr-soil-data-list{grid-template-columns:1fr}
+.page-soil-resistivity .sr-content .sr-soil-project-note{padding:19px}
+.page-soil-resistivity .sr-content .sr-soil-steps{grid-template-columns:1fr;gap:14px}
+.page-soil-resistivity .sr-content .sr-soil-method-tabs button{font-size:12px}
+.page-soil-resistivity .sr-content .sr-soil-method-legend{font-size:11px}
+.page-soil-resistivity .sr-content .sr-soil-document-grid ul{grid-template-columns:1fr}
+.page-soil-resistivity .sr-content .sr-soil-table-wrap table{font-size:13px;min-width:550px}
+.page-soil-resistivity .sr-content .sr-soil-table-wrap th,.page-soil-resistivity .sr-content .sr-soil-table-wrap td{padding:12px}
+.page-soil-resistivity .sr-content .sr-soil-cost .sr-form-panel textarea{min-height:110px}
+}
+@media(min-width:1001px){
+.page-soil-resistivity .sr-content .sr-soil-data-list{grid-template-columns:1fr}
+.page-soil-resistivity .sr-content .sr-soil-data-list li{position:relative;padding:14px 0 15px 20px}
+.page-soil-resistivity .sr-content .sr-soil-data-list li:before{content:"";position:absolute;left:0;top:21px;width:6px;height:6px;background:#a9ed43}
+}
+@media(max-width:360px){
+.page-soil-resistivity .sr-content .sr-soil-hero h1{font-size:28px}
+.page-soil-resistivity .sr-content .sr-soil-purpose{grid-template-columns:66px minmax(0,1fr);gap:10px;padding:13px}
+.page-soil-resistivity .sr-content .sr-soil-purpose-art svg{width:63px}
+.page-soil-resistivity .sr-content .sr-soil-compare-grid article{grid-template-columns:1fr}
+}
+.page-soil-resistivity .sr-content .sr-soil-table-wrap:focus-visible,.page-soil-resistivity .sr-content .sr-soil-point:focus-visible,.page-soil-resistivity .sr-content .sr-soil-method-tabs button:focus-visible{outline:2px solid #a9ed43;outline-offset:3px}
+
+/* Native controls and bounded desktop sticky panels. */
+.page-soil-resistivity .sr-content .sr-form-panel .fn-form{margin-top:24px;gap:11px 12px}
+.page-soil-resistivity .sr-content .sr-form-panel .fn-form__field{gap:5px}
+.page-soil-resistivity .sr-content .sr-form-panel .fn-form input:not([type=hidden]):not([type=checkbox]),
+.page-soil-resistivity .sr-content .sr-form-panel .fn-form textarea{font:inherit;font-size:13px;width:100%;min-width:0;min-height:42px;padding:10px;border:1px solid #ccd1c7;background:#f8f9f4;color:#222920;border-radius:0}
+.page-soil-resistivity .sr-content .sr-form-panel .fn-form textarea{min-height:115px;height:115px;resize:vertical}
+.page-soil-resistivity .sr-content .sr-form-panel .fn-button{width:100%}
+.page-soil-resistivity .sr-content .sr-hero-actions .sr-button-outline{background:transparent;border:1px solid #789353;color:#e4ecdb}
+.page-soil-resistivity .sr-content .sr-hero-actions .sr-button-outline:hover{background:var(--lime);color:var(--ink)}
+.page-soil-resistivity .sr-content .sr-form-column{align-self:stretch;min-width:0;scroll-margin-top:var(--soil-sticky-top,130px)}
+.page-soil-resistivity .sr-content #protokol-grunta{scroll-margin-top:var(--soil-sticky-top,130px)}
+.page-soil-resistivity .page-wrapper,.page-soil-resistivity .page-main{overflow:clip}
+.page-soil-resistivity .sr-content .sr-certificate-preview{display:block;text-decoration:none}
+@media(min-width:1001px){
+.page-soil-resistivity .sr-content .sr-soil-plan.sr-soil-sticky-ready,
+.page-soil-resistivity .sr-content .sr-form-panel.sr-soil-sticky-ready{position:sticky;top:var(--soil-sticky-top,130px);align-self:start}
+}
+@media(max-width:1000px){
+.page-soil-resistivity .sr-content .sr-soil-plan,.page-soil-resistivity .sr-content .sr-form-panel{position:relative;top:auto}
+}
+@media(max-width:650px){.page-soil-resistivity .sr-content .sr-hero-actions .fn-button{width:100%}.page-soil-resistivity .sr-content .sr-form-panel .fn-form{grid-template-columns:1fr;gap:10px}.page-soil-resistivity .sr-content .sr-form-panel .fn-form> .fn-form__field--name,.page-soil-resistivity .sr-content .sr-form-panel .fn-form> .fn-form__field--phone{grid-column:1/-1}}

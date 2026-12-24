@@ -49,6 +49,7 @@ class NwdEditorialPages
             'services/ispytaniya-promyshlennykh-obektov'=>'industrial',
             'services/remont-silovogo-kabelya-i-ustanovka-kabelnykh-muft'=>'cable-repair',
             'services/sostavlenie-pasporta-zazemlyayuschego-ustroystva'=>'grounding-passport',
+            'services/izmerenie-udelnogo-soprotivleniya-grunta'=>'soil-resistivity',
         );
         $link = (string) $diafan->_site->rewrite;
         if ($link === '') { $link = $diafan->_route->link((int)$diafan->_site->id); }

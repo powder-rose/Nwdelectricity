@@ -82,7 +82,7 @@ if ($libraryFiltered) {
     echo 'noindex, follow';
 } elseif ($this->diafan->_site->noindex) {
 	echo 'noindex';
-} elseif (in_array($rewrite, array('services/razrabotka-odnolineynoy-shemy','services/registratsiya-elektrolaboratorii','services/izmerenie-urovnya-osveschennosti-i-drugikh-svetotehnicheskih-parametrov','services/ispytaniya-promyshlennykh-obektov','services/remont-silovogo-kabelya-i-ustanovka-kabelnykh-muft','services/sostavlenie-pasporta-zazemlyayuschego-ustroystva'), true)) {
+} elseif (in_array($rewrite, array('services/razrabotka-odnolineynoy-shemy','services/registratsiya-elektrolaboratorii','services/izmerenie-urovnya-osveschennosti-i-drugikh-svetotehnicheskih-parametrov','services/ispytaniya-promyshlennykh-obektov','services/remont-silovogo-kabelya-i-ustanovka-kabelnykh-muft','services/sostavlenie-pasporta-zazemlyayuschego-ustroystva','services/izmerenie-udelnogo-soprotivleniya-grunta'), true)) {
     echo 'index, follow';
 } else {
 	echo 'all';
@@ -130,7 +130,12 @@ if (in_array('visitors', $this->diafan->installed_modules)) {
 	}
 }
 
-if ($rewrite === 'services/sostavlenie-pasporta-zazemlyayuschego-ustroystva') {
+if ($rewrite === 'services/izmerenie-udelnogo-soprotivleniya-grunta') {
+    $sr = require ABSOLUTE_PATH . 'custom/energo/themes/soil_resistivity_content.php';
+    echo '<meta property="og:title" content="' . htmlspecialchars($sr['ogTitle'], ENT_QUOTES, 'UTF-8') . '" />';
+    echo '<meta property="og:description" content="' . htmlspecialchars($sr['ogDescription'], ENT_QUOTES, 'UTF-8') . '" />';
+    echo '<meta property="og:image" content="' . htmlspecialchars(BASE_PATH_HREF . 'custom/energo/images/soil-resistivity/izmerenie-udelnogo-soprotivleniya-grunta.webp', ENT_QUOTES, 'UTF-8') . '" />';
+} elseif ($rewrite === 'services/sostavlenie-pasporta-zazemlyayuschego-ustroystva') {
     $gp = require ABSOLUTE_PATH . 'custom/energo/themes/grounding_passport_content.php';
     echo '<meta property="og:title" content="' . htmlspecialchars($gp['ogTitle'], ENT_QUOTES, 'UTF-8') . '" />';
     echo '<meta property="og:description" content="' . htmlspecialchars($gp['ogDescription'], ENT_QUOTES, 'UTF-8') . '" />';
@@ -189,7 +194,7 @@ else
 
 echo '<meta property="og:type" content="website"/>';
 
-$ogUrl = ($isLanding || in_array($rewrite,array('services/razrabotka-odnolineynoy-shemy','services/registratsiya-elektrolaboratorii','services/izmerenie-urovnya-osveschennosti-i-drugikh-svetotehnicheskih-parametrov','services/ispytaniya-promyshlennykh-obektov','services/remont-silovogo-kabelya-i-ustanovka-kabelnykh-muft','services/sostavlenie-pasporta-zazemlyayuschego-ustroystva'),true)) ? ($canonical ?: $pageUrl) : BASE_PATH_HREF . $site->rewrite;
+$ogUrl = ($isLanding || in_array($rewrite,array('services/razrabotka-odnolineynoy-shemy','services/registratsiya-elektrolaboratorii','services/izmerenie-urovnya-osveschennosti-i-drugikh-svetotehnicheskih-parametrov','services/ispytaniya-promyshlennykh-obektov','services/remont-silovogo-kabelya-i-ustanovka-kabelnykh-muft','services/sostavlenie-pasporta-zazemlyayuschego-ustroystva','services/izmerenie-udelnogo-soprotivleniya-grunta'),true)) ? ($canonical ?: $pageUrl) : BASE_PATH_HREF . $site->rewrite;
 echo '<meta property="og:url" content="' . htmlspecialchars($ogUrl, ENT_QUOTES, 'UTF-8') . '" />';
 
 echo '<meta property="og:locale" content="ru_RU" />';
