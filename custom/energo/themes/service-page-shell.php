@@ -29,6 +29,7 @@ function nwdRenderServicePageShell($mode)
         'industrial'=>array('ind','Электроизмерения на производстве'),
         'cable-repair'=>array('cr','Ремонт кабельных линий'),
         'grounding-passport'=>array('gp','Паспорт заземляющего устройства'),
+        'soil-resistivity'=>array('sr','Измерение удельного сопротивления грунта'),
     );
     if (!is_string($mode) || !array_key_exists($mode, $breadcrumbs)) {
         throw new LogicException('Unknown service page');
@@ -51,6 +52,7 @@ function nwdRenderServicePageShell($mode)
 <?php if ($mode === 'industrial') { ?><script src="/custom/energo/js/industrial-interactions.js?v=<?php echo filemtime(ABSOLUTE_PATH.'custom/energo/js/industrial-interactions.js'); ?>"></script><?php } ?>
 <?php if ($mode === 'cable-repair') { ?><script src="/custom/energo/js/cable-repair-interactions.js?v=<?php echo filemtime(ABSOLUTE_PATH.'custom/energo/js/cable-repair-interactions.js'); ?>"></script><?php } ?>
 <?php if ($mode === 'grounding-passport') { ?><script src="/custom/energo/js/grounding-passport-interactions.js?v=<?php echo filemtime(ABSOLUTE_PATH.'custom/energo/js/grounding-passport-interactions.js'); ?>"></script><?php } ?>
+<?php if ($mode === 'soil-resistivity') { ?><script src="/custom/energo/js/soil-resistivity-interactions.js?v=<?php echo filemtime(ABSOLUTE_PATH.'custom/energo/js/soil-resistivity-interactions.js'); ?>"></script><?php } ?>
 </body></html>
 <?php
 }

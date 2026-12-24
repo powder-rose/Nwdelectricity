@@ -29,6 +29,15 @@
     if (event.detail === 'document') { record('document_request'); }
   });
 
+  // Service 022 interest events share the same GA4 configuration and privacy guard.
+  document.addEventListener('nwd:soil-interest', function (event) {
+    if (location.pathname !== '/services/izmerenie-udelnogo-soprotivleniya-grunta/') { return; }
+    if (['soil_protocol_click', 'soil_certificate_click', 'soil_grounding_link_click',
+         'soil_passport_link_click', 'soil_email_click', 'soil_form_start'].indexOf(event.detail) !== -1) {
+      record(event.detail);
+    }
+  });
+
   document.addEventListener('click', function (event) {
     if (!event.isTrusted || !event.target || !event.target.closest) { return; }
     if (event.target.closest('a[href^="tel:" i]')) {

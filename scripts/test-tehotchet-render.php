@@ -36,7 +36,7 @@ class Model extends Diafan {
 class NwdRenderTemplate {
     public function htmleditor($value) { return $value; }
     public function get($view,$module,$result,$template) {
-        if ($view!=='form' || $module!=='feedback' || !in_array($template,array('tehotchet','popup','single_line','registration_etl','illumination','industrial','cable_repair','grounding_passport'),true)) { throw new RuntimeException('Unexpected native form view'); }
+        if ($view!=='form' || $module!=='feedback' || !in_array($template,array('tehotchet','popup','single_line','registration_etl','illumination','industrial','cable_repair','grounding_passport','soil_resistivity'),true)) { throw new RuntimeException('Unexpected native form view'); }
         if($template==='popup'){$result['error']='';foreach($result['rows'] as &$row){$row['required']=$row['required']??false;$result['error_p'.$row['id']]='';}unset($row);}
         ob_start();require ABSOLUTE_PATH.'custom/energo/modules/feedback/views/feedback.view.form_'.$template.'.php';return ob_get_clean();
     }
@@ -147,4 +147,19 @@ tehotchetRenderCheck($gx->query('//img[@fetchpriority="high"]')->length===1 && $
 tehotchetRenderCheck($gx->query('//a[@data-fancybox="grounding-passport-certificate"]')->length===2 && $gx->query('//a[contains(@href,"svidetelstvo-elektrolaboratorii-specenergorazvitie-10198.pdf")]')->length===2,'existing two-page certificate and PDF');
 $gpSchema=json_decode($gx->query('//script[@type="application/ld+json"]')->item(0)->textContent,true);
 tehotchetRenderCheck($gpSchema['@graph'][1]['offers']['priceSpecification']['minPrice']===9900 && count($gpSchema['@graph'][2]['itemListElement'])===3,'grounding passport minimum price and breadcrumbs');
+$srContext=new NwdRenderContext;$srContext->_tpl=new NwdRenderTemplate;$srContext->_site=(object)array('id'=>999);
+$srParser=new Parser_theme($srContext);
+$srHtml=$srParser->get_function_in_theme('<insert name="show_soil_resistivity_content" />');
+$srDoc=new DOMDocument;$prev=libxml_use_internal_errors(true);
+$srDoc->loadHTML('<?xml encoding="UTF-8">'.$srHtml,LIBXML_NONET);libxml_clear_errors();libxml_use_internal_errors($prev);
+$sx=new DOMXPath($srDoc);
+tehotchetRenderCheck($sx->query('//h1')->length===1 && nwdTehotchetHeadingText($sx->query('//h1')->item(0))==='Измерение удельного сопротивления грунта','soil resistivity H1');
+tehotchetRenderCheck($sx->query('//section')->length===7 && $sx->query('//table/tbody/tr')->length===4 && $sx->query('//div[contains(@class,"sr-faq-list")]/details')->length===11,'soil sections example and FAQ');
+tehotchetRenderCheck($sx->query('//button[@data-point]')->length===2 && $sx->query('//button[@data-spacing]')->length===2 && $sx->query('//*[@data-method="far" and @hidden]')->length===1,'interactive site plan and Wenner spacing');
+tehotchetRenderCheck($sx->query('//*[@id="raschet-stoimosti"]//form[@data-fn-form]')->length===1 && $sx->query('//input[@name="nwd_service" and @value="soil-resistivity"]')->length===1,'native soil form');
+tehotchetRenderCheck($sx->query('//form//*[@data-fn-field]')->length===4,'four native fields');
+tehotchetRenderCheck($sx->query('//img[@fetchpriority="high"]')->length===1 && $sx->query('//img[contains(@src,"/soil-resistivity/")]')->length===1,'local WebP illustration');
+tehotchetRenderCheck($sx->query('//a[@data-fancybox="soil-resistivity-certificate"]')->length===2 && $sx->query('//a[contains(@href,"svidetelstvo-elektrolaboratorii-specenergorazvitie-10198.pdf")]')->length===2,'existing two-page certificate and PDF');
+$srSchema=json_decode($sx->query('//script[@type="application/ld+json"]')->item(0)->textContent,true);
+tehotchetRenderCheck($srSchema['@graph'][1]['offers']['priceSpecification']['minPrice']===9900 && count($srSchema['@graph'][2]['itemListElement'])===4,'soil minimum price and breadcrumbs');
 if(in_array('--html',$argv,true)){echo $html;}else{echo 'TEHOTCHET_RENDER_OK='.$checks."\n";}

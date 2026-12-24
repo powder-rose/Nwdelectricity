@@ -5,7 +5,7 @@
 if (PHP_SAPI!=='cli') { http_response_code(404); exit; }
 
 function feedbackBaselineErrors($spec = null) {
-    if (isset($spec[0]) && in_array($spec[0],array('nwdSingleLine','nwdRegistrationEtl','nwdIllumination','nwdIndustrial','nwdCableRepair','nwdGroundingPassport'),true)) {
+    if (isset($spec[0]) && in_array($spec[0],array('nwdSingleLine','nwdRegistrationEtl','nwdIllumination','nwdIndustrial','nwdCableRepair','nwdGroundingPassport','nwdSoilResistivity'),true)) {
         return array('emptyPhone'=>'Укажите номер телефона для связи.','phone'=>'Проверьте правильность номера телефона.','email'=>'Проверьте адрес электронной почты.','failure'=>'Не удалось отправить заявку. Попробуйте ещё раз или позвоните нам по номеру 8 800 201-20-69.');
     }
     return array(
@@ -43,6 +43,7 @@ function feedbackBaselineServices() {
         'industrial'=>array('nwdIndustrial','services/ispytaniya-promyshlennykh-obektov','','Электроизмерения на промышленных предприятиях','Объект и задача','Спасибо! Заявка принята. Специалист свяжется с вами для уточнения объёма электроизмерений и подготовки коммерческого предложения.'),
         'cable-repair'=>array('nwdCableRepair','services/remont-silovogo-kabelya-i-ustanovka-kabelnykh-muft','','Ремонт силового кабеля и монтаж кабельных муфт','Адрес и описание повреждения','Спасибо! Заявка принята. Специалист свяжется с вами для уточнения обстоятельств повреждения и условий проведения ремонта.'),
         'grounding-passport'=>array('nwdGroundingPassport','services/sostavlenie-pasporta-zazemlyayuschego-ustroystva','','Составление паспорта заземляющего устройства','Объект и задача','Спасибо! Заявка принята. Специалист свяжется с вами для уточнения задачи и расчёта стоимости оформления паспорта.'),
+        'soil-resistivity'=>array('nwdSoilResistivity','services/izmerenie-udelnogo-soprotivleniya-grunta','','Измерение удельного сопротивления грунта','Объект и задача','Спасибо! Заявка принята. Специалист свяжется с вами для уточнения объёма измерений и расчёта стоимости.'),
     );
 }
 
