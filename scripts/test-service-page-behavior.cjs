@@ -26,6 +26,7 @@ const services = [
   ["avr", "avr", "/services/ispytanie-ustroystv-avr/", "D", "Испытания устройств АВР", "avr_price_click", "avr_form_submit", null, "Спасибо, заявка на проверку АВР отправлена. Специалист свяжется с вами по указанному телефону."],
   ["relay", "relay", "/services/proverka-releynoy-apparatury/", "D", "Проверка релейной аппаратуры", "releynaya_apparatura_price_click", "releynaya_apparatura_form_submit", null, "Спасибо, заявка на проверку релейной аппаратуры отправлена. Специалист свяжется с вами по указанному телефону."],
   ["phasing", "phasing", "/services/proverka-fazirovki/", "D", "Проверка фазировки электрооборудования", "fazirovka_price_click", "fazirovka_form_submit", null, "Спасибо, заявка на проверку фазировки отправлена. Специалист свяжется с вами по указанному телефону."],
+  ["grounding-passport", "grounding-passport", "/services/sostavlenie-pasporta-zazemlyayuschego-ustroystva/", "D", "Составление паспорта заземляющего устройства", "grounding_passport_calc_click", "grounding_passport_form_submit", null, "Спасибо! Заявка принята. Специалист свяжется с вами для уточнения задачи и расчёта стоимости оформления паспорта."],
   ["cable-repair", "cable-repair", "/services/remont-silovogo-kabelya-i-ustanovka-kabelnykh-muft/", "D", "Ремонт силового кабеля и монтаж кабельных муфт", "cable_repair_calc_click", "cable_repair_form_submit", null, "Спасибо! Заявка принята. Специалист свяжется с вами для уточнения обстоятельств повреждения и условий проведения ремонта."],
   ["industrial", "industrial", "/services/ispytaniya-promyshlennykh-obektov/", "D", "Электроизмерения на промышленных предприятиях", "industrial_calc_click", "industrial_form_submit", null, "Спасибо! Заявка принята. Специалист свяжется с вами для уточнения объёма электроизмерений и подготовки коммерческого предложения."],
   ["illumination", "illumination", "/services/izmerenie-urovnya-osveschennosti-i-drugikh-svetotehnicheskih-parametrov/", "D", "Измерение уровня освещённости и других светотехнических параметров", "illumination_calc_click", "illumination_form_submit", null, "Спасибо! Заявка принята. Специалист свяжется с вами для уточнения объёма измерений и расчёта стоимости."],
@@ -151,7 +152,7 @@ function page(spec, options = {}) {
     querySelectorAll(selector) {
       if (selector === 'a[href^="tel:"]') return tel;
       if (selector === '[data-fn-price]') return options.noPrice ? [] : [price];
-      if (selector === 'a[href="#svidetelstvo-etl"]' || selector === 'a[href="#protokol-osveshchennosti"]' || selector === 'a[href="#sostav-ispytaniy"]') return [];
+      if (selector === 'a[href="#svidetelstvo-etl"]' || selector === 'a[href="#protokol-osveshchennosti"]' || selector === 'a[href="#sostav-ispytaniy"]' || selector === 'a[href="#sostav-pasporta"]') return [];
       if (selector === '[data-fn-reveal]') return sections;
       if (selector === 'form') return options.noForm ? [] : [form];
       throw new Error('Unmodelled document selector: ' + selector);
@@ -300,10 +301,10 @@ function expectMessage(app, text, ok = false) {
   assert.equal(app.message.getAttribute('role'), ok ? 'status' : 'alert');
 }
 
-test('frozen catalog contains all 22 distinct modes and goals in the 3/4/1/14 groups', () => {
-  assert.equal(services.length, 22);
-  for (const key of ['mode','asset','url','price','submit']) assert.equal(new Set(services.map(s => s[key])).size, 22);
-  assert.deepEqual(['A','B','C','D'].map(group => services.filter(s => s.group === group).length), [3,4,1,14]);
+test('frozen catalog contains all 23 distinct modes and goals in the 3/4/1/15 groups', () => {
+  assert.equal(services.length, 23);
+  for (const key of ['mode','asset','url','price','submit']) assert.equal(new Set(services.map(s => s[key])).size, 23);
+  assert.deepEqual(['A','B','C','D'].map(group => services.filter(s => s.group === group).length), [3,4,1,15]);
   assert.equal(services.filter(s => s.tel).length, 4);
   // Unknown identifiers, prototype names and absence of a selecting script
   // must not attach handlers or modify attribution on unrelated pages.
@@ -318,9 +319,9 @@ test('frozen catalog contains all 22 distinct modes and goals in the 3/4/1/14 gr
 });
 
 for (const spec of services) {
-  const modeFailure = ["single-line","registration-etl","illumination","industrial","cable-repair"].includes(spec.mode) ? "Не удалось отправить заявку. Попробуйте ещё раз или позвоните нам по номеру 8 800 201-20-69." : failure;
-  const modePhoneEmpty = ["single-line","registration-etl","illumination","industrial","cable-repair"].includes(spec.mode) ? "Укажите номер телефона для связи." : phoneEmpty;
-  const modePhoneInvalid = ["single-line","registration-etl","illumination","industrial","cable-repair"].includes(spec.mode) ? "Проверьте правильность номера телефона." : phoneInvalid;
+  const modeFailure = ["single-line","registration-etl","illumination","industrial","cable-repair","grounding-passport"].includes(spec.mode) ? "Не удалось отправить заявку. Попробуйте ещё раз или позвоните нам по номеру 8 800 201-20-69." : failure;
+  const modePhoneEmpty = ["single-line","registration-etl","illumination","industrial","cable-repair","grounding-passport"].includes(spec.mode) ? "Укажите номер телефона для связи." : phoneEmpty;
+  const modePhoneInvalid = ["single-line","registration-etl","illumination","industrial","cable-repair","grounding-passport"].includes(spec.mode) ? "Проверьте правильность номера телефона." : phoneInvalid;
   test(spec.mode + ': click, capture, missing anchor, reduced motion and Yandex payload', () => {
     for (const opts of [{}, { reduce: true }, { noTarget: true }, { noForm: true }, { noAjax: true }, { noJquery: true }]) {
       const app = page(spec, opts);
@@ -682,4 +683,44 @@ test('cable repair diagram, joint selection, transition note and viewport-bound 
   assert(map.classes.has('cr-cable-sticky-ready') && formPanel.classes.has('cr-cable-sticky-ready'));
   window.innerHeight=730;resize();assert(map.classes.has('cr-cable-sticky-ready') && !formPanel.classes.has('cr-cable-sticky-ready'));
   window.innerWidth=390;resize();assert(!map.classes.has('cr-cable-sticky-ready') && !formPanel.classes.has('cr-cable-sticky-ready'));
+});
+
+test('grounding passport table selection, non-destructive task prefill and sticky viewport eligibility', () => {
+  function node(dataset = {}, height = 100) {
+    const attrs = {}, events = {}, classes = new Set();
+    return {dataset, height, attrs, classes, value: '', textContent: '',
+      classList: {toggle(name,on) { if (on) classes.add(name); else classes.delete(name); }},
+      setAttribute(k,v) {attrs[k]=v;}, addEventListener(k,f) {events[k]=f;}, fire(k) {events[k]();},
+      getBoundingClientRect() {return {height: this.height};}};
+  }
+  const map=node(), label=node(), result=node(), description=node();
+  const figure=node({},510), panel=node({},630), header=node({},104), props={};
+  const rows=['building','rods','document'].map((zone,i)=>{
+    const row=node({zone}), button=node(), cell=node();
+    button.firstChild={textContent:'Section '+i};
+    cell.textContent='Description '+i;
+    row.querySelector=s=>s==='button'?button:cell;
+    return row;
+  });
+  const links=['С нуля','Восстановление','Актуализация'].map(purpose=>node({purpose}));
+  const form={querySelector:s=>s==='[data-fn-field="textarea"]'?description:null};
+  const root={style:{setProperty:(name,value)=>{props[name]=value;}},
+    querySelector:s=>({'.gp-ground-map':map,'#ground-label':label,'#ground-result':result,'[data-fn-form]':form})[s],
+    querySelectorAll:s=>({'.gp-passport-row':rows,'[data-purpose]':links,'.gp-ground-figure, .gp-form-panel':[figure,panel]})[s]};
+  let resize;
+  const window={innerWidth:1440,innerHeight:900,addEventListener:(name,cb)=>{assert.equal(name,'resize');resize=cb;},
+    ResizeObserver:class{observe(){}}};
+  const document={querySelector:s=>({'.gp-content':root,'.page-header':header})[s]};
+  vm.runInNewContext(source('grounding-passport-interactions.js'),{window,document});
+  rows[1].querySelector('button').fire('click');
+  assert.equal(map.dataset.active,'rods');assert.equal(label.textContent,'Section 1');assert.equal(result.textContent,'Description 1');
+  assert(rows[1].classes.has('gp-selected'));assert.equal(rows[0].querySelector('button').attrs['aria-pressed'],'false');
+  rows[2].querySelector('button').fire('click');assert.equal(map.dataset.active,'document');assert(!rows[1].classes.has('gp-selected'));
+  links[0].fire('click');assert.equal(description.value,'Задача: С нуля.');
+  links[1].fire('click');assert.equal(description.value,'Задача: Восстановление.');
+  description.value='Описание заказчика';links[2].fire('click');assert.equal(description.value,'Описание заказчика');
+  assert.equal(props['--ground-sticky-top'],'124px');
+  assert(figure.classes.has('gp-ground-sticky-ready') && panel.classes.has('gp-ground-sticky-ready'));
+  window.innerHeight=730;resize();assert(figure.classes.has('gp-ground-sticky-ready') && !panel.classes.has('gp-ground-sticky-ready'));
+  window.innerWidth=390;resize();assert(!figure.classes.has('gp-ground-sticky-ready') && !panel.classes.has('gp-ground-sticky-ready'));
 });

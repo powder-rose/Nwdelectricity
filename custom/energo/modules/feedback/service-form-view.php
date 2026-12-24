@@ -28,6 +28,7 @@ function nwdRenderServiceForm($result, $mode)
         'illumination'=>'ill_',
         'industrial'=>'ind_',
         'cable-repair'=>'cr_',
+        'grounding-passport'=>'gp_',
     );
     $service = nwdFeedbackResolveService($mode);
     if ($service === null || !isset($prefixes[$mode])) {

@@ -36,7 +36,7 @@ class Model extends Diafan {
 class NwdRenderTemplate {
     public function htmleditor($value) { return $value; }
     public function get($view,$module,$result,$template) {
-        if ($view!=='form' || $module!=='feedback' || !in_array($template,array('tehotchet','popup','single_line','registration_etl','illumination','industrial','cable_repair'),true)) { throw new RuntimeException('Unexpected native form view'); }
+        if ($view!=='form' || $module!=='feedback' || !in_array($template,array('tehotchet','popup','single_line','registration_etl','illumination','industrial','cable_repair','grounding_passport'),true)) { throw new RuntimeException('Unexpected native form view'); }
         if($template==='popup'){$result['error']='';foreach($result['rows'] as &$row){$row['required']=$row['required']??false;$result['error_p'.$row['id']]='';}unset($row);}
         ob_start();require ABSOLUTE_PATH.'custom/energo/modules/feedback/views/feedback.view.form_'.$template.'.php';return ob_get_clean();
     }
@@ -132,4 +132,19 @@ tehotchetRenderCheck($cx->query('//select[@name="nwd_cable_repair_task"]/option'
 tehotchetRenderCheck($cx->query('//img[@fetchpriority="high"]')->length===1 && $cx->query('//img[@loading="lazy"]')->length===1,'local WebP illustrations');
 $crSchema=json_decode($cx->query('//script[@type="application/ld+json"]')->item(0)->textContent,true);
 tehotchetRenderCheck($crSchema['@graph'][1]['offers']['priceSpecification']['minPrice']===30000 && count($crSchema['@graph'][2]['itemListElement'])===3,'cable repair minimum price and breadcrumbs');
+$gpContext=new NwdRenderContext;$gpContext->_tpl=new NwdRenderTemplate;$gpContext->_site=(object)array('id'=>999);
+$gpParser=new Parser_theme($gpContext);
+$gpHtml=$gpParser->get_function_in_theme('<insert name="show_grounding_passport_content" />');
+$gpDoc=new DOMDocument;$prev=libxml_use_internal_errors(true);
+$gpDoc->loadHTML('<?xml encoding="UTF-8">'.$gpHtml,LIBXML_NONET);libxml_clear_errors();libxml_use_internal_errors($prev);
+$gx=new DOMXPath($gpDoc);
+tehotchetRenderCheck($gx->query('//h1')->length===1 && nwdTehotchetHeadingText($gx->query('//h1')->item(0))==='Составление паспорта заземляющего устройства','grounding passport H1');
+tehotchetRenderCheck($gx->query('//section')->length===8 && $gx->query('//tr[@data-zone]')->length===11 && $gx->query('//div[contains(@class,"gp-faq-list")]/details')->length===12,'grounding passport sections table and FAQ');
+tehotchetRenderCheck($gx->query('//button[contains(@class,"gp-passport-select")]')->length===11 && $gx->query('//*[contains(@class,"gp-ground-map") and @data-active="building"]')->length===1,'interactive passport scheme');
+tehotchetRenderCheck($gx->query('//*[@id="raschet-stoimosti"]//form[@data-fn-form]')->length===1 && $gx->query('//input[@name="nwd_service" and @value="grounding-passport"]')->length===1,'native passport form');
+tehotchetRenderCheck($gx->query('//form//*[@data-fn-field]')->length===4 && $gx->query('//a[@data-purpose]')->length===3,'four native fields and three purpose links');
+tehotchetRenderCheck($gx->query('//img[@fetchpriority="high"]')->length===1 && $gx->query('//img[contains(@src,"/grounding-passport/")]')->length===2,'local WebP illustrations');
+tehotchetRenderCheck($gx->query('//a[@data-fancybox="grounding-passport-certificate"]')->length===2 && $gx->query('//a[contains(@href,"svidetelstvo-elektrolaboratorii-specenergorazvitie-10198.pdf")]')->length===2,'existing two-page certificate and PDF');
+$gpSchema=json_decode($gx->query('//script[@type="application/ld+json"]')->item(0)->textContent,true);
+tehotchetRenderCheck($gpSchema['@graph'][1]['offers']['priceSpecification']['minPrice']===9900 && count($gpSchema['@graph'][2]['itemListElement'])===3,'grounding passport minimum price and breadcrumbs');
 if(in_array('--html',$argv,true)){echo $html;}else{echo 'TEHOTCHET_RENDER_OK='.$checks."\n";}
