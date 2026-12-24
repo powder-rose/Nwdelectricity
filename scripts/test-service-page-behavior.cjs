@@ -26,6 +26,7 @@ const services = [
   ["avr", "avr", "/services/ispytanie-ustroystv-avr/", "D", "Испытания устройств АВР", "avr_price_click", "avr_form_submit", null, "Спасибо, заявка на проверку АВР отправлена. Специалист свяжется с вами по указанному телефону."],
   ["relay", "relay", "/services/proverka-releynoy-apparatury/", "D", "Проверка релейной аппаратуры", "releynaya_apparatura_price_click", "releynaya_apparatura_form_submit", null, "Спасибо, заявка на проверку релейной аппаратуры отправлена. Специалист свяжется с вами по указанному телефону."],
   ["phasing", "phasing", "/services/proverka-fazirovki/", "D", "Проверка фазировки электрооборудования", "fazirovka_price_click", "fazirovka_form_submit", null, "Спасибо, заявка на проверку фазировки отправлена. Специалист свяжется с вами по указанному телефону."],
+  ["industrial", "industrial", "/services/ispytaniya-promyshlennykh-obektov/", "D", "Электроизмерения на промышленных предприятиях", "industrial_calc_click", "industrial_form_submit", null, "Спасибо! Заявка принята. Специалист свяжется с вами для уточнения объёма электроизмерений и подготовки коммерческого предложения."],
   ["illumination", "illumination", "/services/izmerenie-urovnya-osveschennosti-i-drugikh-svetotehnicheskih-parametrov/", "D", "Измерение уровня освещённости и других светотехнических параметров", "illumination_calc_click", "illumination_form_submit", null, "Спасибо! Заявка принята. Специалист свяжется с вами для уточнения объёма измерений и расчёта стоимости."],
   ["registration-etl", "registration-etl", "/services/registratsiya-elektrolaboratorii/", "D", "Регистрация электролаборатории в Ростехнадзоре", "registration_etl_calc_click", "registration_etl_form_submit", null, "Спасибо! Заявка принята. Специалист свяжется с вами для уточнения задачи и расчёта стоимости регистрации электролаборатории."],
   ["single-line", "single-line", "/services/razrabotka-odnolineynoy-shemy/", "D", "Разработка однолинейной схемы электроснабжения", "single_line_calc_click", "single_line_form_submit", null, "Спасибо! Заявка принята. Мы свяжемся с вами для уточнения исходных данных и расчёта стоимости."],
@@ -144,7 +145,7 @@ function page(spec, options = {}) {
     querySelectorAll(selector) {
       if (selector === 'a[href^="tel:"]') return tel;
       if (selector === '[data-fn-price]') return options.noPrice ? [] : [price];
-      if (selector === 'a[href="#svidetelstvo-etl"]' || selector === 'a[href="#protokol-osveshchennosti"]') return [];
+      if (selector === 'a[href="#svidetelstvo-etl"]' || selector === 'a[href="#protokol-osveshchennosti"]' || selector === 'a[href="#sostav-ispytaniy"]') return [];
       if (selector === '[data-fn-reveal]') return sections;
       if (selector === 'form') return options.noForm ? [] : [form];
       throw new Error('Unmodelled document selector: ' + selector);
@@ -293,10 +294,10 @@ function expectMessage(app, text, ok = false) {
   assert.equal(app.message.getAttribute('role'), ok ? 'status' : 'alert');
 }
 
-test('frozen catalog contains all 20 distinct modes and goals in the 3/4/1/12 groups', () => {
-  assert.equal(services.length, 20);
-  for (const key of ['mode','asset','url','price','submit']) assert.equal(new Set(services.map(s => s[key])).size, 20);
-  assert.deepEqual(['A','B','C','D'].map(group => services.filter(s => s.group === group).length), [3,4,1,12]);
+test('frozen catalog contains all 21 distinct modes and goals in the 3/4/1/13 groups', () => {
+  assert.equal(services.length, 21);
+  for (const key of ['mode','asset','url','price','submit']) assert.equal(new Set(services.map(s => s[key])).size, 21);
+  assert.deepEqual(['A','B','C','D'].map(group => services.filter(s => s.group === group).length), [3,4,1,13]);
   assert.equal(services.filter(s => s.tel).length, 4);
   // Unknown identifiers, prototype names and absence of a selecting script
   // must not attach handlers or modify attribution on unrelated pages.
@@ -311,9 +312,9 @@ test('frozen catalog contains all 20 distinct modes and goals in the 3/4/1/12 gr
 });
 
 for (const spec of services) {
-  const modeFailure = ["single-line","registration-etl","illumination"].includes(spec.mode) ? "Не удалось отправить заявку. Попробуйте ещё раз или позвоните нам по номеру 8 800 201-20-69." : failure;
-  const modePhoneEmpty = ["single-line","registration-etl","illumination"].includes(spec.mode) ? "Укажите номер телефона для связи." : phoneEmpty;
-  const modePhoneInvalid = ["single-line","registration-etl","illumination"].includes(spec.mode) ? "Проверьте правильность номера телефона." : phoneInvalid;
+  const modeFailure = ["single-line","registration-etl","illumination","industrial"].includes(spec.mode) ? "Не удалось отправить заявку. Попробуйте ещё раз или позвоните нам по номеру 8 800 201-20-69." : failure;
+  const modePhoneEmpty = ["single-line","registration-etl","illumination","industrial"].includes(spec.mode) ? "Укажите номер телефона для связи." : phoneEmpty;
+  const modePhoneInvalid = ["single-line","registration-etl","illumination","industrial"].includes(spec.mode) ? "Проверьте правильность номера телефона." : phoneInvalid;
   test(spec.mode + ': click, capture, missing anchor, reduced motion and Yandex payload', () => {
     for (const opts of [{}, { reduce: true }, { noTarget: true }, { noForm: true }, { noAjax: true }, { noJquery: true }]) {
       const app = page(spec, opts);
@@ -576,4 +577,43 @@ test('illumination sticky form follows header and disables when it cannot fit', 
   app.context.innerHeight = 690;
   app.stickyResize();
   assert.ok(!app.stickyClasses.has('ill-sticky-ready'));
+});
+
+test('industrial filters, seven independently openable zones and two bounded sticky panels', () => {
+  function node(dataset = {}, height = 100) {
+    const attrs = {}, events = {}, classes = new Set();
+    return {dataset, height, attrs, classes, open: false, hidden: false,
+      classList: {toggle(name, on) { if (on) classes.add(name); else classes.delete(name); }},
+      setAttribute(k,v) {attrs[k]=v;}, addEventListener(k,f) {events[k]=f;},
+      fire(k) {events[k]();}, getBoundingClientRect() {return {height: this.height, top: 200};},
+      scrollIntoView() {this.scrolled=true;}};
+  }
+  const filters=['all','distribution','lines','equipment','protection'].map(filter=>node({filter}));
+  const rows=['distribution','distribution','lines','protection','protection','lines','equipment','equipment','protection','protection','distribution','equipment'].map(category=>node({category}));
+  const zones=Array.from({length:7},(_,i)=>node({zone:String(i+1)}));
+  const details=zones.map(z=>node({zoneDetail:z.dataset.zone}));
+  details[0].open=true;
+  const controls=node(), status=node(), map=node({},530), form=node({},620), header=node({},104), props={};
+  controls.hidden=true;controls.querySelectorAll=()=>filters;
+  const root={style:{setProperty:(name,value)=>{props[name]=value;}},
+    querySelector:s=>({'.ind-equipment-controls':controls,'.ind-equipment-status':status})[s],
+    querySelectorAll:s=>({'.ind-equipment-table tbody tr':rows,'[data-zone]':zones,'[data-zone-detail]':details,'.ind-facility-figure, .ind-form-panel':[map,form]})[s]};
+  let resize;
+  const window={innerWidth:1440,innerHeight:900,addEventListener:(name,cb)=>{assert.equal(name,'resize');resize=cb;},
+    matchMedia:()=>({matches:false}),ResizeObserver:class{observe(){}}};
+  const document={querySelector:s=>({'.ind-content':root,'.page-header':header})[s]};
+  vm.runInNewContext(source('industrial-interactions.js'),{window,document});
+  assert(!controls.hidden);assert.equal(rows.filter(row=>!row.hidden).length,12);
+  filters[1].fire('click');assert.equal(rows.filter(row=>!row.hidden).length,3);assert.equal(filters[1].attrs['aria-pressed'],'true');
+  filters[4].fire('click');assert.equal(rows.filter(row=>!row.hidden).length,4);
+  filters[0].fire('click');assert.equal(rows.filter(row=>!row.hidden).length,12);
+  zones[6].fire('click');assert(details[6].open && details[0].open);assert.equal(zones[6].attrs['aria-pressed'],'true');
+  details[2].open=true;details[2].fire('toggle');assert.equal(zones[2].attrs['aria-pressed'],'true');
+  details[2].open=false;details[2].fire('toggle');assert.equal(zones[0].attrs['aria-pressed'],'true');
+  const ready='ind-sticky-ready';
+  assert(map.classes.has(ready)&&form.classes.has(ready));assert.equal(props['--ind-scroll-offset'],'124px');
+  window.innerHeight=730;resize();assert(map.classes.has(ready)&&!form.classes.has(ready));
+  window.innerHeight=620;resize();assert(!map.classes.has(ready)&&!form.classes.has(ready));
+  window.innerHeight=900;window.innerWidth=768;resize();assert(!map.classes.has(ready)&&!form.classes.has(ready));
+  window.innerWidth=1440;header.height=150;resize();assert.equal(props['--ind-scroll-offset'],'170px');assert(map.classes.has(ready)&&form.classes.has(ready));
 });

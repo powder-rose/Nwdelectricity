@@ -26,6 +26,7 @@ function nwdRenderServicePageShell($mode)
         'single-line'=>array('sls','Разработка однолинейной схемы'),
         'registration-etl'=>array('reg','Регистрация электролаборатории'),
         'illumination'=>array('ill','Замер освещённости'),
+        'industrial'=>array('ind','Электроизмерения на производстве'),
     );
     if (!is_string($mode) || !array_key_exists($mode, $breadcrumbs)) {
         throw new LogicException('Unknown service page');
@@ -45,6 +46,7 @@ function nwdRenderServicePageShell($mode)
 <insert name="show_include" file="footer" />
 </div><?php if ($crumb === null) { echo "\n"; } ?><insert name="show_include" file="modal" /><insert name="show_include" file="scripts" />
 <script src="/custom/energo/js/service-page.js?v=<?php echo filemtime(ABSOLUTE_PATH.'custom/energo/js/service-page.js'); ?>" data-nwd-service="<?= $mode ?>"></script>
+<?php if ($mode === 'industrial') { ?><script src="/custom/energo/js/industrial-interactions.js?v=<?php echo filemtime(ABSOLUTE_PATH.'custom/energo/js/industrial-interactions.js'); ?>"></script><?php } ?>
 </body></html>
 <?php
 }

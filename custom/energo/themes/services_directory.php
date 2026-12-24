@@ -1,5 +1,5 @@
 <?php
-/** Reshape the existing CMS directory without changing its records, labels or destinations. */
+/** Reshape the existing CMS directory without changing its records or destinations. */
 if (!defined('DIAFAN')) { exit; }
 
 final class NwdServicesDirectory
@@ -70,11 +70,15 @@ final class NwdServicesDirectory
             $items = '';
             $count = 0;
             foreach ($xpath->query('./li', $list) as $item) {
-                $items .= $document->saveHTML($item); $count++;
                 foreach ($xpath->query('.//a[@href]', $item) as $link) {
                     $path = (string) parse_url(html_entity_decode($link->getAttribute('href'), ENT_QUOTES, 'UTF-8'), PHP_URL_PATH);
+                    if (trim($path, '/') === 'services/ispytaniya-promyshlennykh-obektov'
+                        && trim($link->textContent) === 'Обслуживание промышленных объектов') {
+                        $link->textContent = 'Электроизмерения на промышленных предприятиях';
+                    }
                     if (!isset($links[$path])) { $links[$path] = $link; }
                 }
+                $items .= $document->saveHTML($item); $count++;
             }
             $groups[] = array('id' => $id, 'name' => $tab->textContent, 'items' => $items, 'count' => $count, 'node' => $list);
             $used[$id] = true; $total += $count;

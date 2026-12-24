@@ -23,7 +23,8 @@ function nwdFeedbackServiceRegistry() {
         'thermal'=>array('file'=>'thermal.php','copy'=>'nwdThermalCopy','validate'=>'nwdThermalValidate','lead'=>'nwdThermalLead'),
         'single-line'=>array('file'=>'single-line.php','copy'=>'nwdSingleLineCopy','validate'=>'nwdSingleLineValidate','lead'=>'nwdSingleLineLead'),
         'registration-etl'=>array('file'=>'registration-etl.php','copy'=>'nwdRegistrationEtlCopy','validate'=>'nwdRegistrationEtlValidate','lead'=>'nwdRegistrationEtlLead'),
-        'illumination'=>array('file'=>'illumination.php','copy'=>'nwdIlluminationCopy','validate'=>'nwdIlluminationValidate','lead'=>'nwdIlluminationLead')
+        'illumination'=>array('file'=>'illumination.php','copy'=>'nwdIlluminationCopy','validate'=>'nwdIlluminationValidate','lead'=>'nwdIlluminationLead'),
+        'industrial'=>array('file'=>'industrial.php','copy'=>'nwdIndustrialCopy','validate'=>'nwdIndustrialValidate','lead'=>'nwdIndustrialLead')
     );
 }
 

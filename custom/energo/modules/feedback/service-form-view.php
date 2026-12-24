@@ -26,6 +26,7 @@ function nwdRenderServiceForm($result, $mode)
         'single-line'=>'sls_',
         'registration-etl'=>'reg_',
         'illumination'=>'ill_',
+        'industrial'=>'ind_',
     );
     $service = nwdFeedbackResolveService($mode);
     if ($service === null || !isset($prefixes[$mode])) {
