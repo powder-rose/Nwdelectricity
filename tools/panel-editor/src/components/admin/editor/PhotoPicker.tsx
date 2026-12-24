@@ -25,7 +25,11 @@ import { articleJson, articleRequest } from '../articles/api';
 import {
   catalog,
   generatePhotos,
+  imageModels,
+  retryTargets,
+  supportsModel,
   type Catalog,
+  type ImageModel,
   type PhotoProgress,
   type SceneRetry,
 } from './generatePhotos';
@@ -38,10 +42,12 @@ type Choice = Suggestion & { checked: boolean };
 const checked = (s: Suggestion): Choice => ({ ...s, checked: true });
 
 function GenerationProgress({
+  model,
   value,
   background,
   start,
 }: {
+  model: ImageModel;
   value: PhotoProgress;
   background: boolean;
   start: number;
@@ -60,7 +66,7 @@ function GenerationProgress({
     <div className="bank-progress">
       <div>
         <strong>
-          Sunburst · готово {value.ready} из {value.total}
+          {imageModels[model]} · готово {value.ready} из {value.total}
         </strong>
         <span>{seconds} с</span>
       </div>
@@ -80,6 +86,7 @@ function GenerationProgress({
 }
 
 export default function PhotoPicker({
+  imageModel,
   editor,
   title,
   cover,
@@ -91,6 +98,7 @@ export default function PhotoPicker({
   setProgress,
   onBackground,
 }: {
+  imageModel: ImageModel;
   open: boolean;
   autoStart: boolean;
   onConsumed: () => void;
@@ -104,7 +112,8 @@ export default function PhotoPicker({
 }) {
   const [vision, setVision] = useState(false);
   const [images, setImages] = useState<Photo[]>([]);
-  const [version, setVersion] = useState('');
+  const [generation, setGeneration] = useState<Pick<Catalog, 'generation' | 'imageModels' | 'version'>>({});
+  const version = supportsModel(generation, imageModel) ? generation.version || '' : '';
   const [variants, setVariants] = useState(false);
   const [retry, setRetry] = useState<SceneRetry>();
   const started = useRef(0);
@@ -114,7 +123,7 @@ export default function PhotoPicker({
   const tracking = useRef(false);
   const detached = useRef(false);
   const start = useRef(
-    autoStart ? { doc: editor.state.doc, title, cover } : null,
+    autoStart ? { doc: editor.state.doc, title, cover, imageModel } : null,
   );
   const stop = () => active.current?.abort();
   useEffect(() => {
@@ -125,9 +134,7 @@ export default function PhotoPicker({
     setRetry(undefined);
     setVision(data.vision);
     setImages(data.items);
-    setVersion(
-      data.generation === 'gpt-image-2.5-sunburst' ? data.version || '' : '',
-    );
+    setGeneration({ generation: data.generation, imageModels: data.imageModels, version: data.version });
   }
   const [status, setStatus] = useState('Загрузка…');
   const [query, setQuery] = useState('');
@@ -265,6 +272,7 @@ export default function PhotoPicker({
       initial.doc !== doc ||
       initial.title !== title ||
       initial.cover !== cover ||
+      initial.imageModel !== imageModel ||
       edited ||
       active.current
     ) {
@@ -294,6 +302,7 @@ export default function PhotoPicker({
     selected,
     missing,
     version,
+    imageModel,
   ]);
   async function run(choices?: Suggestion[], manual = false, generate = false) {
     if (active.current) return;
@@ -327,10 +336,11 @@ export default function PhotoPicker({
         const result = await generatePhotos(
           title,
           next?.version ?? version,
-          next?.targets ?? gaps,
+          next ? retryTargets(next, imageModel) : gaps,
           controller.signal,
           setProgress,
           {
+            imageModel,
             variants,
             replaceId: replacement?.local
               ? images.find((p) => p.id.slice(0, 32) === replacement.local)?.id
@@ -361,8 +371,9 @@ export default function PhotoPicker({
         data = result.fresh;
         created = [...preserved, ...result.created];
         if (result.warning) {
-          if (result.retry.length && data.version) {
+          if (result.retry.length && data.version && supportsModel(data, imageModel)) {
             setRetry({
+              model: imageModel,
               gaps,
               targets: result.retry,
               ready: created,
@@ -644,6 +655,7 @@ export default function PhotoPicker({
   }, [images, query, heading, paragraph, used, title, open]);
   const indicator = progress && (
     <GenerationProgress
+      model={imageModel}
       value={progress}
       background={background}
       start={started.current}
@@ -724,6 +736,11 @@ export default function PhotoPicker({
           )}
         </div>
       </div>
+      {loaded && generation.generation && !version && (
+        <p className="bank-hint" role="status">
+          Модель {imageModels[imageModel]} недоступна в фотобанке. Выберите другую модель на панели редактора.
+        </p>
+      )}
       {(generating || gaps.length > 0) && (
         <div className="bank-generation">
           {indicator || (
@@ -734,7 +751,7 @@ export default function PhotoPicker({
                   : next
                     ? 'Другой сюжет'
                     : 'Дополнить подборку'}{' '}
-                · Sunburst
+                · {imageModels[imageModel]}
               </strong>
               <p className="bank-hint">
                 {replacement

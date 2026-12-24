@@ -47,6 +47,35 @@
   max-width: 100%;
   height: auto;
 }
+.editor-toolbar .bank-model {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 6px 0 10px;
+  max-width: 100%;
+  margin: 0;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 11px;
+  background: white;
+}
+.editor-toolbar .bank-model select {
+  min-width: 0;
+  min-height: 31px;
+  height: auto;
+  width: auto;
+  margin: 0;
+  border: 0;
+  padding: 0 3px;
+  font: inherit;
+  font-weight: 600;
+  background: white;
+  color: var(--ink);
+  cursor: pointer;
+}
+.editor-toolbar .bank-model:focus-within {
+  outline: 2px solid var(--ink);
+}
 .bank-actions {
   display: flex;
   flex-wrap: wrap;

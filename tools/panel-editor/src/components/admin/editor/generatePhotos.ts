@@ -9,27 +9,52 @@ import { AdminRequestError } from '@/lib/admin-request';
 import { articleJson, articleRequest } from '../articles/api';
 
 const path = '/api/admin/photo-bank';
+export const imageModels = {
+  'gpt-image-2': 'GPT Image 2',
+  'gpt-image-2.5-flare': 'GPT Image 2.5 Flare',
+  'gpt-image-2.5-sunburst': 'GPT Image 2.5 Sunburst',
+  'gpt-image-2.6-flare': 'GPT Image 2.6 Flare',
+  'gpt-image-2.6-sunburst': 'GPT Image 2.6 Sunburst',
+} as const;
+export type ImageModel = keyof typeof imageModels;
+export const defaultImageModel: ImageModel = 'gpt-image-2';
+
 export type Catalog = {
   items: Photo[];
   vision: boolean;
   generation?: string;
+  imageModels?: string[];
   version?: string;
   sceneVariants?: boolean;
 };
 export type SceneTarget = MissingPhoto & { variant?: number };
 export type SceneRetry = {
+  model: ImageModel;
   gaps: MissingPhoto[];
   targets: SceneTarget[];
   ready: Suggestion[];
   version: string;
 };
+export function supportsModel(data: Pick<Catalog, 'generation' | 'imageModels'>, model: ImageModel) {
+  if (!data.generation || !Object.hasOwn(imageModels, model)) return false;
+  // An older bank has one fixed model and will ignore any new request parameter.
+  return data.imageModels === undefined
+    ? data.generation === model
+    : Array.isArray(data.imageModels) && data.imageModels.includes(model);
+}
+
+export function retryTargets(retry: SceneRetry, model: ImageModel): SceneTarget[] {
+  // Variants are scoped to one model. Keep the ready shots when changing it.
+  if (retry.model === model) return retry.targets;
+  return retry.targets.map((target) => ({ ...target, variant: 0 }));
+}
 export function catalog(signal?: AbortSignal) {
   return articleRequest<Catalog>(path, { signal, cache: 'no-store' });
 }
 
 const messages: Record<string, string> = {
   rejected: 'Иллюстрация не прошла проверку. Точная причина не сохранена.',
-  duplicate: 'Sunburst вернул точную копию снимка из фотобанка.',
+  duplicate: 'Модель вернула точную копию снимка из фотобанка.',
   mismatch:
     'ИИ не подтвердил соответствие изображения теме или действию раздела.',
   filtered: 'Иллюстрация не прошла проверку содержания.',
@@ -37,7 +62,7 @@ const messages: Record<string, string> = {
   visual: 'Этот кадр похож на другой снимок из той же серии.',
   limited: 'Достигнут лимит генераций. Повторите позже.',
   full: 'В фотобанке недостаточно места.',
-  unavailable: 'Проверьте доступ к Sunburst на шлюзе фотобанка.',
+  unavailable: 'Проверьте доступ к выбранной модели на шлюзе фотобанка.',
   revoked: 'Результат больше не одобрен в фотобанке.',
   interrupted: 'Генерация прервалась. Проверьте журнал фотобанка.',
 };
@@ -95,6 +120,7 @@ export async function generatePhotos(
   signal: AbortSignal,
   report: (value: PhotoProgress) => void,
   options?: {
+    imageModel?: ImageModel;
     avoid: Set<string>;
     excluded: Photo[];
     variants: boolean;
@@ -118,6 +144,7 @@ export async function generatePhotos(
   }
   const { tickets } = await request<{ tickets: string[] }>('generate', {
     version,
+    imageModel: options?.imageModel ?? defaultImageModel,
     confirmGeneration: true,
     ...(options?.variants && {
       sceneVariants: true,

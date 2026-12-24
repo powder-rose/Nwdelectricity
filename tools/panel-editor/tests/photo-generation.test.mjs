@@ -58,8 +58,54 @@ function clientFor(transport) {
       (step) => updates.push(step),
       options,
     );
-  return { calls, controller, updates, run };
+  return { calls, controller, updates, run, client: sandbox.client };
 }
+
+test('model choice is explicit, uses the catalog and never submits a fallback', async () => {
+  const { calls, run, client } = clientFor((action) => {
+    if (action === 'generate') return Response.json({ tickets: [ticket] });
+    if (!action) return Response.json({ items: [] });
+    return Response.json({ results: [{ state: 'unavailable' }] });
+  });
+  const { imageModels, supportsModel, defaultImageModel } = client;
+  assert.equal(defaultImageModel, 'gpt-image-2');
+  const ids = ['gpt-image-2', 'gpt-image-2.5-flare', 'gpt-image-2.5-sunburst',
+    'gpt-image-2.6-flare', 'gpt-image-2.6-sunburst'];
+  assert.deepEqual(Object.keys(imageModels), ids);
+  const modern = { generation: defaultImageModel, imageModels: ids };
+  const legacy = { generation: 'gpt-image-2.5-sunburst' };
+  assert.equal(supportsModel(legacy, defaultImageModel), false);
+  assert.equal(supportsModel(legacy, legacy.generation), true);
+  assert.equal(supportsModel({ ...modern, imageModels: [] }, defaultImageModel), false);
+  assert.equal(supportsModel(modern, 'constructor'), false);
+  for (const model of ids) {
+    assert.equal(supportsModel(modern, model), true);
+    const result = await run([target], {
+      variants: true, avoid: new Set(), excluded: [], imageModel: model,
+    });
+    assert.match(result.warning, /доступ/);
+    assert.equal(result.retry.length, 0);
+  }
+  await run();
+  assert.deepEqual(calls.filter((c) => c.action === 'generate').map((c) => c.body.imageModel),
+    [...ids, defaultImageModel]);
+});
+
+test('changing model after partial rejection keeps only gaps and restarts their variants', () => {
+  const { client } = clientFor(() => assert.fail('unexpected request'));
+  const retry = {
+    model: 'gpt-image-2.6-flare',
+    targets: [{ ...target, variant: 2 }],
+    ready: [photo],
+  };
+  assert.equal(client.retryTargets(retry, retry.model)[0].variant, 2);
+  const changed = client.retryTargets(retry, 'gpt-image-2');
+  assert.equal(changed.length, 1);
+  assert.equal(changed[0].variant, 0);
+  assert.equal(changed[0].slot, target.slot);
+  assert.equal(retry.targets[0].variant, 2);
+  assert.deepEqual(retry.ready, [photo]);
+});
 
 test('only the rejected slot gets a new subject on explicit retry, with no free-form exclusions', async () => {
   const { calls, run } = clientFor((action, body) => {
