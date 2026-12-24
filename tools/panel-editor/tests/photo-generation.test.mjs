@@ -49,16 +49,77 @@ function clientFor(transport) {
   runInNewContext(outputFiles[0].text, sandbox);
   const controller = new AbortController();
   const updates = [];
-  const run = () =>
+  const run = (targets = [target], options) =>
     sandbox.client.generatePhotos(
       'Техническое обслуживание',
       'c'.repeat(64),
-      [target],
+      targets,
       controller.signal,
       (step) => updates.push(step),
+      options,
     );
   return { calls, controller, updates, run };
 }
+
+test('only the rejected slot gets a new subject on explicit retry, with no free-form exclusions', async () => {
+  const { calls, run } = clientFor((action, body) => {
+    if (action === 'generate')
+      return Response.json({
+        tickets: body.slots.map((_, i) => String(i).repeat(64)),
+      });
+    if (!action) return Response.json({ items: [photo], sceneVariants: true });
+    return Response.json({
+      results:
+        body.tickets.length === 2
+          ? [
+              { state: 'ready', id: photo.id },
+              { state: 'rejected', reason: 'mismatch' },
+            ]
+          : [{ state: 'rejected', reason: 'duplicate' }],
+    });
+  });
+  const options = {
+    variants: true,
+    avoid: new Set(),
+    excluded: [{ id: 'd'.repeat(64), alt: 'Провода на клеммах. СЕКРЕТ' }],
+  };
+  const result = await run(
+    [target, { ...target, slot: 'body2', after: 24 }],
+    options,
+  );
+  assert.equal(result.created.length, 1);
+  assert.match(result.warning, /соответствие/);
+  assert.equal(result.retry.length, 1);
+  assert.equal(calls.filter((c) => c.action === 'generate').length, 1);
+  const again = await run(result.retry, options);
+  assert.match(again.warning, /точную копию/);
+  const second = calls.filter((c) => c.action === 'generate')[1].body;
+  assert.equal(second.slots.length, 1);
+  assert.equal(second.slots[0].slot, 'body2');
+  assert.equal(second.slots[0].variant, 1);
+  assert.deepEqual(second.slots[0].avoid, ['terminals']);
+  assert.doesNotMatch(JSON.stringify(calls), /СЕКРЕТ|private/);
+});
+
+test('a different ID with the same subject cannot silently replace an existing shot', async () => {
+  const { run } = clientFor((action) => {
+    if (action === 'generate') return Response.json({ tickets: [ticket] });
+    if (!action)
+      return Response.json({
+        items: [{ ...photo, alt: 'Кабельные наконечники на шинах' }],
+        sceneVariants: true,
+      });
+    return Response.json({ results: [{ state: 'ready', id: photo.id }] });
+  });
+  const result = await run([target], {
+    variants: true,
+    avoid: new Set(['terminals']),
+    excluded: [],
+  });
+  assert.equal(result.created.length, 0);
+  assert.match(result.warning, /сюжет уже использован/);
+  assert.equal(result.retry[0].variant, 1);
+});
 
 test('ready notifications carry the last phase, then refresh approved images and ALTs', async () => {
   const { calls, updates, run } = clientFor((action, body) => {

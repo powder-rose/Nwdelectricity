@@ -62,10 +62,36 @@ function panelPhotoBank($method, $id, $input) {
         foreach ($slots as $slot) {
             if (!is_string($slot['slot'] ?? null) || !is_string($slot['heading'] ?? null) ||
                 !is_string($slot['excerpt'] ?? null)) { panelFail('Проверьте контекст статьи.'); }
-            $safe[] = array('slot'=>$slot['slot'], 'heading'=>$slot['heading'], 'excerpt'=>$slot['excerpt']);
+            $entry = array('slot'=>$slot['slot'], 'heading'=>$slot['heading'], 'excerpt'=>$slot['excerpt']);
+            if (($input['sceneVariants'] ?? false) === true) {
+                $variant = $slot['variant'] ?? 0;
+                $avoid = $slot['avoid'] ?? array();
+                if (!is_int($variant) || $variant < 0 || !is_array($avoid) || count($avoid) > 10) {
+                    panelFail('Проверьте параметры нового сюжета.');
+                }
+                foreach ($avoid as $code) {
+                    if (!is_string($code) || !preg_match('/^[a-z]{1,16}$/D', $code)) {
+                        panelFail('Проверьте список исключённых сюжетов.');
+                    }
+                }
+                $entry['variant'] = $variant;
+                $entry['avoid'] = array_values($avoid);
+            } elseif (isset($slot['variant'])) {
+                panelFail('Обновите фотобанк для выбора другого сюжета.');
+            }
+            $safe[] = $entry;
         }
-        $data = json_decode(panelPhotoRequest('/generate', array('confirmGeneration'=>true,
-            'version'=>$input['version'], 'title'=>$input['title'], 'slots'=>$safe), 4096), true);
+        $request = array('confirmGeneration'=>true, 'version'=>$input['version'],
+            'title'=>$input['title'], 'slots'=>$safe);
+        if (($input['sceneVariants'] ?? false) === true) { $request['sceneVariants'] = true; }
+        if (isset($input['replaceId'])) {
+            if (empty($request['sceneVariants']) || count($safe) !== 1 || $safe[0]['slot'] === 'cover' ||
+                !is_string($input['replaceId']) || !preg_match('/^[a-f0-9]{64}$/D', $input['replaceId'])) {
+                panelFail('Проверьте выбранное изображение.');
+            }
+            $request['replaceId'] = $input['replaceId'];
+        }
+        $data = json_decode(panelPhotoRequest('/generate', $request, 4096), true);
         if (($data['error'] ?? '') === 'limited') { panelFail('Достигнут лимит генераций за сутки.', 429); }
         if (($data['error'] ?? '') === 'full') { panelFail('В фотобанке недостаточно места.', 422); }
         if (!is_array($data['tickets'] ?? null) || count($data['tickets']) !== count($safe)) {

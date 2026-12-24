@@ -280,29 +280,109 @@ function representatives(catalog: Photo[], used: Set<string>) {
   );
 }
 
-// The manual browser still offers all distinct photos. For a plan use one
-// representative of each identical caption, including captions already in use.
+// Prefer a distinctive action over a shared background. Never infer a
+// measurement from a wire's colour, and leave ambiguous subjects ungrouped.
+export function photoScene(alt: string) {
+  const s = alt
+    .toLowerCase()
+    .replace(/ё/g, 'е')
+    .replace(/[^a-zа-я0-9]+/g, ' ')
+    .trim();
+  if (/тепловиз|термограф|термограмм/.test(s)) return 'thermal';
+  if (
+    /токоизмерительн|токов[а-я]* клещ|клещ[а-я]* (?:на |вокруг |для )|измер[а-я]* ток[а-я]* клещ/.test(
+      s,
+    )
+  )
+    return 'clamps';
+  if (/мег[ао]?омметр|сопротивлен[а-я]* изоляц/.test(s)) return 'insulation';
+  if (/мультиметр/.test(s)) return 'multimeter';
+  if (
+    /динамометр|затяжк|подтягив|обжим|опрессов|отвертк|поврежд|оплав|подгор|обгор|прогор|испытан|проверя|измерени/.test(
+      s,
+    )
+  )
+    return '';
+  if (
+    /шин[а-я]* (?:pe|ре|заземлен)|заземляющ[а-я]* шин|(?:^| )гзш(?: |$)/.test(s)
+  )
+    return 'earthbar';
+  if (
+    /(?:^| )(?:провод(?:а|ов|ами|ник[а-я]*)?|кабел[а-я]*|наконечник[а-я]*|жил[а-я]*)(?= |$)/.test(
+      s,
+    ) &&
+    /клемм|контакт|болт|наконечник|шин[а-я]* (?:щит|электро)|зажим[а-я]* (?:автомат|выключател)/.test(
+      s,
+    )
+  )
+    return 'terminals';
+  if (
+    /автоматическ[а-я]* выключател|(?:^| )автомат(?:ов|ы|ами)(?: |$)/.test(s) &&
+    !/узо|дифавтомат|узип|защитн[а-я]* отключен/.test(s)
+  )
+    return 'breakers';
+  if (/электросчетчик|счетчик[а-я]* электроэнерг/.test(s)) return 'meter';
+  if (/розетк/.test(s)) return 'sockets';
+  if (
+    /(?:^| )(?:электро)?щит(?:а|е|ом|ы|ов)?(?: |$)/.test(s) &&
+    /общий вид|открыт|закрыт/.test(s) &&
+    !/контакт|провод|кабел|реле|контактор|узо|рубильник|шин[а-я]* |выключател/.test(
+      s,
+    )
+  )
+    return 'panel';
+  return '';
+}
+
+export function articleScenes(doc: Node, catalog: Photo[], cover = '') {
+  const used = usedPhotos(doc, cover);
+  const scenes = new Set<string>();
+  const remember = (alt: string) => {
+    const key = photoScene(alt);
+    if (key) scenes.add(key);
+  };
+  for (const p of catalog) if (used.has(p.id.slice(0, 32))) remember(p.alt);
+  doc.descendants((node) => {
+    if (node.type.name === 'documentCallout') return false;
+    if (node.type.name === 'image' && node.attrs.alt) remember(node.attrs.alt);
+  });
+  return scenes;
+}
+
+export function sameScene(a: Photo, b: Photo) {
+  const key = photoScene(a.alt);
+  return (
+    (a.series || a.id) === (b.series || b.id) ||
+    (key !== '' && key === photoScene(b.alt)) ||
+    captionKey(a.alt) === captionKey(b.alt)
+  );
+}
+
+const captionKey = (alt: string) =>
+  alt
+    .toLowerCase()
+    .replace(/ё/g, 'е')
+    .replace(/[^a-zа-я0-9]+/g, ' ')
+    .trim();
+
+// Keep different captions available for scoring until we know the section.
 export function articleCatalog(doc: Node, catalog: Photo[], cover = '') {
   const used = usedPhotos(doc, cover);
+  const occupied = articleScenes(doc, catalog, cover);
   const seen = new Set<string>();
-  const key = (alt: string) =>
-    alt
-      .toLowerCase()
-      .replace(/ё/g, 'е')
-      .replace(/[^a-zа-я0-9]+/g, ' ')
-      .trim();
   for (const p of catalog)
-    if (used.has(p.id.slice(0, 32))) seen.add(key(p.alt));
+    if (used.has(p.id.slice(0, 32))) seen.add(captionKey(p.alt));
   doc.descendants((node) => {
     if (node.type.name === 'image' && node.attrs.alt)
-      seen.add(key(node.attrs.alt));
+      seen.add(captionKey(node.attrs.alt));
   });
   const distinct = representatives(catalog, used);
   if (distinct.some((p) => p.generated))
     distinct.sort((a, b) => Number(!!a.generated) - Number(!!b.generated));
   return distinct.filter((p) => {
-    const caption = key(p.alt);
-    if (!caption || seen.has(caption)) return false;
+    const caption = captionKey(p.alt);
+    if (!caption || seen.has(caption) || occupied.has(photoScene(p.alt)))
+      return false;
     seen.add(caption);
     return true;
   });
@@ -698,7 +778,13 @@ function illustrationKey(topic: string[]) {
 
 // An augmenting path can move a versatile photo to a section with no
 // alternative. Assign only the remaining places in the current draft.
-function assign(groups: Ranked[], layout: PhotoLayout, reserved = -1) {
+function assign(
+  groups: Ranked[],
+  layout: PhotoLayout,
+  reserved = -1,
+  subjects?: number[],
+) {
+  const key = (index: number) => subjects?.[index] ?? index;
   const chosen = new Map<Ranked, Candidate>();
   const owners = new Map<number, Ranked>();
   type Path = { gain: number; steps: [Ranked, Candidate][] };
@@ -720,8 +806,8 @@ function assign(groups: Ranked[], layout: PhotoLayout, reserved = -1) {
       const next = new Map<Ranked, Path>();
       for (const [group, path] of paths) {
         for (const item of group.ranked.slice(0, layout.limit + 1)) {
-          if (item.index === reserved) continue;
-          const owner = owners.get(item.index);
+          if (key(item.index) === key(reserved)) continue;
+          const owner = owners.get(key(item.index));
           if (
             owner === group ||
             (owner && path.steps.some(([g]) => g === owner))
@@ -746,7 +832,7 @@ function assign(groups: Ranked[], layout: PhotoLayout, reserved = -1) {
     if (!winner) break;
     for (const [group, item] of winner.steps) {
       chosen.set(group, item);
-      owners.set(item.index, group);
+      owners.set(key(item.index), group);
     }
   }
   return chosen;
@@ -773,8 +859,9 @@ function bodyPlan(
   { groups, photos, layout }: ReturnType<typeof rankArticle>,
   context: Context,
   reserved = -1,
+  subjects?: number[],
 ): Suggestion[] {
-  return [...assign(groups, layout, reserved)]
+  return [...assign(groups, layout, reserved, subjects)]
     .map(([group, item]) => ({
       photo: forArticle(
         photos[item.index],
@@ -797,7 +884,24 @@ export function planArticlePhotos(
 ): Suggestion[] {
   const available = articleCatalog(doc, catalog, context.cover);
   const ranked = rankArticle(doc, available, context);
-  const body = bodyPlan(ranked, context);
+  // Keep the best matching angle per section. Treat the other angles as
+  // the same resource when reserving the cover or reassigning body photos.
+  const first = new Map<string, number>();
+  const subjects = ranked.photos.map((p, index) => {
+    const key = photoScene(p.alt);
+    if (!key) return index;
+    if (!first.has(key)) first.set(key, index);
+    return first.get(key)!;
+  });
+  for (const group of ranked.groups) {
+    const seen = new Set<number>();
+    group.ranked = group.ranked.filter(({ index }) => {
+      if (seen.has(subjects[index])) return false;
+      seen.add(subjects[index]);
+      return true;
+    });
+  }
+  const body = bodyPlan(ranked, context, -1, subjects);
   const title = context.title?.trim() || '';
   if (
     context.cover ||
@@ -820,7 +924,9 @@ export function planArticlePhotos(
         Math.max(bodyScores.get(entry.index) ?? 0, entry.score),
       );
   }
-  const inBody = new Set(body.map((x) => x.photo.id));
+  const inBody = new Set(
+    body.map((x) => photoScene(x.photo.alt) || x.photo.id),
+  );
   const options = ranked.photos
     .flatMap((p, index) => {
       const words = captionTerms(p);
@@ -845,9 +951,12 @@ export function planArticlePhotos(
   // At most three retries are needed even with thousands of bank photos.
   let best = options[0],
     placements: Suggestion[] = [];
+  const tested = new Set<number>();
   for (const candidate of options) {
-    const others = inBody.has(candidate.p.id)
-      ? bodyPlan(ranked, context, candidate.index)
+    if (tested.has(subjects[candidate.index])) continue;
+    tested.add(subjects[candidate.index]);
+    const others = inBody.has(photoScene(candidate.p.alt) || candidate.p.id)
+      ? bodyPlan(ranked, context, candidate.index, subjects)
       : body;
     if (others.length > placements.length) {
       best = candidate;
@@ -872,6 +981,84 @@ export type MissingPhoto = {
   excerpt: string;
   after: number;
 };
+
+// Keep the original in place until the replacement and its ALT are approved
+// and saved. Only top-level article images can be replaced this way.
+export function selectedIllustration(state: EditorState, title: string) {
+  const { doc, selection } = state;
+  const at = selection.from;
+  const image = doc.nodeAt(at);
+  if (
+    selection.$from.depth ||
+    image?.type.name !== 'image' ||
+    selection.to !== at + image.nodeSize
+  )
+    return;
+  const layout = photoLayout(doc);
+  const index = layout.images.indexOf(at);
+  if (index < 0 || index >= layout.limit) return;
+  const side = layout.zone(at);
+  if (side === 'between') return;
+  const slot =
+    side === 'body' ? (['body1', 'body2', 'body3'] as const)[index] : side;
+  let heading = '',
+    excerpt = '';
+  doc.forEach((node, pos) => {
+    if (
+      pos >= at ||
+      (layout.documents && pos >= layout.first && pos < layout.last)
+    )
+      return;
+    if (side === 'after' && pos < layout.last) return;
+    if (node.type.name === 'heading') {
+      heading = node.textContent.trim();
+      excerpt = '';
+    }
+    if (node.type.name === 'paragraph' && node.textContent.trim())
+      excerpt = node.textContent.trim();
+  });
+  const gap: MissingPhoto = {
+    slot,
+    heading: (
+      heading ||
+      (side === 'before'
+        ? 'До документов'
+        : side === 'after'
+          ? 'После документов'
+          : 'Вступление')
+    ).slice(0, 120),
+    excerpt: (excerpt || heading || title.trim().slice(0, 160)).slice(0, 220),
+    after: at,
+  };
+  return {
+    doc,
+    title,
+    gap,
+    alt: String(image.attrs.alt || ''),
+    local: localId(String(image.attrs.src)),
+  };
+}
+
+export function replaceIllustration(
+  state: EditorState,
+  original: NonNullable<ReturnType<typeof selectedIllustration>>,
+  photo: Photo,
+) {
+  const at = original.gap.after;
+  if (
+    state.doc !== original.doc ||
+    state.doc.nodeAt(at)?.type.name !== 'image' ||
+    !photo.alt.trim() ||
+    usedPhotos(state.doc).has(photo.id.slice(0, 32))
+  )
+    throw Error('Фото или текст изменились. Выберите изображение заново.');
+  return closeHistory(state.tr).setNodeMarkup(at, undefined, {
+    src: srcFor(photo),
+    alt: photo.alt.trim(),
+    width: photo.width,
+    height: photo.height,
+  });
+}
 
 // Keep the plan and all existing images in place. Only use ordinary text
 // outside the span of document cards, with the same rules as local matching.
@@ -993,6 +1180,8 @@ export function completePlan(
     if (
       item.cover ||
       ids.has(item.photo.id) ||
+      (cover && sameScene(cover.photo, item.photo)) ||
+      result.some((s) => sameScene(s.photo, item.photo)) ||
       !layout.allowed(
         item.after,
         result.map((s) => s.after),
@@ -1127,6 +1316,7 @@ export function semanticPlan(
       !target ||
       !photo ||
       used.has(photo.id) ||
+      result.some((s) => sameScene(s.photo, photo)) ||
       result.some((s) => s.after === target.after)
     )
       continue;

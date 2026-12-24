@@ -2,6 +2,9 @@ import type { Editor } from '@tiptap/react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   articleCatalog,
+  articleScenes,
+  selectedIllustration,
+  replaceIllustration,
   insertPhotos,
   forArticle,
   semanticInput,
@@ -24,6 +27,7 @@ import {
   generatePhotos,
   type Catalog,
   type PhotoProgress,
+  type SceneRetry,
 } from './generatePhotos';
 
 const path = '/api/admin/photo-bank';
@@ -101,6 +105,8 @@ export default function PhotoPicker({
   const [vision, setVision] = useState(false);
   const [images, setImages] = useState<Photo[]>([]);
   const [version, setVersion] = useState('');
+  const [variants, setVariants] = useState(false);
+  const [retry, setRetry] = useState<SceneRetry>();
   const started = useRef(0);
   const generating = !!progress;
   const [loaded, setLoaded] = useState(false);
@@ -115,6 +121,8 @@ export default function PhotoPicker({
     if (autoStart) onConsumed();
   }, [autoStart, onConsumed]);
   function applyCatalog(data: Catalog) {
+    setVariants(data.sceneVariants === true);
+    setRetry(undefined);
     setVision(data.vision);
     setImages(data.items);
     setVersion(
@@ -144,6 +152,11 @@ export default function PhotoPicker({
     return () => cancelAnimationFrame(frame);
   }, []);
   const doc = editor.state.doc;
+  const [picked, setPicked] = useState(() =>
+    autoStart ? undefined : selectedIllustration(editor.state, title),
+  );
+  const replacement =
+    picked?.doc === doc && picked.title === title ? picked : undefined;
   const layout = useMemo(() => photoLayout(doc), [doc]);
   const missing = layout.remaining + Number(!cover);
   const candidates = useMemo(
@@ -152,10 +165,10 @@ export default function PhotoPicker({
   );
   const automatic = useMemo(
     () =>
-      open && images.length && missing
+      open && images.length && missing && !replacement
         ? planArticlePhotos(doc, images, { title, cover }).map(checked)
         : [],
-    [doc, title, cover, images, missing, open],
+    [doc, title, cover, images, missing, open, replacement],
   );
   const plan = edited?.source === automatic ? edited.items : automatic;
   const setPlan = (items: Choice[]) => setEdited({ source: automatic, items });
@@ -231,11 +244,17 @@ export default function PhotoPicker({
   const selected = useMemo(() => plan.filter((s) => s.checked), [plan]);
   const gaps = useMemo(
     () =>
-      open && version && !pending && selected.length < missing
-        ? missingPhotos(doc, title, cover, selected)
+      open && version && !pending && title.trim()
+        ? replacement
+          ? [replacement.gap]
+          : selected.length < missing
+            ? missingPhotos(doc, title, cover, selected)
+            : []
         : [],
-    [version, pending, missing, doc, title, cover, selected, open],
+    [version, pending, missing, doc, title, cover, selected, open, replacement],
   );
+  // Only retry while the original article, placements and choices are intact.
+  const next = retry?.gaps === gaps ? retry : undefined;
   // Only the explicit toolbar command arms one automatic batch. Never arm
   // on typing, a catalogue refresh, opening the ordinary picker or a retry.
   useEffect(() => {
@@ -303,12 +322,26 @@ export default function PhotoPicker({
         detached.current = false;
         setBackground(false);
         started.current = Date.now();
+        const preserved = next?.ready ?? [];
+        const usedIds = usedPhotos(doc, cover);
         const result = await generatePhotos(
           title,
-          version,
-          gaps,
+          next?.version ?? version,
+          next?.targets ?? gaps,
           controller.signal,
           setProgress,
+          {
+            variants,
+            replaceId: replacement?.local
+              ? images.find((p) => p.id.slice(0, 32) === replacement.local)?.id
+              : undefined,
+            avoid: articleScenes(doc, images, cover),
+            excluded: [
+              ...images.filter((p) => usedIds.has(p.id.slice(0, 32))),
+              ...plan.map((item) => item.photo),
+              ...preserved.map((item) => item.photo),
+            ],
+          },
         );
         if (
           controller.signal.aborted ||
@@ -326,25 +359,26 @@ export default function PhotoPicker({
           return;
         }
         data = result.fresh;
-        created = result.created;
-        if (
-          created.some((s) =>
-            plan.some((p) => !p.checked && p.photo.id === s.photo.id),
-          )
-        ) {
-          setStatus(
-            'Результат уже есть среди снятых с выбора изображений. Уточните текст раздела. Вставка отменена.',
-          );
-          return;
-        }
+        created = [...preserved, ...result.created];
         if (result.warning) {
-          if (created.length) applyCatalog(data);
+          if (result.retry.length && data.version) {
+            setRetry({
+              gaps,
+              targets: result.retry,
+              ready: created,
+              version: data.version,
+            });
+          } else {
+            applyCatalog(data);
+          }
           setStatus(
             result.warning +
-              ' В статье ничего не изменено. Готовые фото доступны в фотобанке.',
+              ' В статье ничего не изменено.' +
+              (created.length ? ' Готовые фото доступны в фотобанке.' : ''),
           );
           return;
         }
+        setRetry(undefined);
         choices = [...choices, ...created];
         setProgress({
           total: created.length,
@@ -459,9 +493,11 @@ export default function PhotoPicker({
         const main = choices.find((item) => item.cover);
         if (main && cover) throw Error('Обложка уже выбрана.');
         const body = choices.filter((item) => !item.cover);
-        const transaction = body.length
-          ? insertPhotos(editor.state, body)
-          : null;
+        const transaction = replacement
+          ? replaceIllustration(editor.state, replacement, body[0].photo)
+          : body.length
+            ? insertPhotos(editor.state, body)
+            : null;
         for (let at = 0; at < choices.length; at += 3) {
           const saved = await Promise.allSettled(
             choices.slice(at, at + 3).map(async ({ photo }) => {
@@ -502,12 +538,15 @@ export default function PhotoPicker({
         } else if (main) setCover(srcFor(main.photo), main.photo.alt.trim());
         applyCatalog(data);
         setEdited(undefined);
+        setPicked(undefined);
         setStatus(
-          'Добавлено фото — ' +
-            choices.length +
-            (body.length
-              ? '. Отменить вставку можно через Ctrl+Z.'
-              : '. Обложку можно изменить в начале формы.'),
+          replacement
+            ? 'Фото и ALT заменены. Отменить замену можно через Ctrl+Z.'
+            : 'Добавлено фото — ' +
+                choices.length +
+                (body.length
+                  ? '. Отменить вставку можно через Ctrl+Z.'
+                  : '. Обложку можно изменить в начале формы.'),
         );
         if (body.length) editor.commands.focus();
       }
@@ -564,7 +603,8 @@ export default function PhotoPicker({
   const pos = editor.state.selection.$from;
   const [shown, setShown] = useState(24);
   const [manualCover, setManualCover] = useState(false);
-  const chooseCover = !cover && (manualCover || !layout.remaining);
+  const chooseCover =
+    !replacement && !cover && (manualCover || !layout.remaining);
   const placement = (s: Suggestion) =>
     s.cover
       ? 'Обложка'
@@ -643,7 +683,20 @@ export default function PhotoPicker({
               Вернуть автоподбор
             </button>
           )}
-          {vision && !!layout.remaining && (
+          {replacement && (
+            <button
+              type="button"
+              className="bank-secondary"
+              disabled={busy}
+              onClick={() => {
+                setPicked(undefined);
+                setStatus('');
+              }}
+            >
+              К подборке статьи
+            </button>
+          )}
+          {!replacement && vision && !!layout.remaining && (
             <button
               className="bank-secondary"
               type="button"
@@ -675,15 +728,34 @@ export default function PhotoPicker({
         <div className="bank-generation">
           {indicator || (
             <div>
-              <strong>Дополнить подборку · Sunburst</strong>
+              <strong>
+                {replacement
+                  ? 'Заменить выбранное фото'
+                  : next
+                    ? 'Другой сюжет'
+                    : 'Дополнить подборку'}{' '}
+                · Sunburst
+              </strong>
               <p className="bank-hint">
-                Уже выбрано фото — {selected.length}. Создадим ещё до{' '}
-                {gaps.length}.
+                {replacement
+                  ? 'Сейчас в статье — ' +
+                    (replacement.alt || replacement.gap.heading)
+                  : next
+                    ? 'Новые изображения только для пропущенных мест · ' +
+                      next.targets.length +
+                      '. Готовые фото сохраним.'
+                    : 'Уже выбрано фото — ' +
+                      selected.length +
+                      '. Создадим ещё до ' +
+                      gaps.length +
+                      '.'}
               </p>
               <p className="bank-hint">
+                {replacement && 'Заменим только это фото и его ALT. '}
                 Платная генерация через ai.d1n0tf.ru. Отправим заголовок статьи,
-                названия разделов и фрагменты до 220 знаков. Текст документов не
-                передаётся.
+                названия разделов и фрагменты до 220 знаков.{' '}
+                {variants && 'Учтём уже использованные сюжеты. '}Текст
+                документов не передаётся.
               </p>
             </div>
           )}
@@ -698,18 +770,24 @@ export default function PhotoPicker({
               disabled={busy || selected.some((s) => !s.photo.alt.trim())}
               onClick={() => run(selected, false, true)}
             >
-              Создать и вставить
+              {next
+                ? 'Создать другой сюжет'
+                : replacement
+                  ? 'Создать и заменить'
+                  : 'Создать и вставить'}
             </button>
           )}
         </div>
       )}
       <div role="status" hidden={generating}>
         {status ||
-          (!missing
-            ? 'Все места заняты. Уже добавленные изображения сохранены.'
-            : plan.length
-              ? 'Подобрано фото — ' + plan.length + ' из ' + missing + '.'
-              : 'Для свободных мест нет подходящих снимков или абзацев.')}
+          (replacement
+            ? 'Исходное фото останется на месте до успешной замены.'
+            : !missing
+              ? 'Все места заняты. Для замены выделите фото в тексте и снова откройте фотобанк.'
+              : plan.length
+                ? 'Подобрано фото — ' + plan.length + ' из ' + missing + '.'
+                : 'Для свободных мест нет подходящих снимков или абзацев.')}
       </div>
       {layout.misplaced && (
         <p className="bank-hint">
@@ -807,10 +885,10 @@ export default function PhotoPicker({
           ))}
         </div>
       )}
-      {!!missing && !generating && (
+      {(!!missing || !!replacement) && !generating && (
         <details key={plan.length ? 'plan' : 'manual'} open={!plan.length}>
           <summary>Выбрать вручную</summary>
-          {!cover && !!layout.remaining && (
+          {!replacement && !cover && !!layout.remaining && (
             <label>
               <input
                 type="checkbox"
@@ -822,9 +900,11 @@ export default function PhotoPicker({
             </label>
           )}
           <p>
-            {chooseCover
-              ? 'Нажмите на фото, чтобы установить обложку и её ALT.'
-              : 'Выберите абзац в редакторе и нажмите на фото для вставки под ним.'}
+            {replacement
+              ? 'Нажмите на другой снимок, чтобы заменить выбранное фото и ALT без генерации.'
+              : chooseCover
+                ? 'Нажмите на фото, чтобы установить обложку и её ALT.'
+                : 'Выберите абзац в редакторе и нажмите на фото для вставки под ним.'}
           </p>
           <input
             type="search"
@@ -847,6 +927,21 @@ export default function PhotoPicker({
                   disabled={busy}
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => {
+                    if (replacement) {
+                      run(
+                        [
+                          {
+                            photo: p,
+                            after: replacement.gap.after,
+                            score: 0,
+                            section: replacement.gap.heading,
+                            excerpt: replacement.gap.excerpt,
+                          },
+                        ],
+                        true,
+                      );
+                      return;
+                    }
                     if (chooseCover) {
                       setManualCover(false);
                       run(

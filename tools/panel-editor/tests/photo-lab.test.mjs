@@ -6,10 +6,14 @@ import { getSchema } from '@tiptap/core';
 import StarterKit from '@tiptap/starter-kit';
 import Image from '@tiptap/extension-image';
 import { TableKit } from '@tiptap/extension-table';
-import { EditorState } from '@tiptap/pm/state';
+import { EditorState, NodeSelection } from '@tiptap/pm/state';
 import { history, undo } from '@tiptap/pm/history';
 import {
   insertPhotos,
+  photoScene,
+  sameScene,
+  selectedIllustration,
+  replaceIllustration,
   missingPhotos,
   planArticlePhotos,
   completePlan,
@@ -224,6 +228,115 @@ const sample = (alt, i) => ({
   id: i.toString(16).padStart(32, '0').padEnd(64, '0'),
   width: 800,
   height: 600,
+});
+
+test('different angles of bolted contacts share one place, preserving other procedures and the manual catalogue', () => {
+  const shots = [
+    'Три провода с жёлтой, зелёной и красной изоляцией закреплены болтами на контактах в распределительном щите',
+    'Кабельные наконечники на шинах электрощита с болтовым соединением, вид сбоку',
+    'Проверка контактов шин электрощита тепловизором',
+    'Измерение тока клещами на проводах в распределительном щите',
+    'Измерение сопротивления изоляции кабельной линии мегаомметром',
+    'Открытый щит с автоматическими выключателями и контакторами',
+    'Ряды автоматов на DIN-рейке в открытом электрощите',
+  ].map(sample);
+  assert.deepEqual(
+    shots.map((p) => photoScene(p.alt)),
+    [
+      'terminals',
+      'terminals',
+      'thermal',
+      'clamps',
+      'insulation',
+      'breakers',
+      'breakers',
+    ],
+  );
+  const article = doc(
+    h('Проверка кабелей'),
+    p('Монтаж кабельных наконечников.'),
+    h('Контакты'),
+    p('Цвет изоляции проводов.'),
+  );
+  assert.deepEqual(
+    articleCatalog(article, shots, srcFor(shots[0])),
+    shots.slice(2),
+  );
+  const external = doc(
+    schema.node('image', { src: '/other.webp', alt: shots[1].alt }),
+    p('Текст'),
+  );
+  assert.deepEqual(articleCatalog(external, shots), shots.slice(2));
+  assert.equal(sameScene(shots[0], shots[1]), true);
+  assert.equal(sameScene(shots[0], shots[2]), false);
+  const plan = planArticlePhotos(article, shots, {
+    title: 'Цвет изоляции жил',
+  });
+  assert.equal(
+    plan.filter((s) => photoScene(s.photo.alt) === 'terminals').length,
+    1,
+  );
+  assert.equal(shots.length, 7);
+  const input = semanticInput(
+    doc(
+      h('Автоматы'),
+      p('Автоматы в щите.'),
+      h('Автоматические выключатели'),
+      p('Автоматические выключатели.'),
+    ),
+    shots.slice(5),
+  );
+  assert.equal(
+    semanticPlan(input, [
+      { section: 0, photo: 0 },
+      { section: 1, photo: 1 },
+    ]).length,
+    1,
+  );
+});
+
+test('replacement after documents preserves all other nodes and can be undone', () => {
+  const image = (p) => schema.node('image', { src: srcFor(p), alt: p.alt });
+  const article = doc(
+    h('Подготовка'),
+    p('Введение'),
+    image(catalog[0]),
+    card(),
+    h('Контроль'),
+    p('Проверка после ремонта'),
+    image(catalog[1]),
+  );
+  const at = article.content.size - article.lastChild.nodeSize;
+  const state = EditorState.create({
+    doc: article,
+    selection: NodeSelection.create(article, at),
+    plugins: [history()],
+  });
+  const picked = selectedIllustration(state, 'Обслуживание');
+  assert.equal(picked.gap.slot, 'after');
+  assert.equal(picked.gap.heading, 'Контроль');
+  assert.equal(picked.gap.excerpt, 'Проверка после ремонта');
+  assert.throws(() => replaceIllustration(state, picked, catalog[0]));
+  let edited = state.apply(replaceIllustration(state, picked, catalog[2]));
+  assert.equal(edited.doc.lastChild.attrs.src, srcFor(catalog[2]));
+  assert.equal(edited.doc.lastChild.attrs.alt, catalog[2].alt);
+  assert.ok(edited.doc.cut(0, at).eq(article.cut(0, at)));
+  assert.throws(() => replaceIllustration(edited, picked, catalog[1]));
+  assert.ok(
+    undo(edited, (tr) => {
+      edited = edited.apply(tr);
+    }),
+  );
+  assert.ok(edited.doc.eq(article));
+  const between = doc(card(), image(catalog[0]), card(1));
+  const selected = NodeSelection.create(between, between.firstChild.nodeSize);
+  assert.equal(
+    selectedIllustration(
+      EditorState.create({ doc: between, selection: selected }),
+      'Тема',
+    ),
+    undefined,
+  );
 });
 test('a single title-only match is available for the introduction, without filling unrelated sections', () => {
   const text = doc(
