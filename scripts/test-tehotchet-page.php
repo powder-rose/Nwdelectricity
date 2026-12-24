@@ -112,4 +112,16 @@ labAssert(substr_count($regPrice,'/services/registratsiya-elektrolaboratorii/')=
 labAssert(nwdRegistrationEtlPriceCatalog($regPrice)===$regPrice,'registration price idempotent');
 labAssert(labReject(function()use($regPrice){nwdRegistrationEtlPriceCatalog(str_replace('от 30 000 ₽','от 50 000 ₽',$regPrice));}),'conflicting registration price refused');
 labAssert(labReject(function(){nwdRegistrationEtlPriceCatalog('<table></table>');}),'missing anchor refused');
+require __DIR__.'/illumination-price.php';
+$illumination=require dirname(__DIR__).'/custom/energo/themes/illumination_content.php';
+fixture();$state['row']['keywords1']='obsolete';$before=$state;
+nwdTrpInstall($illumination,1,false,true);labAssert($state===$before,'illumination preflight no writes');
+$saved=nwdTrpInstall($illumination,1,false,false);
+labAssert($state['row']['theme']==='illumination.php' && $state['row']['keywords1']==='','illumination theme and metadata');
+nwdTrpRollback($illumination,$saved);labAssert($state['row']===$before['row'],'illumination metadata rollback');
+$illuminationPrice=nwdIlluminationPriceCatalog($regPrice);
+labAssert(substr_count($illuminationPrice,'/services/izmerenie-urovnya-osveschennosti-i-drugikh-svetotehnicheskih-parametrov/')===1 && strpos($illuminationPrice,'от 9 900 ₽')!==false,'exactly one linked illumination offer');
+labAssert(nwdIlluminationPriceCatalog($illuminationPrice)===$illuminationPrice,'illumination price idempotent');
+labAssert(labReject(function()use($illuminationPrice){nwdIlluminationPriceCatalog(str_replace('от 9 900 ₽','от 50 000 ₽',$illuminationPrice));}),'conflicting illumination price refused');
+labAssert(labReject(function(){nwdIlluminationPriceCatalog('<table></table>');}),'missing anchor refused');
 echo 'TEHOTCHET_PAGE_OK='.$checks."\n";

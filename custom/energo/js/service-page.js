@@ -142,6 +142,17 @@
       "invalidPhone": "Проверьте правильность номера телефона.",
       "scrollPrice": true
     }
+,
+    "illumination": {
+      "label": "Измерение уровня освещённости и других светотехнических параметров",
+      "priceGoal": "illumination_calc_click",
+      "submitGoal": "illumination_form_submit",
+      "success": "Спасибо! Заявка принята. Специалист свяжется с вами для уточнения объёма измерений и расчёта стоимости.",
+      "failure": "Не удалось отправить заявку. Попробуйте ещё раз или позвоните нам по номеру 8 800 201-20-69.",
+      "emptyPhone": "Укажите номер телефона для связи.",
+      "invalidPhone": "Проверьте правильность номера телефона.",
+      "scrollPrice": true
+    }
   };
   var script = document.currentScript;
   var mode = script && script.getAttribute('data-nwd-service');
@@ -172,7 +183,7 @@
     }
   }
   var price = document.querySelector('[data-fn-price]');
-  if (mode === 'registration-etl') {
+  if (mode === 'registration-etl' || mode === 'illumination') {
     document.querySelectorAll('[data-fn-price]').forEach(function (link) {
       link.addEventListener('click', function (event) {
         var target = document.getElementById('raschet-stoimosti');
@@ -189,9 +200,9 @@
         }
       }, true);
     });
-    document.querySelectorAll('a[href="#svidetelstvo-etl"]').forEach(function (link) {
+    document.querySelectorAll(mode === 'illumination' ? 'a[href="#protokol-osveshchennosti"]' : 'a[href="#svidetelstvo-etl"]').forEach(function (link) {
       link.addEventListener('click', function (event) {
-        var target = document.getElementById('svidetelstvo-etl');
+        var target = document.getElementById(mode === 'illumination' ? 'protokol-osveshchennosti' : 'svidetelstvo-etl');
         if (target) {
           event.preventDefault();
           event.stopPropagation();
@@ -213,6 +224,27 @@
       }, true);
     } else {
       price.addEventListener('click', function () { goal(config.priceGoal); });
+    }
+  }
+
+  if (mode === 'illumination' && typeof window.ResizeObserver === 'function') {
+    var stickyPanel = document.querySelector('.ill-form-panel');
+    if (stickyPanel) {
+      // Keep the entire form below the actual header. Validation and textarea resizing can change its height.
+      var updateSticky = function () {
+        var header = document.querySelector('.page-header');
+        var headerHeight = header ? header.getBoundingClientRect().height : 0;
+        var top = Math.max(20, Math.ceil(headerHeight) + 20);
+        stickyPanel.parentElement.style.setProperty('--ill-sticky-top', top + 'px');
+        var fits = window.innerHeight >= stickyPanel.getBoundingClientRect().height + top + 20;
+        stickyPanel.classList.toggle('ill-sticky-ready', window.innerWidth > 1000 && fits);
+      };
+      var stickyObserver = new window.ResizeObserver(updateSticky);
+      stickyObserver.observe(stickyPanel);
+      var stickyHeader = document.querySelector('.page-header');
+      if (stickyHeader) { stickyObserver.observe(stickyHeader); }
+      window.addEventListener('resize', updateSticky);
+      updateSticky();
     }
   }
 

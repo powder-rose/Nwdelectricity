@@ -25,6 +25,7 @@ function nwdRenderServicePageShell($mode)
         'thermal'=>array('thermal','Тепловизионное обследование электрооборудования'),
         'single-line'=>array('sls','Разработка однолинейной схемы'),
         'registration-etl'=>array('reg','Регистрация электролаборатории'),
+        'illumination'=>array('ill','Замер освещённости'),
     );
     if (!is_string($mode) || !array_key_exists($mode, $breadcrumbs)) {
         throw new LogicException('Unknown service page');
