@@ -44,6 +44,7 @@ class NwdEditorialPages
             'services/proverka-fazirovki'=>'phasing',
             'services/teplovizionnoe-obsledovanie-elektrooborudovaniya'=>'thermal',
             'services/razrabotka-odnolineynoy-shemy'=>'single-line',
+            'services/registratsiya-elektrolaboratorii'=>'registration-etl',
         );
         $link = (string) $diafan->_site->rewrite;
         if ($link === '') { $link = $diafan->_route->link((int)$diafan->_site->id); }

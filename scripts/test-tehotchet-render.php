@@ -36,7 +36,7 @@ class Model extends Diafan {
 class NwdRenderTemplate {
     public function htmleditor($value) { return $value; }
     public function get($view,$module,$result,$template) {
-        if ($view!=='form' || $module!=='feedback' || !in_array($template,array('tehotchet','popup','single_line'),true)) { throw new RuntimeException('Unexpected native form view'); }
+        if ($view!=='form' || $module!=='feedback' || !in_array($template,array('tehotchet','popup','single_line','registration_etl'),true)) { throw new RuntimeException('Unexpected native form view'); }
         if($template==='popup'){$result['error']='';foreach($result['rows'] as &$row){$row['required']=$row['required']??false;$result['error_p'.$row['id']]='';}unset($row);}
         ob_start();require ABSOLUTE_PATH.'custom/energo/modules/feedback/views/feedback.view.form_'.$template.'.php';return ob_get_clean();
     }
@@ -81,4 +81,17 @@ tehotchetRenderCheck($sx->query('//a[@href="#raschet-stoimosti" and @data-fn-pri
 tehotchetRenderCheck($sx->query('//img[@fetchpriority="high" and @width="1448" and @height="1086"]')->length===1,'local WebP eager');
 $singleSchema=json_decode($sx->query('//script[@type="application/ld+json"]')->item(0)->textContent,true);
 tehotchetRenderCheck($singleSchema['@graph'][1]['offers']['priceSpecification']['minPrice']===2000 && count($singleSchema['@graph'][2]['itemListElement'])===3,'minimum price and matching breadcrumbs');
+$regContext=new NwdRenderContext;$regContext->_tpl=new NwdRenderTemplate;$regContext->_site=(object)array('id'=>999);
+$regParser=new Parser_theme($regContext);
+$regHtml=$regParser->get_function_in_theme('<insert name="show_registration_etl_content" />');
+$regDoc=new DOMDocument;$prev=libxml_use_internal_errors(true);
+$regDoc->loadHTML('<?xml encoding="UTF-8">'.$regHtml,LIBXML_NONET);libxml_clear_errors();libxml_use_internal_errors($prev);
+$rx=new DOMXPath($regDoc);
+tehotchetRenderCheck($rx->query('//h1')->length===1 && nwdTehotchetHeadingText($rx->query('//h1')->item(0))==='Регистрация электролаборатории в Ростехнадзоре под ключ','registration H1');
+tehotchetRenderCheck($rx->query('//section')->length===8 && $rx->query('//details')->length===12,'registration sections and FAQ');
+tehotchetRenderCheck($rx->query('//form[@data-fn-form]')->length===1 && $rx->query('//select[@name="nwd_registration_task"]/option')->length===7,'native registration form and six tasks');
+tehotchetRenderCheck($rx->query('//input[@name="nwd_service" and @value="registration-etl"]')->length===1 && $rx->query('//*[@id="raschet-stoimosti"]')->length===1,'native mode and anchor');
+tehotchetRenderCheck($rx->query('//a[@data-fn-task]')->length===5,'task preselection links');
+$regSchema=json_decode($rx->query('//script[@type="application/ld+json"]')->item(0)->textContent,true);
+tehotchetRenderCheck($regSchema['@graph'][1]['offers']['priceSpecification']['minPrice']===30000,'registration minimum cost');
 if(in_array('--html',$argv,true)){echo $html;}else{echo 'TEHOTCHET_RENDER_OK='.$checks."\n";}

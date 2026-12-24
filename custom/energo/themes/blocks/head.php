@@ -58,7 +58,7 @@ if (! defined('DIAFAN'))
             $overlay = Custom::path('css/'.$nwdSpecializedService.'.css');
             echo '<link rel="stylesheet" href="'.htmlspecialchars(BASE_PATH.$overlay, ENT_QUOTES, 'UTF-8').'?v='.filemtime(ABSOLUTE_PATH.$overlay).'">';
         }
-        if (in_array($nwdSpecializedService, array('continuity','lightning','cablefault','avr','relay','phasing','thermal','single-line'), true) && ((defined('IS_MOBILE') && IS_MOBILE) || !($this->diafan->configmodules('use_animation') || $this->diafan->configmodules('use_animation','site') || !empty($this->diafan->_users->useradmin)))) {
+        if (in_array($nwdSpecializedService, array('continuity','lightning','cablefault','avr','relay','phasing','thermal','single-line','registration-etl'), true) && ((defined('IS_MOBILE') && IS_MOBILE) || !($this->diafan->configmodules('use_animation') || $this->diafan->configmodules('use_animation','site') || !empty($this->diafan->_users->useradmin)))) {
             echo '<link rel="stylesheet" href="'.htmlspecialchars(BASE_PATH.Custom::path('css/jquery.fancybox.min.css'),ENT_QUOTES,'UTF-8').'">';
         }
 

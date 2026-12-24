@@ -84,8 +84,8 @@ function feedbackContractJson(array $data) {
 }
 
 $services=feedbackBaselineServices();
-feedbackContractCheck(count($services)===18,'inventory count');
-feedbackContractCheck(count(array_unique(array_column($services,1)))===18,'unique canonical routes');
+feedbackContractCheck(count($services)===19,'inventory count');
+feedbackContractCheck(count(array_unique(array_column($services,1)))===19,'unique canonical routes');
 feedbackContractCheck(count(array_filter($services,function($spec){return $spec[2]!=='';}))===3,'native theme group');
 foreach ($services as $mode=>$spec) {
     require_once ABSOLUTE_PATH.'custom/energo/modules/feedback/'.$mode.'.php';
@@ -331,7 +331,7 @@ foreach ($services as $mode=>$spec) {
     feedbackContractCheck(json_decode(nwdHubEncode($payload),true)=== $payload,$mode.' outbox JSON serialization');
 }
 
-feedbackContractCheck($leadMatrix===144,'complete enrichment comparison matrix');
+feedbackContractCheck($leadMatrix===152,'complete enrichment comparison matrix');
 echo 'FEEDBACK_LEAD_ENRICHMENT_OK='.$leadMatrix."\n";
 
 // Stage 11.2: directly verify the extracted field helper. Error texts come
@@ -546,10 +546,25 @@ $action=feedbackContractAction($basePost+array('nwd_document_request'=>'0','nwd_
 feedbackContractCheck($action->result===array('errors'=>array(0=>'Неверная форма запроса документа.'))
     && $action->requiredChecks===0 && DB::$routeReads===array(),'action document mode rejection precedes service routing');
 ++$routingCases;
-feedbackContractCheck($routingCases===87,'complete action routing inventory');
+feedbackContractCheck($routingCases===91,'complete action routing inventory');
 echo 'FEEDBACK_SERVICE_ROUTING_OK='.$routingCases."\n";
 
-feedbackContractCheck($matrix===954,'complete comparison matrix');
+// The new optional field is validated independently and preserved in the native message.
+$registration=$services['registration-etl'];
+$tasks=nwdRegistrationEtlCopy()['tasks'];
+feedbackContractCheck(count($tasks)===6 && count(array_unique($tasks))===6,'registration task inventory');
+foreach ($tasks as $task) {
+    DB::reset($registration,true);
+    $p=$baseParams;$post=$basePost+array('nwd_registration_task'=>$task);$errors=array();
+    $result=nwdRegistrationEtlValidate($p,$post,$errors);
+    feedbackContractCheck($result!==null && !$errors && strpos($post['p67'],'Ваша задача: '.$task."\n")===0,'registration task retained');
+}
+foreach (array('unknown',array('Первичная регистрация ЭТЛ'),1) as $invalidTask) {
+    DB::reset($registration,true);
+    $p=$baseParams;$post=$basePost+array('nwd_registration_task'=>$invalidTask);$errors=array();
+    feedbackContractCheck(nwdRegistrationEtlValidate($p,$post,$errors)===null && isset($errors['nwd_registration_task']),'registration invalid task rejected');
+}
+feedbackContractCheck($matrix===1007,'complete comparison matrix');
 echo 'FEEDBACK_CONTRACT_SERVICES='.count($services)."\n";
 echo 'FEEDBACK_CONTRACT_CASES_PER_SERVICE='.count($cases)."\n";
 echo 'FEEDBACK_CONTRACT_MATRIX='.$matrix."\n";
