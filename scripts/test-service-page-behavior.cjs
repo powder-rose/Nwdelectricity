@@ -26,6 +26,7 @@ const services = [
   ["avr", "avr", "/services/ispytanie-ustroystv-avr/", "D", "Испытания устройств АВР", "avr_price_click", "avr_form_submit", null, "Спасибо, заявка на проверку АВР отправлена. Специалист свяжется с вами по указанному телефону."],
   ["relay", "relay", "/services/proverka-releynoy-apparatury/", "D", "Проверка релейной аппаратуры", "releynaya_apparatura_price_click", "releynaya_apparatura_form_submit", null, "Спасибо, заявка на проверку релейной аппаратуры отправлена. Специалист свяжется с вами по указанному телефону."],
   ["phasing", "phasing", "/services/proverka-fazirovki/", "D", "Проверка фазировки электрооборудования", "fazirovka_price_click", "fazirovka_form_submit", null, "Спасибо, заявка на проверку фазировки отправлена. Специалист свяжется с вами по указанному телефону."],
+  ["cable-repair", "cable-repair", "/services/remont-silovogo-kabelya-i-ustanovka-kabelnykh-muft/", "D", "Ремонт силового кабеля и монтаж кабельных муфт", "cable_repair_calc_click", "cable_repair_form_submit", null, "Спасибо! Заявка принята. Специалист свяжется с вами для уточнения обстоятельств повреждения и условий проведения ремонта."],
   ["industrial", "industrial", "/services/ispytaniya-promyshlennykh-obektov/", "D", "Электроизмерения на промышленных предприятиях", "industrial_calc_click", "industrial_form_submit", null, "Спасибо! Заявка принята. Специалист свяжется с вами для уточнения объёма электроизмерений и подготовки коммерческого предложения."],
   ["illumination", "illumination", "/services/izmerenie-urovnya-osveschennosti-i-drugikh-svetotehnicheskih-parametrov/", "D", "Измерение уровня освещённости и других светотехнических параметров", "illumination_calc_click", "illumination_form_submit", null, "Спасибо! Заявка принята. Специалист свяжется с вами для уточнения объёма измерений и расчёта стоимости."],
   ["registration-etl", "registration-etl", "/services/registratsiya-elektrolaboratorii/", "D", "Регистрация электролаборатории в Ростехнадзоре", "registration_etl_calc_click", "registration_etl_form_submit", null, "Спасибо! Заявка принята. Специалист свяжется с вами для уточнения задачи и расчёта стоимости регистрации электролаборатории."],
@@ -120,6 +121,11 @@ function page(spec, options = {}) {
     const task = makeNode('nwd_registration_task');
     task.options = [{ value: '' }, { value: 'Первичная регистрация ЭТЛ' }];
     form.elements.nwd_registration_task = task;
+  }
+  if (spec.mode === 'cable-repair') {
+    const task = makeNode('nwd_cable_repair_task');
+    task.options = [{ value: '' }, { value: 'Монтаж или замена концевой муфты' }];
+    form.elements.nwd_cable_repair_task = task;
   }
   const price = makeNode('price'), tel = [makeNode('tel1'), makeNode('tel2')];
   const sections = [makeNode('reveal1'), makeNode('reveal2')];
@@ -294,10 +300,10 @@ function expectMessage(app, text, ok = false) {
   assert.equal(app.message.getAttribute('role'), ok ? 'status' : 'alert');
 }
 
-test('frozen catalog contains all 21 distinct modes and goals in the 3/4/1/13 groups', () => {
-  assert.equal(services.length, 21);
-  for (const key of ['mode','asset','url','price','submit']) assert.equal(new Set(services.map(s => s[key])).size, 21);
-  assert.deepEqual(['A','B','C','D'].map(group => services.filter(s => s.group === group).length), [3,4,1,13]);
+test('frozen catalog contains all 22 distinct modes and goals in the 3/4/1/14 groups', () => {
+  assert.equal(services.length, 22);
+  for (const key of ['mode','asset','url','price','submit']) assert.equal(new Set(services.map(s => s[key])).size, 22);
+  assert.deepEqual(['A','B','C','D'].map(group => services.filter(s => s.group === group).length), [3,4,1,14]);
   assert.equal(services.filter(s => s.tel).length, 4);
   // Unknown identifiers, prototype names and absence of a selecting script
   // must not attach handlers or modify attribution on unrelated pages.
@@ -312,9 +318,9 @@ test('frozen catalog contains all 21 distinct modes and goals in the 3/4/1/13 gr
 });
 
 for (const spec of services) {
-  const modeFailure = ["single-line","registration-etl","illumination","industrial"].includes(spec.mode) ? "Не удалось отправить заявку. Попробуйте ещё раз или позвоните нам по номеру 8 800 201-20-69." : failure;
-  const modePhoneEmpty = ["single-line","registration-etl","illumination","industrial"].includes(spec.mode) ? "Укажите номер телефона для связи." : phoneEmpty;
-  const modePhoneInvalid = ["single-line","registration-etl","illumination","industrial"].includes(spec.mode) ? "Проверьте правильность номера телефона." : phoneInvalid;
+  const modeFailure = ["single-line","registration-etl","illumination","industrial","cable-repair"].includes(spec.mode) ? "Не удалось отправить заявку. Попробуйте ещё раз или позвоните нам по номеру 8 800 201-20-69." : failure;
+  const modePhoneEmpty = ["single-line","registration-etl","illumination","industrial","cable-repair"].includes(spec.mode) ? "Укажите номер телефона для связи." : phoneEmpty;
+  const modePhoneInvalid = ["single-line","registration-etl","illumination","industrial","cable-repair"].includes(spec.mode) ? "Проверьте правильность номера телефона." : phoneInvalid;
   test(spec.mode + ': click, capture, missing anchor, reduced motion and Yandex payload', () => {
     for (const opts of [{}, { reduce: true }, { noTarget: true }, { noForm: true }, { noAjax: true }, { noJquery: true }]) {
       const app = page(spec, opts);
@@ -616,4 +622,64 @@ test('industrial filters, seven independently openable zones and two bounded sti
   window.innerHeight=620;resize();assert(!map.classes.has(ready)&&!form.classes.has(ready));
   window.innerHeight=900;window.innerWidth=768;resize();assert(!map.classes.has(ready)&&!form.classes.has(ready));
   window.innerWidth=1440;header.height=150;resize();assert.equal(props['--ind-scroll-offset'],'170px');assert(map.classes.has(ready)&&form.classes.has(ready));
+});
+
+test('cable repair CTA selects permitted work type and preserves user choice on generic CTA', () => {
+  const app = page(services.find(s => s.mode === 'cable-repair'));
+  const field = app.form.elements.nwd_cable_repair_task;
+  app.price.setAttribute('data-fn-task', 'Монтаж или замена концевой муфты');
+  app.click(app.price);
+  assert.equal(field.value, 'Монтаж или замена концевой муфты');
+  app.price.setAttribute('data-fn-task', 'unknown');
+  app.click(app.price);
+  assert.equal(field.value, 'Монтаж или замена концевой муфты');
+  app.price.removeAttribute('data-fn-task');
+  app.click(app.price);
+  assert.equal(field.value, 'Монтаж или замена концевой муфты');
+});
+
+test('cable repair diagram, joint selection, transition note and viewport-bound sticky panels', () => {
+  function node(dataset = {}, height = 100) {
+    const attrs = {}, events = {}, classes = new Set();
+    return {dataset, height, attrs, classes, open: false, value: '', textContent: '',
+      classList: {toggle(name,on) { if (on) classes.add(name); else classes.delete(name); }},
+      setAttribute(k,v) {attrs[k]=v;}, removeAttribute(k) {delete attrs[k];},
+      addEventListener(k,f) {events[k]=f;}, fire(k) {events[k]();},
+      getBoundingClientRect() {return {height: this.height};}};
+  }
+  const network=node(), label=node(), result=node(), status=node(), cta=node(), message=node();
+  const map=node({},480), formPanel=node({},640), header=node({},104), props={};
+  const faults=['span','core','sheath','joint','end'].map((location,i)=>{
+    const detail=node({location});const heading=node(), text=node();
+    heading.textContent='fault '+i;text.textContent='repair '+i;
+    detail.querySelector=s=>s==='summary h3'?heading:text;
+    return detail;
+  });
+  faults[0].open=true;
+  const choices=[['joint','Монтаж или замена соединительной муфты'],['end','Монтаж или замена концевой муфты'],['transition','Монтаж или замена соединительной муфты']].map(([type,taskValue])=>{
+    const button=node({type,taskValue}),card=node(),span=node();
+    button.firstChild=node();button.closest=()=>card;button.querySelector=()=>span;
+    return button;
+  });
+  const form={querySelector:s=>s==='[data-fn-field="textarea"]'?message:null};
+  const root={style:{setProperty:(name,value)=>{props[name]=value;}},
+    querySelector:s=>({'.cr-fault-network':network,'#fault-label':label,'#fault-result':result,'#muft-status':status,'.cr-muft-cta':cta,'[data-fn-form]':form})[s],
+    querySelectorAll:s=>({'.cr-fault-detail':faults,'.cr-muft-pick':choices,'.cr-fault-figure, .cr-form-panel':[map,formPanel]})[s]};
+  let resize;
+  const window={innerWidth:1440,innerHeight:900,addEventListener:(name,cb)=>{assert.equal(name,'resize');resize=cb;},
+    ResizeObserver:class{observe(){}}};
+  const document={querySelector:s=>({'.cr-content':root,'.page-header':header})[s]};
+  vm.runInNewContext(source('cable-repair-interactions.js'),{window,document});
+  assert.equal(network.dataset.active,'span');
+  faults[3].open=true;faults[3].fire('toggle');assert.equal(network.dataset.active,'joint');assert.equal(label.textContent,'fault 3');
+  faults[3].open=false;faults[3].fire('toggle');assert.equal(network.dataset.active,'span');
+  choices[1].fire('click');assert.equal(cta.attrs['data-fn-task'],'Монтаж или замена концевой муфты');
+  choices[2].fire('click');assert.equal(choices[1].attrs['aria-pressed'],'false');assert.equal(cta.attrs['data-fn-task'],'Монтаж или замена соединительной муфты');
+  message.value='Сведения заказчика';cta.fire('click');cta.fire('click');
+  assert.equal(message.value,'Сведения заказчика\nПереходная муфта — требуется подбор совместимости.');
+  choices[2].fire('click');assert.equal(cta.attrs['data-fn-task'],undefined);
+  assert.equal(props['--cable-sticky-top'],'124px');
+  assert(map.classes.has('cr-cable-sticky-ready') && formPanel.classes.has('cr-cable-sticky-ready'));
+  window.innerHeight=730;resize();assert(map.classes.has('cr-cable-sticky-ready') && !formPanel.classes.has('cr-cable-sticky-ready'));
+  window.innerWidth=390;resize();assert(!map.classes.has('cr-cable-sticky-ready') && !formPanel.classes.has('cr-cable-sticky-ready'));
 });

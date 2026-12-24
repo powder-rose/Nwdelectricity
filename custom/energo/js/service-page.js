@@ -164,6 +164,17 @@
       "invalidPhone": "Проверьте правильность номера телефона.",
       "scrollPrice": true
     }
+,
+    "cable-repair": {
+      "label": "Ремонт силового кабеля и монтаж кабельных муфт",
+      "priceGoal": "cable_repair_calc_click",
+      "submitGoal": "cable_repair_form_submit",
+      "success": "Спасибо! Заявка принята. Специалист свяжется с вами для уточнения обстоятельств повреждения и условий проведения ремонта.",
+      "failure": "Не удалось отправить заявку. Попробуйте ещё раз или позвоните нам по номеру 8 800 201-20-69.",
+      "emptyPhone": "Укажите номер телефона для связи.",
+      "invalidPhone": "Проверьте правильность номера телефона.",
+      "scrollPrice": true
+    }
   };
   var script = document.currentScript;
   var mode = script && script.getAttribute('data-nwd-service');
@@ -194,12 +205,12 @@
     }
   }
   var price = document.querySelector('[data-fn-price]');
-  if (mode === 'registration-etl' || mode === 'illumination' || mode === 'industrial') {
+  if (mode === 'registration-etl' || mode === 'illumination' || mode === 'industrial' || mode === 'cable-repair') {
     document.querySelectorAll('[data-fn-price]').forEach(function (link) {
       link.addEventListener('click', function (event) {
         var target = document.getElementById('raschet-stoimosti');
         var task = link.getAttribute('data-fn-task');
-        var select = form && form.elements.namedItem('nwd_registration_task');
+        var select = form && form.elements.namedItem(mode === 'cable-repair' ? 'nwd_cable_repair_task' : 'nwd_registration_task');
         if (select && task && Array.prototype.some.call(select.options, function (option) { return option.value === task; })) {
           select.value = task;
         }
@@ -211,8 +222,8 @@
         }
       }, true);
     });
-    var sectionId = mode === 'industrial' ? 'sostav-ispytaniy' : mode === 'illumination' ? 'protokol-osveshchennosti' : 'svidetelstvo-etl';
-    document.querySelectorAll('a[href="#' + sectionId + '"]').forEach(function (link) {
+    var sectionId = mode === 'industrial' ? 'sostav-ispytaniy' : mode === 'illumination' ? 'protokol-osveshchennosti' : mode === 'registration-etl' ? 'svidetelstvo-etl' : null;
+    if (sectionId) document.querySelectorAll('a[href="#' + sectionId + '"]').forEach(function (link) {
       link.addEventListener('click', function (event) {
         var target = document.getElementById(sectionId);
         if (target) {

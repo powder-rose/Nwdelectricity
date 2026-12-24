@@ -27,6 +27,7 @@ function nwdRenderServiceForm($result, $mode)
         'registration-etl'=>'reg_',
         'illumination'=>'ill_',
         'industrial'=>'ind_',
+        'cable-repair'=>'cr_',
     );
     $service = nwdFeedbackResolveService($mode);
     if ($service === null || !isset($prefixes[$mode])) {
@@ -49,11 +50,14 @@ function nwdRenderServiceForm($result, $mode)
 <input type="hidden" name="nwd_request_id" value="<?= bin2hex(random_bytes(16)) ?>"><input type="hidden" name="nwd_attribution" value="{}">
 <input type="hidden" name="tmpcode" value="<?= bin2hex(random_bytes(16)) ?>">
 <?php foreach (array('name','phone','email','textarea') as $index=>$type) {
-    if ($mode==='registration-etl' && $type==='textarea') {
+    if (in_array($mode, array('registration-etl','cable-repair'), true) && $type==='textarea') {
         $taskId=$instance.'_task';
-        echo '<div class="fn-form__field fn-form__field--task"><label for="'.$taskId.'">Ваша задача</label><select id="'.$taskId.'" name="nwd_registration_task" aria-describedby="'.$taskId.'_error"><option value="">Выберите задачу</option>';
+        $taskName=$mode==='cable-repair'?'nwd_cable_repair_task':'nwd_registration_task';
+        $taskLabel=$mode==='cable-repair'?'Вид работ':'Ваша задача';
+        $taskPrompt=$mode==='cable-repair'?'Выберите вариант':'Выберите задачу';
+        echo '<div class="fn-form__field fn-form__field--task"><label for="'.$taskId.'">'.$taskLabel.'</label><select id="'.$taskId.'" name="'.$taskName.'" aria-describedby="'.$taskId.'_error"><option value="">'.$taskPrompt.'</option>';
         foreach ($copy['tasks'] as $task) { echo '<option value="'.$escape($task).'">'.$escape($task).'</option>'; }
-        echo '</select><span id="'.$taskId.'_error" class="errors error_nwd_registration_task" role="alert" style="display:none"></span></div>';
+        echo '</select><span id="'.$taskId.'_error" class="errors error_'.$taskName.'" role="alert" style="display:none"></span></div>';
     }
     $param=$fields[$type];$field=$copy['fields'][$index];$id=$instance.'_p'.(int)$param['id'];$key='p'.(int)$param['id'];
     $attrs=' id="'.$id.'" name="'.$key.'" data-fn-field="'.$type.'" aria-describedby="'.$id.'_error" placeholder="'.$escape($field[3]).'"';

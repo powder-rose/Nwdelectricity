@@ -84,8 +84,8 @@ function feedbackContractJson(array $data) {
 }
 
 $services=feedbackBaselineServices();
-feedbackContractCheck(count($services)===21,'inventory count');
-feedbackContractCheck(count(array_unique(array_column($services,1)))===21,'unique canonical routes');
+feedbackContractCheck(count($services)===22,'inventory count');
+feedbackContractCheck(count(array_unique(array_column($services,1)))===22,'unique canonical routes');
 feedbackContractCheck(count(array_filter($services,function($spec){return $spec[2]!=='';}))===3,'native theme group');
 foreach ($services as $mode=>$spec) {
     require_once ABSOLUTE_PATH.'custom/energo/modules/feedback/'.$mode.'.php';
@@ -331,7 +331,7 @@ foreach ($services as $mode=>$spec) {
     feedbackContractCheck(json_decode(nwdHubEncode($payload),true)=== $payload,$mode.' outbox JSON serialization');
 }
 
-feedbackContractCheck($leadMatrix===168,'complete enrichment comparison matrix');
+feedbackContractCheck($leadMatrix===176,'complete enrichment comparison matrix');
 echo 'FEEDBACK_LEAD_ENRICHMENT_OK='.$leadMatrix."\n";
 
 // Stage 11.2: directly verify the extracted field helper. Error texts come
@@ -546,7 +546,7 @@ $action=feedbackContractAction($basePost+array('nwd_document_request'=>'0','nwd_
 feedbackContractCheck($action->result===array('errors'=>array(0=>'Неверная форма запроса документа.'))
     && $action->requiredChecks===0 && DB::$routeReads===array(),'action document mode rejection precedes service routing');
 ++$routingCases;
-feedbackContractCheck($routingCases===99,'complete action routing inventory');
+feedbackContractCheck($routingCases===103,'complete action routing inventory');
 echo 'FEEDBACK_SERVICE_ROUTING_OK='.$routingCases."\n";
 
 // The new optional field is validated independently and preserved in the native message.
@@ -564,7 +564,22 @@ foreach (array('unknown',array('Первичная регистрация ЭТЛ
     $p=$baseParams;$post=$basePost+array('nwd_registration_task'=>$invalidTask);$errors=array();
     feedbackContractCheck(nwdRegistrationEtlValidate($p,$post,$errors)===null && isset($errors['nwd_registration_task']),'registration invalid task rejected');
 }
-feedbackContractCheck($matrix===1113,'complete comparison matrix');
+// The repair choice is optional, strictly enumerated and stored in the native message.
+$repair=$services['cable-repair'];
+$repairTasks=nwdCableRepairCopy()['tasks'];
+feedbackContractCheck(count($repairTasks)===7 && count(array_unique($repairTasks))===7,'cable repair task inventory');
+foreach ($repairTasks as $task) {
+    DB::reset($repair,true);
+    $p=$baseParams;$post=$basePost+array('nwd_cable_repair_task'=>$task);$errors=array();
+    $result=nwdCableRepairValidate($p,$post,$errors);
+    feedbackContractCheck($result!==null && !$errors && strpos($post['p67'],'Вид работ: '.$task."\n")===0,'cable repair task retained');
+}
+foreach (array('unknown',array('Аварийный ремонт кабельной линии'),1) as $invalidTask) {
+    DB::reset($repair,true);
+    $p=$baseParams;$post=$basePost+array('nwd_cable_repair_task'=>$invalidTask);$errors=array();
+    feedbackContractCheck(nwdCableRepairValidate($p,$post,$errors)===null && isset($errors['nwd_cable_repair_task']),'cable repair invalid task rejected');
+}
+feedbackContractCheck($matrix===1166,'complete comparison matrix');
 echo 'FEEDBACK_CONTRACT_SERVICES='.count($services)."\n";
 echo 'FEEDBACK_CONTRACT_CASES_PER_SERVICE='.count($cases)."\n";
 echo 'FEEDBACK_CONTRACT_MATRIX='.$matrix."\n";

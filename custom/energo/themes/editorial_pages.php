@@ -47,6 +47,7 @@ class NwdEditorialPages
             'services/registratsiya-elektrolaboratorii'=>'registration-etl',
             'services/izmerenie-urovnya-osveschennosti-i-drugikh-svetotehnicheskih-parametrov'=>'illumination',
             'services/ispytaniya-promyshlennykh-obektov'=>'industrial',
+            'services/remont-silovogo-kabelya-i-ustanovka-kabelnykh-muft'=>'cable-repair',
         );
         $link = (string) $diafan->_site->rewrite;
         if ($link === '') { $link = $diafan->_route->link((int)$diafan->_site->id); }

@@ -36,7 +36,7 @@ class Model extends Diafan {
 class NwdRenderTemplate {
     public function htmleditor($value) { return $value; }
     public function get($view,$module,$result,$template) {
-        if ($view!=='form' || $module!=='feedback' || !in_array($template,array('tehotchet','popup','single_line','registration_etl','illumination','industrial'),true)) { throw new RuntimeException('Unexpected native form view'); }
+        if ($view!=='form' || $module!=='feedback' || !in_array($template,array('tehotchet','popup','single_line','registration_etl','illumination','industrial','cable_repair'),true)) { throw new RuntimeException('Unexpected native form view'); }
         if($template==='popup'){$result['error']='';foreach($result['rows'] as &$row){$row['required']=$row['required']??false;$result['error_p'.$row['id']]='';}unset($row);}
         ob_start();require ABSOLUTE_PATH.'custom/energo/modules/feedback/views/feedback.view.form_'.$template.'.php';return ob_get_clean();
     }
@@ -118,4 +118,18 @@ tehotchetRenderCheck($px->query('//*[@id="raschet-stoimosti"]//form[@data-fn-for
 tehotchetRenderCheck($px->query('//a[@data-fancybox="industrial-certificate"]')->length===2,'two certificate pages');
 $indSchema=json_decode($px->query('//script[@type="application/ld+json"]')->item(0)->textContent,true);
 tehotchetRenderCheck($indSchema['@graph'][1]['offers']['priceSpecification']['minPrice']===30000 && count($indSchema['@graph'][2]['itemListElement'])===4,'industrial minimum price and breadcrumbs');
+$crContext=new NwdRenderContext;$crContext->_tpl=new NwdRenderTemplate;$crContext->_site=(object)array('id'=>999);
+$crParser=new Parser_theme($crContext);
+$crHtml=$crParser->get_function_in_theme('<insert name="show_cable_repair_content" />');
+$crDoc=new DOMDocument;$prev=libxml_use_internal_errors(true);
+$crDoc->loadHTML('<?xml encoding="UTF-8">'.$crHtml,LIBXML_NONET);libxml_clear_errors();libxml_use_internal_errors($prev);
+$cx=new DOMXPath($crDoc);
+tehotchetRenderCheck($cx->query('//h1')->length===1 && nwdTehotchetHeadingText($cx->query('//h1')->item(0))==='Ремонт кабельных линий и монтаж кабельных муфт','cable repair H1');
+tehotchetRenderCheck($cx->query('//section')->length===10 && $cx->query('//details[@data-fault]')->length===8 && $cx->query('//div[contains(@class,"cr-faq-list")]/details')->length===15,'cable sections faults and FAQ');
+tehotchetRenderCheck($cx->query('//button[@data-type and @data-task-value]')->length===3 && $cx->query('//div[contains(@class,"cr-fault-network")]')->length===1,'interactive mufts and fault scheme');
+tehotchetRenderCheck($cx->query('//*[@id="raschet-stoimosti"]//form[@data-fn-form]')->length===1 && $cx->query('//input[@name="nwd_service" and @value="cable-repair"]')->length===1,'native cable repair form');
+tehotchetRenderCheck($cx->query('//select[@name="nwd_cable_repair_task"]/option')->length===8 && $cx->query('//a[@data-fn-task]')->length===2,'seven work types and task preselection links');
+tehotchetRenderCheck($cx->query('//img[@fetchpriority="high"]')->length===1 && $cx->query('//img[@loading="lazy"]')->length===1,'local WebP illustrations');
+$crSchema=json_decode($cx->query('//script[@type="application/ld+json"]')->item(0)->textContent,true);
+tehotchetRenderCheck($crSchema['@graph'][1]['offers']['priceSpecification']['minPrice']===30000 && count($crSchema['@graph'][2]['itemListElement'])===3,'cable repair minimum price and breadcrumbs');
 if(in_array('--html',$argv,true)){echo $html;}else{echo 'TEHOTCHET_RENDER_OK='.$checks."\n";}
