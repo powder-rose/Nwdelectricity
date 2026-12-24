@@ -175,6 +175,17 @@
       "invalidPhone": "Проверьте правильность номера телефона.",
       "scrollPrice": true
     }
+,
+    "grounding-passport": {
+      "label": "Составление паспорта заземляющего устройства",
+      "priceGoal": "grounding_passport_calc_click",
+      "submitGoal": "grounding_passport_form_submit",
+      "success": "Спасибо! Заявка принята. Специалист свяжется с вами для уточнения задачи и расчёта стоимости оформления паспорта.",
+      "failure": "Не удалось отправить заявку. Попробуйте ещё раз или позвоните нам по номеру 8 800 201-20-69.",
+      "emptyPhone": "Укажите номер телефона для связи.",
+      "invalidPhone": "Проверьте правильность номера телефона.",
+      "scrollPrice": true
+    }
   };
   var script = document.currentScript;
   var mode = script && script.getAttribute('data-nwd-service');
@@ -205,7 +216,7 @@
     }
   }
   var price = document.querySelector('[data-fn-price]');
-  if (mode === 'registration-etl' || mode === 'illumination' || mode === 'industrial' || mode === 'cable-repair') {
+  if (mode === 'registration-etl' || mode === 'illumination' || mode === 'industrial' || mode === 'cable-repair' || mode === 'grounding-passport') {
     document.querySelectorAll('[data-fn-price]').forEach(function (link) {
       link.addEventListener('click', function (event) {
         var target = document.getElementById('raschet-stoimosti');
@@ -222,7 +233,7 @@
         }
       }, true);
     });
-    var sectionId = mode === 'industrial' ? 'sostav-ispytaniy' : mode === 'illumination' ? 'protokol-osveshchennosti' : mode === 'registration-etl' ? 'svidetelstvo-etl' : null;
+    var sectionId = mode === 'industrial' ? 'sostav-ispytaniy' : mode === 'illumination' ? 'protokol-osveshchennosti' : mode === 'registration-etl' ? 'svidetelstvo-etl' : mode === 'grounding-passport' ? 'sostav-pasporta' : null;
     if (sectionId) document.querySelectorAll('a[href="#' + sectionId + '"]').forEach(function (link) {
       link.addEventListener('click', function (event) {
         var target = document.getElementById(sectionId);

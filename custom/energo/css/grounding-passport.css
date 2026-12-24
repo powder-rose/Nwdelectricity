@@ -1,0 +1,552 @@
+/* Scoped editorial composition for service 021; shared shell, CTA and form. */
+.page-grounding-passport .gp-content{--paper:#f4f2ed;--ink:#151713;--muted:#62695e;--line:#d5d7ce;--lime:var(--home-lime,#a7ef43);--dark:#141612;--sage:#e8eddf;--green:#59723e;--graphite:#202222;--industrial-light:#f5f5f0;--industrial-line:#d8dbd4;--cable-line:#d8ddd2;--cable-paper:#f2f3ed;--ground-sticky-top:130px;color:var(--ink);font:400 16px/1.72 "Nwd Inter",Arial,sans-serif}
+.page-grounding-passport .gp-content :where(h1,h2,h3,p,figure,ul,ol){margin:0}
+.page-grounding-passport .gp-content :where(h1,h2,h3){font-weight:550;letter-spacing:-.03em;line-height:1.16}
+.page-grounding-passport .gp-content a:not(.fn-button){text-decoration-color:#8ba960;text-underline-offset:4px}
+.page-grounding-passport .gp-content [hidden]{display:none!important}
+.page-grounding-passport .gp-content h1,.page-grounding-passport .gp-content h2,.page-grounding-passport .gp-content h3{margin:0}
+.page-grounding-passport .gp-content h1,.page-grounding-passport .gp-content h2,.page-grounding-passport .gp-content h3{font-weight:550;letter-spacing:-.03em;line-height:1.16}
+.page-grounding-passport .gp-content h1{font-size:clamp(39px,4.35vw,62px);letter-spacing:-.038em;line-height:1.10}
+.page-grounding-passport .gp-content h2{font-size:clamp(33px,3.55vw,49px);max-width:1070px;line-height:1.15}
+.page-grounding-passport .gp-content h3{font-size:clamp(21px,1.85vw,27px);line-height:1.28}
+.page-grounding-passport .gp-content p+p{margin-top:14px}
+.page-grounding-passport .gp-content .gp-section{padding:82px 0}
+.page-grounding-passport .gp-content .gp-lead{font-size:18px;line-height:1.78;color:#56614f;margin-top:24px;max-width:1110px}
+.page-grounding-passport .gp-content .gp-square-list{list-style:none;padding:0;display:grid;gap:12px}
+.page-grounding-passport .gp-content .gp-square-list li{position:relative;padding-left:22px;min-width:0}
+.page-grounding-passport .gp-content .gp-square-list li:before{content:"";position:absolute;left:0;top:.68em;width:6px;height:6px;background:var(--lime)}
+.page-grounding-passport .gp-content .gp-breadcrumbs{padding:20px 0;font-size:12px;color:#787e70}
+.page-grounding-passport .gp-content .gp-breadcrumbs ol{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:5px 13px;align-items:center}
+.page-grounding-passport .gp-content .gp-breadcrumbs li+li:before{content:"/";color:#afb6a5;margin-right:13px}
+.page-grounding-passport .gp-content .gp-breadcrumbs a{text-decoration:none;color:#666c60}
+.page-grounding-passport .gp-content .gp-breadcrumbs a:hover{text-decoration:underline}
+.page-grounding-passport .gp-content .gp-hero{background:var(--dark);color:var(--paper);padding:62px 0 66px}
+.page-grounding-passport .gp-content .gp-hero-grid{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:32px;align-items:center}
+.page-grounding-passport .gp-content .gp-hero h1 span{color:var(--lime)}
+.page-grounding-passport .gp-content .gp-hero .gp-intro{font-size:17px;color:#e0e5d8;line-height:1.72;max-width:715px;margin-top:25px}
+.page-grounding-passport .gp-content .gp-hero .gp-square-list{margin-top:24px;color:#d4dec7;font-size:14px;gap:9px}
+.page-grounding-passport .gp-content .gp-hero-offer{display:flex;flex-wrap:wrap;align-items:center;gap:16px 27px;margin-top:30px}
+.page-grounding-passport .gp-content .gp-price{font-weight:650;letter-spacing:-.045em;line-height:1.05;font-size:43px;color:var(--lime);font-variant-numeric:lining-nums}
+.page-grounding-passport .gp-content .gp-hero-offer .gp-price-caption{margin-top:7px;max-width:240px;font-size:12px;line-height:1.5;color:#c0cbb3}
+.page-grounding-passport .gp-content .fn-button .gp-arr{font-size:22px;font-weight:400;line-height:1;flex-shrink:0}
+.page-grounding-passport .gp-content .gp-hero-photo{position:relative;min-width:0}
+.page-grounding-passport .gp-content .gp-hero-photo:before{content:"";position:absolute;width:55px;height:3px;top:-17px;left:0;background:var(--lime)}
+.page-grounding-passport .gp-content .gp-hero-photo img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;filter:saturate(.69) brightness(.97)}
+.page-grounding-passport .gp-content .gp-number-tag{color:#71943d;font-weight:400;font-size:40px;line-height:1;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
+.page-grounding-passport .gp-content .gp-section-button{margin-top:26px}
+.page-grounding-passport .gp-content .gp-cost{background:var(--dark);color:var(--paper)}
+.page-grounding-passport .gp-content .gp-cost-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:64px;align-items:start}
+.page-grounding-passport .gp-content .gp-cost h2{max-width:680px;font-size:clamp(31px,3.5vw,47px)}
+.page-grounding-passport .gp-content .gp-cost .gp-price{font-size:clamp(44px,5vw,67px);margin-top:30px}
+.page-grounding-passport .gp-content .gp-cost .gp-price-details{margin-top:17px;color:#e2ead7;font-size:17px;line-height:1.75;max-width:600px}
+.page-grounding-passport .gp-content .gp-cost .gp-price-details+p{margin-top:14px;font-size:15px;color:#b8c5ac}
+.page-grounding-passport .gp-content .gp-cost .gp-factors-heading{margin-top:30px;font-size:24px}
+.page-grounding-passport .gp-content .gp-cost .gp-square-list{margin-top:17px;grid-template-columns:repeat(2,minmax(0,1fr));font-size:14px;color:#dce3d3;gap:13px 22px}
+.page-grounding-passport .gp-content .gp-form-panel{background:var(--paper);color:var(--ink);padding:32px 32px 30px;position:relative;min-width:0}
+.page-grounding-passport .gp-content .gp-form-panel:before{content:"";height:4px;width:38px;position:absolute;top:0;left:32px;background:var(--lime)}
+.page-grounding-passport .gp-content .gp-form-panel h3{font-size:29px}
+.page-grounding-passport .gp-content .gp-form-panel>p{font-size:15px;line-height:1.7;color:#656f5c;margin-top:14px}
+.page-grounding-passport .gp-content .gp-form-panel form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 13px;margin-top:25px}
+.page-grounding-passport .gp-content .gp-form-panel .fn-button{width:100%;justify-content:space-between;margin-top:1px}
+.page-grounding-passport .gp-content .gp-faq{background:var(--paper)}
+.page-grounding-passport .gp-content .gp-faq-grid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.35fr);gap:64px;align-items:start}
+.page-grounding-passport .gp-content .gp-faq-list{border-top:1px solid var(--line)}
+.page-grounding-passport .gp-content .gp-faq-list details{border-bottom:1px solid var(--line)}
+.page-grounding-passport .gp-content .gp-faq-list summary{display:flex;align-items:center;justify-content:space-between;gap:24px;list-style:none;cursor:pointer;padding:22px 0}
+.page-grounding-passport .gp-content .gp-faq-list summary::-webkit-details-marker{display:none}
+.page-grounding-passport .gp-content .gp-faq-list summary h3{font-size:19px;font-weight:550;line-height:1.5;letter-spacing:-.025em}
+.page-grounding-passport .gp-content .gp-faq-list summary:after{content:"+";font-size:28px;color:#789348;line-height:1;flex-shrink:0;transition:transform .18s}
+.page-grounding-passport .gp-content .gp-faq-list details[open] summary:after{transform:rotate(45deg)}
+.page-grounding-passport .gp-content .gp-faq-list .gp-answer{padding:0 34px 22px 0;font-size:15px;line-height:1.8;color:#5f6859}
+.page-grounding-passport .gp-content .gp-faq-action{margin-top:28px}
+@media(max-width:1180px){
+.page-grounding-passport .gp-content .gp-hero h1{font-size:clamp(39px,4.7vw,56px)}
+.page-grounding-passport .gp-content .gp-hero-offer{align-items:flex-start}
+.page-grounding-passport .gp-content .gp-cost-grid,.page-grounding-passport .gp-content .gp-faq-grid{gap:40px}
+.page-grounding-passport .gp-content .gp-form-panel{padding:29px 25px}
+.page-grounding-passport .gp-content .gp-form-panel:before{left:25px}
+}
+@media(max-width:1000px){
+.page-grounding-passport .gp-content .gp-hero-grid{grid-template-columns:minmax(0,1fr);gap:36px}
+.page-grounding-passport .gp-content .gp-hero-photo{max-width:680px}
+.page-grounding-passport .gp-content .gp-hero h1{max-width:790px;font-size:clamp(42px,6.1vw,56px)}
+.page-grounding-passport .gp-content .gp-hero .gp-intro{max-width:790px}
+.page-grounding-passport .gp-content .gp-cost-grid{grid-template-columns:minmax(0,1fr);gap:36px}
+.page-grounding-passport .gp-content .gp-form-panel{max-width:680px}
+.page-grounding-passport .gp-content .gp-faq-grid{grid-template-columns:minmax(0,1fr);gap:28px}
+.page-grounding-passport .gp-content .gp-faq-grid h2{max-width:740px}
+}
+@media(max-width:650px){
+.page-grounding-passport .gp-content .gp-section{padding:51px 0}
+.page-grounding-passport .gp-content .gp-breadcrumbs{padding:14px 0;font-size:10px}
+.page-grounding-passport .gp-content .gp-breadcrumbs ol{gap:3px 7px}
+.page-grounding-passport .gp-content .gp-breadcrumbs li+li:before{margin-right:7px}
+.page-grounding-passport .gp-content .gp-hero{padding:34px 0 40px}
+.page-grounding-passport .gp-content .gp-hero-grid{gap:35px}
+.page-grounding-passport .gp-content .gp-hero h1{font-size:clamp(28px,7.8vw,42px);letter-spacing:-.025em;line-height:1.13}
+.page-grounding-passport .gp-content .gp-hero .gp-intro{margin-top:19px;font-size:15px;line-height:1.72}
+.page-grounding-passport .gp-content .gp-hero .gp-square-list{margin-top:20px;font-size:13.5px;gap:10px}
+.page-grounding-passport .gp-content .gp-hero-offer{flex-direction:column;gap:18px;margin-top:25px}
+.page-grounding-passport .gp-content .gp-hero-offer .gp-price{font-size:39px}
+.page-grounding-passport .gp-content .gp-hero-offer .gp-price-caption{max-width:none}
+.page-grounding-passport .gp-content .gp-hero-photo:before{top:-12px;width:44px}
+.page-grounding-passport .gp-content h2{font-size:clamp(28px,7.6vw,38px);letter-spacing:-.026em}
+.page-grounding-passport .gp-content .gp-lead{font-size:16px;line-height:1.75;margin-top:19px}
+.page-grounding-passport .gp-content .gp-number-tag{font-size:31px}
+.page-grounding-passport .gp-content .gp-cost-grid{gap:29px}
+.page-grounding-passport .gp-content .gp-cost .gp-price{margin-top:23px;font-size:45px}
+.page-grounding-passport .gp-content .gp-cost .gp-price-details{font-size:15px;margin-top:14px}
+.page-grounding-passport .gp-content .gp-cost .gp-price-details+p{font-size:14px}
+.page-grounding-passport .gp-content .gp-cost .gp-square-list{grid-template-columns:minmax(0,1fr);gap:10px}
+.page-grounding-passport .gp-content .gp-cost .gp-factors-heading{font-size:23px;margin-top:25px}
+.page-grounding-passport .gp-content .gp-form-panel{padding:26px 20px}
+.page-grounding-passport .gp-content .gp-form-panel:before{left:20px}
+.page-grounding-passport .gp-content .gp-form-panel h3{font-size:25px}
+.page-grounding-passport .gp-content .gp-form-panel>p{font-size:14px}
+.page-grounding-passport .gp-content .gp-form-panel form{grid-template-columns:minmax(0,1fr);gap:14px;margin-top:22px}
+.page-grounding-passport .gp-content .gp-faq-grid{gap:24px}
+.page-grounding-passport .gp-content .gp-faq-list summary{padding:19px 0;gap:15px}
+.page-grounding-passport .gp-content .gp-faq-list summary h3{font-size:17px}
+.page-grounding-passport .gp-content .gp-faq-list .gp-answer{font-size:14px;padding-right:24px}
+}
+@media(max-width:360px){
+.page-grounding-passport .gp-content .gp-hero h1{font-size:28px}
+.page-grounding-passport .gp-content .gp-form-panel{padding:24px 17px}
+}
+.page-grounding-passport .gp-content .gp-technical-art{display:block;width:100%;height:auto;color:#536c3d;overflow:visible}
+.page-grounding-passport .gp-content .gp-faq{background:#f8f8f4}
+.page-grounding-passport .gp-content .gp-hero{padding:53px 0 58px}
+.page-grounding-passport .gp-content .gp-hero-grid{grid-template-columns:minmax(0,1.25fr) minmax(0,.95fr);gap:42px}
+.page-grounding-passport .gp-content .gp-hero h1{font-size:clamp(39px,4.2vw,59px);line-height:1.08;overflow-wrap:normal}
+.page-grounding-passport .gp-content .gp-hero .gp-intro{font-size:16px;margin-top:22px}
+.page-grounding-passport .gp-content .gp-hero .gp-square-list{gap:7px;margin-top:20px}
+.page-grounding-passport .gp-content .gp-hero-offer{margin-top:24px}
+.page-grounding-passport .gp-content .gp-hero-offer .gp-price-caption{max-width:none;font-size:13px}
+.page-grounding-passport .gp-content .gp-hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.page-grounding-passport .gp-content .gp-hero-actions .fn-button{gap:18px}
+.page-grounding-passport .gp-content .gp-button-outline{background:transparent;border-color:#789353;color:#e4ecdb}
+.page-grounding-passport .gp-content .gp-button-outline:hover{color:var(--ink)}
+.page-grounding-passport .gp-content .gp-hero-evidence{min-width:0}
+.page-grounding-passport .gp-content .gp-hero-photo img{aspect-ratio:4/3;object-fit:cover}
+.page-grounding-passport .gp-content .gp-hero-geo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:25px;border-top:1px solid #48523d;padding-top:19px;margin-top:24px;align-items:center}
+.page-grounding-passport .gp-content .gp-hero-geo>span{font-size:28px;letter-spacing:-.05em;line-height:1.12;color:var(--lime);font-weight:550}
+.page-grounding-passport .gp-content .gp-hero-geo p{font-size:13px;color:#d4dec7;line-height:1.55;border-left:1px solid #48523d;padding-left:22px}
+.page-grounding-passport .gp-content .gp-certificate-copy>p{color:#d2dbc8;font-size:15px;line-height:1.75;margin-top:19px}
+.page-grounding-passport .gp-content .gp-certificate-figure{margin:0;min-width:0}
+.page-grounding-passport .gp-content .gp-certificate-preview{display:block;position:relative;background:#e5e9dd;border:0;padding:13px;cursor:zoom-in;width:100%;box-shadow:0 8px 30px #0005}
+.page-grounding-passport .gp-content .gp-certificate-preview img{display:block;width:100%;height:auto;object-fit:contain}
+.page-grounding-passport .gp-content .gp-certificate-preview span{position:absolute;right:13px;bottom:13px;width:45px;height:45px;display:grid;place-items:center;background:var(--lime);color:#141612;font-size:24px}
+.page-grounding-passport .gp-content .gp-certificate-figure figcaption{text-align:center;margin-top:13px;font-size:13px;color:#c2d0b6}
+.page-grounding-passport .gp-content .gp-registration-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 29px;list-style:none;margin:37px 0 0;padding:0}
+.page-grounding-passport .gp-content .gp-registration-steps li{min-width:0;border-top:1px solid #c9d2bc;padding:18px 0 0}
+.page-grounding-passport .gp-content .gp-step-top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;min-height:105px;margin-bottom:9px}
+.page-grounding-passport .gp-content .gp-step-top .gp-number-tag{font-size:52px;color:#71943d}
+.page-grounding-passport .gp-content .gp-step-top .gp-technical-art{height:99px;width:150px;color:#597049}
+.page-grounding-passport .gp-content .gp-registration-steps h3{font-size:23px;line-height:1.25}
+.page-grounding-passport .gp-content .gp-registration-steps p{color:#5d6a53;font-size:15px;line-height:1.72;margin-top:10px}
+.page-grounding-passport .gp-content .gp-cost-grid{gap:50px}
+.page-grounding-passport .gp-content .gp-faq-visual{background:#e6ecdc;margin-top:31px;padding:10px;display:grid;place-items:center;max-width:300px}
+.page-grounding-passport .gp-content .gp-faq-visual .gp-technical-art{max-width:225px;height:205px}
+@media(max-width:1180px){
+.page-grounding-passport .gp-content .gp-hero-grid{gap:30px}
+.page-grounding-passport .gp-content .gp-hero h1{font-size:clamp(39px,4.35vw,55px)}
+.page-grounding-passport .gp-content .gp-cost-grid{gap:37px}
+}
+@media(max-width:1000px){
+.page-grounding-passport .gp-content .gp-hero-grid{grid-template-columns:minmax(0,1fr)}
+.page-grounding-passport .gp-content .gp-hero-evidence{max-width:680px}
+.page-grounding-passport .gp-content .gp-hero h1{font-size:clamp(40px,6.1vw,56px)}
+.page-grounding-passport .gp-content .gp-certificate-figure{max-width:430px}
+.page-grounding-passport .gp-content .gp-registration-steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 24px}
+.page-grounding-passport .gp-content .gp-faq-visual{display:none}
+}
+@media(max-width:650px){
+.page-grounding-passport .gp-content .gp-hero{padding:34px 0 40px}
+.page-grounding-passport .gp-content .gp-hero-grid{gap:30px}
+.page-grounding-passport .gp-content .gp-hero h1{font-size:clamp(28px,7.7vw,41px);line-height:1.12;letter-spacing:-.035em}
+.page-grounding-passport .gp-content .gp-hero .gp-intro{font-size:15px}
+.page-grounding-passport .gp-content .gp-hero .gp-square-list{font-size:13.5px;line-height:1.65}
+.page-grounding-passport .gp-content .gp-hero-actions{gap:10px}
+.page-grounding-passport .gp-content .gp-hero-geo{margin-top:15px;padding-top:15px;gap:13px}
+.page-grounding-passport .gp-content .gp-hero-geo>span{font-size:23px}
+.page-grounding-passport .gp-content .gp-hero-geo p{font-size:12px;padding-left:13px}
+.page-grounding-passport .gp-content .gp-certificate-copy>p{font-size:14px;margin-top:14px}
+.page-grounding-passport .gp-content .gp-certificate-preview{padding:9px}
+.page-grounding-passport .gp-content .gp-certificate-preview span{right:9px;bottom:9px}
+.page-grounding-passport .gp-content .gp-registration-steps{grid-template-columns:1fr;gap:19px;margin-top:26px}
+.page-grounding-passport .gp-content .gp-registration-steps li{display:grid;grid-template-columns:84px minmax(0,1fr);gap:17px;padding-top:17px}
+.page-grounding-passport .gp-content .gp-step-top{flex-direction:column;gap:4px;min-height:0;justify-content:flex-start}
+.page-grounding-passport .gp-content .gp-step-top .gp-number-tag{font-size:35px}
+.page-grounding-passport .gp-content .gp-step-top .gp-technical-art{width:80px;height:60px}
+.page-grounding-passport .gp-content .gp-registration-steps h3{font-size:21px}
+.page-grounding-passport .gp-content .gp-registration-steps p{font-size:14px;margin-top:7px}
+.page-grounding-passport .gp-content .gp-cost-grid{gap:27px}
+}
+@media(max-width:360px){
+.page-grounding-passport .gp-content .gp-hero h1{font-size:28px}
+.page-grounding-passport .gp-content .gp-hero-actions .fn-button{padding:12px 14px}
+.page-grounding-passport .gp-content .gp-registration-steps li{grid-template-columns:68px minmax(0,1fr);gap:12px}
+.page-grounding-passport .gp-content .gp-step-top .gp-technical-art{width:66px}
+.page-grounding-passport .gp-content .gp-certificate-preview span{width:37px;height:37px}
+}
+.page-grounding-passport .gp-content .gp-hero h1 span{display:inline-block;white-space:nowrap}
+@media(max-width:360px){
+.page-grounding-passport .gp-content .gp-hero h1{font-size:clamp(23px,7.3vw,26px)}
+}
+.page-grounding-passport .gp-content .gp-hero h1{font-size:clamp(39px,4.4vw,63px)}
+.page-grounding-passport .gp-content .gp-hero h1 span{display:inline;white-space:normal}
+.page-grounding-passport .gp-content .gp-hero-grid{grid-template-columns:minmax(0,1.22fr) minmax(0,1fr)}
+.page-grounding-passport .gp-content .gp-hero-actions .fn-button{gap:15px}
+.page-grounding-passport .gp-content .gp-hero-photo img{filter:saturate(.77)}
+.page-grounding-passport .gp-content .gp-measurement-steps{grid-template-columns:repeat(5,minmax(0,1fr));gap:20px}
+.page-grounding-passport .gp-content .gp-measurement-steps .gp-step-top{gap:6px;min-height:78px}
+.page-grounding-passport .gp-content .gp-measurement-steps .gp-step-top .gp-technical-art{max-width:100px;height:72px}
+.page-grounding-passport .gp-content .gp-measurement-steps h3{font-size:20px}
+.page-grounding-passport .gp-content .gp-measurement-steps p{font-size:14px;line-height:1.65}
+.page-grounding-passport .gp-content .gp-certificate-strip{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.6fr);gap:36px;align-items:center;background:#27301f;color:#f6f7f0;margin-top:30px;padding:32px 38px}
+.page-grounding-passport .gp-content .gp-certificate-strip .gp-certificate-number{display:block;color:var(--lime);font-size:42px;font-weight:550;letter-spacing:-.05em;margin-bottom:8px;line-height:1.15}
+.page-grounding-passport .gp-content .gp-certificate-copy h3{font-size:26px}
+.page-grounding-passport .gp-content .gp-certificate-strip .gp-certificate-copy p{font-size:15px;color:#d5dfcc;line-height:1.7}
+.page-grounding-passport .gp-content .gp-certificate-actions{display:flex;flex-direction:column;align-items:flex-start;gap:17px;margin-top:23px}
+.page-grounding-passport .gp-content .gp-certificate-strip .gp-certificate-figure{width:100%;max-width:280px;justify-self:end}
+.page-grounding-passport .gp-content .gp-certificate-strip figcaption{color:#d6e5cb;font-size:12px;line-height:1.4}
+.page-grounding-passport .gp-content .gp-certificate-strip .gp-certificate-preview{display:block;padding:8px;background:#f7f7f3;width:100%;border:0;position:relative}
+.page-grounding-passport .gp-content .gp-certificate-strip .gp-certificate-preview img{width:100%;height:auto;display:block}
+.page-grounding-passport .gp-content .gp-cost-grid h3:not(.gp-factors-heading):not(#form-title){font-size:23px;margin-top:25px;color:#f4f6ed}
+.page-grounding-passport .gp-content .gp-cost-grid .gp-form-panel{align-self:start}
+@media(max-width:1180px){
+.page-grounding-passport .gp-content .gp-hero h1{font-size:clamp(38px,4.35vw,56px)}
+.page-grounding-passport .gp-content .gp-measurement-steps{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:1000px){
+.page-grounding-passport .gp-content .gp-hero-grid{grid-template-columns:1fr}
+.page-grounding-passport .gp-content .gp-hero h1{font-size:clamp(39px,6.1vw,56px)}
+.page-grounding-passport .gp-content .gp-measurement-steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+.page-grounding-passport .gp-content .gp-certificate-strip{gap:24px;padding:26px}
+.page-grounding-passport .gp-content .gp-cost-grid h3:not(.gp-factors-heading):not(#form-title){margin-top:22px}
+}
+@media(max-width:650px){
+.page-grounding-passport .gp-content .gp-hero h1{font-size:clamp(31px,8.5vw,41px);line-height:1.12}
+.page-grounding-passport .gp-content .gp-hero-actions .fn-button{width:100%;gap:10px}
+.page-grounding-passport .gp-content .gp-hero-actions .gp-button-outline{width:100%}
+.page-grounding-passport .gp-content .gp-measurement-steps{grid-template-columns:1fr}
+.page-grounding-passport .gp-content .gp-measurement-steps .gp-step-top{min-height:0}
+.page-grounding-passport .gp-content .gp-measurement-steps .gp-step-top .gp-technical-art{width:80px;height:60px}
+.page-grounding-passport .gp-content .gp-certificate-strip{grid-template-columns:1fr;padding:23px 20px;gap:23px}
+.page-grounding-passport .gp-content .gp-certificate-strip .gp-certificate-figure{justify-self:start;max-width:260px}
+.page-grounding-passport .gp-content .gp-certificate-strip .gp-certificate-number{font-size:38px}
+.page-grounding-passport .gp-content .gp-certificate-copy h3{font-size:23px}
+.page-grounding-passport .gp-content .gp-certificate-strip .gp-certificate-copy p{font-size:14px}
+.page-grounding-passport .gp-content .gp-certificate-actions .fn-button{font-size:13px;width:100%}
+.page-grounding-passport .gp-content .gp-cost-grid h3:not(.gp-factors-heading):not(#form-title){font-size:20px}
+}
+@media(max-width:360px){
+.page-grounding-passport .gp-content .gp-hero h1{font-size:clamp(26px,8.3vw,30px)}
+.page-grounding-passport .gp-content .gp-certificate-strip{padding:18px}
+.page-grounding-passport .gp-content .gp-measurement-steps .gp-step-top .gp-technical-art{width:65px}
+}
+.page-grounding-passport .gp-content .gp-hero-grid{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:38px}
+.page-grounding-passport .gp-content .gp-hero h1{font-size:clamp(39px,3.8vw,56px);line-height:1.10;letter-spacing:-.043em;overflow-wrap:normal}
+.page-grounding-passport .gp-content .gp-hero .gp-intro{margin-top:22px}
+.page-grounding-passport .gp-content .gp-hero .gp-square-list{gap:9px}
+.page-grounding-passport .gp-content .gp-hero-offer .gp-price-caption{max-width:435px}
+.page-grounding-passport .gp-content .gp-hero-actions{gap:12px}
+.page-grounding-passport .gp-content .gp-hero-actions .fn-button{gap:12px;font-size:13px}
+.page-grounding-passport .gp-content .gp-hero-evidence{min-width:0}
+.page-grounding-passport .gp-content .gp-hero-photo img{filter:saturate(.8);aspect-ratio:4/3}
+.page-grounding-passport .gp-content .gp-photo-caption{font-size:11px;color:#b9c1b6;line-height:1.45;margin-top:8px}
+.page-grounding-passport .gp-content .gp-hero-geo{margin-top:20px}
+.page-grounding-passport .gp-content .gp-certificate-strip{background:#202222}
+.page-grounding-passport .gp-content .gp-cost-grid{align-items:stretch}
+.page-grounding-passport .gp-content .gp-cost-grid .gp-form-column{min-width:0;align-self:stretch}
+.page-grounding-passport .gp-content .gp-cost-grid .gp-form-panel{max-width:none;align-self:start;scroll-margin-top:calc(var(--head-height) + 18px)}
+.page-grounding-passport .gp-content .gp-cost-grid .gp-form-panel h3{color:var(--ink);margin-top:0}
+.page-grounding-passport .gp-content .gp-quote-note{border-left:3px solid var(--lime);background:#272c27;padding:20px 23px;margin-top:24px}
+.page-grounding-passport .gp-content .gp-quote-note h3{margin-top:0!important;color:var(--lime)!important}
+.page-grounding-passport .gp-content .gp-quote-note p{font-size:14px;color:#d2ddcb;line-height:1.72}
+.page-grounding-passport .gp-content .gp-quote-note a{color:var(--lime);overflow-wrap:anywhere}
+@media(max-width:1180px){
+.page-grounding-passport .gp-content .gp-hero h1{font-size:clamp(38px,4vw,51px)}
+.page-grounding-passport .gp-content .gp-hero-grid{gap:27px}
+}
+@media(max-width:1000px){
+.page-grounding-passport .gp-content .gp-hero-grid{grid-template-columns:1fr}
+.page-grounding-passport .gp-content .gp-hero h1{font-size:clamp(34px,5.6vw,52px)}
+.page-grounding-passport .gp-content .gp-hero-photo img{max-height:510px}
+}
+@media(max-width:650px){
+.page-grounding-passport .gp-content .gp-hero h1{font-size:clamp(28px,7vw,39px);line-height:1.13;letter-spacing:-.035em;overflow-wrap:anywhere}
+.page-grounding-passport .gp-content .gp-hero-grid{gap:26px}
+.page-grounding-passport .gp-content .gp-hero-actions .fn-button{width:100%}
+.page-grounding-passport .gp-content .gp-certificate-actions .fn-button{font-size:12px}
+.page-grounding-passport .gp-content .gp-quote-note{padding:18px}
+}
+.page-grounding-passport .gp-content .gp-hero .gp-price{white-space:nowrap}
+@media(max-width:360px){
+.page-grounding-passport .gp-content .gp-hero h1{font-size:27px}
+.page-grounding-passport .gp-content .gp-hero .gp-price{font-size:39px}
+}
+.page-grounding-passport .gp-content .gp-hero h1{font-size:clamp(39px,3.8vw,56px);line-height:1.10;letter-spacing:-.043em}
+.page-grounding-passport .gp-content .gp-hero .gp-hero-actions .fn-button{min-width:0;white-space:normal}
+.page-grounding-passport .gp-content .gp-hero .gp-hero-offer{margin-top:24px}
+.page-grounding-passport .gp-content .gp-section-button{margin-top:23px}
+.page-grounding-passport .gp-content .gp-cost-grid{grid-template-columns:minmax(0,1.16fr) minmax(0,.84fr);gap:40px}
+.page-grounding-passport .gp-content .gp-cost-grid .gp-form-panel{max-width:none;padding:25px 28px 23px}
+.page-grounding-passport .gp-content .gp-cost-grid .gp-form-panel h3{font-size:25px;margin-bottom:9px}
+.page-grounding-passport .gp-content .gp-cost-grid .gp-form-panel>p{font-size:13px;line-height:1.55;margin-bottom:17px}
+.page-grounding-passport .gp-content .gp-cost-grid .gp-form-panel form{gap:11px 12px;margin-top:16px}
+.page-grounding-passport .gp-content .gp-cost-grid .gp-form-panel label{font-size:12px}
+.page-grounding-passport .gp-content .gp-cost-grid .gp-form-panel input:not([type=checkbox]),.page-grounding-passport .gp-content .gp-cost-grid .gp-form-panel select{min-width:0;min-height:42px;width:100%;font:inherit;font-size:13px;padding:10px;background:#f8f9f4;border:1px solid #ccd1c7;color:#222920}
+.page-grounding-passport .gp-content .gp-cost-grid .gp-form-panel textarea{min-height:84px;font-size:13px}
+.page-grounding-passport .gp-content :focus-visible{outline:2px solid #82b840;outline-offset:3px}
+@media(max-width:1180px){
+.page-grounding-passport .gp-content .gp-hero h1{font-size:clamp(37px,4vw,51px)}
+.page-grounding-passport .gp-content .gp-cost-grid{gap:25px}
+}
+@media(max-width:1000px){
+.page-grounding-passport .gp-content .gp-hero h1{font-size:clamp(34px,5.6vw,52px)}
+.page-grounding-passport .gp-content .gp-cost-grid{grid-template-columns:1fr;gap:22px}
+}
+@media(max-width:650px){
+.page-grounding-passport .gp-content .gp-hero h1{font-size:clamp(28px,7vw,39px);line-height:1.13}
+.page-grounding-passport .gp-content .gp-section-button .fn-button{width:100%}
+.page-grounding-passport .gp-content .gp-cost-grid .gp-form-panel{padding:22px 18px}
+.page-grounding-passport .gp-content .gp-cost-grid .gp-form-panel h3{font-size:23px}
+.page-grounding-passport .gp-content .gp-cost-grid .gp-form-panel form{gap:10px}
+}
+@media(max-width:360px){
+.page-grounding-passport .gp-content .gp-hero h1{font-size:27px}
+.page-grounding-passport .gp-content .gp-hero .gp-price{font-size:39px}
+.page-grounding-passport .gp-content .gp-cost-grid .gp-form-panel{padding:20px 14px}
+}
+.page-grounding-passport .gp-content .gp-cost-grid .gp-form-panel textarea{height:88px}
+.page-grounding-passport .gp-content .gp-cost-grid .gp-form-panel select{max-width:100%}
+.page-grounding-passport .gp-content .gp-hero{background:#151714}
+.page-grounding-passport .gp-content .gp-hero h1{max-width:760px;font-size:clamp(39px,4vw,55px);overflow-wrap:normal}
+.page-grounding-passport .gp-content .gp-hero .gp-hero-photo img{filter:none}
+.page-grounding-passport .gp-content .gp-photo-caption{font-size:11px;color:#aab4a2;line-height:1.55;margin-top:8px}
+.page-grounding-passport .gp-content .gp-ground-variants{background:#f8f9f4}
+.page-grounding-passport .gp-content .gp-variant-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:36px}
+.page-grounding-passport .gp-content .gp-variant-card{display:flex;flex-direction:column;background:#fff;border:1px solid #dce1d4;min-width:0}
+.page-grounding-passport .gp-content .gp-variant-art{display:grid;place-items:center;min-height:164px;padding:15px 20px;background:#e8eddf;color:#587344}
+.page-grounding-passport .gp-content .gp-variant-art.gp-variant-restore{background:#e5e9e3}
+.page-grounding-passport .gp-content .gp-variant-art.gp-variant-revise{background:#edf1e6}
+.page-grounding-passport .gp-content .gp-variant-art .gp-technical-art{height:142px;width:100%;max-width:240px;color:inherit}
+.page-grounding-passport .gp-content .gp-variant-copy{padding:26px 26px 24px;display:flex;flex-direction:column;flex:1}
+.page-grounding-passport .gp-content .gp-variant-copy h3{font-size:24px}
+.page-grounding-passport .gp-content .gp-variant-copy p{font-size:15px;color:#5a6455;margin-top:14px;line-height:1.7}
+.page-grounding-passport .gp-content .gp-variant-copy .gp-square-list{font-size:14px;line-height:1.6;gap:10px;margin:17px 0 23px}
+.page-grounding-passport .gp-content .gp-variant-action{margin-top:auto}
+.page-grounding-passport .gp-content .gp-variant-link{width:100%;justify-content:space-between;font-size:13px;gap:10px;padding:13px 15px;background:#edf3e5;border:1px solid #d2dfc0}
+.page-grounding-passport .gp-content .gp-variant-link:hover{background:var(--lime)}
+.page-grounding-passport .gp-content .gp-ground-note{background:#e7ebdf;border-left:3px solid #9db767;padding:22px 26px;margin-top:28px;color:#505d49}
+.page-grounding-passport .gp-content .gp-ground-note strong{color:var(--ink);font-weight:600;font-size:17px}
+.page-grounding-passport .gp-content .gp-ground-note p{font-size:15px;line-height:1.75;margin-top:7px}
+.page-grounding-passport .gp-content .gp-ground-contents{background:#eff1e9}
+.page-grounding-passport .gp-content .gp-passport-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);align-items:start;gap:28px;margin-top:34px}
+.page-grounding-passport .gp-content .gp-ground-figure{background:#242826;color:#ecf0e9;padding:24px;min-width:0;align-self:start;margin:0}
+.page-grounding-passport .gp-content .gp-ground-figure-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px;font-size:13px;line-height:1.55}
+.page-grounding-passport .gp-content .gp-ground-figure-top strong{font-weight:600}
+.page-grounding-passport .gp-content .gp-ground-figure-top>span{display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:10px;color:#c5cfbf}
+.page-grounding-passport .gp-content .gp-ground-figure-top i{background:var(--lime);width:10px;height:10px}
+.page-grounding-passport .gp-content .gp-ground-map{position:relative;isolation:isolate;overflow:hidden;height:300px;background:#303733;border:1px solid #65715f;color:#c1cabd;font-size:11px;--map-line:#a4b29e}
+.page-grounding-passport .gp-content .gp-ground-grid{position:absolute;inset:0;background-image:linear-gradient(to right,#ffffff07 1px,transparent 1px),linear-gradient(to bottom,#ffffff07 1px,transparent 1px);background-size:22px 22px;z-index:-1}
+.page-grounding-passport .gp-content .gp-map-earth{position:absolute;top:56%;bottom:0;left:0;right:0;border-top:1px solid #809073;background:repeating-linear-gradient(130deg,#87927c0b 0,#87927c0b 1px,transparent 1px,transparent 10px);z-index:-1}
+.page-grounding-passport .gp-content .gp-map-building{position:absolute;left:7%;top:12%;width:35%;height:44%;border:2px solid var(--map-line);background:#333c36}
+.page-grounding-passport .gp-content .gp-map-roof{position:absolute;left:-5%;width:110%;height:5px;top:-7px;background:#a4b29e}
+.page-grounding-passport .gp-content .gp-building-windows{display:flex;justify-content:space-evenly;gap:8px;padding:15px 10px}
+.page-grounding-passport .gp-content .gp-building-windows i{width:23%;height:22px;border:1px solid #8e9e85;background:#414c40}
+.page-grounding-passport .gp-content .gp-map-label{position:absolute;line-height:1.35;color:#e4e9e0;font-size:10.5px}
+.page-grounding-passport .gp-content .gp-building-label{bottom:19%;left:0;right:0;text-align:center}
+.page-grounding-passport .gp-content .gp-earth-label{left:4%;top:8%;color:#96a78e}
+.page-grounding-passport .gp-content .gp-map-bus{position:absolute;left:39.5%;top:39%;width:9%;height:8%;background:#738466;border:2px solid #b1c2a8;display:grid;place-items:center}
+.page-grounding-passport .gp-content .gp-map-bus>span:first-child{width:60%;height:37%;background:#303733;border:1px solid #c2cbb9}
+.page-grounding-passport .gp-content .gp-bus-label{left:calc(100% + 6px);bottom:calc(100% + 5px);white-space:nowrap}
+.page-grounding-passport .gp-content .gp-map-conductor{position:absolute;left:44%;top:46.5%;height:30%;border-left:3px solid #aebda3}
+.page-grounding-passport .gp-content .gp-conductor-label{top:52%;left:47%;max-width:29%;font-size:10px}
+.page-grounding-passport .gp-content .gp-map-network{position:absolute;left:15%;right:20%;top:75%;border-top:3px solid #aebda3;height:8px;display:flex;justify-content:space-between}
+.page-grounding-passport .gp-content .gp-map-network i{width:7px;height:7px;border-radius:50%;background:#b3c4a8;margin-top:-5px}
+.page-grounding-passport .gp-content .gp-map-rods{position:absolute;left:15%;right:20%;top:76%;bottom:9%;display:flex;justify-content:space-between}
+.page-grounding-passport .gp-content .gp-map-rods i{width:3px;height:100%;background:#aebda3;position:relative}
+.page-grounding-passport .gp-content .gp-map-rods i:after{content:"";position:absolute;bottom:-4px;left:-2px;border-top:5px solid #aebda3;border-left:3.5px solid transparent;border-right:3.5px solid transparent}
+.page-grounding-passport .gp-content .gp-rods-label{left:16%;bottom:3%;color:#ccd7c6}
+.page-grounding-passport .gp-content .gp-map-meter,.page-grounding-passport .gp-content .gp-map-document{position:absolute;right:7%;width:15%;height:15%;border:1.5px solid #8b9b81;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:5px;gap:3px;background:#373f36}
+.page-grounding-passport .gp-content .gp-map-meter{top:6%}
+.page-grounding-passport .gp-content .gp-map-meter i{width:100%;height:42%;border:1px solid #a4b29e;background:#b8c5a6;position:relative}
+.page-grounding-passport .gp-content .gp-map-meter i:after{content:"";position:absolute;left:10%;width:78%;height:1px;top:45%;background:#73815f}
+.page-grounding-passport .gp-content .gp-map-meter:after{content:"";width:6px;height:6px;border:1px solid #b4c3a9;border-radius:50%}
+.page-grounding-passport .gp-content .gp-map-document{top:31%;align-items:flex-start}
+.page-grounding-passport .gp-content .gp-map-document i{width:100%;height:1px;background:#a9b5a2}
+.page-grounding-passport .gp-content .gp-map-meter span,.page-grounding-passport .gp-content .gp-map-document span{position:absolute;top:calc(100% + 5px);left:50%;right:auto;transform:translateX(-50%);width:max-content;white-space:nowrap;text-align:center;font-size:10px;line-height:1.15;font-weight:500;color:#e5ebe0}
+.page-grounding-passport .gp-content .gp-ground-map[data-active=building] .gp-zone-building,.page-grounding-passport .gp-content .gp-ground-map[data-active=connection] .gp-zone-connection,.page-grounding-passport .gp-content .gp-ground-map[data-active=measurement] .gp-zone-measurement,.page-grounding-passport .gp-content .gp-ground-map[data-active=document] .gp-zone-document{border-color:var(--lime);background:#43583a;box-shadow:0 0 0 1px var(--lime),0 0 16px #b1ed4140}
+.page-grounding-passport .gp-content .gp-ground-map[data-active=building] .gp-map-roof,.page-grounding-passport .gp-content .gp-ground-map[data-active=rods] .gp-map-rods i,.page-grounding-passport .gp-content .gp-ground-map[data-active=network] .gp-map-network i{background:var(--lime)}
+.page-grounding-passport .gp-content .gp-ground-map[data-active=rods] .gp-map-rods i:after{border-top-color:var(--lime)}
+.page-grounding-passport .gp-content .gp-ground-map[data-active=conductor] .gp-zone-conductor,.page-grounding-passport .gp-content .gp-ground-map[data-active=network] .gp-zone-network{border-color:var(--lime);filter:drop-shadow(0 0 3px #a5e94e)}
+.page-grounding-passport .gp-content .gp-ground-map[data-active=rods] .gp-rods-label,.page-grounding-passport .gp-content .gp-ground-map[data-active=conductor] .gp-conductor-label,.page-grounding-passport .gp-content .gp-ground-map[data-active=connection] .gp-bus-label{color:var(--lime)}
+.page-grounding-passport .gp-content .gp-ground-selection{padding:19px 0 17px;border-bottom:1px solid #4d594a;min-height:134px}
+.page-grounding-passport .gp-content .gp-ground-selection>span{display:block;color:#a9bb9e;font-size:10px;text-transform:uppercase;letter-spacing:.065em;margin-bottom:5px}
+.page-grounding-passport .gp-content .gp-ground-selection strong{display:block;color:var(--lime);font-size:19px;line-height:1.25;font-weight:550}
+.page-grounding-passport .gp-content .gp-ground-selection p{color:#d2ded0;font-size:13px;line-height:1.6;margin-top:9px}
+.page-grounding-passport .gp-content .gp-ground-figure figcaption{font-size:12px;line-height:1.65;color:#b9c5b5;margin-top:14px}
+.page-grounding-passport .gp-content .gp-passport-table-wrap{min-width:0}
+.page-grounding-passport .gp-content .gp-passport-table{width:100%;border-collapse:collapse;table-layout:fixed;background:#fff;text-align:left;font-size:14px;line-height:1.55}
+.page-grounding-passport .gp-content .gp-passport-table thead th{padding:14px 15px;background:#262c27;color:#edf2e8;font-size:12px;font-weight:550;text-align:left}
+.page-grounding-passport .gp-content .gp-passport-table thead th:first-child{width:41%}
+.page-grounding-passport .gp-content .gp-passport-table tbody td,.page-grounding-passport .gp-content .gp-passport-table tbody th{border-bottom:1px solid #dce2d4;vertical-align:middle}
+.page-grounding-passport .gp-content .gp-passport-table tbody td{padding:14px 15px;color:#5b6555;overflow-wrap:anywhere}
+.page-grounding-passport .gp-content .gp-passport-table tbody th{font-weight:550;padding:0}
+.page-grounding-passport .gp-content .gp-passport-select{width:100%;height:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:7px;padding:14px 13px;background:transparent;color:var(--ink);border:0;border-left:3px solid transparent;cursor:pointer;font:inherit;line-height:1.45;overflow-wrap:anywhere}
+.page-grounding-passport .gp-content .gp-passport-select span{color:#81916f;flex:none;font-size:15px}
+.page-grounding-passport .gp-content .gp-passport-row.gp-selected th,.page-grounding-passport .gp-content .gp-passport-row.gp-selected td{background:#e7efdc}
+.page-grounding-passport .gp-content .gp-passport-row.gp-selected .gp-passport-select{border-left-color:#8acb35;color:#233b15}
+.page-grounding-passport .gp-content .gp-passport-row.gp-selected .gp-passport-select span{color:#3f7024}
+.page-grounding-passport .gp-content .gp-passport-select:hover{background:#edf2e5}
+.page-grounding-passport .gp-content .gp-passport-explain{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px;margin-top:38px}
+.page-grounding-passport .gp-content .gp-passport-explain article{border-top:1px solid #c3ccbb;padding-top:22px}
+.page-grounding-passport .gp-content .gp-passport-explain h3{font-size:24px}
+.page-grounding-passport .gp-content .gp-passport-explain p{color:#566351;font-size:15px;line-height:1.72;margin-top:12px}
+.page-grounding-passport .gp-content .gp-note-caution{display:flex;align-items:flex-start;gap:22px;background:#e6e8df;border-color:#aaa478}
+.page-grounding-passport .gp-content .gp-ground-info-icon{width:29px;height:29px;border:1px solid #9b966f;display:grid;place-items:center;flex:none;font-size:19px;font-weight:550;line-height:1;color:#77724f}
+.page-grounding-passport .gp-content .gp-note-caution h3{font-size:21px;color:var(--ink)}
+.page-grounding-passport .gp-content .gp-ground-inspection{background:#202222;color:#f5f7f0}
+.page-grounding-passport .gp-content .gp-ground-inspection .gp-lead{color:#d5ded0}
+.page-grounding-passport .gp-content .gp-inspection-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px;align-items:center;margin-top:35px}
+.page-grounding-passport .gp-content .gp-ground-photo{min-width:0}
+.page-grounding-passport .gp-content .gp-ground-photo img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;display:block}
+.page-grounding-passport .gp-content .gp-inspection-layout h3,.page-grounding-passport .gp-content .gp-inspection-bottom h3{font-size:24px}
+.page-grounding-passport .gp-content .gp-inspection-layout .gp-square-list{font-size:15px;line-height:1.65;margin-top:20px;gap:11px;color:#e0e6dc}
+.page-grounding-passport .gp-content .gp-inspection-layout p,.page-grounding-passport .gp-content .gp-inspection-bottom p{font-size:15px;line-height:1.75;color:#c7d0c3;margin-top:15px}
+.page-grounding-passport .gp-content .gp-inspection-bottom{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:28px}
+.page-grounding-passport .gp-content .gp-inspection-bottom article{background:#2b2e2b;border-top:2px solid #9bbe73;padding:25px 27px}
+.page-grounding-passport .gp-content .gp-inspection-bottom a{color:#c6eb94}
+.page-grounding-passport .gp-content .gp-ground-process{background:#fff}
+.page-grounding-passport .gp-content .gp-ground-process .gp-registration-steps{margin-top:37px}
+.page-grounding-passport .gp-content .gp-ground-preparation,.page-grounding-passport .gp-content .gp-result-package{display:grid;grid-template-columns:minmax(0,.65fr) minmax(0,1.35fr);gap:35px;align-items:center;background:#eff2e9;padding:28px;margin-top:42px}
+.page-grounding-passport .gp-content .gp-preparation-art,.page-grounding-passport .gp-content .gp-result-package-art{display:grid;place-items:center;min-height:250px;background:#e2e8da;padding:20px}
+.page-grounding-passport .gp-content .gp-preparation-art .gp-technical-art,.page-grounding-passport .gp-content .gp-result-package-art .gp-technical-art{max-width:272px;max-height:242px}
+.page-grounding-passport .gp-content .gp-ground-preparation h3,.page-grounding-passport .gp-content .gp-result-package h3{font-size:27px}
+.page-grounding-passport .gp-content .gp-ground-preparation p,.page-grounding-passport .gp-content .gp-result-package p{font-size:15px;line-height:1.7;color:#5d6956;margin-top:14px}
+.page-grounding-passport .gp-content .gp-ground-preparation .gp-square-list,.page-grounding-passport .gp-content .gp-result-package .gp-square-list{margin-top:17px;gap:9px;font-size:14px;line-height:1.65}
+.page-grounding-passport .gp-content .gp-ground-preparation .gp-section-button{margin-top:20px}
+.page-grounding-passport .gp-content .gp-ground-result{background:#f2f4ed}
+.page-grounding-passport .gp-content .gp-result-package{margin-top:32px;background:#fff}
+.page-grounding-passport .gp-content .gp-compare-heading{margin-top:38px}
+.page-grounding-passport .gp-content .gp-compare-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:25px;margin-top:22px}
+.page-grounding-passport .gp-content .gp-compare-card{padding:28px;background:#fff;border:1px solid #d0dac9}
+.page-grounding-passport .gp-content .gp-compare-main{border-top:3px solid #9ad750}
+.page-grounding-passport .gp-content .gp-compare-secondary{border-top:3px solid #899685}
+.page-grounding-passport .gp-content .gp-compare-art{display:grid;place-items:center;background:#e8ede1;margin-bottom:22px;padding:12px}
+.page-grounding-passport .gp-content .gp-compare-art .gp-technical-art{height:140px;width:100%;max-width:210px}
+.page-grounding-passport .gp-content .gp-compare-card h3{font-size:24px}
+.page-grounding-passport .gp-content .gp-compare-card .gp-square-list{margin-top:18px;gap:10px;font-size:14px;line-height:1.7}
+.page-grounding-passport .gp-content .gp-compare-summary{font-size:15px;line-height:1.7;color:#596553;margin-top:23px}
+.page-grounding-passport .gp-content .gp-ground-certificate{margin-top:40px;background:#202222}
+.page-grounding-passport .gp-content .gp-ground-certificate .gp-certificate-copy>p{margin-top:10px}
+.page-grounding-passport .gp-content .gp-certificate-scope{list-style:none;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 22px;margin-top:22px}
+.page-grounding-passport .gp-content .gp-certificate-scope li{border-top:1px solid #4c594a;padding-top:10px;display:flex;flex-direction:column;gap:5px;font-size:13px;color:#d4dfcb;line-height:1.5}
+.page-grounding-passport .gp-content .gp-certificate-scope b{color:#b4ed64;font-weight:550}
+.page-grounding-passport .gp-content .gp-ground-certificate .gp-certificate-actions{margin-top:24px}
+.page-grounding-passport .gp-content .gp-cost{background:#151714}
+.page-grounding-passport .gp-content .gp-cost .gp-quote-note{margin-top:28px;margin-bottom:26px;background:#252924;padding:23px 25px;border-left:2px solid #8cb45b}
+.page-grounding-passport .gp-content .gp-cost .gp-quote-note h3{font-size:21px}
+.page-grounding-passport .gp-content .gp-cost .gp-quote-note p{font-size:14px;color:#d0dbca;line-height:1.7;margin-top:10px}
+.page-grounding-passport .gp-content .gp-cost h3+p,.page-grounding-passport .gp-content .gp-cost p+p{color:#c3cfbd;font-size:15px;line-height:1.75;margin-top:13px}
+.page-grounding-passport .gp-content .gp-cost .gp-form-panel form{margin-top:24px}
+.page-grounding-passport .gp-content .gp-cost .gp-form-panel>p{color:#656f5c}
+.page-grounding-passport .gp-content .gp-ground-figure.gp-ground-sticky-ready,.page-grounding-passport .gp-content .gp-cost-grid .gp-form-panel.gp-ground-sticky-ready{position:sticky;top:var(--ground-sticky-top);align-self:start}
+.page-grounding-passport .gp-content .gp-faq-grid{grid-template-columns:minmax(0,.85fr) minmax(0,1.35fr)}
+@media(max-width:1180px){
+.page-grounding-passport .gp-content .gp-variant-copy{padding:20px}
+.page-grounding-passport .gp-content .gp-variant-copy h3{font-size:22px}
+.page-grounding-passport .gp-content .gp-passport-layout{gap:20px}
+.page-grounding-passport .gp-content .gp-ground-figure{padding:18px}
+.page-grounding-passport .gp-content .gp-ground-figure-top{flex-wrap:wrap;gap:5px}
+.page-grounding-passport .gp-content .gp-ground-map{height:280px}
+.page-grounding-passport .gp-content .gp-passport-select,.page-grounding-passport .gp-content .gp-passport-table tbody td{padding:12px 10px}
+}
+@media(max-width:1000px){
+.page-grounding-passport .gp-content .gp-hero h1{font-size:clamp(37px,6.1vw,56px)}
+.page-grounding-passport .gp-content .gp-variant-grid{gap:15px}
+.page-grounding-passport .gp-content .gp-passport-layout,.page-grounding-passport .gp-content .gp-inspection-layout,.page-grounding-passport .gp-content .gp-ground-preparation,.page-grounding-passport .gp-content .gp-result-package{grid-template-columns:minmax(0,1fr)}
+.page-grounding-passport .gp-content .gp-ground-figure{max-width:680px;width:100%}
+.page-grounding-passport .gp-content .gp-ground-map{height:330px}
+.page-grounding-passport .gp-content .gp-ground-preparation,.page-grounding-passport .gp-content .gp-result-package{gap:22px}
+.page-grounding-passport .gp-content .gp-preparation-art,.page-grounding-passport .gp-content .gp-result-package-art{min-height:190px}
+.page-grounding-passport .gp-content .gp-preparation-art .gp-technical-art,.page-grounding-passport .gp-content .gp-result-package-art .gp-technical-art{max-height:180px}
+.page-grounding-passport .gp-content .gp-faq-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:760px){
+.page-grounding-passport .gp-content .gp-variant-grid{grid-template-columns:minmax(0,1fr);margin-top:25px;gap:18px}
+.page-grounding-passport .gp-content .gp-variant-art{min-height:140px}
+.page-grounding-passport .gp-content .gp-variant-art .gp-technical-art{height:123px}
+.page-grounding-passport .gp-content .gp-passport-explain,.page-grounding-passport .gp-content .gp-inspection-bottom,.page-grounding-passport .gp-content .gp-compare-grid{grid-template-columns:minmax(0,1fr);gap:20px}
+.page-grounding-passport .gp-content .gp-certificate-scope{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:650px){
+.page-grounding-passport .gp-content .gp-hero h1{font-size:clamp(28px,7.6vw,41px);overflow-wrap:normal}
+.page-grounding-passport .gp-content .gp-hero-photo .gp-photo-caption{font-size:10px}
+.page-grounding-passport .gp-content .gp-ground-note{padding:18px}
+.page-grounding-passport .gp-content .gp-note-caution{gap:12px}
+.page-grounding-passport .gp-content .gp-note-caution h3{font-size:19px}
+.page-grounding-passport .gp-content .gp-ground-figure{padding:14px}
+.page-grounding-passport .gp-content .gp-ground-map{height:260px}
+.page-grounding-passport .gp-content .gp-ground-figure-top{font-size:12px;margin-bottom:12px}
+.page-grounding-passport .gp-content .gp-map-label,.page-grounding-passport .gp-content .gp-map-meter span,.page-grounding-passport .gp-content .gp-map-document span{font-size:9px}
+.page-grounding-passport .gp-content .gp-conductor-label{max-width:29%;font-size:9px}
+.page-grounding-passport .gp-content .gp-ground-selection{min-height:0;padding:14px 0}
+.page-grounding-passport .gp-content .gp-ground-selection strong{font-size:17px}
+.page-grounding-passport .gp-content .gp-passport-table{font-size:12px}
+.page-grounding-passport .gp-content .gp-passport-table thead th{font-size:11px;padding:10px 8px}
+.page-grounding-passport .gp-content .gp-passport-select,.page-grounding-passport .gp-content .gp-passport-table tbody td{padding:10px 7px}
+.page-grounding-passport .gp-content .gp-passport-select{gap:4px}
+.page-grounding-passport .gp-content .gp-passport-select span{font-size:12px}
+.page-grounding-passport .gp-content .gp-passport-layout{margin-top:25px}
+.page-grounding-passport .gp-content .gp-passport-explain{margin-top:29px}
+.page-grounding-passport .gp-content .gp-passport-explain h3{font-size:22px}
+.page-grounding-passport .gp-content .gp-inspection-layout{gap:21px;margin-top:25px}
+.page-grounding-passport .gp-content .gp-inspection-layout h3,.page-grounding-passport .gp-content .gp-inspection-bottom h3{font-size:22px}
+.page-grounding-passport .gp-content .gp-inspection-bottom article{padding:20px}
+.page-grounding-passport .gp-content .gp-inspection-layout .gp-square-list{font-size:14px}
+.page-grounding-passport .gp-content .gp-ground-preparation,.page-grounding-passport .gp-content .gp-result-package{padding:18px;margin-top:27px}
+.page-grounding-passport .gp-content .gp-ground-preparation h3,.page-grounding-passport .gp-content .gp-result-package h3{font-size:23px}
+.page-grounding-passport .gp-content .gp-compare-card{padding:20px}
+.page-grounding-passport .gp-content .gp-compare-card h3{font-size:22px}
+.page-grounding-passport .gp-content .gp-compare-art .gp-technical-art{height:120px}
+.page-grounding-passport .gp-content .gp-ground-certificate{margin-top:28px}
+.page-grounding-passport .gp-content .gp-ground-certificate .gp-certificate-actions .fn-button{width:100%}
+.page-grounding-passport .gp-content .gp-cost .gp-quote-note{padding:19px}
+.page-grounding-passport .gp-content .gp-cost .gp-square-list{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:360px){
+.page-grounding-passport .gp-content .gp-hero h1{font-size:26px}
+.page-grounding-passport .gp-content .gp-ground-map{height:230px}
+.page-grounding-passport .gp-content .gp-ground-figure{padding:12px}
+.page-grounding-passport .gp-content .gp-map-label{font-size:8px}
+.page-grounding-passport .gp-content .gp-ground-figure-top>span{font-size:9px}
+.page-grounding-passport .gp-content .gp-passport-table{font-size:11.5px}
+}
+.page-grounding-passport .gp-content .gp-passport-hint{margin-top:22px;color:#5a6852;font-size:14px;line-height:1.55}
+.page-grounding-passport .gp-content .gp-passport-hint+.gp-passport-layout{margin-top:15px}
+.page-grounding-passport .gp-content .gp-ground-certificate .gp-certificate-actions .fn-button{white-space:normal}
+
+/* Native feedback, site-wide controls and viewport-bounded sticky panels. */
+.page-grounding-passport .gp-content .gp-form-panel .fn-form{margin-top:24px;gap:11px 12px}
+.page-grounding-passport .gp-content .gp-form-panel .fn-form__field{gap:5px}
+.page-grounding-passport .gp-content .gp-form-panel .fn-form input:not([type=hidden]):not([type=checkbox]),
+.page-grounding-passport .gp-content .gp-form-panel .fn-form textarea{font:inherit;font-size:13px;width:100%;min-width:0;min-height:42px;padding:10px;border:1px solid #ccd1c7;background:#f8f9f4;color:#222920;border-radius:0}
+.page-grounding-passport .gp-content .gp-form-panel .fn-form textarea{min-height:84px;height:88px;resize:vertical}
+.page-grounding-passport .gp-content .gp-form-panel .fn-button{width:100%}
+.page-grounding-passport .gp-content .gp-hero-actions .gp-button-outline{background:transparent;border:1px solid #789353;color:#e4ecdb}
+.page-grounding-passport .gp-content .gp-hero-actions .gp-button-outline:hover{background:var(--lime);color:var(--ink)}
+.page-grounding-passport .gp-content .gp-form-column{align-self:stretch;min-width:0;scroll-margin-top:var(--ground-sticky-top,130px)}
+.page-grounding-passport .gp-content #sostav-pasporta{scroll-margin-top:var(--ground-sticky-top,130px)}
+.page-grounding-passport .page-wrapper,.page-grounding-passport .page-main{overflow:clip}
+.page-grounding-passport .gp-content .gp-certificate-preview{display:block;text-decoration:none}
+@media(min-width:1001px){
+.page-grounding-passport .gp-content .gp-ground-figure.gp-ground-sticky-ready,
+.page-grounding-passport .gp-content .gp-form-panel.gp-ground-sticky-ready{position:sticky;top:var(--ground-sticky-top,130px);align-self:start}
+}
+@media(max-width:1000px){
+.page-grounding-passport .gp-content .gp-ground-figure,.page-grounding-passport .gp-content .gp-form-panel{position:relative;top:auto}
+}
+@media(max-width:650px){.page-grounding-passport .gp-content .gp-hero-actions .fn-button{width:100%}.page-grounding-passport .gp-content .gp-form-panel .fn-form{grid-template-columns:1fr;gap:10px}.page-grounding-passport .gp-content .gp-form-panel .fn-form> .fn-form__field--name,.page-grounding-passport .gp-content .gp-form-panel .fn-form> .fn-form__field--phone{grid-column:1/-1}}

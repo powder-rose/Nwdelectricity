@@ -34,7 +34,7 @@ foreach (array('diagnostics','db','encoding','document_identity') as $file) {
 }
 // An obsolete adapter may still exist on the server until deployment cleanup.
 $fixture->write('custom/energo/themes/functions/btr.php', '<?php $GLOBALS["legacyAdapterLoaded"] = true; throw new LogicException("Retired CRM adapter must not be loaded");');
-integrationCheck(!is_file(ABSOLUTE_PATH.'config.php') && count($services)===22,'private tree and independent inventory');
+integrationCheck(!is_file(ABSOLUTE_PATH.'config.php') && count($services)===23,'private tree and independent inventory');
 
 // No production DB class or bootstrap is loaded. Unexpected SQL is an
 // assertion failure even if production code would catch the exception.
@@ -473,7 +473,7 @@ try {
     integrationEvents(array(),$mode);++$scenarios;
 
     $caseLabel='matrix';
-    integrationCheck(count($modes)===25 && $scenarios===196 && $actions===396,'complete integration matrix');
+    integrationCheck(count($modes)===26 && $scenarios===204 && $actions===412,'complete integration matrix');
 } finally {
     putenv($oldLocal===false?'NWD_LOCAL':'NWD_LOCAL='.$oldLocal);
     putenv($oldReferer===false?'HTTP_REFERER':'HTTP_REFERER='.$oldReferer);
