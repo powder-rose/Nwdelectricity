@@ -153,6 +153,17 @@
       "invalidPhone": "Проверьте правильность номера телефона.",
       "scrollPrice": true
     }
+,
+    "industrial": {
+      "label": "Электроизмерения на промышленных предприятиях",
+      "priceGoal": "industrial_calc_click",
+      "submitGoal": "industrial_form_submit",
+      "success": "Спасибо! Заявка принята. Специалист свяжется с вами для уточнения объёма электроизмерений и подготовки коммерческого предложения.",
+      "failure": "Не удалось отправить заявку. Попробуйте ещё раз или позвоните нам по номеру 8 800 201-20-69.",
+      "emptyPhone": "Укажите номер телефона для связи.",
+      "invalidPhone": "Проверьте правильность номера телефона.",
+      "scrollPrice": true
+    }
   };
   var script = document.currentScript;
   var mode = script && script.getAttribute('data-nwd-service');
@@ -183,7 +194,7 @@
     }
   }
   var price = document.querySelector('[data-fn-price]');
-  if (mode === 'registration-etl' || mode === 'illumination') {
+  if (mode === 'registration-etl' || mode === 'illumination' || mode === 'industrial') {
     document.querySelectorAll('[data-fn-price]').forEach(function (link) {
       link.addEventListener('click', function (event) {
         var target = document.getElementById('raschet-stoimosti');
@@ -200,9 +211,10 @@
         }
       }, true);
     });
-    document.querySelectorAll(mode === 'illumination' ? 'a[href="#protokol-osveshchennosti"]' : 'a[href="#svidetelstvo-etl"]').forEach(function (link) {
+    var sectionId = mode === 'industrial' ? 'sostav-ispytaniy' : mode === 'illumination' ? 'protokol-osveshchennosti' : 'svidetelstvo-etl';
+    document.querySelectorAll('a[href="#' + sectionId + '"]').forEach(function (link) {
       link.addEventListener('click', function (event) {
-        var target = document.getElementById(mode === 'illumination' ? 'protokol-osveshchennosti' : 'svidetelstvo-etl');
+        var target = document.getElementById(sectionId);
         if (target) {
           event.preventDefault();
           event.stopPropagation();

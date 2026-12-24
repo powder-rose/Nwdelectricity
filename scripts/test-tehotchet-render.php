@@ -36,7 +36,7 @@ class Model extends Diafan {
 class NwdRenderTemplate {
     public function htmleditor($value) { return $value; }
     public function get($view,$module,$result,$template) {
-        if ($view!=='form' || $module!=='feedback' || !in_array($template,array('tehotchet','popup','single_line','registration_etl','illumination'),true)) { throw new RuntimeException('Unexpected native form view'); }
+        if ($view!=='form' || $module!=='feedback' || !in_array($template,array('tehotchet','popup','single_line','registration_etl','illumination','industrial'),true)) { throw new RuntimeException('Unexpected native form view'); }
         if($template==='popup'){$result['error']='';foreach($result['rows'] as &$row){$row['required']=$row['required']??false;$result['error_p'.$row['id']]='';}unset($row);}
         ob_start();require ABSOLUTE_PATH.'custom/energo/modules/feedback/views/feedback.view.form_'.$template.'.php';return ob_get_clean();
     }
@@ -105,4 +105,17 @@ tehotchetRenderCheck($ix->query('//section')->length===8 && $ix->query('//detail
 tehotchetRenderCheck($ix->query('//*[@id="raschet-stoimosti"]//form[@data-fn-form]')->length===1 && $ix->query('//input[@name="nwd_service" and @value="illumination"]')->length===1,'native illumination form and bounded anchor');
 $illSchema=json_decode($ix->query('//script[@type="application/ld+json"]')->item(0)->textContent,true);
 tehotchetRenderCheck($illSchema['@graph'][1]['offers']['priceSpecification']['minPrice']===9900 && count($illSchema['@graph'][2]['itemListElement'])===4,'illumination minimum price and breadcrumbs');
+$indContext=new NwdRenderContext;$indContext->_tpl=new NwdRenderTemplate;$indContext->_site=(object)array('id'=>999);
+$indParser=new Parser_theme($indContext);
+$indHtml=$indParser->get_function_in_theme('<insert name="show_industrial_content" />');
+$indDoc=new DOMDocument;$prev=libxml_use_internal_errors(true);
+$indDoc->loadHTML('<?xml encoding="UTF-8">'.$indHtml,LIBXML_NONET);libxml_clear_errors();libxml_use_internal_errors($prev);
+$px=new DOMXPath($indDoc);
+tehotchetRenderCheck($px->query('//h1')->length===1 && nwdTehotchetHeadingText($px->query('//h1')->item(0))==='Электроизмерения и испытания электрооборудования на промышленных предприятиях','industrial H1');
+tehotchetRenderCheck($px->query('//section')->length===9 && $px->query('//*[@data-zone-detail]')->length===7 && $px->query('//*[@data-zone]')->length===7 && $px->query('//details')->length===20,'industrial sections zones and FAQ');
+tehotchetRenderCheck($px->query('//tr[@data-category]')->length===12 && $px->query('//*[@data-filter]')->length===5,'equipment categories');
+tehotchetRenderCheck($px->query('//*[@id="raschet-stoimosti"]//form[@data-fn-form]')->length===1 && $px->query('//input[@name="nwd_service" and @value="industrial"]')->length===1,'native industrial form and bounded anchor');
+tehotchetRenderCheck($px->query('//a[@data-fancybox="industrial-certificate"]')->length===2,'two certificate pages');
+$indSchema=json_decode($px->query('//script[@type="application/ld+json"]')->item(0)->textContent,true);
+tehotchetRenderCheck($indSchema['@graph'][1]['offers']['priceSpecification']['minPrice']===30000 && count($indSchema['@graph'][2]['itemListElement'])===4,'industrial minimum price and breadcrumbs');
 if(in_array('--html',$argv,true)){echo $html;}else{echo 'TEHOTCHET_RENDER_OK='.$checks."\n";}
