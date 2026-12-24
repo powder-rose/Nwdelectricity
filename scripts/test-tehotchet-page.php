@@ -100,4 +100,16 @@ labAssert(nwdSingleLinePriceCatalog($new)===$new,'price update idempotent');
 foreach(array($prefix.$first.$suffix,$prefix.$first.$second.$second.$suffix,$prefix.$first.'</table><table>'.$second.$suffix) as $ambiguous) {
     labAssert(labReject(function()use($ambiguous){nwdSingleLinePriceCatalog($ambiguous);}), 'incomplete or ambiguous price catalogue refuses mutation');
 }
+require __DIR__.'/registration-etl-price.php';
+$registration=require dirname(__DIR__).'/custom/energo/themes/registration_etl_content.php';
+fixture();$state['row']['keywords1']='obsolete';$before=$state;
+nwdTrpInstall($registration,1,false,true);labAssert($state===$before,'registration preflight no writes');
+$saved=nwdTrpInstall($registration,1,false,false);
+labAssert($state['row']['theme']==='registration_etl.php' && $state['row']['keywords1']==='','registration theme and metadata');
+nwdTrpRollback($registration,$saved);labAssert($state['row']===$before['row'],'registration metadata rollback');
+$regPrice=nwdRegistrationEtlPriceCatalog($new);
+labAssert(substr_count($regPrice,'/services/registratsiya-elektrolaboratorii/')===1 && strpos($regPrice,'от 30 000 ₽')!==false,'exactly one linked registration offer');
+labAssert(nwdRegistrationEtlPriceCatalog($regPrice)===$regPrice,'registration price idempotent');
+labAssert(labReject(function()use($regPrice){nwdRegistrationEtlPriceCatalog(str_replace('от 30 000 ₽','от 50 000 ₽',$regPrice));}),'conflicting registration price refused');
+labAssert(labReject(function(){nwdRegistrationEtlPriceCatalog('<table></table>');}),'missing anchor refused');
 echo 'TEHOTCHET_PAGE_OK='.$checks."\n";

@@ -24,6 +24,7 @@ function nwdRenderServiceForm($result, $mode)
         'phasing'=>'phasing_',
         'thermal'=>'thermal_',
         'single-line'=>'sls_',
+        'registration-etl'=>'reg_',
     );
     $service = nwdFeedbackResolveService($mode);
     if ($service === null || !isset($prefixes[$mode])) {
@@ -46,6 +47,12 @@ function nwdRenderServiceForm($result, $mode)
 <input type="hidden" name="nwd_request_id" value="<?= bin2hex(random_bytes(16)) ?>"><input type="hidden" name="nwd_attribution" value="{}">
 <input type="hidden" name="tmpcode" value="<?= bin2hex(random_bytes(16)) ?>">
 <?php foreach (array('name','phone','email','textarea') as $index=>$type) {
+    if ($mode==='registration-etl' && $type==='textarea') {
+        $taskId=$instance.'_task';
+        echo '<div class="fn-form__field fn-form__field--task"><label for="'.$taskId.'">Ваша задача</label><select id="'.$taskId.'" name="nwd_registration_task" aria-describedby="'.$taskId.'_error"><option value="">Выберите задачу</option>';
+        foreach ($copy['tasks'] as $task) { echo '<option value="'.$escape($task).'">'.$escape($task).'</option>'; }
+        echo '</select><span id="'.$taskId.'_error" class="errors error_nwd_registration_task" role="alert" style="display:none"></span></div>';
+    }
     $param=$fields[$type];$field=$copy['fields'][$index];$id=$instance.'_p'.(int)$param['id'];$key='p'.(int)$param['id'];
     $attrs=' id="'.$id.'" name="'.$key.'" data-fn-field="'.$type.'" aria-describedby="'.$id.'_error" placeholder="'.$escape($field[3]).'"';
     echo '<div class="fn-form__field fn-form__field--'.$type.'"><label for="'.$id.'">'.$escape($field[0]).($type==='phone' ? ' <span aria-hidden="true">*</span>' : '').'</label>';

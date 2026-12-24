@@ -5,7 +5,7 @@
 if (PHP_SAPI!=='cli') { http_response_code(404); exit; }
 
 function feedbackBaselineErrors($spec = null) {
-    if (isset($spec[0]) && $spec[0] === 'nwdSingleLine') {
+    if (isset($spec[0]) && in_array($spec[0],array('nwdSingleLine','nwdRegistrationEtl'),true)) {
         return array('emptyPhone'=>'Укажите номер телефона для связи.','phone'=>'Проверьте правильность номера телефона.','email'=>'Проверьте адрес электронной почты.','failure'=>'Не удалось отправить заявку. Попробуйте ещё раз или позвоните нам по номеру 8 800 201-20-69.');
     }
     return array(
@@ -38,6 +38,7 @@ function feedbackBaselineServices() {
         'phasing'=>array('nwdPhasing','services/proverka-fazirovki','','Проверка фазировки электрооборудования','Объект и задача','Спасибо, заявка на проверку фазировки отправлена. Специалист свяжется с вами по указанному телефону.'),
         'thermal'=>array('nwdThermal','services/teplovizionnoe-obsledovanie-elektrooborudovaniya','','Тепловизионное обследование электрооборудования','Объект и объём работ','Спасибо! Заявка на тепловизионное обследование отправлена. Специалист свяжется с вами по указанному телефону.'),
         'single-line'=>array('nwdSingleLine','services/razrabotka-odnolineynoy-shemy','','Разработка однолинейной схемы электроснабжения','Объект и задача','Спасибо! Заявка принята. Мы свяжемся с вами для уточнения исходных данных и расчёта стоимости.'),
+        'registration-etl'=>array('nwdRegistrationEtl','services/registratsiya-elektrolaboratorii','','Регистрация электролаборатории в Ростехнадзоре','Дополнительная информация','Спасибо! Заявка принята. Специалист свяжется с вами для уточнения задачи и расчёта стоимости регистрации электролаборатории.'),
     );
 }
 

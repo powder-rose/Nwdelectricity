@@ -21,7 +21,8 @@ function nwdFeedbackServiceRegistry() {
         'relay'=>array('file'=>'relay.php','copy'=>'nwdRelayCopy','validate'=>'nwdRelayValidate','lead'=>'nwdRelayLead'),
         'phasing'=>array('file'=>'phasing.php','copy'=>'nwdPhasingCopy','validate'=>'nwdPhasingValidate','lead'=>'nwdPhasingLead'),
         'thermal'=>array('file'=>'thermal.php','copy'=>'nwdThermalCopy','validate'=>'nwdThermalValidate','lead'=>'nwdThermalLead'),
-        'single-line'=>array('file'=>'single-line.php','copy'=>'nwdSingleLineCopy','validate'=>'nwdSingleLineValidate','lead'=>'nwdSingleLineLead')
+        'single-line'=>array('file'=>'single-line.php','copy'=>'nwdSingleLineCopy','validate'=>'nwdSingleLineValidate','lead'=>'nwdSingleLineLead'),
+        'registration-etl'=>array('file'=>'registration-etl.php','copy'=>'nwdRegistrationEtlCopy','validate'=>'nwdRegistrationEtlValidate','lead'=>'nwdRegistrationEtlLead')
     );
 }
 

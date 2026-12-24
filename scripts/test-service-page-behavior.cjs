@@ -26,6 +26,7 @@ const services = [
   ["avr", "avr", "/services/ispytanie-ustroystv-avr/", "D", "Испытания устройств АВР", "avr_price_click", "avr_form_submit", null, "Спасибо, заявка на проверку АВР отправлена. Специалист свяжется с вами по указанному телефону."],
   ["relay", "relay", "/services/proverka-releynoy-apparatury/", "D", "Проверка релейной аппаратуры", "releynaya_apparatura_price_click", "releynaya_apparatura_form_submit", null, "Спасибо, заявка на проверку релейной аппаратуры отправлена. Специалист свяжется с вами по указанному телефону."],
   ["phasing", "phasing", "/services/proverka-fazirovki/", "D", "Проверка фазировки электрооборудования", "fazirovka_price_click", "fazirovka_form_submit", null, "Спасибо, заявка на проверку фазировки отправлена. Специалист свяжется с вами по указанному телефону."],
+  ["registration-etl", "registration-etl", "/services/registratsiya-elektrolaboratorii/", "D", "Регистрация электролаборатории в Ростехнадзоре", "registration_etl_calc_click", "registration_etl_form_submit", null, "Спасибо! Заявка принята. Специалист свяжется с вами для уточнения задачи и расчёта стоимости регистрации электролаборатории."],
   ["single-line", "single-line", "/services/razrabotka-odnolineynoy-shemy/", "D", "Разработка однолинейной схемы электроснабжения", "single_line_calc_click", "single_line_form_submit", null, "Спасибо! Заявка принята. Мы свяжемся с вами для уточнения исходных данных и расчёта стоимости."],
   ["thermal", "thermal", "/services/teplovizionnoe-obsledovanie-elektrooborudovaniya/", "D", "Тепловизионное обследование электрооборудования", "thermal_survey_price_click", "thermal_survey_form_submit", null, "Спасибо! Заявка на тепловизионное обследование отправлена. Специалист свяжется с вами по указанному телефону."],
 ].map(([mode, asset, url, group, label, price, submit, tel, success]) => ({
@@ -113,6 +114,11 @@ function page(spec, options = {}) {
     requestId.value = firstId; // reset restores initial hidden default value
     attribution.value = '{}';
   };
+  if (spec.mode === 'registration-etl') {
+    const task = makeNode('nwd_registration_task');
+    task.options = [{ value: '' }, { value: 'Первичная регистрация ЭТЛ' }];
+    form.elements.nwd_registration_task = task;
+  }
   const price = makeNode('price'), tel = [makeNode('tel1'), makeNode('tel2')];
   const sections = [makeNode('reveal1'), makeNode('reveal2')];
   const target = makeNode('raschet-stoimosti');
@@ -127,6 +133,8 @@ function page(spec, options = {}) {
     },
     querySelectorAll(selector) {
       if (selector === 'a[href^="tel:"]') return tel;
+      if (selector === '[data-fn-price]') return options.noPrice ? [] : [price];
+      if (selector === 'a[href="#svidetelstvo-etl"]') return [];
       if (selector === '[data-fn-reveal]') return sections;
       if (selector === 'form') return options.noForm ? [] : [form];
       throw new Error('Unmodelled document selector: ' + selector);
@@ -268,10 +276,10 @@ function expectMessage(app, text, ok = false) {
   assert.equal(app.message.getAttribute('role'), ok ? 'status' : 'alert');
 }
 
-test('frozen catalog contains all 18 distinct modes and goals in the 3/4/1/10 groups', () => {
-  assert.equal(services.length, 18);
-  for (const key of ['mode','asset','url','price','submit']) assert.equal(new Set(services.map(s => s[key])).size, 18);
-  assert.deepEqual(['A','B','C','D'].map(group => services.filter(s => s.group === group).length), [3,4,1,10]);
+test('frozen catalog contains all 19 distinct modes and goals in the 3/4/1/11 groups', () => {
+  assert.equal(services.length, 19);
+  for (const key of ['mode','asset','url','price','submit']) assert.equal(new Set(services.map(s => s[key])).size, 19);
+  assert.deepEqual(['A','B','C','D'].map(group => services.filter(s => s.group === group).length), [3,4,1,11]);
   assert.equal(services.filter(s => s.tel).length, 4);
   // Unknown identifiers, prototype names and absence of a selecting script
   // must not attach handlers or modify attribution on unrelated pages.
@@ -286,9 +294,9 @@ test('frozen catalog contains all 18 distinct modes and goals in the 3/4/1/10 gr
 });
 
 for (const spec of services) {
-  const modeFailure = spec.mode === "single-line" ? "Не удалось отправить заявку. Попробуйте ещё раз или позвоните нам по номеру 8 800 201-20-69." : failure;
-  const modePhoneEmpty = spec.mode === "single-line" ? "Укажите номер телефона для связи." : phoneEmpty;
-  const modePhoneInvalid = spec.mode === "single-line" ? "Проверьте правильность номера телефона." : phoneInvalid;
+  const modeFailure = ["single-line","registration-etl"].includes(spec.mode) ? "Не удалось отправить заявку. Попробуйте ещё раз или позвоните нам по номеру 8 800 201-20-69." : failure;
+  const modePhoneEmpty = ["single-line","registration-etl"].includes(spec.mode) ? "Укажите номер телефона для связи." : phoneEmpty;
+  const modePhoneInvalid = ["single-line","registration-etl"].includes(spec.mode) ? "Проверьте правильность номера телефона." : phoneInvalid;
   test(spec.mode + ': click, capture, missing anchor, reduced motion and Yandex payload', () => {
     for (const opts of [{}, { reduce: true }, { noTarget: true }, { noForm: true }, { noAjax: true }, { noJquery: true }]) {
       const app = page(spec, opts);
@@ -521,3 +529,13 @@ for (const spec of services) {
     }
   });
 }
+
+test('registration link selects a permitted native task', () => {
+  const app = page(services.find(s => s.mode === 'registration-etl'));
+  app.price.setAttribute('data-fn-task', 'Первичная регистрация ЭТЛ');
+  app.click(app.price);
+  assert.equal(app.form.elements.nwd_registration_task.value, 'Первичная регистрация ЭТЛ');
+  app.price.setAttribute('data-fn-task', 'unknown');
+  app.click(app.price);
+  assert.equal(app.form.elements.nwd_registration_task.value, 'Первичная регистрация ЭТЛ');
+});
