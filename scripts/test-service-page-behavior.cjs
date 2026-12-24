@@ -26,6 +26,7 @@ const services = [
   ["avr", "avr", "/services/ispytanie-ustroystv-avr/", "D", "Испытания устройств АВР", "avr_price_click", "avr_form_submit", null, "Спасибо, заявка на проверку АВР отправлена. Специалист свяжется с вами по указанному телефону."],
   ["relay", "relay", "/services/proverka-releynoy-apparatury/", "D", "Проверка релейной аппаратуры", "releynaya_apparatura_price_click", "releynaya_apparatura_form_submit", null, "Спасибо, заявка на проверку релейной аппаратуры отправлена. Специалист свяжется с вами по указанному телефону."],
   ["phasing", "phasing", "/services/proverka-fazirovki/", "D", "Проверка фазировки электрооборудования", "fazirovka_price_click", "fazirovka_form_submit", null, "Спасибо, заявка на проверку фазировки отправлена. Специалист свяжется с вами по указанному телефону."],
+  ["single-line", "single-line", "/services/razrabotka-odnolineynoy-shemy/", "D", "Разработка однолинейной схемы электроснабжения", "single_line_calc_click", "single_line_form_submit", null, "Спасибо! Заявка принята. Мы свяжемся с вами для уточнения исходных данных и расчёта стоимости."],
   ["thermal", "thermal", "/services/teplovizionnoe-obsledovanie-elektrooborudovaniya/", "D", "Тепловизионное обследование электрооборудования", "thermal_survey_price_click", "thermal_survey_form_submit", null, "Спасибо! Заявка на тепловизионное обследование отправлена. Специалист свяжется с вами по указанному телефону."],
 ].map(([mode, asset, url, group, label, price, submit, tel, success]) => ({
   mode, asset, url, group, label, price, submit, tel, success
@@ -267,10 +268,10 @@ function expectMessage(app, text, ok = false) {
   assert.equal(app.message.getAttribute('role'), ok ? 'status' : 'alert');
 }
 
-test('frozen catalog contains all 17 distinct modes and goals in the 3/4/1/9 groups', () => {
-  assert.equal(services.length, 17);
-  for (const key of ['mode','asset','url','price','submit']) assert.equal(new Set(services.map(s => s[key])).size, 17);
-  assert.deepEqual(['A','B','C','D'].map(group => services.filter(s => s.group === group).length), [3,4,1,9]);
+test('frozen catalog contains all 18 distinct modes and goals in the 3/4/1/10 groups', () => {
+  assert.equal(services.length, 18);
+  for (const key of ['mode','asset','url','price','submit']) assert.equal(new Set(services.map(s => s[key])).size, 18);
+  assert.deepEqual(['A','B','C','D'].map(group => services.filter(s => s.group === group).length), [3,4,1,10]);
   assert.equal(services.filter(s => s.tel).length, 4);
   // Unknown identifiers, prototype names and absence of a selecting script
   // must not attach handlers or modify attribution on unrelated pages.
@@ -285,6 +286,9 @@ test('frozen catalog contains all 17 distinct modes and goals in the 3/4/1/9 gro
 });
 
 for (const spec of services) {
+  const modeFailure = spec.mode === "single-line" ? "Не удалось отправить заявку. Попробуйте ещё раз или позвоните нам по номеру 8 800 201-20-69." : failure;
+  const modePhoneEmpty = spec.mode === "single-line" ? "Укажите номер телефона для связи." : phoneEmpty;
+  const modePhoneInvalid = spec.mode === "single-line" ? "Проверьте правильность номера телефона." : phoneInvalid;
   test(spec.mode + ': click, capture, missing anchor, reduced motion and Yandex payload', () => {
     for (const opts of [{}, { reduce: true }, { noTarget: true }, { noForm: true }, { noAjax: true }, { noJquery: true }]) {
       const app = page(spec, opts);
@@ -361,11 +365,11 @@ for (const spec of services) {
 
   test(spec.mode + ': field validation, focus, existing before handler and foreign form', () => {
     const cases = [
-      ['', '', true, true, 'phone', phoneEmpty],
-      ['123456789', '', true, true, 'phone', phoneInvalid],
-      ['1234567890123456', '', true, true, 'phone', phoneInvalid],
-      ['+7 999-abc', '', true, true, 'phone', phoneInvalid],
-      ['1'.repeat(10) + ' '.repeat(31) + '2', '', true, true, 'phone', phoneInvalid],
+      ['', '', true, true, 'phone', modePhoneEmpty],
+      ['123456789', '', true, true, 'phone', modePhoneInvalid],
+      ['1234567890123456', '', true, true, 'phone', modePhoneInvalid],
+      ['+7 999-abc', '', true, true, 'phone', modePhoneInvalid],
+      ['1'.repeat(10) + ' '.repeat(31) + '2', '', true, true, 'phone', modePhoneInvalid],
       ['1234567890', '', true, true, null, null],
       ['123456789012345', '', true, true, null, null],
       ['+7 (999) 000-00-00', 'wrong', false, true, 'email', emailInvalid],
@@ -392,7 +396,7 @@ for (const spec of services) {
     const all = page(spec, { previousResult: false });
     all.inputs.phone.value = ''; all.inputs.email.value = 'bad'; all.inputs.email.validity.valid = false; all.inputs.consent.checked = false;
     assert.equal(all.before(), false);
-    expectError(all, 'phone', phoneEmpty); expectError(all, 'email', emailInvalid); expectError(all, 'consent', consentInvalid);
+    expectError(all, 'phone', modePhoneEmpty); expectError(all, 'email', emailInvalid); expectError(all, 'consent', consentInvalid);
     assert.deepEqual(all.calls.focus, ['p42']);
     all.inputs.phone.value = '1234567890'; all.inputs.email.value = ''; all.inputs.consent.checked = true;
     assert.equal(all.before(), false); // native handler remains authoritative
@@ -420,10 +424,10 @@ for (const spec of services) {
     expectMessage(app, 'Unknown field message');
     for (const response of [null, undefined, {}, { result: 'error', errors: {} }]) {
       assert.equal(app.success(response), false);
-      expectMessage(app, failure);
+      expectMessage(app, modeFailure);
     }
     app.network('order_ajax_submit.error', raw);
-    expectMessage(app, failure);
+    expectMessage(app, modeFailure);
     assert.deepEqual(app.calls.ym, []);
     assert.equal(app.resets(), 0);
     assert.equal(app.requestId.value, firstId);
@@ -471,7 +475,7 @@ for (const spec of services) {
     assert.deepEqual(app.gaEvents(), []);
     assert.deepEqual(app.calls.ym, []);
     app.network('order_ajax_submit.error');
-    expectMessage(app, failure);
+    expectMessage(app, modeFailure);
     assert.equal(app.button.disabled, false);
     assert.equal(app.form.hasAttribute('aria-busy'), false);
     app.click(app.button);

@@ -36,7 +36,7 @@ class Model extends Diafan {
 class NwdRenderTemplate {
     public function htmleditor($value) { return $value; }
     public function get($view,$module,$result,$template) {
-        if ($view!=='form' || $module!=='feedback' || !in_array($template,array('tehotchet','popup'),true)) { throw new RuntimeException('Unexpected native form view'); }
+        if ($view!=='form' || $module!=='feedback' || !in_array($template,array('tehotchet','popup','single_line'),true)) { throw new RuntimeException('Unexpected native form view'); }
         if($template==='popup'){$result['error']='';foreach($result['rows'] as &$row){$row['required']=$row['required']??false;$result['error_p'.$row['id']]='';}unset($row);}
         ob_start();require ABSOLUTE_PATH.'custom/energo/modules/feedback/views/feedback.view.form_'.$template.'.php';return ob_get_clean();
     }
@@ -67,4 +67,18 @@ tehotchetRenderCheck($x->query('//p[@class="trp-included"]')->length===1 && $x->
 tehotchetRenderCheck($x->query('//img[@fetchpriority="high"]')->length===1,'hero image eager');
 $schema=json_decode($x->query('//script[@type="application/ld+json"]')->item(0)->textContent,true);
 tehotchetRenderCheck(count($schema['@graph'][2]['itemListElement'])===4 && !isset($schema['@graph'][1]['offers']) && strpos($schema['@graph'][1]['description'],$copy['included'])!==false,'four crumbs and service without numeric price');
+// Render the new service through the same real parser and native feedback view.
+$singleContext=new NwdRenderContext;$singleContext->_tpl=new NwdRenderTemplate;$singleContext->_site=(object)array('id'=>999);
+$singleParser=new Parser_theme($singleContext);
+$singleHtml=$singleParser->get_function_in_theme('<insert name="show_single_line_content" />');
+$singleDoc=new DOMDocument;$prev=libxml_use_internal_errors(true);
+$singleDoc->loadHTML('<?xml encoding="UTF-8">'.$singleHtml,LIBXML_NONET);libxml_clear_errors();libxml_use_internal_errors($prev);
+$sx=new DOMXPath($singleDoc);
+tehotchetRenderCheck($sx->query('//h1')->length===1 && nwdTehotchetHeadingText($sx->query('//h1')->item(0))==='Разработка однолинейной схемы электроснабжения','single-line H1');
+tehotchetRenderCheck($sx->query('//section')->length===7 && $sx->query('//details')->length===9,'seven sections and nine FAQ items');
+tehotchetRenderCheck($sx->query('//form[@data-fn-form]')->length===1 && $sx->query('//input[@name="nwd_service" and @value="single-line"]')->length===1,'new native form');
+tehotchetRenderCheck($sx->query('//a[@href="#raschet-stoimosti" and @data-fn-price]')->length===3 && $sx->query('//*[@id="raschet-stoimosti"]')->length===1,'three anchors and one form destination');
+tehotchetRenderCheck($sx->query('//img[@fetchpriority="high" and @width="1448" and @height="1086"]')->length===1,'local WebP eager');
+$singleSchema=json_decode($sx->query('//script[@type="application/ld+json"]')->item(0)->textContent,true);
+tehotchetRenderCheck($singleSchema['@graph'][1]['offers']['priceSpecification']['minPrice']===2000 && count($singleSchema['@graph'][2]['itemListElement'])===3,'minimum price and matching breadcrumbs');
 if(in_array('--html',$argv,true)){echo $html;}else{echo 'TEHOTCHET_RENDER_OK='.$checks."\n";}

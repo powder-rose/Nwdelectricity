@@ -43,6 +43,7 @@ class NwdEditorialPages
             'services/proverka-releynoy-apparatury'=>'relay',
             'services/proverka-fazirovki'=>'phasing',
             'services/teplovizionnoe-obsledovanie-elektrooborudovaniya'=>'thermal',
+            'services/razrabotka-odnolineynoy-shemy'=>'single-line',
         );
         $link = (string) $diafan->_site->rewrite;
         if ($link === '') { $link = $diafan->_route->link((int)$diafan->_site->id); }

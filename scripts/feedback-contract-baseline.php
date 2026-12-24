@@ -4,7 +4,10 @@
  */
 if (PHP_SAPI!=='cli') { http_response_code(404); exit; }
 
-function feedbackBaselineErrors() {
+function feedbackBaselineErrors($spec = null) {
+    if (isset($spec[0]) && $spec[0] === 'nwdSingleLine') {
+        return array('emptyPhone'=>'Укажите номер телефона для связи.','phone'=>'Проверьте правильность номера телефона.','email'=>'Проверьте адрес электронной почты.','failure'=>'Не удалось отправить заявку. Попробуйте ещё раз или позвоните нам по номеру 8 800 201-20-69.');
+    }
     return array(
         'emptyPhone'=>'Укажите телефон для связи.',
         'phone'=>'Проверьте номер телефона.',
@@ -34,6 +37,7 @@ function feedbackBaselineServices() {
         'relay'=>array('nwdRelay','services/proverka-releynoy-apparatury','','Проверка релейной аппаратуры','Объект и оборудование','Спасибо, заявка на проверку релейной аппаратуры отправлена. Специалист свяжется с вами по указанному телефону.'),
         'phasing'=>array('nwdPhasing','services/proverka-fazirovki','','Проверка фазировки электрооборудования','Объект и задача','Спасибо, заявка на проверку фазировки отправлена. Специалист свяжется с вами по указанному телефону.'),
         'thermal'=>array('nwdThermal','services/teplovizionnoe-obsledovanie-elektrooborudovaniya','','Тепловизионное обследование электрооборудования','Объект и объём работ','Спасибо! Заявка на тепловизионное обследование отправлена. Специалист свяжется с вами по указанному телефону.'),
+        'single-line'=>array('nwdSingleLine','services/razrabotka-odnolineynoy-shemy','','Разработка однолинейной схемы электроснабжения','Объект и задача','Спасибо! Заявка принята. Мы свяжемся с вами для уточнения исходных данных и расчёта стоимости.'),
     );
 }
 
@@ -50,7 +54,7 @@ function feedbackBaselineFields(array $params) {
 }
 
 function feedbackBaselineValidate(array $spec, $active, array &$params, array &$post, array &$errors) {
-    $copy=array('path'=>$spec[1],'errors'=>feedbackBaselineErrors());$fields=feedbackBaselineFields($params);
+    $copy=array('path'=>$spec[1],'errors'=>feedbackBaselineErrors($spec));$fields=feedbackBaselineFields($params);
     if (count($fields)!==4) { $errors[0]=$copy['errors']['failure'];return null; }
     if (!$active) { $errors[0]=$copy['errors']['failure'];return null; }
     foreach ($fields as $type=>&$param) {

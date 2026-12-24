@@ -23,6 +23,7 @@ function nwdRenderServicePageShell($mode)
         'relay'=>array('relay','Проверка релейной аппаратуры'),
         'phasing'=>array('phasing','Проверка фазировки'),
         'thermal'=>array('thermal','Тепловизионное обследование электрооборудования'),
+        'single-line'=>array('sls','Разработка однолинейной схемы'),
     );
     if (!is_string($mode) || !array_key_exists($mode, $breadcrumbs)) {
         throw new LogicException('Unknown service page');
@@ -38,7 +39,7 @@ function nwdRenderServicePageShell($mode)
 <?php } ?>
 <body class="<?= $bodyClass ?>"><div class="page-wrapper">
 <insert name="show_include" file="header" />
-<main class="page-main"><?php if ($crumb !== null) { ?><nav class="<?= $crumb[0] ?>-breadcrumbs fn-breadcrumbs" aria-label="Хлебные крошки"><div class="container"><ol><li><a href="/">Главная</a></li><li><a href="/services/">Услуги</a></li><?php if ($mode !== 'laboratory') { ?><li><a href="/services/elektroizmeritelnaya-laboratoriya/">Электроизмерительная лаборатория</a></li><?php } ?><li><span aria-current="page"><?= htmlspecialchars($crumb[1], ENT_QUOTES, 'UTF-8') ?></span></li></ol></div></nav><?php } ?><insert name="<?= $content ?>" /></main>
+<main class="page-main"><?php if ($crumb !== null) { ?><nav class="<?= $crumb[0] ?>-breadcrumbs fn-breadcrumbs" aria-label="Хлебные крошки"><div class="container"><ol><li><a href="/">Главная</a></li><li><a href="/services/">Услуги</a></li><?php if (!in_array($mode, array('laboratory','single-line'), true)) { ?><li><a href="/services/elektroizmeritelnaya-laboratoriya/">Электроизмерительная лаборатория</a></li><?php } ?><li><span aria-current="page"><?= htmlspecialchars($crumb[1], ENT_QUOTES, 'UTF-8') ?></span></li></ol></div></nav><?php } ?><insert name="<?= $content ?>" /></main>
 <insert name="show_include" file="footer" />
 </div><?php if ($crumb === null) { echo "\n"; } ?><insert name="show_include" file="modal" /><insert name="show_include" file="scripts" />
 <script src="/custom/energo/js/service-page.js?v=<?php echo filemtime(ABSOLUTE_PATH.'custom/energo/js/service-page.js'); ?>" data-nwd-service="<?= $mode ?>"></script>
