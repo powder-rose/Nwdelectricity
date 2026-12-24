@@ -36,7 +36,7 @@ class Model extends Diafan {
 class NwdRenderTemplate {
     public function htmleditor($value) { return $value; }
     public function get($view,$module,$result,$template) {
-        if ($view!=='form' || $module!=='feedback' || !in_array($template,array('tehotchet','popup','single_line','registration_etl','illumination','industrial','cable_repair','grounding_passport','soil_resistivity'),true)) { throw new RuntimeException('Unexpected native form view'); }
+        if ($view!=='form' || $module!=='feedback' || !in_array($template,array('tehotchet','popup','single_line','registration_etl','illumination','industrial','cable_repair','grounding_passport','soil_resistivity','protection_operation'),true)) { throw new RuntimeException('Unexpected native form view'); }
         if($template==='popup'){$result['error']='';foreach($result['rows'] as &$row){$row['required']=$row['required']??false;$result['error_p'.$row['id']]='';}unset($row);}
         ob_start();require ABSOLUTE_PATH.'custom/energo/modules/feedback/views/feedback.view.form_'.$template.'.php';return ob_get_clean();
     }
@@ -162,4 +162,21 @@ tehotchetRenderCheck($sx->query('//img[@fetchpriority="high"]')->length===1 && $
 tehotchetRenderCheck($sx->query('//a[@data-fancybox="soil-resistivity-certificate"]')->length===2 && $sx->query('//a[contains(@href,"svidetelstvo-elektrolaboratorii-specenergorazvitie-10198.pdf")]')->length===2,'existing two-page certificate and PDF');
 $srSchema=json_decode($sx->query('//script[@type="application/ld+json"]')->item(0)->textContent,true);
 tehotchetRenderCheck($srSchema['@graph'][1]['offers']['priceSpecification']['minPrice']===9900 && count($srSchema['@graph'][2]['itemListElement'])===4,'soil minimum price and breadcrumbs');
+$poContext=new NwdRenderContext;$poContext->_tpl=new NwdRenderTemplate;$poContext->_site=(object)array('id'=>999);
+$poParser=new Parser_theme($poContext);
+$poHtml=$poParser->get_function_in_theme('<insert name="show_protection_operation_content" />');
+$poDoc=new DOMDocument;$prev=libxml_use_internal_errors(true);
+$poDoc->loadHTML('<?xml encoding="UTF-8">'.$poHtml,LIBXML_NONET);libxml_clear_errors();libxml_use_internal_errors($prev);
+$px=new DOMXPath($poDoc);
+tehotchetRenderCheck($px->query('//h1')->length===1 && str_replace("\xC2\xA0",' ',$px->query('//h1')->item(0)->textContent)==='Проверка срабатывания защиты в электроустановках до 1 000 В','protection H1');
+tehotchetRenderCheck($px->query('//h1//span[@class="po-voltage"]')->item(0)->textContent==="1\xC2\xA0000\xC2\xA0В",'voltage unit cannot be orphaned');
+tehotchetRenderCheck($px->query('//section')->length===8 && $px->query('//div[contains(@class,"po-faq-list")]/details')->length===11,'protection sections and FAQ');
+tehotchetRenderCheck($px->query('//*[@data-network-visual]')->length===3 && $px->query('//*[@data-network-visual and @hidden]')->length===2 && $px->query('//button[@data-network]')->length===6,'three system diagrams and controls');
+tehotchetRenderCheck($px->query('//button[@data-check]')->length===8 && $px->query('//*[@data-check-node]')->length===6,'interactive check scope');
+tehotchetRenderCheck($px->query('//*[@id="raschet-stoimosti"]//form[@data-fn-form]')->length===1 && $px->query('//input[@name="nwd_service" and @value="protection-operation"]')->length===1,'native protection form');
+tehotchetRenderCheck($px->query('//form//*[@data-fn-field]')->length===4,'four native fields');
+tehotchetRenderCheck($px->query('//img[@fetchpriority="high"]')->length===1 && $px->query('//img[contains(@src,"/protection-operation/")]')->length===1,'local WebP illustration');
+tehotchetRenderCheck($px->query('//a[@data-fancybox="protection-operation-certificate"]')->length===2 && $px->query('//a[contains(@href,"svidetelstvo-elektrolaboratorii-specenergorazvitie-10198.pdf")]')->length===2,'existing two-page certificate and PDF');
+$poSchema=json_decode($px->query('//script[@type="application/ld+json"]')->item(0)->textContent,true);
+tehotchetRenderCheck($poSchema['@graph'][1]['offers']['priceSpecification']['minPrice']===9900 && count($poSchema['@graph'][2]['itemListElement'])===4,'protection minimum price and breadcrumbs');
 if(in_array('--html',$argv,true)){echo $html;}else{echo 'TEHOTCHET_RENDER_OK='.$checks."\n";}
