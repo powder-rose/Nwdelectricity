@@ -82,7 +82,7 @@ if ($libraryFiltered) {
     echo 'noindex, follow';
 } elseif ($this->diafan->_site->noindex) {
 	echo 'noindex';
-} elseif (in_array($rewrite, array('services/razrabotka-odnolineynoy-shemy','services/registratsiya-elektrolaboratorii'), true)) {
+} elseif (in_array($rewrite, array('services/razrabotka-odnolineynoy-shemy','services/registratsiya-elektrolaboratorii','services/izmerenie-urovnya-osveschennosti-i-drugikh-svetotehnicheskih-parametrov'), true)) {
     echo 'index, follow';
 } else {
 	echo 'all';
@@ -130,7 +130,12 @@ if (in_array('visitors', $this->diafan->installed_modules)) {
 	}
 }
 
-if ($rewrite === 'services/registratsiya-elektrolaboratorii') {
+if ($rewrite === 'services/izmerenie-urovnya-osveschennosti-i-drugikh-svetotehnicheskih-parametrov') {
+    $ill = require ABSOLUTE_PATH . 'custom/energo/themes/illumination_content.php';
+    echo '<meta property="og:title" content="' . htmlspecialchars($ill['ogTitle'], ENT_QUOTES, 'UTF-8') . '" />';
+    echo '<meta property="og:description" content="' . htmlspecialchars($ill['ogDescription'], ENT_QUOTES, 'UTF-8') . '" />';
+    echo '<meta property="og:image" content="' . htmlspecialchars(BASE_PATH_HREF . 'custom/energo/images/illumination/zamer-osveshchennosti-rabochego-mesta.webp', ENT_QUOTES, 'UTF-8') . '" />';
+} elseif ($rewrite === 'services/registratsiya-elektrolaboratorii') {
     $reg = require ABSOLUTE_PATH . 'custom/energo/themes/registration_etl_content.php';
     echo '<meta property="og:title" content="' . htmlspecialchars($reg['ogTitle'], ENT_QUOTES, 'UTF-8') . '" />';
     echo '<meta property="og:description" content="' . htmlspecialchars($reg['ogDescription'], ENT_QUOTES, 'UTF-8') . '" />';
@@ -169,7 +174,7 @@ else
 
 echo '<meta property="og:type" content="website"/>';
 
-$ogUrl = ($isLanding || in_array($rewrite,array('services/razrabotka-odnolineynoy-shemy','services/registratsiya-elektrolaboratorii'),true)) ? ($canonical ?: $pageUrl) : BASE_PATH_HREF . $site->rewrite;
+$ogUrl = ($isLanding || in_array($rewrite,array('services/razrabotka-odnolineynoy-shemy','services/registratsiya-elektrolaboratorii','services/izmerenie-urovnya-osveschennosti-i-drugikh-svetotehnicheskih-parametrov'),true)) ? ($canonical ?: $pageUrl) : BASE_PATH_HREF . $site->rewrite;
 echo '<meta property="og:url" content="' . htmlspecialchars($ogUrl, ENT_QUOTES, 'UTF-8') . '" />';
 
 echo '<meta property="og:locale" content="ru_RU" />';

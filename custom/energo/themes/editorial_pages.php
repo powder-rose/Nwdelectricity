@@ -45,6 +45,7 @@ class NwdEditorialPages
             'services/teplovizionnoe-obsledovanie-elektrooborudovaniya'=>'thermal',
             'services/razrabotka-odnolineynoy-shemy'=>'single-line',
             'services/registratsiya-elektrolaboratorii'=>'registration-etl',
+            'services/izmerenie-urovnya-osveschennosti-i-drugikh-svetotehnicheskih-parametrov'=>'illumination',
         );
         $link = (string) $diafan->_site->rewrite;
         if ($link === '') { $link = $diafan->_route->link((int)$diafan->_site->id); }

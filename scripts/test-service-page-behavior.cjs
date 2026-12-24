@@ -26,6 +26,7 @@ const services = [
   ["avr", "avr", "/services/ispytanie-ustroystv-avr/", "D", "Испытания устройств АВР", "avr_price_click", "avr_form_submit", null, "Спасибо, заявка на проверку АВР отправлена. Специалист свяжется с вами по указанному телефону."],
   ["relay", "relay", "/services/proverka-releynoy-apparatury/", "D", "Проверка релейной аппаратуры", "releynaya_apparatura_price_click", "releynaya_apparatura_form_submit", null, "Спасибо, заявка на проверку релейной аппаратуры отправлена. Специалист свяжется с вами по указанному телефону."],
   ["phasing", "phasing", "/services/proverka-fazirovki/", "D", "Проверка фазировки электрооборудования", "fazirovka_price_click", "fazirovka_form_submit", null, "Спасибо, заявка на проверку фазировки отправлена. Специалист свяжется с вами по указанному телефону."],
+  ["illumination", "illumination", "/services/izmerenie-urovnya-osveschennosti-i-drugikh-svetotehnicheskih-parametrov/", "D", "Измерение уровня освещённости и других светотехнических параметров", "illumination_calc_click", "illumination_form_submit", null, "Спасибо! Заявка принята. Специалист свяжется с вами для уточнения объёма измерений и расчёта стоимости."],
   ["registration-etl", "registration-etl", "/services/registratsiya-elektrolaboratorii/", "D", "Регистрация электролаборатории в Ростехнадзоре", "registration_etl_calc_click", "registration_etl_form_submit", null, "Спасибо! Заявка принята. Специалист свяжется с вами для уточнения задачи и расчёта стоимости регистрации электролаборатории."],
   ["single-line", "single-line", "/services/razrabotka-odnolineynoy-shemy/", "D", "Разработка однолинейной схемы электроснабжения", "single_line_calc_click", "single_line_form_submit", null, "Спасибо! Заявка принята. Мы свяжемся с вами для уточнения исходных данных и расчёта стоимости."],
   ["thermal", "thermal", "/services/teplovizionnoe-obsledovanie-elektrooborudovaniya/", "D", "Тепловизионное обследование электрооборудования", "thermal_survey_price_click", "thermal_survey_form_submit", null, "Спасибо! Заявка на тепловизионное обследование отправлена. Специалист свяжется с вами по указанному телефону."],
@@ -122,6 +123,13 @@ function page(spec, options = {}) {
   const price = makeNode('price'), tel = [makeNode('tel1'), makeNode('tel2')];
   const sections = [makeNode('reveal1'), makeNode('reveal2')];
   const target = makeNode('raschet-stoimosti');
+  const stickyPanel = makeNode('sticky-panel'), stickyHeader = makeNode('sticky-header');
+  const stickyProps = {}, stickyClasses = new Set(), stickyGeometry = { panel: 620, header: 104 };
+  stickyPanel.parentElement = { style: { setProperty(key, value) { stickyProps[key] = value; } } };
+  stickyPanel.getBoundingClientRect = () => ({ height: stickyGeometry.panel });
+  stickyHeader.getBoundingClientRect = () => ({ height: stickyGeometry.header });
+  stickyPanel.classList.toggle = (name, enabled) => enabled ? stickyClasses.add(name) : stickyClasses.delete(name);
+  let onStickyResize;
   target.scrollIntoView = params => calls.scroll.push(json(params));
   const document = {
     referrer: 'https://search.example.invalid/find?q=PRIVATE#PRIVATE',
@@ -129,12 +137,14 @@ function page(spec, options = {}) {
     querySelector(selector) {
       if (selector === '[data-fn-form]') return options.noForm ? null : form;
       if (selector === '[data-fn-price]') return options.noPrice ? null : price;
+      if (selector === '.ill-form-panel') return options.sticky ? stickyPanel : null;
+      if (selector === '.page-header') return stickyHeader;
       throw new Error('Unmodelled document selector: ' + selector);
     },
     querySelectorAll(selector) {
       if (selector === 'a[href^="tel:"]') return tel;
       if (selector === '[data-fn-price]') return options.noPrice ? [] : [price];
-      if (selector === 'a[href="#svidetelstvo-etl"]') return [];
+      if (selector === 'a[href="#svidetelstvo-etl"]' || selector === 'a[href="#protokol-osveshchennosti"]') return [];
       if (selector === '[data-fn-reveal]') return sections;
       if (selector === 'form') return options.noForm ? [] : [form];
       throw new Error('Unmodelled document selector: ' + selector);
@@ -180,6 +190,12 @@ function page(spec, options = {}) {
     diafan_ajax: { tag: 'feedback_add', before: { feedback_add: options.noPrevious ? undefined : prevBefore }, success: { feedback_add: options.noPrevious ? undefined : prevSuccess } }
   });
   context.window = context;
+  if (options.sticky) {
+    context.innerWidth = 1440;
+    context.innerHeight = 900;
+    context.ResizeObserver = class { constructor(fn) { onStickyResize = fn; } observe() {} };
+    context.addEventListener = (name, fn) => { if (name === 'resize') onStickyResize = fn; };
+  }
   if (!options.noObserver) {
     context.IntersectionObserver = class {
       constructor(fn, opts) { this.fn = fn; this.opts = json(opts); observer = this; }
@@ -244,6 +260,7 @@ function page(spec, options = {}) {
   }
   return {
     calls, context, form, inputs, errors, message, button, price, tel, sections, requestId, attribution, click, oldBefore, oldSuccess,
+    stickyProps, stickyClasses, stickyGeometry, stickyResize: () => onStickyResize(),
     stored: () => stored, resets: () => resets, observer: () => observer,
     before: (raw = form) => context.diafan_ajax.before.feedback_add(raw),
     success: (payload, raw = form) => context.diafan_ajax.success.feedback_add(raw, payload),
@@ -276,10 +293,10 @@ function expectMessage(app, text, ok = false) {
   assert.equal(app.message.getAttribute('role'), ok ? 'status' : 'alert');
 }
 
-test('frozen catalog contains all 19 distinct modes and goals in the 3/4/1/11 groups', () => {
-  assert.equal(services.length, 19);
-  for (const key of ['mode','asset','url','price','submit']) assert.equal(new Set(services.map(s => s[key])).size, 19);
-  assert.deepEqual(['A','B','C','D'].map(group => services.filter(s => s.group === group).length), [3,4,1,11]);
+test('frozen catalog contains all 20 distinct modes and goals in the 3/4/1/12 groups', () => {
+  assert.equal(services.length, 20);
+  for (const key of ['mode','asset','url','price','submit']) assert.equal(new Set(services.map(s => s[key])).size, 20);
+  assert.deepEqual(['A','B','C','D'].map(group => services.filter(s => s.group === group).length), [3,4,1,12]);
   assert.equal(services.filter(s => s.tel).length, 4);
   // Unknown identifiers, prototype names and absence of a selecting script
   // must not attach handlers or modify attribution on unrelated pages.
@@ -294,9 +311,9 @@ test('frozen catalog contains all 19 distinct modes and goals in the 3/4/1/11 gr
 });
 
 for (const spec of services) {
-  const modeFailure = ["single-line","registration-etl"].includes(spec.mode) ? "Не удалось отправить заявку. Попробуйте ещё раз или позвоните нам по номеру 8 800 201-20-69." : failure;
-  const modePhoneEmpty = ["single-line","registration-etl"].includes(spec.mode) ? "Укажите номер телефона для связи." : phoneEmpty;
-  const modePhoneInvalid = ["single-line","registration-etl"].includes(spec.mode) ? "Проверьте правильность номера телефона." : phoneInvalid;
+  const modeFailure = ["single-line","registration-etl","illumination"].includes(spec.mode) ? "Не удалось отправить заявку. Попробуйте ещё раз или позвоните нам по номеру 8 800 201-20-69." : failure;
+  const modePhoneEmpty = ["single-line","registration-etl","illumination"].includes(spec.mode) ? "Укажите номер телефона для связи." : phoneEmpty;
+  const modePhoneInvalid = ["single-line","registration-etl","illumination"].includes(spec.mode) ? "Проверьте правильность номера телефона." : phoneInvalid;
   test(spec.mode + ': click, capture, missing anchor, reduced motion and Yandex payload', () => {
     for (const opts of [{}, { reduce: true }, { noTarget: true }, { noForm: true }, { noAjax: true }, { noJquery: true }]) {
       const app = page(spec, opts);
@@ -538,4 +555,25 @@ test('registration link selects a permitted native task', () => {
   app.price.setAttribute('data-fn-task', 'unknown');
   app.click(app.price);
   assert.equal(app.form.elements.nwd_registration_task.value, 'Первичная регистрация ЭТЛ');
+});
+
+test('illumination sticky form follows header and disables when it cannot fit', () => {
+  const app = page(services.find(s => s.mode === 'illumination'), {sticky: true});
+  assert.equal(app.stickyProps['--ill-sticky-top'], '124px');
+  assert.ok(app.stickyClasses.has('ill-sticky-ready'));
+  app.stickyGeometry.panel = 800;
+  app.stickyResize();
+  assert.ok(!app.stickyClasses.has('ill-sticky-ready'));
+  app.stickyGeometry.panel = 620;
+  app.stickyGeometry.header = 150;
+  app.stickyResize();
+  assert.equal(app.stickyProps['--ill-sticky-top'], '170px');
+  assert.ok(app.stickyClasses.has('ill-sticky-ready'));
+  app.context.innerWidth = 800;
+  app.stickyResize();
+  assert.ok(!app.stickyClasses.has('ill-sticky-ready'));
+  app.context.innerWidth = 1440;
+  app.context.innerHeight = 690;
+  app.stickyResize();
+  assert.ok(!app.stickyClasses.has('ill-sticky-ready'));
 });
