@@ -1,7 +1,9 @@
-import type {
-  MissingPhoto,
-  Photo,
-  Suggestion,
+import {
+  photoScene,
+  sameScene,
+  type MissingPhoto,
+  type Photo,
+  type Suggestion,
 } from '@/features/articles/photo-selection';
 import { AdminRequestError } from '@/lib/admin-request';
 import { articleJson, articleRequest } from '../articles/api';
@@ -12,13 +14,27 @@ export type Catalog = {
   vision: boolean;
   generation?: string;
   version?: string;
+  sceneVariants?: boolean;
+};
+export type SceneTarget = MissingPhoto & { variant?: number };
+export type SceneRetry = {
+  gaps: MissingPhoto[];
+  targets: SceneTarget[];
+  ready: Suggestion[];
+  version: string;
 };
 export function catalog(signal?: AbortSignal) {
   return articleRequest<Catalog>(path, { signal, cache: 'no-store' });
 }
 
 const messages: Record<string, string> = {
-  rejected: 'Иллюстрация не прошла проверку или совпала с имеющимся фото.',
+  rejected: 'Иллюстрация не прошла проверку. Точная причина не сохранена.',
+  duplicate: 'Sunburst вернул точную копию снимка из фотобанка.',
+  mismatch:
+    'ИИ не подтвердил соответствие изображения теме или действию раздела.',
+  filtered: 'Иллюстрация не прошла проверку содержания.',
+  repeated: 'Этот сюжет уже использован или снят с выбора.',
+  visual: 'Этот кадр похож на другой снимок из той же серии.',
   limited: 'Достигнут лимит генераций. Повторите позже.',
   full: 'В фотобанке недостаточно места.',
   unavailable: 'Проверьте доступ к Sunburst на шлюзе фотобанка.',
@@ -28,6 +44,7 @@ const messages: Record<string, string> = {
 type Result = {
   state: string;
   id?: string;
+  reason?: string;
   phase?: 'queued' | 'image' | 'alt';
 };
 type Snapshot = { results: Result[]; revision?: string };
@@ -74,9 +91,15 @@ function wait(signal: AbortSignal, ms: number) {
 export async function generatePhotos(
   title: string,
   version: string,
-  targets: MissingPhoto[],
+  targets: SceneTarget[],
   signal: AbortSignal,
   report: (value: PhotoProgress) => void,
+  options?: {
+    avoid: Set<string>;
+    excluded: Photo[];
+    variants: boolean;
+    replaceId?: string;
+  },
 ) {
   const request = <T>(action: string, data: unknown) =>
     articleRequest<T>(path + '/' + action, {
@@ -88,14 +111,24 @@ export async function generatePhotos(
     ready: 0,
     label: 'Передаём задание в фотобанк',
   });
+  const avoid = new Set(options?.avoid);
+  for (const p of options?.excluded || []) {
+    const key = photoScene(p.alt);
+    if (key) avoid.add(key);
+  }
   const { tickets } = await request<{ tickets: string[] }>('generate', {
     version,
     confirmGeneration: true,
+    ...(options?.variants && {
+      sceneVariants: true,
+      replaceId: options.replaceId,
+    }),
     title: title.trim().slice(0, 160),
-    slots: targets.map(({ slot, heading, excerpt }) => ({
+    slots: targets.map(({ slot, heading, excerpt, variant }) => ({
       slot,
       heading,
       excerpt,
+      ...(options?.variants && { variant: variant ?? 0, avoid: [...avoid] }),
     })),
   });
   if (
@@ -162,13 +195,48 @@ export async function generatePhotos(
     fresh = await catalog(signal);
   }
   const created: Suggestion[] = [];
-  let warning = '';
-  results.forEach(({ state, id }, index) => {
+  const retry: SceneTarget[] = [];
+  const warnings: string[] = [];
+  const excluded = (options?.excluded ?? []).map(
+    (p) => fresh.items.find((item) => item.id === p.id) ?? p,
+  );
+  results.forEach(({ state, id, reason }, index) => {
+    const target = targets[index];
+    function reject(message: string, canChange: boolean) {
+      warnings.push(
+        (targets.length > 1 ? target.heading + ' — ' : '') + message,
+      );
+      if (canChange && options?.variants && fresh.sceneVariants)
+        retry.push({ ...target, variant: (target.variant ?? 0) + 1 });
+    }
     const photo = fresh.items.find((p) => p.id === id);
     if (state !== 'ready' || !photo?.generated || !photo.alt.trim()) {
-      warning ||=
-        messages[state] ||
-        'Не удалось создать иллюстрацию. Проверьте журнал фотобанка.';
+      const code =
+        state === 'rejected' && reason && Object.hasOwn(messages, reason)
+          ? reason
+          : state;
+      reject(
+        messages[code] ||
+          'Не удалось создать иллюстрацию. Проверьте журнал фотобанка.',
+        state === 'rejected',
+      );
+      return;
+    }
+    if (photo.visualPending || photo.visualUnavailable) {
+      reject('Сравнение снимков не завершено. Проверьте фотобанк.', false);
+      return;
+    }
+    if (
+      options &&
+      (avoid.has(photoScene(photo.alt)) ||
+        excluded.some((p) => sameScene(p, photo)) ||
+        created.some((s) => sameScene(s.photo, photo)))
+    ) {
+      reject(messages.repeated, true);
+      return;
+    }
+    if (photo.series && photo.series !== photo.id) {
+      reject(messages.visual, true);
       return;
     }
     const { after, slot, heading, excerpt } = targets[index];
@@ -181,5 +249,10 @@ export async function generatePhotos(
       ...(slot === 'cover' ? { cover: true as const } : {}),
     });
   });
-  return { fresh, created, warning };
+  return {
+    fresh,
+    created,
+    warning: warnings.join(' '),
+    retry: retry.length === warnings.length ? retry : [],
+  };
 }
