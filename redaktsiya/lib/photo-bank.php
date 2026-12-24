@@ -83,6 +83,14 @@ function panelPhotoBank($method, $id, $input) {
         }
         $request = array('confirmGeneration'=>true, 'version'=>$input['version'],
             'title'=>$input['title'], 'slots'=>$safe);
+        if (array_key_exists('imageModel', $input)) {
+            $models = array('gpt-image-2', 'gpt-image-2.5-flare', 'gpt-image-2.5-sunburst',
+                'gpt-image-2.6-flare', 'gpt-image-2.6-sunburst');
+            if (!in_array($input['imageModel'], $models, true)) {
+                panelFail('Выберите модель генерации из списка.');
+            }
+            $request['imageModel'] = $input['imageModel'];
+        }
         if (($input['sceneVariants'] ?? false) === true) { $request['sceneVariants'] = true; }
         if (isset($input['replaceId'])) {
             if (empty($request['sceneVariants']) || count($safe) !== 1 || $safe[0]['slot'] === 'cover' ||

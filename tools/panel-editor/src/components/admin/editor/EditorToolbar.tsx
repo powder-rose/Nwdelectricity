@@ -1,5 +1,5 @@
 import type { Editor } from '@tiptap/react';
-import type { PhotoProgress } from './generatePhotos';
+import { imageModels, type ImageModel, type PhotoProgress } from './generatePhotos';
 export default function EditorToolbar({
   editor,
   linksOpen,
@@ -11,6 +11,8 @@ export default function EditorToolbar({
   bankOpen,
   onAutoPhotos,
   photoProgress,
+  imageModel,
+  onImageModel,
   onDocument,
   disabled,
 }: {
@@ -24,6 +26,8 @@ export default function EditorToolbar({
   bankOpen: boolean;
   onAutoPhotos?: () => void;
   photoProgress?: PhotoProgress;
+  imageModel: ImageModel;
+  onImageModel: (model: ImageModel) => void;
   onDocument: () => void;
   disabled: boolean;
 }) {
@@ -182,8 +186,24 @@ export default function EditorToolbar({
         onMouseDown={(event) => event.preventDefault()} onClick={onBank}>
         Взять из фотобанка
       </button>
+      <label className="bank-model">
+        Модель
+        <select
+          aria-label="Модель генерации изображений"
+          value={imageModel}
+          disabled={disabled || !!photoProgress}
+          onChange={(event) => {
+            const value = event.target.value;
+            if (Object.hasOwn(imageModels, value)) onImageModel(value as ImageModel);
+          }}
+        >
+          {Object.entries(imageModels).map(([id, name]) => (
+            <option key={id} value={id}>{name}</option>
+          ))}
+        </select>
+      </label>
       <button type="button" disabled={disabled || !onAutoPhotos}
-        title={photoProgress?.label || "Подобрать и вставить фото. Для недостающих отправить название, заголовки и отрывки статьи в ai.d1n0tf.ru. До 4 платных иллюстраций Sunburst."}
+        title={photoProgress?.label || 'Подобрать и вставить фото. Для недостающих отправить название, заголовки и отрывки статьи в ai.d1n0tf.ru. До 4 платных иллюстраций · ' + imageModels[imageModel] + '.'}
         className={photoProgress ? 'bank-counter' : undefined}
         onMouseDown={(event) => event.preventDefault()} onClick={onAutoPhotos}>
         {photoProgress ? 'Фото · ' + photoProgress.ready + ' из ' + photoProgress.total : 'Автофото · платно'}

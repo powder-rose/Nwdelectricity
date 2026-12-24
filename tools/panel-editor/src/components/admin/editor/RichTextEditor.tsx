@@ -1,5 +1,5 @@
 import PhotoPicker from './PhotoPicker';
-import type { PhotoProgress } from './generatePhotos';
+import { defaultImageModel, type ImageModel, type PhotoProgress } from './generatePhotos';
 import '@/styles/photo-bank.css';
 import { useEffect, useReducer, useRef, useState } from 'react';
 import { isHistoryTransaction } from '@tiptap/pm/history';
@@ -45,6 +45,7 @@ export default function RichTextEditor({
   const [, refresh] = useReducer((value) => value + 1, 0);
   const [bankOpen, setBankOpen] = useState(false);
   const [autoPhotos, setAutoPhotos] = useState(false);
+  const [imageModel, setImageModel] = useState<ImageModel>(defaultImageModel);
   const [photoProgress, setPhotoProgress] = useState<PhotoProgress>();
   const [photoNote, setPhotoNote] = useState('');
   function togglePhotos(auto = false) {
@@ -178,6 +179,8 @@ export default function RichTextEditor({
         bankOpen={bankOpen}
         onBank={() => togglePhotos()}
         photoProgress={photoProgress}
+        imageModel={imageModel}
+        onImageModel={setImageModel}
         onAutoPhotos={!bankOpen && !photoProgress && articleTitle.trim() ? () => togglePhotos(true) : undefined}
         onDocument={() => setDocumentDialog({ from: editor.state.selection.from, to: editor.state.selection.to, target: documentTarget(editor) })}
         disabled={disabled || uploading}
@@ -199,6 +202,7 @@ export default function RichTextEditor({
       )}
       {(bankOpen || photoProgress) && !disabled && (
         <PhotoPicker editor={editor} title={articleTitle} cover={cover} setCover={setCover}
+          imageModel={imageModel}
           open={bankOpen} autoStart={autoPhotos} onConsumed={() => setAutoPhotos(false)}
           progress={photoProgress} setProgress={setPhotoProgress} onBackground={setPhotoNote} />
       )}
