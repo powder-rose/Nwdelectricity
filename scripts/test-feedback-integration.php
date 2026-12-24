@@ -34,7 +34,7 @@ foreach (array('diagnostics','db','encoding','document_identity') as $file) {
 }
 // An obsolete adapter may still exist on the server until deployment cleanup.
 $fixture->write('custom/energo/themes/functions/btr.php', '<?php $GLOBALS["legacyAdapterLoaded"] = true; throw new LogicException("Retired CRM adapter must not be loaded");');
-integrationCheck(!is_file(ABSOLUTE_PATH.'config.php') && count($services)===17,'private tree and independent inventory');
+integrationCheck(!is_file(ABSOLUTE_PATH.'config.php') && count($services)===18,'private tree and independent inventory');
 
 // No production DB class or bootstrap is loaded. Unexpected SQL is an
 // assertion failure even if production code would catch the exception.
@@ -367,7 +367,7 @@ foreach ($services as $mode=>$spec) {
     $post=$basePost+array('nwd_service'=>$mode,'nwd_attribution'=>json_encode($attribution));
     $modes[$mode]=array('kind'=>'service','service'=>$spec,'post'=>$post,'storedUrl'=>$source,'url'=>$source,'pageUrl'=>$source,
         'form'=>$spec[3],'textarea'=>$spec[4],'message'=>$message."\n\nРекламный источник:\nutm_source: fixture\\src\ngclid: fixture-\"g\"",
-        'success'=>$spec[5],'failure'=>feedbackBaselineErrors()['failure'],'marker'=>'lead');
+        'success'=>$spec[5],'failure'=>feedbackBaselineErrors($spec)['failure'],'marker'=>'lead');
 }
 foreach (array('ordinary'=>'kontakty','about'=>'o-nas') as $mode=>$path) {
     $source='https://nwdelectricity.ru/'.$path.'/';
@@ -471,7 +471,7 @@ try {
     integrationEvents(array(),$mode);++$scenarios;
 
     $caseLabel='matrix';
-    integrationCheck(count($modes)===20 && $scenarios===156 && $actions===316,'complete integration matrix');
+    integrationCheck(count($modes)===21 && $scenarios===164 && $actions===332,'complete integration matrix');
 } finally {
     putenv($oldLocal===false?'NWD_LOCAL':'NWD_LOCAL='.$oldLocal);
     putenv($oldReferer===false?'HTTP_REFERER':'HTTP_REFERER='.$oldReferer);

@@ -82,6 +82,8 @@ if ($libraryFiltered) {
     echo 'noindex, follow';
 } elseif ($this->diafan->_site->noindex) {
 	echo 'noindex';
+} elseif ($rewrite === 'services/razrabotka-odnolineynoy-shemy') {
+    echo 'index, follow';
 } else {
 	echo 'all';
 }
@@ -128,6 +130,12 @@ if (in_array('visitors', $this->diafan->installed_modules)) {
 	}
 }
 
+if ($rewrite === 'services/razrabotka-odnolineynoy-shemy') {
+    $sls = require ABSOLUTE_PATH . 'custom/energo/themes/single_line_content.php';
+    echo '<meta property="og:title" content="' . htmlspecialchars($sls['ogTitle'], ENT_QUOTES, 'UTF-8') . '" />';
+    echo '<meta property="og:description" content="' . htmlspecialchars($sls['ogDescription'], ENT_QUOTES, 'UTF-8') . '" />';
+    echo '<meta property="og:image" content="' . htmlspecialchars(BASE_PATH_HREF . 'custom/energo/images/single-line/razrabotka-odnolineynoy-shemy.webp', ENT_QUOTES, 'UTF-8') . '" />';
+} else {
 if (!empty($this->diafan->_site->titlemodule_meta))
 	echo '<meta property="og:title" content="' . $this->diafan->_site->titlemodule_meta . '" />';
 elseif (!empty($this->diafan->module->diafan->_site->title_meta))
@@ -152,9 +160,11 @@ else
 }
 
 
+}
+
 echo '<meta property="og:type" content="website"/>';
 
-$ogUrl = $isLanding ? ($canonical ?: $pageUrl) : BASE_PATH_HREF . $site->rewrite;
+$ogUrl = ($isLanding || $rewrite === 'services/razrabotka-odnolineynoy-shemy') ? ($canonical ?: $pageUrl) : BASE_PATH_HREF . $site->rewrite;
 echo '<meta property="og:url" content="' . htmlspecialchars($ogUrl, ENT_QUOTES, 'UTF-8') . '" />';
 
 echo '<meta property="og:locale" content="ru_RU" />';

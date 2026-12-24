@@ -23,6 +23,7 @@ function nwdRenderServiceForm($result, $mode)
         'relay'=>'relay_',
         'phasing'=>'phasing_',
         'thermal'=>'thermal_',
+        'single-line'=>'sls_',
     );
     $service = nwdFeedbackResolveService($mode);
     if ($service === null || !isset($prefixes[$mode])) {

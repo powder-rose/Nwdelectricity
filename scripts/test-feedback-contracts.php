@@ -84,8 +84,8 @@ function feedbackContractJson(array $data) {
 }
 
 $services=feedbackBaselineServices();
-feedbackContractCheck(count($services)===17,'inventory count');
-feedbackContractCheck(count(array_unique(array_column($services,1)))===17,'unique canonical routes');
+feedbackContractCheck(count($services)===18,'inventory count');
+feedbackContractCheck(count(array_unique(array_column($services,1)))===18,'unique canonical routes');
 feedbackContractCheck(count(array_filter($services,function($spec){return $spec[2]!=='';}))===3,'native theme group');
 foreach ($services as $mode=>$spec) {
     require_once ABSOLUTE_PATH.'custom/energo/modules/feedback/'.$mode.'.php';
@@ -205,7 +205,7 @@ foreach ($services as $mode=>$spec) {
     $source='https://nwdelectricity.ru/'.$path.'/';
     $copy=nwdFeedbackServiceCopy($registry[$mode]);
     feedbackContractCheck($copy['path']===$path && $copy['errors']['success']===$success,$mode.' canonical page and success text');
-    foreach ($errorsBaseline as $key=>$value) {
+    foreach (feedbackBaselineErrors($spec) as $key=>$value) {
         feedbackContractCheck($copy['errors'][$key]===$value,$mode.' error text '.$key);
     }
     foreach ($cases as $case) {
@@ -331,7 +331,7 @@ foreach ($services as $mode=>$spec) {
     feedbackContractCheck(json_decode(nwdHubEncode($payload),true)=== $payload,$mode.' outbox JSON serialization');
 }
 
-feedbackContractCheck($leadMatrix===136,'complete enrichment comparison matrix');
+feedbackContractCheck($leadMatrix===144,'complete enrichment comparison matrix');
 echo 'FEEDBACK_LEAD_ENRICHMENT_OK='.$leadMatrix."\n";
 
 // Stage 11.2: directly verify the extracted field helper. Error texts come
@@ -516,7 +516,7 @@ foreach ($services as $mode=>$spec) {
     ++$routingCases;
     DB::reset($spec,true);
     $action=feedbackContractAction($post,$baseParams,28);
-    feedbackContractCheck($action->result===array('errors'=>array(0=>$errorsBaseline['failure']))
+    feedbackContractCheck($action->result===array('errors'=>array(0=>feedbackBaselineErrors($spec)['failure']))
         && $_POST===$post && $action->requiredChecks===0 && DB::$routeReads===array(),'action wrong form '.$mode);
     ++$routingCases;
     DB::reset($spec,true);
@@ -546,10 +546,10 @@ $action=feedbackContractAction($basePost+array('nwd_document_request'=>'0','nwd_
 feedbackContractCheck($action->result===array('errors'=>array(0=>'Неверная форма запроса документа.'))
     && $action->requiredChecks===0 && DB::$routeReads===array(),'action document mode rejection precedes service routing');
 ++$routingCases;
-feedbackContractCheck($routingCases===83,'complete action routing inventory');
+feedbackContractCheck($routingCases===87,'complete action routing inventory');
 echo 'FEEDBACK_SERVICE_ROUTING_OK='.$routingCases."\n";
 
-feedbackContractCheck($matrix===901,'complete comparison matrix');
+feedbackContractCheck($matrix===954,'complete comparison matrix');
 echo 'FEEDBACK_CONTRACT_SERVICES='.count($services)."\n";
 echo 'FEEDBACK_CONTRACT_CASES_PER_SERVICE='.count($cases)."\n";
 echo 'FEEDBACK_CONTRACT_MATRIX='.$matrix."\n";

@@ -77,4 +77,27 @@ foreach(array(array(array('id'=>'7','price'=>'12000')),array(array('id'=>'7','pr
  fixture('shop','element');$state['prices']=$prices;$before=$state;$saved=nwdTrpInstall($copy,1,false,false);labAssert($state['prices']===$prices,'report page never changes or creates numeric prices');nwdTrpRollback($copy,$saved);labAssert($state['prices']===$prices,'rollback preserves all unrelated native prices');
 }
 fixture();$state['row']['anons1']='от 121 руб.';$saved=nwdTrpInstall($copy,1,false,false);labAssert($state['row']['anons1']===panelHtml($copy['intro']),'obsolete card teaser replaced');nwdTrpRollback($copy,$saved);labAssert($state['row']['anons1']==='от 121 руб.','old card teaser backed up and restored');
+// The new service reuses the native route installer while keeping the old report defaults.
+$single=require dirname(__DIR__).'/custom/energo/themes/single_line_content.php';
+fixture();$state['row']['keywords1']='obsolete';$before=$state;
+nwdTrpInstall($single,1,false,true);labAssert($state===$before,'single-line preflight no writes');
+$saved=nwdTrpInstall($single,1,false,false);
+labAssert($state['row']['theme']==='single_line.php' && $state['row']['keywords1']==='','new service theme and keywords');
+labAssert($state['row']['canonical1']===$single['path'].'/' && $state['row']['text1']===$before['row']['text1'],'native route and legacy body preserved');
+nwdTrpRollback($single,$saved);labAssert($state['row']===$before['row'],'single-line metadata rollback');
+require __DIR__.'/single-line-price.php';
+$first='<tr class="rate"><td><p>Проверка соответствия однолинейной схемы электроустановки</p></td><td>компл.</td><td><strong>10&nbsp;500 руб.</strong></td></tr>';
+$second='<tr><td>Разработка однолинейной схемы электроустановки</td><td>компл.</td><td>5100 руб.</td></tr>';
+$unrelated='<tr><td>Испытания</td><td>шт.</td><td>10500 руб.</td></tr>';
+$prefix='<section><table>'.$unrelated.'</table></section><table><tbody>';
+$suffix=$unrelated.'</tbody></table><p>Не изменять</p>';
+$original=$prefix.$first.$second.$suffix;
+$new=nwdSingleLinePriceCatalog($original);
+labAssert(strpos($new,$prefix)===0 && substr($new,-strlen($suffix))===$suffix,'all unrelated price table bytes retained');
+labAssert(substr_count($new,'/services/razrabotka-odnolineynoy-shemy/')===1 && strpos($new,'от 2 000 ₽')!==false,'exactly one linked current offer');
+labAssert(strpos($new,$first)===false && strpos($new,$second)===false && strpos($new,'class="rate"')!==false,'two legacy offers removed, first row attributes kept');
+labAssert(nwdSingleLinePriceCatalog($new)===$new,'price update idempotent');
+foreach(array($prefix.$first.$suffix,$prefix.$first.$second.$second.$suffix,$prefix.$first.'</table><table>'.$second.$suffix) as $ambiguous) {
+    labAssert(labReject(function()use($ambiguous){nwdSingleLinePriceCatalog($ambiguous);}), 'incomplete or ambiguous price catalogue refuses mutation');
+}
 echo 'TEHOTCHET_PAGE_OK='.$checks."\n";

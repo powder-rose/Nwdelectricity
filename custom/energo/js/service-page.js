@@ -121,6 +121,16 @@
       submitGoal: "thermal_survey_form_submit",
       success: "Спасибо! Заявка на тепловизионное обследование отправлена. Специалист свяжется с вами по указанному телефону.",
       scrollPrice: true
+    },
+    "single-line": {
+      label: "Разработка однолинейной схемы электроснабжения",
+      priceGoal: "single_line_calc_click",
+      submitGoal: "single_line_form_submit",
+      success: "Спасибо! Заявка принята. Мы свяжемся с вами для уточнения исходных данных и расчёта стоимости.",
+      failure: "Не удалось отправить заявку. Попробуйте ещё раз или позвоните нам по номеру 8 800 201-20-69.",
+      emptyPhone: "Укажите номер телефона для связи.",
+      invalidPhone: "Проверьте правильность номера телефона.",
+      scrollPrice: true
     }
   };
   var script = document.currentScript;
@@ -129,7 +139,7 @@
   var config = services[mode];
 
   var form = document.querySelector('[data-fn-form]');
-  var failure = 'Не удалось отправить заявку. Попробуйте ещё раз или свяжитесь с нами по телефону, указанному на сайте.';
+  var failure = config.failure || 'Не удалось отправить заявку. Попробуйте ещё раз или свяжитесь с нами по телефону, указанному на сайте.';
   var success = config.success;
   var source = {};
   var allowed = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'yclid', 'gclid'];
@@ -210,8 +220,8 @@
     var email = form.querySelector('[data-fn-field="email"]');
     var value = phone.value.trim();
     var digits = value.replace(/\D/g, '');
-    if (!value) { fieldError(phone, 'Укажите телефон для связи.'); }
-    else if (!/^\+?[0-9 ()\-]+$/.test(value) || digits.length < 10 || digits.length > 15 || value.length > 40) { fieldError(phone, 'Проверьте номер телефона.'); }
+    if (!value) { fieldError(phone, config.emptyPhone || 'Укажите телефон для связи.'); }
+    else if (!/^\+?[0-9 ()\-]+$/.test(value) || digits.length < 10 || digits.length > 15 || value.length > 40) { fieldError(phone, config.invalidPhone || 'Проверьте номер телефона.'); }
     if (email.value.trim() && !email.validity.valid) { fieldError(email, 'Проверьте адрес электронной почты.'); }
     if (!form.elements.nwd_consent.checked) { fieldError(form.elements.nwd_consent, 'Подтвердите согласие на обработку персональных данных.'); }
     var invalid = form.querySelector('[aria-invalid="true"]');

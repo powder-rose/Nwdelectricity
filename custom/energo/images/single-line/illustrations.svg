@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <!-- Editorial equipment silhouettes, not technical wiring diagrams. -->
+  <symbol id="nwd-main" viewBox="0 0 480 400">
+    <path d="M66 321h350M89 89h315v232H89z" stroke="#71865a"/>
+    <path d="M89 89l21-17h315l-21 17M404 89l21-17v230l-21 19" fill="#d9e3cb" stroke="#8ca074"/>
+    <rect x="89" y="89" width="103" height="232" fill="#e1ead5"/><rect x="192" y="89" width="107" height="232" fill="#f3f5ea"/><rect x="299" y="89" width="105" height="232" fill="#e1ead5"/>
+    <path d="M102 106h77v71h-77zM205 106h81v71h-81zM312 106h79v71h-79z" fill="#2c3924" stroke="#60764d"/>
+    <path d="M113 122h54v14h-54zM216 122h58v14h-58zM323 122h55v14h-55z" fill="#a7ef43" stroke="none"/>
+    <path d="M113 150h12m10 0h12m10 0h12M216 150h12m10 0h12m10 0h12M323 150h12m10 0h12m10 0h12" stroke="#a3b98a" stroke-width="3"/>
+    <path d="M103 192h75v100h-75zM207 192h77v100h-77zM313 192h77v100h-77zM163 228v23M270 228v23M376 228v23" stroke="#8b9e77"/>
+    <path d="M109 311h61M215 311h61M321 311h61" stroke="#637b48"/>
+    <path d="M77 62h65m-65 0v42M435 279v43h-42" stroke="#8ea373"/><circle cx="142" cy="62" r="4" fill="#a7ef43" stroke="none"/>
+  </symbol>
+  <symbol id="nwd-distribution" viewBox="0 0 480 400">
+    <path d="M78 320h331M119 94h244v226H119z" fill="#e3ebd7" stroke="#70865a"/>
+    <path d="M119 94l19-17h244l-19 17M363 94l19-17v225l-19 18" fill="#b9c9a7" stroke="#70865a"/>
+    <rect x="141" y="117" width="201" height="181" fill="#f2f5e9"/>
+    <rect x="153" y="139" width="177" height="56" fill="#d4dfc6"/><rect x="153" y="220" width="177" height="56" fill="#d4dfc6"/>
+    <path d="M164 145h34v44h-34zM202 145h34v44h-34zM240 145h34v44h-34zM278 145h40v44h-40zM164 226h34v44h-34zM202 226h34v44h-34zM240 226h34v44h-34zM278 226h40v44h-40z" fill="#f7f8f0" stroke="#72865e"/>
+    <path d="M171 164h20m18 0h20m18 0h20m18 0h25M171 245h20m18 0h20m18 0h20m18 0h25" stroke="#465b36" stroke-width="6"/>
+    <path d="M164 181h12m26 0h12m26 0h12m26 0h12M164 262h12m26 0h12m26 0h12m26 0h12" stroke="#93a87a" stroke-width="2"/>
+    <path d="M97 127v166M89 127h16M89 293h16M141 63h64M141 54v18" stroke="#94ab77"/><rect x="349" y="180" width="5" height="42" fill="#567047" stroke="none"/>
+    <circle cx="205" cy="63" r="4" fill="#a7ef43" stroke="none"/>
+  </symbol>
+  <symbol id="nwd-lighting" viewBox="0 0 480 400">
+    <rect x="71" y="121" width="176" height="190" fill="#e0e9d4"/>
+    <path d="M71 121l14-13h176l-14 13M247 121l14-13v189l-14 14" fill="#c6d3b5"/>
+    <rect x="88" y="141" width="142" height="142" fill="#f3f6eb"/>
+    <path d="M101 154h45v47h-45zM153 154h64v47h-64zM101 216h36v52h-36zM141 216h36v52h-36zM181 216h36v52h-36z" fill="#d8e3cc"/>
+    <path d="M110 174h27M161 174h48M108 239h22M148 239h22M188 239h22" stroke="#425c32" stroke-width="6"/>
+    <path d="M317 111v28M283 140h68M270 157h94l17 48H253z" fill="#e0ebca" stroke="#526a3d" stroke-width="3"/>
+    <path d="M278 205h78M286 227v25M318 230v35M350 227v25" stroke="#83aa4e" stroke-width="4"/>
+    <path d="M329 292h74M366 255v37" stroke="#8ca171"/>
+    <path d="M57 311h218M298 79h42" stroke="#8ca171"/><circle cx="341" cy="79" r="4" fill="#a7ef43" stroke="none"/>
+    <circle cx="317" cy="182" r="12" fill="#a7ef43" stroke="none"/>
+  </symbol>
+  <symbol id="nwd-power" viewBox="0 0 480 400">
+    <path d="M64 310h357" stroke="#8da374"/>
+    <path d="M84 92h168v219H84z" fill="#e2ead7"/>
+    <path d="M84 92l15-14h168l-15 14M252 92l15-14v219l-15 14" fill="#bacba8"/>
+    <rect x="103" y="113" width="130" height="74" fill="#32432a"/>
+    <path d="M119 128h98v17h-98z" fill="#a7ef43" stroke="none"/>
+    <path d="M125 162h18m12 0h18m12 0h18" stroke="#c1cea9" stroke-width="4"/>
+    <path d="M103 203h130v84H103z" fill="#f0f3e7"/>
+    <path d="M216 224v33M123 268h75M123 254h75M123 240h75" stroke="#8ea275"/>
+    <path d="M293 211a38 38 0 0 1 38-38h34a39 39 0 0 1 39 39v36a39 39 0 0 1-39 39h-34a38 38 0 0 1-38-38z" fill="#cbd9bb"/>
+    <ellipse cx="365" cy="230" rx="39" ry="57" fill="#e6eddc"/>
+    <ellipse cx="365" cy="230" rx="25" ry="38" fill="#bccca9"/>
+    <path d="M291 207h47m-47 15h41m-41 15h41m-41 15h47M366 230h47v11h-47zM309 287v22h74v-22" stroke="#536d3f" fill="none"/>
+    <circle cx="365" cy="230" r="9" fill="#a7ef43" stroke="#5b7448"/>
+    <path d="M294 147h75M294 139v16M369 139v16" stroke="#8ca373"/><circle cx="369" cy="147" r="4" fill="#a7ef43" stroke="none"/>
+  </symbol>
+  <symbol id="nwd-control" viewBox="0 0 480 400">
+    <path d="M56 306h366M76 95h220v211H76z" fill="#e3ebd8"/>
+    <path d="M76 95l16-15h219l-15 15M296 95l15-15v211l-15 15" fill="#c5d2b5"/>
+    <rect x="97" y="114" width="178" height="174" fill="#f3f6eb"/>
+    <rect x="116" y="131" width="139" height="65" fill="#32402a"/>
+    <rect x="130" y="144" width="75" height="37" fill="#d7e4c4"/>
+    <path d="M139 156h57m-57 12h38" stroke="#748f59"/>
+    <circle cx="221" cy="151" r="5" fill="#a7ef43" stroke="none"/><circle cx="238" cy="151" r="5" fill="#92a579" stroke="none"/>
+    <path d="M120 210h132v30H120zM120 249h132v18H120z" fill="#d9e4ca"/>
+    <circle cx="143" cy="225" r="8" fill="#a7ef43" stroke="#607748"/><circle cx="177" cy="225" r="8" fill="#92a97a" stroke="#607748"/><circle cx="211" cy="225" r="8" fill="#eef3e7" stroke="#607748"/>
+    <circle cx="352" cy="234" r="61" fill="#e1ead5" stroke="#7b925f"/>
+    <circle cx="352" cy="234" r="48" stroke="#9eb48a"/>
+    <path d="M353 234c-5-28 0-51 21-40 17 9 10 31-21 40Zm0 0c28 4 46 20 24 31-19 8-29-12-24-31Zm0 0c-22 20-45 20-45 1 0-20 27-22 45-1Z" fill="#81975e" stroke="#5d7846"/>
+    <circle cx="352" cy="234" r="8" fill="#a7ef43"/>
+    <path d="M331 137h62M331 129v16" stroke="#8ea575"/><circle cx="393" cy="137" r="4" fill="#a7ef43" stroke="none"/>
+  </symbol>
+  <symbol id="nwd-meter" viewBox="0 0 480 400">
+    <path d="M83 321h315M108 82h264v239H108z" fill="#dee8d2"/>
+    <path d="M108 82l15-13h264l-15 13M372 82l15-13v239l-15 13" fill="#c5d3b6"/>
+    <rect x="130" y="103" width="220" height="196" fill="#f3f5e8"/>
+    <rect x="154" y="118" width="172" height="111" fill="#c3d1b3"/>
+    <rect x="167" y="131" width="146" height="83" fill="#f4f6ed"/>
+    <rect x="179" y="144" width="121" height="31" fill="#283a24" stroke="none"/>
+    <path d="M191 154h11v10h-11zM211 154h11v10h-11zM231 154h11v10h-11zM251 154h11v10h-11zM271 154h11v10h-11z" fill="#a7ef43" stroke="none"/>
+    <circle cx="190" cy="194" r="5" fill="#a7ef43"/><path d="M211 194h71" stroke="#8a9d77"/>
+    <rect x="154" y="247" width="172" height="36" fill="#e0e8d5"/>
+    <path d="M169 253h34v24h-34zM207 253h34v24h-34zM245 253h34v24h-34zM283 253h34v24h-34z" fill="#f7f9f0" stroke="#869c6b"/>
+    <path d="M177 264h17m21 0h17m21 0h17m21 0h17" stroke="#536b3c" stroke-width="4"/>
+    <path d="M84 118v139M76 118h16M76 257h16M329 53h61" stroke="#8ca373"/><circle cx="390" cy="53" r="4" fill="#a7ef43" stroke="none"/>
+  </symbol>
+  <symbol id="nwd-remote" viewBox="0 0 480 400">
+    <path d="M55 307h374" stroke="#95ac7e"/>
+    <rect x="76" y="101" width="291" height="189" fill="#34472b" stroke="#94aa7a" stroke-width="3"/>
+    <rect x="93" y="118" width="257" height="155" fill="#edf2e2" stroke="#a1b78a"/>
+    <path d="M51 290h341l24 17H30z" fill="#bdcda8" stroke="#9ab27b"/>
+    <path d="M151 290h141l-9 7H160z" fill="#e2ebd5" stroke="none"/>
+    <path d="M110 137h94v115h-94z" fill="#cfddbf" stroke="#8ca472"/>
+    <path d="M126 152h62v83h-62zM134 165h46M134 180h46M134 195h46M134 211h46" stroke="#657f4a"/>
+    <path d="M220 137h113v19H220z" fill="#b0c49a" stroke="none"/>
+    <path d="M220 174h113m-113 17h113m-113 17h87m-87 17h105" stroke="#8da675" stroke-width="3"/>
+    <path d="M333 80h70l27 27v141h-97z" fill="#ebf1df" stroke="#93ab76" stroke-width="3"/>
+    <path d="M403 80v27h27M348 126h65M348 141h49M348 162h65M348 184h65" stroke="#94ad76"/>
+    <circle cx="394" cy="229" r="22" fill="#a7ef43" stroke="none"/><path d="m383 229 8 8 15-17" stroke="#2d4224" stroke-width="3"/>
+  </symbol>
+  <symbol id="nwd-visit" viewBox="0 0 480 400">
+    <path d="M66 320h356" stroke="#81996d"/>
+    <path d="M80 80h218v240H80z" fill="#dce8d1"/>
+    <path d="M80 80l19-14h218l-19 14M298 80l19-14v240l-19 14" fill="#becfad"/>
+    <rect x="100" y="101" width="179" height="198" fill="#eff3e8"/>
+    <rect x="119" y="125" width="143" height="65" fill="#d7e3ca"/>
+    <rect x="119" y="208" width="143" height="65" fill="#d7e3ca"/>
+    <path d="M129 134h39v46h-39zM172 134h39v46h-39zM215 134h36v46h-36zM129 217h39v46h-39zM172 217h39v46h-39zM215 217h36v46h-36z" fill="#f6f7ee"/>
+    <path d="M137 153h23m20 0h23m20 0h20m-106 82h23m20 0h23m20 0h20" stroke="#546e43" stroke-width="5"/>
+    <path d="M255 146h147v174H255z" fill="#eef3e4" stroke="#809969" stroke-width="3"/>
+    <path d="M292 137h73v20h-73z" fill="#6c8655"/>
+    <path d="M274 180h17v17h-17zM274 218h17v17h-17zM274 256h17v17h-17z" fill="#d7e6c6"/>
+    <path d="m276 187 6 6 12-15m-18 47 6 6 12-15m-18 47 6 6 12-15" stroke="#70a63a" stroke-width="3"/>
+    <path d="M304 184h81m-81 38h81m-81 38h63" stroke="#98ac83" stroke-width="3"/>
+    <path d="M329 99h65m0-7v56" stroke="#8da574"/><circle cx="329" cy="99" r="4" fill="#a7ef43" stroke="none"/>
+  </symbol>
+  <symbol id="nwd-update" viewBox="0 0 480 400">
+    <!-- Changing document contents, no electrical connection diagram. -->
+    <path d="M59 315h361" stroke="#799263"/>
+    <path d="M77 95h136l27 26v183H77z" fill="#e8ecdf" stroke="#9aab89"/>
+    <path d="M213 95v26h27M96 143h94M96 162h69M96 184h119M96 205h119M96 226h119M96 247h88M96 268h102" stroke="#9aaa89" stroke-width="2"/>
+    <path d="M154 74h145l34 34v196H154z" fill="#f4f6ed" stroke="#788f60" stroke-width="3"/>
+    <path d="M299 74v34h34M175 130h100M175 149h73" stroke="#93aa79"/>
+    <rect x="174" y="176" width="138" height="37" fill="#dfe9d2"/>
+    <path d="M186 187h74m-74 13h92M175 230h137M175 248h101M175 267h137" stroke="#8da476" stroke-width="2"/>
+    <path d="M269 236h126v80H269z" fill="#30442a" stroke="#81976b"/>
+    <path d="M282 248h100v53H282z" fill="#e2ebd6" stroke="none"/>
+    <path d="M294 258h22v31h-22zM322 258h22v31h-22zM350 258h22v31h-22z" fill="#c5d6b3" stroke="#7f9862"/>
+    <path d="M299 271h12m16 0h12m16 0h12" stroke="#435e35" stroke-width="4"/>
+    <path d="M364 141h50M389 116v50" stroke="#a7ef43" stroke-width="5"/>
+  </symbol>
+  <symbol id="nwd-photo" viewBox="0 0 480 400">
+    <path d="M95 323h292" stroke="#84996f"/>
+    <path d="M127 86h198l34 33v192H127z" fill="#dfe9d2" stroke="#728b59" stroke-width="3"/>
+    <path d="M325 86v33h34M145 145h126M145 159h91M145 176h192M145 192h192M145 208h192M145 224h192M145 240h153" stroke="#9aae82"/>
+    <rect x="78" y="157" width="218" height="145" rx="2" fill="#34462a" stroke="#829a6a" stroke-width="3"/>
+    <path d="M117 157l17-26h56l17 26" fill="#34462a" stroke="#829a6a" stroke-width="3"/>
+    <rect x="244" y="176" width="30" height="15" fill="#b6cba0" stroke="none"/>
+    <circle cx="187" cy="232" r="52" fill="#dce7cf" stroke="#9eaf8c" stroke-width="3"/>
+    <circle cx="187" cy="232" r="37" fill="#899f71" stroke="#4b6340" stroke-width="3"/>
+    <path d="M168 225a21 21 0 0 1 18-16" stroke="#e1eccf" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="336" cy="264" r="39" fill="#a7ef43" stroke="none"/>
+    <path d="M323 249c0-7 6-12 14-12 9 0 14 5 14 12 0 12-15 13-15 25m0 12v2" stroke="#354d26" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
+</svg>
