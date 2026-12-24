@@ -75,6 +75,9 @@ final class NwdServicesDirectory
                     if (trim($path, '/') === 'services/ispytaniya-promyshlennykh-obektov'
                         && trim($link->textContent) === 'Обслуживание промышленных объектов') {
                         $link->textContent = 'Электроизмерения на промышленных предприятиях';
+                    } elseif (trim($path, '/') === 'services/proverka-srabatyvaniya-zaschity'
+                        && trim($link->textContent) === 'Проверка устройств срабатывания защиты') {
+                        $link->textContent = 'Проверка срабатывания защиты';
                     }
                     if (!isset($links[$path])) { $links[$path] = $link; }
                 }

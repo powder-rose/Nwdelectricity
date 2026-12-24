@@ -198,6 +198,18 @@
       "phoneGoal": "soil_resistivity_phone_click",
       "scrollPrice": true
     }
+,
+    "protection-operation": {
+      "label": "Проверка срабатывания защиты",
+      "priceGoal": "protection_operation_calc_click",
+      "submitGoal": "protection_operation_form_submit",
+      "success": "Спасибо! Заявка принята. Специалист свяжется с вами для уточнения состава испытаний и расчёта стоимости.",
+      "failure": "Не удалось отправить заявку. Попробуйте ещё раз или позвоните нам по номеру 8 800 201-20-69.",
+      "emptyPhone": "Укажите номер телефона для связи.",
+      "invalidPhone": "Проверьте правильность номера телефона.",
+      "phoneGoal": "protection_operation_phone_click",
+      "scrollPrice": true
+    }
   };
   var script = document.currentScript;
   var mode = script && script.getAttribute('data-nwd-service');
@@ -228,7 +240,7 @@
     }
   }
   var price = document.querySelector('[data-fn-price]');
-  if (mode === 'registration-etl' || mode === 'illumination' || mode === 'industrial' || mode === 'cable-repair' || mode === 'grounding-passport' || mode === 'soil-resistivity') {
+  if (mode === 'registration-etl' || mode === 'illumination' || mode === 'industrial' || mode === 'cable-repair' || mode === 'grounding-passport' || mode === 'soil-resistivity' || mode === 'protection-operation') {
     document.querySelectorAll('[data-fn-price]').forEach(function (link) {
       link.addEventListener('click', function (event) {
         var target = document.getElementById('raschet-stoimosti');
@@ -245,7 +257,7 @@
         }
       }, true);
     });
-    var sectionId = mode === 'industrial' ? 'sostav-ispytaniy' : mode === 'illumination' ? 'protokol-osveshchennosti' : mode === 'registration-etl' ? 'svidetelstvo-etl' : mode === 'grounding-passport' ? 'sostav-pasporta' : mode === 'soil-resistivity' ? 'protokol-grunta' : null;
+    var sectionId = mode === 'industrial' ? 'sostav-ispytaniy' : mode === 'illumination' ? 'protokol-osveshchennosti' : mode === 'registration-etl' ? 'svidetelstvo-etl' : mode === 'grounding-passport' ? 'sostav-pasporta' : mode === 'soil-resistivity' ? 'protokol-grunta' : mode === 'protection-operation' ? 'sostav-proverki' : null;
     if (sectionId) document.querySelectorAll('a[href="#' + sectionId + '"]').forEach(function (link) {
       link.addEventListener('click', function (event) {
         var target = document.getElementById(sectionId);

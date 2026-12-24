@@ -27,7 +27,8 @@ function nwdFeedbackServiceRegistry() {
         'industrial'=>array('file'=>'industrial.php','copy'=>'nwdIndustrialCopy','validate'=>'nwdIndustrialValidate','lead'=>'nwdIndustrialLead'),
         'cable-repair'=>array('file'=>'cable-repair.php','copy'=>'nwdCableRepairCopy','validate'=>'nwdCableRepairValidate','lead'=>'nwdCableRepairLead'),
         'grounding-passport'=>array('file'=>'grounding-passport.php','copy'=>'nwdGroundingPassportCopy','validate'=>'nwdGroundingPassportValidate','lead'=>'nwdGroundingPassportLead'),
-        'soil-resistivity'=>array('file'=>'soil-resistivity.php','copy'=>'nwdSoilResistivityCopy','validate'=>'nwdSoilResistivityValidate','lead'=>'nwdSoilResistivityLead')
+        'soil-resistivity'=>array('file'=>'soil-resistivity.php','copy'=>'nwdSoilResistivityCopy','validate'=>'nwdSoilResistivityValidate','lead'=>'nwdSoilResistivityLead'),
+        'protection-operation'=>array('file'=>'protection-operation.php','copy'=>'nwdProtectionOperationCopy','validate'=>'nwdProtectionOperationValidate','lead'=>'nwdProtectionOperationLead')
     );
 }
 

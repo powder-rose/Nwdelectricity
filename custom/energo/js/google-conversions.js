@@ -38,6 +38,15 @@
     }
   });
 
+  // Service 023 shares the existing GA4 configuration and privacy guard.
+  document.addEventListener('nwd:protection-interest', function (event) {
+    if (location.pathname !== '/services/proverka-srabatyvaniya-zaschity/') { return; }
+    if (['protection_scope_click', 'protection_certificate_click', 'protection_related_click',
+         'protection_email_click', 'protection_form_start'].indexOf(event.detail) !== -1) {
+      record(event.detail);
+    }
+  });
+
   document.addEventListener('click', function (event) {
     if (!event.isTrusted || !event.target || !event.target.closest) { return; }
     if (event.target.closest('a[href^="tel:" i]')) {
