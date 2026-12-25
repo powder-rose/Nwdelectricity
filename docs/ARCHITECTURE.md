@@ -929,3 +929,7 @@ offer is 4,900 RUB per set; the separate 1,000 RUB personnel offer is preserved.
 The local-only installer `scripts/install-occupational-safety.php` replaces
 only the confirmed legacy offer and updates the existing route in one
 transaction, with a private rollback record and native cache invalidation.
+
+### Fire safety documentation service
+
+The existing `/services/komplekt-dokumentov-po-pozharnoy-bezopasnosti/` route uses the shared service shell, native feedback form 27, service attribution and delivery. The scoped layout includes bounded sticky document groups and calculation form, responsive semantic table, local WebP assets and server-rendered FAQ. The local-only installer atomically updates the existing route and the single confirmed legacy price row, with a private rollback record. No global CMS form configuration changes.

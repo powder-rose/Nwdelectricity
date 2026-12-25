@@ -33,6 +33,7 @@ function nwdRenderServiceForm($result, $mode)
         'protection-operation'=>'po_',
         'phasing-ru'=>'pru_',
         'occupational-safety'=>'os_',
+        'fire-safety'=>'fs_',
     );
     $service = nwdFeedbackResolveService($mode);
     if ($service === null || !isset($prefixes[$mode])) {
