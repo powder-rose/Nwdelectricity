@@ -345,7 +345,7 @@
 .page-protection-operation .po-content .po-protect-hero h1{font-size:clamp(39px,3.8vw,56px);line-height:1.07;max-width:760px}
 .page-protection-operation .po-content .po-protect-hero .po-hero-photo img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
 .page-protection-operation .po-content .po-protect-purpose-section{background:#f1f3eb}
-.page-protection-operation .po-content .po-protect-purpose-intro{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-bottom:32px}
+.page-protection-operation .po-content .po-protect-purpose-intro{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:clamp(20px,2vw,28px);margin-bottom:32px}
 .page-protection-operation .po-content .po-protect-purpose-intro p{line-height:1.65}
 .page-protection-operation .po-content .po-protect-purpose-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .page-protection-operation .po-content .po-protect-purpose{display:grid;grid-template-columns:135px minmax(0,1fr);gap:22px;align-items:center;padding:24px 25px;background:#fff;border:1px solid #dfe3d8;min-height:180px}
