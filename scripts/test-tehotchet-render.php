@@ -36,7 +36,7 @@ class Model extends Diafan {
 class NwdRenderTemplate {
     public function htmleditor($value) { return $value; }
     public function get($view,$module,$result,$template) {
-        if ($view!=='form' || $module!=='feedback' || !in_array($template,array('tehotchet','popup','single_line','registration_etl','illumination','industrial','cable_repair','grounding_passport','soil_resistivity','protection_operation','phasing_ru','occupational_safety','fire_safety','grounding_loop'),true)) { throw new RuntimeException('Unexpected native form view'); }
+        if ($view!=='form' || $module!=='feedback' || !in_array($template,array('tehotchet','popup','single_line','registration_etl','illumination','industrial','cable_repair','grounding_passport','soil_resistivity','protection_operation','phasing_ru','occupational_safety','fire_safety','grounding_loop','touch_step_voltage'),true)) { throw new RuntimeException('Unexpected native form view'); }
         if($template==='popup'){$result['error']='';foreach($result['rows'] as &$row){$row['required']=$row['required']??false;$result['error_p'.$row['id']]='';}unset($row);}
         ob_start();require ABSOLUTE_PATH.'custom/energo/modules/feedback/views/feedback.view.form_'.$template.'.php';return ob_get_clean();
     }
@@ -242,4 +242,24 @@ tehotchetRenderCheck($glSchema['@graph'][1]['offers']['priceSpecification']['min
 foreach (array('/services/proverka-soprotivleniya-zazemliteley/','/services/zamer-metallosvyazi/','/services/sostavlenie-pasporta-zazemlyayuschego-ustroystva/') as $href) {
     tehotchetRenderCheck($gx->query('//a[@href="'.$href.'"]')->length===1,'grounding loop related service link');
 }
+$tsvContext=new NwdRenderContext;$tsvContext->_tpl=new NwdRenderTemplate;$tsvContext->_site=(object)array('id'=>999);
+$tsvParser=new Parser_theme($tsvContext);
+$tsvHtml=$tsvParser->get_function_in_theme('<insert name="show_touch_step_voltage_content" />');
+$tsvDoc=new DOMDocument;$prev=libxml_use_internal_errors(true);
+$tsvDoc->loadHTML('<?xml encoding="UTF-8">'.$tsvHtml,LIBXML_NONET);libxml_clear_errors();libxml_use_internal_errors($prev);
+$tx=new DOMXPath($tsvDoc);
+tehotchetRenderCheck($tx->query('//h1')->length===1 && nwdTehotchetHeadingText($tx->query('//h1')->item(0))==='Измерение напряжения прикосновения и шага','touch and step voltage H1');
+tehotchetRenderCheck($tx->query('//section')->length===9 && $tx->query('//div[@class="faq-list"]/details')->length===12,'touch and step voltage sections and FAQ');
+tehotchetRenderCheck($tx->query('//button[@data-stage]')->length===7 && $tx->query('//tr[@data-stage-row]')->length===7 && $tx->query('//*[@data-zone]')->length===7,'touch and step voltage interactive scheme');
+tehotchetRenderCheck($tx->query('//*[@id="raschet-stoimosti"]//form[@data-fn-form]')->length===1 && $tx->query('//input[@name="nwd_service" and @value="touch-step-voltage"]')->length===1,'touch and step voltage native form');
+tehotchetRenderCheck($tx->query('//form//*[@data-fn-field]')->length===4 && $tx->query('//form//input[@name="nwd_touch_step_address" and @maxlength="250" and not(@required)]')->length===1,'touch and step voltage native fields and optional address');
+tehotchetRenderCheck($tx->query('//img[@fetchpriority="high"]')->length===1 && $tx->query('//img[@loading="lazy"]')->length===3 && $tx->query('//img[contains(@src,"/touch-step-voltage/")]')->length===4,'touch and step voltage local WebP and SVG');
+tehotchetRenderCheck($tx->query('//*[contains(concat(" ",normalize-space(@class)," ")," sticky ")]')->length===2 && $tx->query('//button[@data-document]')->length===2 && $tx->query('//dialog[@id="document-dialog"]')->length===1,'touch and step voltage bounded panels and previews');
+$tsvSchema=json_decode($tx->query('//script[@type="application/ld+json"]')->item(0)->textContent,true);
+tehotchetRenderCheck($tsvSchema['@graph'][1]['offers']['priceSpecification']['minPrice']===9900 && count($tsvSchema['@graph'][1]['areaServed'])===3 && count($tsvSchema['@graph'][2]['itemListElement'])===3 && count($tsvSchema['@graph'][4]['mainEntity'])===12,'touch and step voltage qualified offer, breadcrumbs and FAQ');
+foreach (array('/services/proverka-soprotivleniya-zazemliteley/','/services/zamer-metallosvyazi/','/services/izmerenie-napryazheniya-prikosnoveniya-v-avariynyh-rezhimah/') as $href) {
+    tehotchetRenderCheck($tx->query('//a[@href="'.$href.'"]')->length===1,'touch and step voltage related service link');
+}
+tehotchetRenderCheck($tx->query('//table')->length===3 && $tx->query('//img[contains(@src,"shema-") and @width="560" and @height="320"]')->length===2,'voltage comparison tables and SVG dimensions');
+tehotchetRenderCheck($tsvSchema['@graph'][5]['@type']==='ImageObject' && $tsvSchema['@graph'][6]['@type']==='ImageObject','voltage diagram image objects');
 if(in_array('--html',$argv,true)){echo $html;}else{echo 'TEHOTCHET_RENDER_OK='.$checks."\n";}

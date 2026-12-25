@@ -31,6 +31,7 @@ const services = [
   ["occupational-safety", "occupational-safety", "/services/razrabotka-dokumentov-po-ohrane-truda/", "D", "Разработка документации по охране труда", "occupational_safety_calc_click", "occupational_safety_form_submit", "occupational_safety_phone_click", "Спасибо! Заявка принята. Специалист свяжется с вами для уточнения состава документации и расчёта стоимости."],
   ["fire-safety", "fire-safety", "/services/komplekt-dokumentov-po-pozharnoy-bezopasnosti/", "D", "Разработка документации по пожарной безопасности", "fire_safety_calc_click", "fire_safety_form_submit", "fire_safety_phone_click", "Спасибо! Заявка принята. Специалист свяжется с вами для уточнения состава документации и расчёта стоимости."],
   ["grounding-loop", "grounding-loop", "/services/kontur-zazemleniya/", "D", "Проверка контура заземления", "grounding_loop_calc_click", "grounding_loop_form_submit", "grounding_loop_phone_click", "Спасибо! Заявка принята. Специалист электролаборатории свяжется с вами для уточнения объёма работ и расчёта стоимости."],
+  ["touch-step-voltage", "touch-step-voltage", "/services/izmerenie-napryazheniya-prikosnoveniya-i-shaga/", "D", "Измерение напряжения прикосновения и шага", "touch_step_voltage_calc_click", "touch_step_voltage_form_submit", "touch_step_voltage_phone_click", "Спасибо! Заявка принята. Специалист электролаборатории свяжется с вами для уточнения объёма измерений и расчёта стоимости."],
   ["soil-resistivity", "soil-resistivity", "/services/izmerenie-udelnogo-soprotivleniya-grunta/", "D", "Измерение удельного сопротивления грунта", "soil_resistivity_calc_click", "soil_resistivity_form_submit", "soil_resistivity_phone_click", "Спасибо! Заявка принята. Специалист свяжется с вами для уточнения объёма измерений и расчёта стоимости."],
   ["grounding-passport", "grounding-passport", "/services/sostavlenie-pasporta-zazemlyayuschego-ustroystva/", "D", "Составление паспорта заземляющего устройства", "grounding_passport_calc_click", "grounding_passport_form_submit", null, "Спасибо! Заявка принята. Специалист свяжется с вами для уточнения задачи и расчёта стоимости оформления паспорта."],
   ["cable-repair", "cable-repair", "/services/remont-silovogo-kabelya-i-ustanovka-kabelnykh-muft/", "D", "Ремонт силового кабеля и монтаж кабельных муфт", "cable_repair_calc_click", "cable_repair_form_submit", null, "Спасибо! Заявка принята. Специалист свяжется с вами для уточнения обстоятельств повреждения и условий проведения ремонта."],
@@ -134,7 +135,7 @@ function page(spec, options = {}) {
     task.options = [{ value: '' }, { value: 'Монтаж или замена концевой муфты' }];
     form.elements.nwd_cable_repair_task = task;
   }
-  const price = makeNode('price'), tel = [makeNode('tel1'), makeNode('tel2')], emailLink = makeNode('email-link'), scopeLink = makeNode('scope-link'), documentLink = makeNode('document-link');
+  const price = makeNode('price'), tel = [makeNode('tel1'), makeNode('tel2')], emailLink = makeNode('email-link'), scopeLink = makeNode('scope-link'), documentLink = makeNode('document-link'), emergencyLink = makeNode('emergency-link');
   const sections = [makeNode('reveal1'), makeNode('reveal2')];
   const target = makeNode('raschet-stoimosti');
   const stickyPanel = makeNode('sticky-panel'), stickyHeader = makeNode('sticky-header');
@@ -146,7 +147,7 @@ function page(spec, options = {}) {
   let onStickyResize;
   target.scrollIntoView = params => calls.scroll.push(json(params));
   const document = {
-    referrer: 'https://search.example.invalid/find?q=PRIVATE#PRIVATE',
+    referrer: options.referrer ?? 'https://search.example.invalid/find?q=PRIVATE#PRIVATE',
     documentElement: makeNode('html'),
     querySelector(selector) {
       if (selector === '[data-fn-form]') return options.noForm ? null : form;
@@ -161,6 +162,9 @@ function page(spec, options = {}) {
       if (selector === 'a[href="#sostav-dokumentov"]' && spec.mode === 'fire-safety') return [scopeLink];
       if (selector === 'a[href="#sostav-proverki"]' && spec.mode === 'grounding-loop') return [scopeLink];
       if (selector === '.gl-content [data-document]') return [documentLink];
+      if (selector === 'a[href="#chto-izmeryaem"]' && spec.mode === 'touch-step-voltage') return [scopeLink];
+      if (selector === '.tsv-content [data-document]') return [documentLink];
+      if (selector === '.tsv-content a[href="/services/izmerenie-napryazheniya-prikosnoveniya-v-avariynyh-rezhimah/"]') return [emergencyLink];
       if (selector === '[data-fn-price]') return options.noPrice ? [] : [price];
       if (selector === 'a[href="#svidetelstvo-etl"]' || selector === 'a[href="#protokol-osveshchennosti"]' || selector === 'a[href="#sostav-ispytaniy"]' || selector === 'a[href="#sostav-pasporta"]' || selector === 'a[href="#protokol-grunta"]' || selector === 'a[href="#sostav-proverki"]' || selector === 'a[href="#sostav-dokumentov"]') return [];
       if (selector === '[data-fn-reveal]') return sections;
@@ -193,8 +197,8 @@ function page(spec, options = {}) {
   const prevBefore = raw => { calls.previous.push(raw); return options.previousResult; };
   const prevSuccess = (raw, response) => { calls.foreignSuccess.push([raw, response]); return 'foreign-result'; };
   const context = vm.createContext({
-    document, navigator: { ...options.privacy }, URLSearchParams, jQuery: jquery, $: jquery,
-    location: { origin, pathname: spec.url, search: options.search ?? '', hash: '#PRIVATE' },
+    document, navigator: { ...options.privacy }, URL, URLSearchParams, jQuery: jquery, $: jquery,
+    location: { origin, pathname: spec.url, search: options.search ?? '', hash: options.hash ?? '#PRIVATE' },
     sessionStorage: {
       getItem(key) { assert.equal(key, storageKey); if (options.storageReadError) throw Error('denied'); return stored; },
       setItem(key, value) { assert.equal(key, storageKey); if (options.storageWriteError) throw Error('denied'); stored = value; calls.storage.push(JSON.parse(value)); }
@@ -277,7 +281,7 @@ function page(spec, options = {}) {
     return ev;
   }
   return {
-    calls, context, form, inputs, errors, message, button, price, tel, emailLink, scopeLink, documentLink, sections, requestId, attribution, click, oldBefore, oldSuccess,
+    calls, context, form, inputs, errors, message, button, price, tel, emailLink, scopeLink, documentLink, emergencyLink, sections, requestId, attribution, click, oldBefore, oldSuccess,
     stickyProps, stickyClasses, stickyGeometry, stickyResize: () => onStickyResize(),
     stored: () => stored, resets: () => resets, observer: () => observer,
     before: (raw = form) => context.diafan_ajax.before.feedback_add(raw),
@@ -311,11 +315,11 @@ function expectMessage(app, text, ok = false) {
   assert.equal(app.message.getAttribute('role'), ok ? 'status' : 'alert');
 }
 
-test('frozen catalog contains all 29 distinct modes and goals in the 3/4/1/21 groups', () => {
-  assert.equal(services.length, 29);
-  for (const key of ['mode','asset','url','price','submit']) assert.equal(new Set(services.map(s => s[key])).size, 29);
-  assert.deepEqual(['A','B','C','D'].map(group => services.filter(s => s.group === group).length), [3,4,1,21]);
-  assert.equal(services.filter(s => s.tel).length, 10);
+test('frozen catalog contains all 30 distinct modes and goals in the 3/4/1/22 groups', () => {
+  assert.equal(services.length, 30);
+  for (const key of ['mode','asset','url','price','submit']) assert.equal(new Set(services.map(s => s[key])).size, 30);
+  assert.deepEqual(['A','B','C','D'].map(group => services.filter(s => s.group === group).length), [3,4,1,22]);
+  assert.equal(services.filter(s => s.tel).length, 11);
   // Unknown identifiers, prototype names and absence of a selecting script
   // must not attach handlers or modify attribution on unrelated pages.
   for (const opts of [{ noCurrentScript: true }, { serviceMode: 'constructor' }, { serviceMode: '__proto__' }, { serviceMode: 'unlisted' }]) {
@@ -329,9 +333,9 @@ test('frozen catalog contains all 29 distinct modes and goals in the 3/4/1/21 gr
 });
 
 for (const spec of services) {
-  const modeFailure = ["single-line","registration-etl","illumination","industrial","cable-repair","grounding-passport","soil-resistivity","protection-operation","phasing-ru","occupational-safety","fire-safety","grounding-loop"].includes(spec.mode) ? "Не удалось отправить заявку. Попробуйте ещё раз или позвоните нам по номеру 8 800 201-20-69." : failure;
-  const modePhoneEmpty = ["single-line","registration-etl","illumination","industrial","cable-repair","grounding-passport","soil-resistivity","protection-operation","phasing-ru","occupational-safety","fire-safety","grounding-loop"].includes(spec.mode) ? "Укажите номер телефона для связи." : phoneEmpty;
-  const modePhoneInvalid = ["single-line","registration-etl","illumination","industrial","cable-repair","grounding-passport","soil-resistivity","protection-operation","phasing-ru","occupational-safety","fire-safety","grounding-loop"].includes(spec.mode) ? "Проверьте правильность номера телефона." : phoneInvalid;
+  const modeFailure = ["single-line","registration-etl","illumination","industrial","cable-repair","grounding-passport","soil-resistivity","protection-operation","phasing-ru","occupational-safety","fire-safety","grounding-loop","touch-step-voltage"].includes(spec.mode) ? "Не удалось отправить заявку. Попробуйте ещё раз или позвоните нам по номеру 8 800 201-20-69." : failure;
+  const modePhoneEmpty = ["single-line","registration-etl","illumination","industrial","cable-repair","grounding-passport","soil-resistivity","protection-operation","phasing-ru","occupational-safety","fire-safety","grounding-loop","touch-step-voltage"].includes(spec.mode) ? "Укажите номер телефона для связи." : phoneEmpty;
+  const modePhoneInvalid = ["single-line","registration-etl","illumination","industrial","cable-repair","grounding-passport","soil-resistivity","protection-operation","phasing-ru","occupational-safety","fire-safety","grounding-loop","touch-step-voltage"].includes(spec.mode) ? "Проверьте правильность номера телефона." : phoneInvalid;
   test(spec.mode + ': click, capture, missing anchor, reduced motion and Yandex payload', () => {
     for (const opts of [{}, { reduce: true }, { noTarget: true }, { noForm: true }, { noAjax: true }, { noJquery: true }]) {
       const app = page(spec, opts);
@@ -1060,4 +1064,84 @@ test('grounding loop interactive inspection, document preview and bounded sticky
   assert.equal(props['--header'],'104px');assert(scheme.classes.has('ready') && panel.classes.has('ready'));
   window.innerHeight=730;resize();assert(scheme.classes.has('ready') && !panel.classes.has('ready'));
   window.innerWidth=390;resize();assert(!scheme.classes.has('ready') && !panel.classes.has('ready'));
+});
+
+test('voltage interest events use the same privacy-controlled GA4 pipeline', () => {
+  const spec = services.find(s => s.mode === 'touch-step-voltage');
+  const app = page(spec, { integrated: true });
+  app.click(app.scopeLink);
+  app.click(app.documentLink);
+  app.click(app.emergencyLink);
+  app.click(app.emailLink, false);
+  app.click(app.emailLink);
+  const listener=app.form.listeners.find(l=>l.type==='input');
+  listener.fn({isTrusted:false});listener.fn({isTrusted:true});listener.fn({isTrusted:true});
+  assert.deepEqual(app.calls.ym.map(x=>x[2]),['touch_step_voltage_scope_click','touch_step_voltage_document_preview','touch_step_voltage_emergency_click','touch_step_voltage_email_click','touch_step_voltage_form_start']);
+  assert.deepEqual(app.gaEvents(),['touch_step_voltage_scope_click','touch_step_voltage_document_preview','touch_step_voltage_emergency_click','touch_step_voltage_email_click','touch_step_voltage_form_start']);
+  app.context.navigator.globalPrivacyControl=true;
+  app.click(app.emailLink);assert.equal(app.gaEvents().length,5);assert.equal(app.calls.ym.length,5);
+  assert.ok(!JSON.stringify(app.calls.ga).includes('PRIVATE'));
+});
+
+
+test('voltage interactive inspection, document preview and bounded sticky panels', () => {
+  function node(dataset = {}, height = 0) {
+    const listeners = {}, attrs = {}, classes = new Set();
+    return {dataset, attrs, classes, textContent:'', addEventListener:(type, cb)=>{listeners[type]=cb;},
+      fire:(type,event)=>listeners[type](event), setAttribute:(name,value)=>{attrs[name]=value;},
+      classList:{toggle:(name,on)=>on?classes.add(name):classes.delete(name)},
+      getBoundingClientRect:()=>({height,left:10,right:100,top:10,bottom:100})};
+  }
+  const keys=['equipment','boards','workplaces','metal','earth','walkways','outdoor'];
+  const buttons=keys.map(stage=>node({stage}));
+  const rows=keys.map(stageRow=>node({stageRow}));
+  const zones=keys.map(zone=>node({zone}));
+  buttons.forEach(button=>{
+    button.querySelector=()=>({textContent:button.dataset.stage});
+    button.closest=()=>({querySelector:()=>({textContent:'Описание '+button.dataset.stage})});
+  });
+  const caption=node(), description=node(), scheme=node({},510), panel=node({},630), header=node({},104), props={};
+  const triggers=['protocol','report'].map(document=>node({document,title:document==='protocol'?'Протокол измерения напряжения прикосновения':'Протокол измерения шагового напряжения'}));
+  let focused,cloned;
+  triggers.forEach(button=>{
+    button.focus=()=>{focused=button.dataset.document;};
+    button.querySelector=()=>({cloneNode:()=>button.dataset.document});
+  });
+  const dialog=node(), title=node(), large=node(), close=node();
+  large.appendChild=value=>{cloned=value;};
+  dialog.querySelector=s=>({'#document-title':title,'#document-large':large,'[data-close]':close})[s];
+  dialog.showModal=()=>{dialog.open=true;};
+  dialog.close=()=>{dialog.open=false;dialog.fire('close');};
+  const root={style:{setProperty:(name,value)=>{props[name]=value;}},
+    querySelector:s=>({'#stage-caption':caption,'#stage-desc':description,'#document-dialog':dialog})[s],
+    querySelectorAll:s=>({'.stage-button[data-stage]':buttons,'.stage-row[data-stage-row]':rows,'.ground-scheme .zone[data-zone]':zones,'[data-document]':triggers,'.sticky':[scheme,panel]})[s]};
+  let resize;
+  const window={innerWidth:1440,innerHeight:900,addEventListener:(type,cb)=>{resize=cb;},ResizeObserver:class{observe(){}}};
+  const document={querySelector:s=>({'.tsv-content':root,'.page-header':header})[s]};
+  vm.runInNewContext(source('touch-step-voltage-interactions.js'),{window,document});
+  keys.forEach((key,i)=>{
+    buttons[i].fire('click');
+    assert.equal(caption.textContent,key);assert.equal(description.textContent,'Описание '+key);
+    buttons.forEach((button,j)=>assert.equal(button.attrs['aria-pressed'],String(i===j)));
+    rows.forEach((row,j)=>assert.equal(row.classes.has('selected'),i===j));
+    zones.forEach((zone,j)=>assert.equal(zone.classes.has('active'),i===j));
+  });
+  triggers[0].fire('click');assert(dialog.open);assert.equal(cloned,'protocol');assert.equal(title.textContent,'Протокол измерения напряжения прикосновения');
+  close.fire('click');assert(!dialog.open);assert.equal(focused,'protocol');
+  triggers[1].fire('click');assert(dialog.open);assert.equal(cloned,'report');assert.equal(title.textContent,'Протокол измерения шагового напряжения');
+  dialog.fire('click',{target:dialog,clientX:0,clientY:0});assert(!dialog.open);assert.equal(focused,'report');
+  assert.equal(props['--header'],'104px');assert(scheme.classes.has('ready') && panel.classes.has('ready'));
+  window.innerHeight=730;resize();assert(scheme.classes.has('ready') && !panel.classes.has('ready'));
+  window.innerWidth=390;resize();assert(!scheme.classes.has('ready') && !panel.classes.has('ready'));
+});
+
+test('voltage emergency referral is recognized once by delayed GA4 without UTM or private query data', () => {
+  const spec = services.find(s => s.mode === 'touch-step-voltage');
+  const referral = origin + '/services/izmerenie-napryazheniya-prikosnoveniya-v-avariynyh-rezhimah/?q=PRIVATE';
+  const app = page(spec, { integrated: true, referrer: referral, hash: '#raschet-stoimosti' });
+  assert.deepEqual(app.calls.ym.map(x=>x[2]),['touch_step_voltage_from_emergency']);
+  assert.deepEqual(app.gaEvents(),['touch_step_voltage_from_emergency']);
+  assert.ok(!JSON.stringify(app.calls.ga).includes('PRIVATE'));
+  assert.equal(page(spec, { integrated: true, referrer: referral, hash: '#raschet-stoimosti', privacy:{globalPrivacyControl:true} }).gaEvents().length,0);
+  assert.equal(page(spec, { integrated: true, referrer: referral, hash: '#other' }).gaEvents().length,0);
 });
