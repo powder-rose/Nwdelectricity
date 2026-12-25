@@ -64,6 +64,24 @@
     }
   });
 
+  // Voltage measurement interest events use existing privacy-aware tracking.
+  document.addEventListener('nwd:touch-step-voltage-interest', function (event) {
+    if (location.pathname !== '/services/izmerenie-napryazheniya-prikosnoveniya-i-shaga/') { return; }
+    if (['touch_step_voltage_scope_click', 'touch_step_voltage_email_click', 'touch_step_voltage_form_start',
+         'touch_step_voltage_document_preview', 'touch_step_voltage_emergency_click'].indexOf(event.detail) !== -1) { record(event.detail); }
+  });
+  // The GA script is deferred; evaluate the landing independently rather than
+  // depending on a custom event dispatched before the listener is registered.
+  if (location.pathname === '/services/izmerenie-napryazheniya-prikosnoveniya-i-shaga/' && location.hash === '#raschet-stoimosti') {
+    try {
+      var referrer = new URL(document.referrer);
+      if (referrer.origin === location.origin &&
+          referrer.pathname === '/services/izmerenie-napryazheniya-prikosnoveniya-v-avariynyh-rezhimah/') {
+        record('touch_step_voltage_from_emergency');
+      }
+    } catch (ignored) {}
+  }
+
   document.addEventListener('click', function (event) {
     if (!event.isTrusted || !event.target || !event.target.closest) { return; }
     if (event.target.closest('a[href^="tel:" i]')) {

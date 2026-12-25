@@ -5,7 +5,7 @@
 if (PHP_SAPI!=='cli') { http_response_code(404); exit; }
 
 function feedbackBaselineErrors($spec = null) {
-    if (isset($spec[0]) && in_array($spec[0],array('nwdSingleLine','nwdRegistrationEtl','nwdIllumination','nwdIndustrial','nwdCableRepair','nwdGroundingPassport','nwdSoilResistivity','nwdProtectionOperation','nwdPhasingRu','nwdOccupationalSafety','nwdFireSafety','nwdGroundingLoop'),true)) {
+    if (isset($spec[0]) && in_array($spec[0],array('nwdSingleLine','nwdRegistrationEtl','nwdIllumination','nwdIndustrial','nwdCableRepair','nwdGroundingPassport','nwdSoilResistivity','nwdProtectionOperation','nwdPhasingRu','nwdOccupationalSafety','nwdFireSafety','nwdGroundingLoop','nwdTouchStepVoltage'),true)) {
         return array('emptyPhone'=>'Укажите номер телефона для связи.','phone'=>'Проверьте правильность номера телефона.','email'=>'Проверьте адрес электронной почты.','failure'=>'Не удалось отправить заявку. Попробуйте ещё раз или позвоните нам по номеру 8 800 201-20-69.');
     }
     return array(
@@ -49,6 +49,7 @@ function feedbackBaselineServices() {
         'occupational-safety'=>array('nwdOccupationalSafety','services/razrabotka-dokumentov-po-ohrane-truda','','Разработка документации по охране труда','Вид деятельности и задача','Спасибо! Заявка принята. Специалист свяжется с вами для уточнения состава документации и расчёта стоимости.'),
         'fire-safety'=>array('nwdFireSafety','services/komplekt-dokumentov-po-pozharnoy-bezopasnosti','','Разработка документации по пожарной безопасности','Объект и задача','Спасибо! Заявка принята. Специалист свяжется с вами для уточнения состава документации и расчёта стоимости.'),
         'grounding-loop'=>array('nwdGroundingLoop','services/kontur-zazemleniya','','Проверка контура заземления','Объект и задача','Спасибо! Заявка принята. Специалист электролаборатории свяжется с вами для уточнения объёма работ и расчёта стоимости.'),
+        'touch-step-voltage'=>array('nwdTouchStepVoltage','services/izmerenie-napryazheniya-prikosnoveniya-i-shaga','','Измерение напряжения прикосновения и шага','Объект и задача','Спасибо! Заявка принята. Специалист электролаборатории свяжется с вами для уточнения объёма измерений и расчёта стоимости.'),
     );
 }
 

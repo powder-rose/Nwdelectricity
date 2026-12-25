@@ -253,6 +253,17 @@
       "invalidPhone": "Проверьте правильность номера телефона.",
       "phoneGoal": "grounding_loop_phone_click",
       "scrollPrice": true
+    },
+    "touch-step-voltage": {
+      "label": "Измерение напряжения прикосновения и шага",
+      "priceGoal": "touch_step_voltage_calc_click",
+      "submitGoal": "touch_step_voltage_form_submit",
+      "success": "Спасибо! Заявка принята. Специалист электролаборатории свяжется с вами для уточнения объёма измерений и расчёта стоимости.",
+      "failure": "Не удалось отправить заявку. Попробуйте ещё раз или позвоните нам по номеру 8 800 201-20-69.",
+      "emptyPhone": "Укажите номер телефона для связи.",
+      "invalidPhone": "Проверьте правильность номера телефона.",
+      "phoneGoal": "touch_step_voltage_phone_click",
+      "scrollPrice": true
     }
   };
   var script = document.currentScript;
@@ -284,7 +295,7 @@
     }
   }
   var price = document.querySelector('[data-fn-price]');
-  if (mode === 'registration-etl' || mode === 'illumination' || mode === 'industrial' || mode === 'cable-repair' || mode === 'grounding-passport' || mode === 'soil-resistivity' || mode === 'protection-operation' || mode === 'phasing-ru' || mode === 'occupational-safety' || mode === 'fire-safety' || mode === 'grounding-loop') {
+  if (mode === 'registration-etl' || mode === 'illumination' || mode === 'industrial' || mode === 'cable-repair' || mode === 'grounding-passport' || mode === 'soil-resistivity' || mode === 'protection-operation' || mode === 'phasing-ru' || mode === 'occupational-safety' || mode === 'fire-safety' || mode === 'grounding-loop' || mode === 'touch-step-voltage') {
     document.querySelectorAll('[data-fn-price]').forEach(function (link) {
       link.addEventListener('click', function (event) {
         var target = document.getElementById('raschet-stoimosti');
@@ -301,11 +312,12 @@
         }
       }, true);
     });
-    var sectionId = (mode === 'occupational-safety' || mode === 'fire-safety') ? 'sostav-dokumentov' : mode === 'industrial' ? 'sostav-ispytaniy' : mode === 'illumination' ? 'protokol-osveshchennosti' : mode === 'registration-etl' ? 'svidetelstvo-etl' : mode === 'grounding-passport' ? 'sostav-pasporta' : mode === 'soil-resistivity' ? 'protokol-grunta' : (mode === 'protection-operation' || mode === 'phasing-ru' || mode === 'grounding-loop') ? 'sostav-proverki' : null;
+    var sectionId = mode === 'touch-step-voltage' ? 'chto-izmeryaem' : (mode === 'occupational-safety' || mode === 'fire-safety') ? 'sostav-dokumentov' : mode === 'industrial' ? 'sostav-ispytaniy' : mode === 'illumination' ? 'protokol-osveshchennosti' : mode === 'registration-etl' ? 'svidetelstvo-etl' : mode === 'grounding-passport' ? 'sostav-pasporta' : mode === 'soil-resistivity' ? 'protokol-grunta' : (mode === 'protection-operation' || mode === 'phasing-ru' || mode === 'grounding-loop') ? 'sostav-proverki' : null;
     if (sectionId) document.querySelectorAll('a[href="#' + sectionId + '"]').forEach(function (link) {
       link.addEventListener('click', function (event) {
         if (mode === 'fire-safety' && event.isTrusted) { fireSafetyInterest('fire_safety_scope_click'); }
         if (mode === 'grounding-loop' && event.isTrusted) { groundingLoopInterest('grounding_loop_scope_click'); }
+        if (mode === 'touch-step-voltage' && event.isTrusted) { touchStepInterest('touch_step_voltage_scope_click'); }
         var target = document.getElementById(sectionId);
         if (target) {
           event.preventDefault();
@@ -389,6 +401,38 @@
     document.querySelectorAll('.gl-content [data-document]').forEach(function (button) {
       button.addEventListener('click', function (event) { if (event.isTrusted) { groundingLoopInterest('grounding_loop_document_preview'); } });
     });
+  }
+
+  function touchStepInterest(name) {
+    if (navigator.globalPrivacyControl || navigator.doNotTrack === '1') { return; }
+    goal(name);
+    document.dispatchEvent(new CustomEvent('nwd:touch-step-voltage-interest', { detail: name }));
+  }
+
+  if (mode === 'touch-step-voltage') {
+    var touchStarted = false;
+    if (form && typeof form.addEventListener === 'function') {
+      form.addEventListener('input', function (event) {
+        if (event.isTrusted && !touchStarted) { touchStarted = true; touchStepInterest('touch_step_voltage_form_start'); }
+      });
+    }
+    document.querySelectorAll('a[href^="mailto:"]').forEach(function (link) {
+      link.addEventListener('click', function (event) { if (event.isTrusted) { touchStepInterest('touch_step_voltage_email_click'); } });
+    });
+    document.querySelectorAll('.tsv-content [data-document]').forEach(function (button) {
+      button.addEventListener('click', function (event) { if (event.isTrusted) { touchStepInterest('touch_step_voltage_document_preview'); } });
+    });
+    document.querySelectorAll('.tsv-content a[href="/services/izmerenie-napryazheniya-prikosnoveniya-v-avariynyh-rezhimah/"]').forEach(function (link) {
+      link.addEventListener('click', function (event) { if (event.isTrusted) { touchStepInterest('touch_step_voltage_emergency_click'); } });
+    });
+    // Preserve the actual internal service referrer without introducing internal UTM tags.
+    try {
+      var referrer = new URL(document.referrer);
+      if (referrer.origin === location.origin && referrer.pathname === '/services/izmerenie-napryazheniya-prikosnoveniya-v-avariynyh-rezhimah/' &&
+          location.hash === '#raschet-stoimosti' && !navigator.globalPrivacyControl && navigator.doNotTrack !== '1') {
+        goal('touch_step_voltage_from_emergency');
+      }
+    } catch (ignored) {}
   }
 
   if (config.phoneGoal) {

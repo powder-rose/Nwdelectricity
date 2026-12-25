@@ -35,6 +35,7 @@ function nwdRenderServiceForm($result, $mode)
         'occupational-safety'=>'os_',
         'fire-safety'=>'fs_',
         'grounding-loop'=>'gl_',
+        'touch-step-voltage'=>'tsv_',
     );
     $service = nwdFeedbackResolveService($mode);
     if ($service === null || !isset($prefixes[$mode])) {
@@ -69,6 +70,10 @@ function nwdRenderServiceForm($result, $mode)
     if ($mode==='grounding-loop' && $type==='textarea') {
         $addressId=$instance.'_address';
         echo '<div class="fn-form__field fn-form__field--address"><label for="'.$addressId.'">Адрес объекта</label><input id="'.$addressId.'" name="nwd_grounding_address" type="text" autocomplete="street-address" maxlength="250" placeholder="Город, адрес обследуемого объекта" aria-describedby="'.$addressId.'_error"><span id="'.$addressId.'_error" class="errors error_nwd_grounding_address" role="alert" style="display:none"></span></div>';
+    }
+    if ($mode==='touch-step-voltage' && $type==='textarea') {
+        $addressId=$instance.'_address';
+        echo '<div class="fn-form__field fn-form__field--address"><label for="'.$addressId.'">Адрес объекта</label><input id="'.$addressId.'" name="nwd_touch_step_address" type="text" autocomplete="street-address" maxlength="250" placeholder="Город, адрес обследуемого объекта" aria-describedby="'.$addressId.'_error"><span id="'.$addressId.'_error" class="errors error_nwd_touch_step_address" role="alert" style="display:none"></span></div>';
     }
     if ($mode==='phasing-ru' && $type==='textarea') {
         foreach (array('nwd_ru_equipment'=>array('equipment','Тип оборудования','Выберите тип'),'nwd_ru_voltage'=>array('voltages','Номинальное напряжение','Выберите')) as $name=>$spec) {

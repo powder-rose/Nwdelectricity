@@ -32,7 +32,8 @@ function nwdFeedbackServiceRegistry() {
         'phasing-ru'=>array('file'=>'phasing-ru.php','copy'=>'nwdPhasingRuCopy','validate'=>'nwdPhasingRuValidate','lead'=>'nwdPhasingRuLead'),
         'occupational-safety'=>array('file'=>'occupational-safety.php','copy'=>'nwdOccupationalSafetyCopy','validate'=>'nwdOccupationalSafetyValidate','lead'=>'nwdOccupationalSafetyLead'),
         'fire-safety'=>array('file'=>'fire-safety.php','copy'=>'nwdFireSafetyCopy','validate'=>'nwdFireSafetyValidate','lead'=>'nwdFireSafetyLead'),
-        'grounding-loop'=>array('file'=>'grounding-loop.php','copy'=>'nwdGroundingLoopCopy','validate'=>'nwdGroundingLoopValidate','lead'=>'nwdGroundingLoopLead')
+        'grounding-loop'=>array('file'=>'grounding-loop.php','copy'=>'nwdGroundingLoopCopy','validate'=>'nwdGroundingLoopValidate','lead'=>'nwdGroundingLoopLead'),
+        'touch-step-voltage'=>array('file'=>'touch-step-voltage.php','copy'=>'nwdTouchStepVoltageCopy','validate'=>'nwdTouchStepVoltageValidate','lead'=>'nwdTouchStepVoltageLead')
     );
 }
 

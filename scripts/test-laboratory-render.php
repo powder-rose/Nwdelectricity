@@ -65,7 +65,7 @@ renderCheck($xpath->query('//a[starts-with(@href,"http")]')->length===0,'publica
 renderCheck($context->current_module==='site','nested native form restores its module context');
 renderCheck($xpath->query('//h2')->length===6,'exactly six H2 headings');
 renderCheck($xpath->query('//div[contains(@class,"etl-useful")]')->length===0,'future materials hidden until all published');
-renderCheck($xpath->query('//div[contains(@class,"etl-catalog__group")]//a')->length===17,'all currently published services link');
+renderCheck($xpath->query('//div[contains(@class,"etl-catalog__group")]//a')->length===18,'all currently published services link');
 renderCheck($xpath->query('//section[@aria-labelledby="etl-when-title"]//svg | //section[@aria-labelledby="etl-when-title"]//img | //section[@aria-labelledby="etl-when-title"]//button')->length===0,'when block stays image/card/button free');
 renderCheck($xpath->query('//a[contains(@href,".pdf") and @target="_blank" and @rel="noopener"]')->length===2,'both certificate links open original PDF');
 $schema=json_decode($xpath->query('//script[@type="application/ld+json"]')->item(0)->textContent,true);

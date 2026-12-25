@@ -937,3 +937,7 @@ The existing `/services/komplekt-dokumentov-po-pozharnoy-bezopasnosti/` route us
 ### Grounding loop inspection service
 
 The existing `/services/kontur-zazemleniya/` route uses the shared service shell, native feedback form 27, service attribution and delivery. The optional bounded address is retained in the native message. The scoped layout includes the eight-stage schematic, bounded sticky form, two illustrative document previews, responsive tables, local WebP assets and server-rendered FAQ. The local-only installer atomically updates the existing route and separate price row, with a private rollback record. No global CMS form configuration changes. Replace illustrative documents with genuine anonymized samples once supplied.
+
+### Touch and step voltage measurement service
+
+The existing `/services/izmerenie-napryazheniya-prikosnoveniya-i-shaga/` route uses the shared service shell, native feedback form 27, service attribution and delivery. The optional bounded address is retained in the native message. The scoped layout includes seven interactive control-point zones, bounded sticky form, two standalone SVG technical diagrams, two illustrative document previews, responsive tables, local WebP assets and server-rendered FAQ. The local-only installer atomically updates the existing route and separate price row with private rollback. No global CMS form configuration changes; the emergency-mode route remains separate. Replace illustrative documents with genuine anonymized samples once supplied.
