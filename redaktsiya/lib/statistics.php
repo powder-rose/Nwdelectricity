@@ -1,6 +1,8 @@
 <?php
 if (!defined('NWD_PANEL')) { http_response_code(404); exit; }
 
+require_once __DIR__.'/statistics-data.php';
+
 function panelStatistics($days, DateTimeImmutable $today) {
     panelDb();
     $start = $today->modify('-'.($days - 1).' days');
@@ -24,15 +26,18 @@ function panelStatistics($days, DateTimeImmutable $today) {
 
     $totals = array();
     foreach (array('views','visits','articles','leads') as $key) { $totals[$key] = array_sum(array_column($daily, $key)); }
-    $sources = panelRows("SELECT source, COUNT(*) AS total FROM $views WHERE viewed_at>=? AND viewed_at<? AND entry=1
-        GROUP BY source ORDER BY total DESC,source LIMIT 6", $period);
+    $first = panelRow("SELECT MIN(viewed_at) AS first_view FROM $views");
+    $sourceDays = panelRows("SELECT (viewed_at - ?) DIV 86400 AS slot, source, COUNT(*) AS amount
+        FROM $views WHERE viewed_at>=? AND viewed_at<? AND entry=1 GROUP BY slot, source
+        ORDER BY slot, source", array($from, $from, $until));
+    $sources = panelStatsDomainTotals($sourceDays);
     $pages = panelRows("SELECT path, COUNT(*) AS total FROM $views WHERE viewed_at>=? AND viewed_at<?
         GROUP BY path ORDER BY total DESC,path LIMIT 8", $period);
     $articles = panelRows("SELECT ranked.path,ranked.total,a.title,a.slug,a.status,a.deleted FROM
         (SELECT article_site_id, MIN(path) AS path, COUNT(*) AS total FROM $views WHERE viewed_at>=? AND viewed_at<? AND article_site_id>0
         GROUP BY article_site_id ORDER BY total DESC,article_site_id LIMIT 8) ranked
         LEFT JOIN ".panelTable('panel_article').' a ON a.site_id=ranked.article_site_id ORDER BY ranked.total DESC,ranked.article_site_id', $period);
-    return compact('start','today','daily','totals','sources','pages','articles');
+    return compact('start','today','daily','totals','sources','pages','articles','first','sourceDays');
 }
 
 function panelStatsNumber($n) { return number_format((int)$n, 0, ',', ' '); }
@@ -52,7 +57,7 @@ function panelStatsChart(array $daily) {
     $last = count($daily) - 1;
     foreach ($daily as $i=>$day) {
         foreach ($coordinates as $key=>$_) {
-            $coordinates[$key][] = sprintf('%.2F,%.2F', 4 + 992*$i/$last, 4 + 148*(1 - $day[$key]/$ceiling));
+            $coordinates[$key][] = sprintf('%.2F,%.2F', 4 + 992*$i/max(1,$last), 4 + 148*(1 - $day[$key]/$ceiling));
         }
     }
     ?>
@@ -66,24 +71,28 @@ function panelStatsChart(array $daily) {
       </svg>
     </div>
     <div class="stats-dates" aria-hidden="true">
-      <?php foreach (array(0,(int)floor($last/2),$last) as $index): ?><span><?=$daily[$index]['date']->format('d.m')?></span><?php endforeach ?>
+      <?php foreach (array_unique(array(0,(int)floor($last/2),$last)) as $index): ?><span style="left:<?=100*$index/max(1,$last)?>%"><?=$daily[$index]['date']->format('d.m')?></span><?php endforeach ?>
     </div>
     <?php
 }
 
 function panelShowStatistics($period) {
-    $days = in_array((string)(is_scalar($period) ? $period : ''), array('7','30','90'), true) ? (int)$period : 30;
-    $report = panelStatistics($days, new DateTimeImmutable('today', new DateTimeZone('Europe/Moscow')));
+    $today = new DateTimeImmutable('today', new DateTimeZone('Europe/Moscow'));
+    list($days, $end) = panelStatsRange($period, $_GET, $today);
+    $report = panelStatistics($days, $end);
+    $payload = panelStatsPayload($report, $today);
     $totals = $report['totals'];
     $metrics = array('visits'=>'Визиты', 'views'=>'Просмотры страниц', 'articles'=>'Просмотры статей', 'leads'=>'Заявки с сайта');
     ?>
-    <div class="stats">
-      <header class="stats-heading">
-        <div><h1>Статистика</h1><p><?=$report['start']->format('d.m.Y')?> — <?=$report['today']->format('d.m.Y')?> · Москва</p></div>
-        <nav class="stats-period" aria-label="Период отчёта"><?php foreach (array(7,30,90) as $option): ?>
-          <a href="?tab=visits&amp;days=<?=$option?>" <?=$option === $days ? 'aria-current="page"' : ''?>><?=$option?> дней</a>
+    <link rel="stylesheet" href="/redaktsiya/assets/statistics-report.css?v=<?=filemtime(__DIR__.'/../assets/statistics-report.css')?>">
+    <div class="stats" id="statistics">
+      <header class="stats-heading" id="controls">
+        <div><h1>Статистика</h1><p><button data-act="dates" title="Период отчёта"><?php if ($days > 1): ?><?=$report['start']->format('d.m.Y')?> — <?php endif ?><?=$end->format('d.m.Y')?></button> · Москва</p></div>
+        <nav class="stats-period" aria-label="Период отчёта"><?php foreach (array(1,7,30,90) as $option): ?>
+          <a href="?tab=visits&amp;days=<?=$option?>" <?=$option === $days && $end == $today ? 'aria-current="page"' : ''?>><?=$option === 1 ? 'Сегодня' : $option.' дней'?></a>
         <?php endforeach ?></nav>
       </header>
+      <div id="view">
       <dl class="stats-metrics">
         <?php foreach ($metrics as $key=>$label): ?><div><dt><?=$label?></dt><dd><?=panelStatsNumber($totals[$key])?></dd></div><?php endforeach ?>
       </dl>
@@ -93,7 +102,7 @@ function panelShowStatistics($period) {
           <?php if ($totals['views']): ?>
           <div class="stats-legend"><span>Просмотры</span><span>Визиты</span></div>
           <?php panelStatsChart($report['daily']); else: ?>
-          <p class="stats-empty">За этот период просмотров пока нет. После установки откройте публичную страницу сайта и обновите отчёт.</p>
+          <p class="stats-empty">Нет просмотров за период.</p>
           <?php endif ?>
           <details class="stats-details"><summary>Данные по дням</summary>
             <div class="stats-scroll" role="region" aria-label="Статистика по дням" tabindex="0"><table>
@@ -110,12 +119,11 @@ function panelShowStatistics($period) {
             <li><div><span><?=panelHtml(panelStatsSource($row['source']))?></span><strong><?=panelStatsNumber($row['total'])?></strong></div>
               <div class="stats-meter" aria-hidden="true"><i style="width:<?=$width?>%"></i></div></li>
           <?php endforeach ?>
-          <?php $other = $totals['visits'] - array_sum(array_column($report['sources'],'total')); if ($other > 0): ?>
-            <li><div><span>Другие источники</span><strong><?=panelStatsNumber($other)?></strong></div></li>
-          <?php endif ?></ul><?php endif ?>
+          </ul><?php endif ?>
         </section>
       </div>
-      <div class="stats-pair stats-tops">
+      </div>
+      <div class="stats-pair stats-tops" id="stats-rankings">
         <section class="stats-card"><h2>Популярные страницы</h2>
           <?php if (!$report['pages']): ?><p class="stats-empty">Пока нет просмотров страниц.</p><?php else: ?>
           <table><thead><tr><th scope="col">Адрес страницы</th><th scope="col">Просмотры</th></tr></thead><tbody>
@@ -131,8 +139,11 @@ function panelShowStatistics($period) {
           </tbody></table><?php endif ?>
         </section>
       </div>
-      <footer class="stats-foot"><p>Новый визит начинается после 30 минут без просмотров. Источник определяется по первому переходу. Заявки берутся из форм сайта.</p>
+      <footer class="stats-foot"><p>Счётчик сайта<?=$today == $end ? ' · '.$today->format('d.m').' неполный день' : ''?> <button class="info" data-act="explain" aria-label="Счётчики">ⓘ</button></p>
         <a href="?tab=visits&amp;history=diafan&amp;days=<?=$days?>">История DIAFAN <span aria-hidden="true">↗</span></a></footer>
     </div>
+    <dialog id="dialog" class="stats stats-card" aria-labelledby="modalName"></dialog>
+    <div hidden id="stats-data"><?=panelHtml(json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR))?></div>
+    <script defer src="/redaktsiya/assets/statistics-report.js?v=<?=filemtime(__DIR__.'/../assets/statistics-report.js')?>"></script>
     <?php
 }
