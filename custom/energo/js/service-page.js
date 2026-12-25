@@ -220,6 +220,17 @@
       "invalidPhone": "Проверьте правильность номера телефона.",
       "phoneGoal": "phasing_ru_phone_click",
       "scrollPrice": true
+    },
+    "occupational-safety": {
+      "label": "Разработка документации по охране труда",
+      "priceGoal": "occupational_safety_calc_click",
+      "submitGoal": "occupational_safety_form_submit",
+      "success": "Спасибо! Заявка принята. Специалист свяжется с вами для уточнения состава документации и расчёта стоимости.",
+      "failure": "Не удалось отправить заявку. Попробуйте ещё раз или позвоните нам по номеру 8 800 201-20-69.",
+      "emptyPhone": "Укажите номер телефона для связи.",
+      "invalidPhone": "Проверьте правильность номера телефона.",
+      "phoneGoal": "occupational_safety_phone_click",
+      "scrollPrice": true
     }
   };
   var script = document.currentScript;
@@ -251,12 +262,12 @@
     }
   }
   var price = document.querySelector('[data-fn-price]');
-  if (mode === 'registration-etl' || mode === 'illumination' || mode === 'industrial' || mode === 'cable-repair' || mode === 'grounding-passport' || mode === 'soil-resistivity' || mode === 'protection-operation' || mode === 'phasing-ru') {
+  if (mode === 'registration-etl' || mode === 'illumination' || mode === 'industrial' || mode === 'cable-repair' || mode === 'grounding-passport' || mode === 'soil-resistivity' || mode === 'protection-operation' || mode === 'phasing-ru' || mode === 'occupational-safety') {
     document.querySelectorAll('[data-fn-price]').forEach(function (link) {
       link.addEventListener('click', function (event) {
         var target = document.getElementById('raschet-stoimosti');
         var task = link.getAttribute(mode === 'phasing-ru' ? 'data-equip' : 'data-fn-task');
-        var select = form && form.elements.namedItem(mode === 'phasing-ru' ? 'nwd_ru_equipment' : mode === 'cable-repair' ? 'nwd_cable_repair_task' : 'nwd_registration_task');
+        var select = form && form.elements.namedItem(mode === 'phasing-ru' ? 'nwd_ru_equipment' : mode === 'occupational-safety' ? 'nwd_os_task' : mode === 'cable-repair' ? 'nwd_cable_repair_task' : 'nwd_registration_task');
         if (select && task && Array.prototype.some.call(select.options, function (option) { return option.value === task; })) {
           select.value = task;
         }
@@ -268,7 +279,7 @@
         }
       }, true);
     });
-    var sectionId = mode === 'industrial' ? 'sostav-ispytaniy' : mode === 'illumination' ? 'protokol-osveshchennosti' : mode === 'registration-etl' ? 'svidetelstvo-etl' : mode === 'grounding-passport' ? 'sostav-pasporta' : mode === 'soil-resistivity' ? 'protokol-grunta' : (mode === 'protection-operation' || mode === 'phasing-ru') ? 'sostav-proverki' : null;
+    var sectionId = mode === 'occupational-safety' ? 'sostav-dokumentov' : mode === 'industrial' ? 'sostav-ispytaniy' : mode === 'illumination' ? 'protokol-osveshchennosti' : mode === 'registration-etl' ? 'svidetelstvo-etl' : mode === 'grounding-passport' ? 'sostav-pasporta' : mode === 'soil-resistivity' ? 'protokol-grunta' : (mode === 'protection-operation' || mode === 'phasing-ru') ? 'sostav-proverki' : null;
     if (sectionId) document.querySelectorAll('a[href="#' + sectionId + '"]').forEach(function (link) {
       link.addEventListener('click', function (event) {
         var target = document.getElementById(sectionId);
