@@ -130,7 +130,12 @@ if (in_array('visitors', $this->diafan->installed_modules)) {
 	}
 }
 
-if ($rewrite === 'services/proverka-srabatyvaniya-zaschity') {
+if ($rewrite === 'services/proverka-fazirovki-ru-i-ikh-prisoedineniy') {
+    $pru = require ABSOLUTE_PATH . 'custom/energo/themes/phasing_ru_content.php';
+    echo '<meta property="og:title" content="' . htmlspecialchars($pru['ogTitle'], ENT_QUOTES, 'UTF-8') . '" />';
+    echo '<meta property="og:description" content="' . htmlspecialchars($pru['ogDescription'], ENT_QUOTES, 'UTF-8') . '" />';
+    echo '<meta property="og:image" content="' . htmlspecialchars(BASE_PATH_HREF . 'custom/energo/images/phasing-ru/proverka-fazirovki-ru-og.webp', ENT_QUOTES, 'UTF-8') . '" />';
+} elseif ($rewrite === 'services/proverka-srabatyvaniya-zaschity') {
     $po = require ABSOLUTE_PATH . 'custom/energo/themes/protection_operation_content.php';
     echo '<meta property="og:title" content="' . htmlspecialchars($po['ogTitle'], ENT_QUOTES, 'UTF-8') . '" />';
     echo '<meta property="og:description" content="' . htmlspecialchars($po['ogDescription'], ENT_QUOTES, 'UTF-8') . '" />';

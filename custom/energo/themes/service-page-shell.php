@@ -31,6 +31,7 @@ function nwdRenderServicePageShell($mode)
         'grounding-passport'=>array('gp','Паспорт заземляющего устройства'),
         'soil-resistivity'=>array('sr','Измерение удельного сопротивления грунта'),
         'protection-operation'=>array('po','Проверка срабатывания защиты'),
+        'phasing-ru'=>array('pru','Проверка фазировки РУ и их присоединений'),
     );
     if (!is_string($mode) || !array_key_exists($mode, $breadcrumbs)) {
         throw new LogicException('Unknown service page');
@@ -55,6 +56,7 @@ function nwdRenderServicePageShell($mode)
 <?php if ($mode === 'grounding-passport') { ?><script src="/custom/energo/js/grounding-passport-interactions.js?v=<?php echo filemtime(ABSOLUTE_PATH.'custom/energo/js/grounding-passport-interactions.js'); ?>"></script><?php } ?>
 <?php if ($mode === 'soil-resistivity') { ?><script src="/custom/energo/js/soil-resistivity-interactions.js?v=<?php echo filemtime(ABSOLUTE_PATH.'custom/energo/js/soil-resistivity-interactions.js'); ?>"></script><?php } ?>
 <?php if ($mode === 'protection-operation') { ?><script src="/custom/energo/js/protection-operation-interactions.js?v=<?php echo filemtime(ABSOLUTE_PATH.'custom/energo/js/protection-operation-interactions.js'); ?>"></script><?php } ?>
+<?php if ($mode === 'phasing-ru') { ?><script src="/custom/energo/js/phasing-ru-interactions.js?v=<?php echo filemtime(ABSOLUTE_PATH.'custom/energo/js/phasing-ru-interactions.js'); ?>"></script><?php } ?>
 </body></html>
 <?php
 }

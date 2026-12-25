@@ -51,6 +51,7 @@ class NwdEditorialPages
             'services/sostavlenie-pasporta-zazemlyayuschego-ustroystva'=>'grounding-passport',
             'services/izmerenie-udelnogo-soprotivleniya-grunta'=>'soil-resistivity',
             'services/proverka-srabatyvaniya-zaschity'=>'protection-operation',
+            'services/proverka-fazirovki-ru-i-ikh-prisoedineniy'=>'phasing-ru',
         );
         $link = (string) $diafan->_site->rewrite;
         if ($link === '') { $link = $diafan->_route->link((int)$diafan->_site->id); }
