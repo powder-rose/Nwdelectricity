@@ -34,7 +34,7 @@ foreach (array('diagnostics','db','encoding','document_identity') as $file) {
 }
 // An obsolete adapter may still exist on the server until deployment cleanup.
 $fixture->write('custom/energo/themes/functions/btr.php', '<?php $GLOBALS["legacyAdapterLoaded"] = true; throw new LogicException("Retired CRM adapter must not be loaded");');
-integrationCheck(!is_file(ABSOLUTE_PATH.'config.php') && count($services)===28,'private tree and independent inventory');
+integrationCheck(!is_file(ABSOLUTE_PATH.'config.php') && count($services)===29,'private tree and independent inventory');
 
 // No production DB class or bootstrap is loaded. Unexpected SQL is an
 // assertion failure even if production code would catch the exception.
@@ -384,6 +384,8 @@ $modes['phasing-ru']['post']['nwd_ru_voltage']='До 1 кВ';
 $modes['phasing-ru']['message']="Тип оборудования: ГРЩ\nНоминальное напряжение: До 1 кВ\n".$modes['phasing-ru']['message'];
 $modes['occupational-safety']['post']['nwd_os_task']='Документы для допуска подрядчика на объект';
 $modes['occupational-safety']['message']="Ваша задача: Документы для допуска подрядчика на объект\n".$modes['occupational-safety']['message'];
+$modes['grounding-loop']['post']['nwd_grounding_address']='Москва, Тестовая улица, 1';
+$modes['grounding-loop']['message']="Адрес объекта: Москва, Тестовая улица, 1\n".$modes['grounding-loop']['message'];
 $docPage='https://nwdelectricity.ru/articles/feedback-integration/';
 $docPost=$basePost+array('nwd_document_request'=>'1','nwd_document_article'=>'123','nwd_document_index'=>'1');
 unset($docPost['p67']);
@@ -478,7 +480,7 @@ try {
     integrationEvents(array(),$mode);++$scenarios;
 
     $caseLabel='matrix';
-    integrationCheck(count($modes)===31 && $scenarios===244 && $actions===492,'complete integration matrix');
+    integrationCheck(count($modes)===32 && $scenarios===252 && $actions===508,'complete integration matrix');
 } finally {
     putenv($oldLocal===false?'NWD_LOCAL':'NWD_LOCAL='.$oldLocal);
     putenv($oldReferer===false?'HTTP_REFERER':'HTTP_REFERER='.$oldReferer);

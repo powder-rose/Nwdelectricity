@@ -60,6 +60,7 @@ groundingRenderCheck($x->query('//input[@name="p_name"]')->length===1,'one nativ
 groundingRenderCheck($x->query('//input[@type="tel" and @required]')->length===1 && $x->query('//input[@type="email" and not(@required)]')->length===1,'only phone required');
 groundingRenderCheck($x->query('//input[@name="nwd_consent" and @required and not(@checked)]')->length===1,'unchecked consent');
 groundingRenderCheck($x->query('//li')->length>=16 && $x->query('//details')->length===5,'all groups and FAQs');
+groundingRenderCheck($x->query('//a[@href="/services/kontur-zazemleniya/"]')->length===1,'grounding loop related service link');
 groundingRenderCheck($x->query('//a[starts-with(@href,"http")]')->length===0,'internal publication links only');
 groundingRenderCheck($x->query('//a[@href="#raschet-stoimosti"]')->length===1 && $x->query('//*[@id="raschet-stoimosti"]')->length===1,'hero anchor has one destination');
 groundingRenderCheck($x->query('//p[@class="grd-price"]')->length===2 && $x->query('//p[@class="grd-included"]')->length===2,'price and included work occur twice');

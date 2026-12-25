@@ -54,6 +54,7 @@ class NwdEditorialPages
             'services/proverka-fazirovki-ru-i-ikh-prisoedineniy'=>'phasing-ru',
             'services/razrabotka-dokumentov-po-ohrane-truda'=>'occupational-safety',
             'services/komplekt-dokumentov-po-pozharnoy-bezopasnosti'=>'fire-safety',
+            'services/kontur-zazemleniya'=>'grounding-loop',
         );
         $link = (string) $diafan->_site->rewrite;
         if ($link === '') { $link = $diafan->_route->link((int)$diafan->_site->id); }
