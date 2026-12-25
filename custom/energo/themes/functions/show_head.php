@@ -130,7 +130,12 @@ if (in_array('visitors', $this->diafan->installed_modules)) {
 	}
 }
 
-if ($rewrite === 'services/proverka-fazirovki-ru-i-ikh-prisoedineniy') {
+if ($rewrite === 'services/razrabotka-dokumentov-po-ohrane-truda') {
+    $os = require ABSOLUTE_PATH . 'custom/energo/themes/occupational_safety_content.php';
+    echo '<meta property="og:title" content="' . htmlspecialchars($os['ogTitle'], ENT_QUOTES, 'UTF-8') . '" />';
+    echo '<meta property="og:description" content="' . htmlspecialchars($os['ogDescription'], ENT_QUOTES, 'UTF-8') . '" />';
+    echo '<meta property="og:image" content="' . htmlspecialchars(BASE_PATH_HREF . 'custom/energo/images/occupational-safety/razrabotka-dokumentatsii-po-okhrane-truda.webp', ENT_QUOTES, 'UTF-8') . '" />';
+} elseif ($rewrite === 'services/proverka-fazirovki-ru-i-ikh-prisoedineniy') {
     $pru = require ABSOLUTE_PATH . 'custom/energo/themes/phasing_ru_content.php';
     echo '<meta property="og:title" content="' . htmlspecialchars($pru['ogTitle'], ENT_QUOTES, 'UTF-8') . '" />';
     echo '<meta property="og:description" content="' . htmlspecialchars($pru['ogDescription'], ENT_QUOTES, 'UTF-8') . '" />';

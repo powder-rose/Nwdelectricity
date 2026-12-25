@@ -916,3 +916,16 @@ The local-only installer `scripts/install-phasing-ru.php` verifies the
 existing route, price-table anchor and feedback schema and backs up the native
 route and price changes in a single transaction. No fabricated protocol is
 published.
+
+### Occupational safety documentation service
+
+The existing route `/services/razrabotka-dokumentov-po-ohrane-truda/`
+uses the shared desktop/mobile service shell, native feedback form 27,
+submission receipts, Boykov-Services delivery and callback. Seven optional
+task choices are validated on the server and included in the existing message.
+The interactive document groups and estimate form use section-bounded sticky
+positioning on desktop when the panels fit the viewport. The minimum catalogue
+offer is 4,900 RUB per set; the separate 1,000 RUB personnel offer is preserved.
+The local-only installer `scripts/install-occupational-safety.php` replaces
+only the confirmed legacy offer and updates the existing route in one
+transaction, with a private rollback record and native cache invalidation.

@@ -28,6 +28,7 @@ const services = [
   ["phasing", "phasing", "/services/proverka-fazirovki/", "D", "Проверка фазировки электрооборудования", "fazirovka_price_click", "fazirovka_form_submit", null, "Спасибо, заявка на проверку фазировки отправлена. Специалист свяжется с вами по указанному телефону."],
   ["protection-operation", "protection-operation", "/services/proverka-srabatyvaniya-zaschity/", "D", "Проверка срабатывания защиты", "protection_operation_calc_click", "protection_operation_form_submit", "protection_operation_phone_click", "Спасибо! Заявка принята. Специалист свяжется с вами для уточнения состава испытаний и расчёта стоимости."],
   ["phasing-ru", "phasing-ru", "/services/proverka-fazirovki-ru-i-ikh-prisoedineniy/", "D", "Проверка фазировки РУ и их присоединений", "phasing_ru_calc_click", "phasing_ru_form_submit", "phasing_ru_phone_click", "Спасибо! Заявка принята. Мы свяжемся с вами для уточнения характеристик электроустановки и расчёта стоимости фазировки."],
+  ["occupational-safety", "occupational-safety", "/services/razrabotka-dokumentov-po-ohrane-truda/", "D", "Разработка документации по охране труда", "occupational_safety_calc_click", "occupational_safety_form_submit", "occupational_safety_phone_click", "Спасибо! Заявка принята. Специалист свяжется с вами для уточнения состава документации и расчёта стоимости."],
   ["soil-resistivity", "soil-resistivity", "/services/izmerenie-udelnogo-soprotivleniya-grunta/", "D", "Измерение удельного сопротивления грунта", "soil_resistivity_calc_click", "soil_resistivity_form_submit", "soil_resistivity_phone_click", "Спасибо! Заявка принята. Специалист свяжется с вами для уточнения объёма измерений и расчёта стоимости."],
   ["grounding-passport", "grounding-passport", "/services/sostavlenie-pasporta-zazemlyayuschego-ustroystva/", "D", "Составление паспорта заземляющего устройства", "grounding_passport_calc_click", "grounding_passport_form_submit", null, "Спасибо! Заявка принята. Специалист свяжется с вами для уточнения задачи и расчёта стоимости оформления паспорта."],
   ["cable-repair", "cable-repair", "/services/remont-silovogo-kabelya-i-ustanovka-kabelnykh-muft/", "D", "Ремонт силового кабеля и монтаж кабельных муфт", "cable_repair_calc_click", "cable_repair_form_submit", null, "Спасибо! Заявка принята. Специалист свяжется с вами для уточнения обстоятельств повреждения и условий проведения ремонта."],
@@ -155,7 +156,7 @@ function page(spec, options = {}) {
     querySelectorAll(selector) {
       if (selector === 'a[href^="tel:"]') return tel;
       if (selector === '[data-fn-price]') return options.noPrice ? [] : [price];
-      if (selector === 'a[href="#svidetelstvo-etl"]' || selector === 'a[href="#protokol-osveshchennosti"]' || selector === 'a[href="#sostav-ispytaniy"]' || selector === 'a[href="#sostav-pasporta"]' || selector === 'a[href="#protokol-grunta"]' || selector === 'a[href="#sostav-proverki"]') return [];
+      if (selector === 'a[href="#svidetelstvo-etl"]' || selector === 'a[href="#protokol-osveshchennosti"]' || selector === 'a[href="#sostav-ispytaniy"]' || selector === 'a[href="#sostav-pasporta"]' || selector === 'a[href="#protokol-grunta"]' || selector === 'a[href="#sostav-proverki"]' || selector === 'a[href="#sostav-dokumentov"]') return [];
       if (selector === '[data-fn-reveal]') return sections;
       if (selector === 'form') return options.noForm ? [] : [form];
       throw new Error('Unmodelled document selector: ' + selector);
@@ -304,11 +305,11 @@ function expectMessage(app, text, ok = false) {
   assert.equal(app.message.getAttribute('role'), ok ? 'status' : 'alert');
 }
 
-test('frozen catalog contains all 26 distinct modes and goals in the 3/4/1/18 groups', () => {
-  assert.equal(services.length, 26);
-  for (const key of ['mode','asset','url','price','submit']) assert.equal(new Set(services.map(s => s[key])).size, 26);
-  assert.deepEqual(['A','B','C','D'].map(group => services.filter(s => s.group === group).length), [3,4,1,18]);
-  assert.equal(services.filter(s => s.tel).length, 7);
+test('frozen catalog contains all 27 distinct modes and goals in the 3/4/1/19 groups', () => {
+  assert.equal(services.length, 27);
+  for (const key of ['mode','asset','url','price','submit']) assert.equal(new Set(services.map(s => s[key])).size, 27);
+  assert.deepEqual(['A','B','C','D'].map(group => services.filter(s => s.group === group).length), [3,4,1,19]);
+  assert.equal(services.filter(s => s.tel).length, 8);
   // Unknown identifiers, prototype names and absence of a selecting script
   // must not attach handlers or modify attribution on unrelated pages.
   for (const opts of [{ noCurrentScript: true }, { serviceMode: 'constructor' }, { serviceMode: '__proto__' }, { serviceMode: 'unlisted' }]) {
@@ -322,9 +323,9 @@ test('frozen catalog contains all 26 distinct modes and goals in the 3/4/1/18 gr
 });
 
 for (const spec of services) {
-  const modeFailure = ["single-line","registration-etl","illumination","industrial","cable-repair","grounding-passport","soil-resistivity","protection-operation","phasing-ru"].includes(spec.mode) ? "Не удалось отправить заявку. Попробуйте ещё раз или позвоните нам по номеру 8 800 201-20-69." : failure;
-  const modePhoneEmpty = ["single-line","registration-etl","illumination","industrial","cable-repair","grounding-passport","soil-resistivity","protection-operation","phasing-ru"].includes(spec.mode) ? "Укажите номер телефона для связи." : phoneEmpty;
-  const modePhoneInvalid = ["single-line","registration-etl","illumination","industrial","cable-repair","grounding-passport","soil-resistivity","protection-operation","phasing-ru"].includes(spec.mode) ? "Проверьте правильность номера телефона." : phoneInvalid;
+  const modeFailure = ["single-line","registration-etl","illumination","industrial","cable-repair","grounding-passport","soil-resistivity","protection-operation","phasing-ru","occupational-safety"].includes(spec.mode) ? "Не удалось отправить заявку. Попробуйте ещё раз или позвоните нам по номеру 8 800 201-20-69." : failure;
+  const modePhoneEmpty = ["single-line","registration-etl","illumination","industrial","cable-repair","grounding-passport","soil-resistivity","protection-operation","phasing-ru","occupational-safety"].includes(spec.mode) ? "Укажите номер телефона для связи." : phoneEmpty;
+  const modePhoneInvalid = ["single-line","registration-etl","illumination","industrial","cable-repair","grounding-passport","soil-resistivity","protection-operation","phasing-ru","occupational-safety"].includes(spec.mode) ? "Проверьте правильность номера телефона." : phoneInvalid;
   test(spec.mode + ': click, capture, missing anchor, reduced motion and Yandex payload', () => {
     for (const opts of [{}, { reduce: true }, { noTarget: true }, { noForm: true }, { noAjax: true }, { noJquery: true }]) {
       const app = page(spec, opts);
@@ -894,6 +895,49 @@ test('RU scope selection, equipment preselection and bounded sticky panels', () 
   assert.equal(name.textContent,'Секции');assert.equal(description.textContent,'Соответствие фаз');
   assert.equal(buttons[0].attrs['aria-pressed'],'false');assert(zones[1].classes.has('active') && zones[2].classes.has('active'));
   link.fire('click');assert.equal(select.value,'ГРЩ');
+  assert.equal(props['--header'],'104px');assert(scheme.classes.has('ready') && panel.classes.has('ready'));
+  window.innerHeight=730;resize();assert(scheme.classes.has('ready') && !panel.classes.has('ready'));
+  window.innerWidth=390;resize();assert(!scheme.classes.has('ready') && !panel.classes.has('ready'));
+});
+
+test('occupational safety CTA selects only a valid native task', () => {
+  const app = page(services.find(s => s.mode === 'occupational-safety'));
+  const task='Документы для допуска подрядчика на объект';
+  app.form.elements.nwd_os_task={value:'',options:[{value:''},{value:task}]};
+  app.price.setAttribute('data-fn-task',task);
+  app.click(app.price);
+  assert.equal(app.form.elements.nwd_os_task.value,task);
+  app.price.setAttribute('data-fn-task','unknown');
+  app.click(app.price);
+  assert.equal(app.form.elements.nwd_os_task.value,task);
+});
+
+test('occupational safety group selection, scroll and bounded sticky panels', () => {
+  function node(dataset = {}, height = 0) {
+    const listeners = {}, attrs = {}, classes = new Set();
+    return {dataset, attrs, classes, textContent:'', addEventListener:(type, cb)=>{listeners[type]=cb;},
+      fire:type=>listeners[type](), setAttribute:(name,value)=>{attrs[name]=value;},
+      classList:{toggle:(name,on)=>on?classes.add(name):classes.delete(name)},
+      getBoundingClientRect:()=>({height})};
+  }
+  const buttons=['management','people'].map(group=>node({group}));
+  buttons.forEach(button=>{button.querySelector=s=>({textContent:s==='strong'?'Группа '+button.dataset.group:'Описание'});});
+  const groups=['management','people'].map(docGroup=>node({docGroup}));
+  let scrolled;
+  groups.forEach(group=>{group.scrollIntoView=options=>{scrolled={group,options};};});
+  const caption=node(),description=node(),scheme=node({},510),panel=node({},630),header=node({},104),props={};
+  const root={style:{setProperty:(name,value)=>{props[name]=value;}},
+    querySelector:s=>({'#group-caption':caption,'#group-desc':description})[s],
+    querySelectorAll:s=>({'.folder-chip[data-group]':buttons,'.doc-group[data-doc-group]':groups,'.sticky':[scheme,panel]})[s]};
+  let resize;
+  const window={innerWidth:1440,innerHeight:900,addEventListener:(type,cb)=>{resize=cb;},matchMedia:()=>({matches:false}),ResizeObserver:class{observe(){}}};
+  const document={querySelector:s=>({'.os-content':root,'.page-header':header})[s]};
+  vm.runInNewContext(source('occupational-safety-interactions.js'),{window,document});
+  buttons[1].fire('click');
+  assert.equal(caption.textContent,'Группа people');assert.equal(description.textContent,'Описание');
+  assert.equal(buttons[0].attrs['aria-pressed'],'false');assert.equal(buttons[1].attrs['aria-pressed'],'true');
+  assert(groups[1].classes.has('selected') && !groups[0].classes.has('selected'));
+  assert.equal(scrolled.group,groups[1]);assert.equal(scrolled.options.behavior,'smooth');
   assert.equal(props['--header'],'104px');assert(scheme.classes.has('ready') && panel.classes.has('ready'));
   window.innerHeight=730;resize();assert(scheme.classes.has('ready') && !panel.classes.has('ready'));
   window.innerWidth=390;resize();assert(!scheme.classes.has('ready') && !panel.classes.has('ready'));

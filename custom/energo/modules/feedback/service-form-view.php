@@ -32,6 +32,7 @@ function nwdRenderServiceForm($result, $mode)
         'soil-resistivity'=>'sr_',
         'protection-operation'=>'po_',
         'phasing-ru'=>'pru_',
+        'occupational-safety'=>'os_',
     );
     $service = nwdFeedbackResolveService($mode);
     if ($service === null || !isset($prefixes[$mode])) {
@@ -54,11 +55,11 @@ function nwdRenderServiceForm($result, $mode)
 <input type="hidden" name="nwd_request_id" value="<?= bin2hex(random_bytes(16)) ?>"><input type="hidden" name="nwd_attribution" value="{}">
 <input type="hidden" name="tmpcode" value="<?= bin2hex(random_bytes(16)) ?>">
 <?php foreach (array('name','phone','email','textarea') as $index=>$type) {
-    if (in_array($mode, array('registration-etl','cable-repair'), true) && $type==='textarea') {
+    if (in_array($mode, array('registration-etl','cable-repair','occupational-safety'), true) && $type==='textarea') {
         $taskId=$instance.'_task';
-        $taskName=$mode==='cable-repair'?'nwd_cable_repair_task':'nwd_registration_task';
+        $taskName=$mode==='occupational-safety'?'nwd_os_task':($mode==='cable-repair'?'nwd_cable_repair_task':'nwd_registration_task');
         $taskLabel=$mode==='cable-repair'?'Вид работ':'Ваша задача';
-        $taskPrompt=$mode==='cable-repair'?'Выберите вариант':'Выберите задачу';
+        $taskPrompt=$mode==='registration-etl'?'Выберите задачу':'Выберите вариант';
         echo '<div class="fn-form__field fn-form__field--task"><label for="'.$taskId.'">'.$taskLabel.'</label><select id="'.$taskId.'" name="'.$taskName.'" aria-describedby="'.$taskId.'_error"><option value="">'.$taskPrompt.'</option>';
         foreach ($copy['tasks'] as $task) { echo '<option value="'.$escape($task).'">'.$escape($task).'</option>'; }
         echo '</select><span id="'.$taskId.'_error" class="errors error_'.$taskName.'" role="alert" style="display:none"></span></div>';
