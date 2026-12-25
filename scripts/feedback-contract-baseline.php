@@ -5,7 +5,7 @@
 if (PHP_SAPI!=='cli') { http_response_code(404); exit; }
 
 function feedbackBaselineErrors($spec = null) {
-    if (isset($spec[0]) && in_array($spec[0],array('nwdSingleLine','nwdRegistrationEtl','nwdIllumination','nwdIndustrial','nwdCableRepair','nwdGroundingPassport','nwdSoilResistivity','nwdProtectionOperation','nwdPhasingRu','nwdOccupationalSafety'),true)) {
+    if (isset($spec[0]) && in_array($spec[0],array('nwdSingleLine','nwdRegistrationEtl','nwdIllumination','nwdIndustrial','nwdCableRepair','nwdGroundingPassport','nwdSoilResistivity','nwdProtectionOperation','nwdPhasingRu','nwdOccupationalSafety','nwdFireSafety'),true)) {
         return array('emptyPhone'=>'Укажите номер телефона для связи.','phone'=>'Проверьте правильность номера телефона.','email'=>'Проверьте адрес электронной почты.','failure'=>'Не удалось отправить заявку. Попробуйте ещё раз или позвоните нам по номеру 8 800 201-20-69.');
     }
     return array(
@@ -47,6 +47,7 @@ function feedbackBaselineServices() {
         'protection-operation'=>array('nwdProtectionOperation','services/proverka-srabatyvaniya-zaschity','','Проверка срабатывания защиты','Объект и задача','Спасибо! Заявка принята. Специалист свяжется с вами для уточнения состава испытаний и расчёта стоимости.'),
         'phasing-ru'=>array('nwdPhasingRu','services/proverka-fazirovki-ru-i-ikh-prisoedineniy','','Проверка фазировки РУ и их присоединений','Комментарий','Спасибо! Заявка принята. Мы свяжемся с вами для уточнения характеристик электроустановки и расчёта стоимости фазировки.'),
         'occupational-safety'=>array('nwdOccupationalSafety','services/razrabotka-dokumentov-po-ohrane-truda','','Разработка документации по охране труда','Вид деятельности и задача','Спасибо! Заявка принята. Специалист свяжется с вами для уточнения состава документации и расчёта стоимости.'),
+        'fire-safety'=>array('nwdFireSafety','services/komplekt-dokumentov-po-pozharnoy-bezopasnosti','','Разработка документации по пожарной безопасности','Объект и задача','Спасибо! Заявка принята. Специалист свяжется с вами для уточнения состава документации и расчёта стоимости.'),
     );
 }
 

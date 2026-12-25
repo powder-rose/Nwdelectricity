@@ -36,7 +36,7 @@ class Model extends Diafan {
 class NwdRenderTemplate {
     public function htmleditor($value) { return $value; }
     public function get($view,$module,$result,$template) {
-        if ($view!=='form' || $module!=='feedback' || !in_array($template,array('tehotchet','popup','single_line','registration_etl','illumination','industrial','cable_repair','grounding_passport','soil_resistivity','protection_operation','phasing_ru','occupational_safety'),true)) { throw new RuntimeException('Unexpected native form view'); }
+        if ($view!=='form' || $module!=='feedback' || !in_array($template,array('tehotchet','popup','single_line','registration_etl','illumination','industrial','cable_repair','grounding_passport','soil_resistivity','protection_operation','phasing_ru','occupational_safety','fire_safety'),true)) { throw new RuntimeException('Unexpected native form view'); }
         if($template==='popup'){$result['error']='';foreach($result['rows'] as &$row){$row['required']=$row['required']??false;$result['error_p'.$row['id']]='';}unset($row);}
         ob_start();require ABSOLUTE_PATH.'custom/energo/modules/feedback/views/feedback.view.form_'.$template.'.php';return ob_get_clean();
     }
@@ -209,4 +209,19 @@ tehotchetRenderCheck($ox->query('//img[@fetchpriority="high"]')->length===1 && $
 tehotchetRenderCheck($ox->query('//*[contains(concat(" ",normalize-space(@class)," ")," sticky ")]')->length===2 && $ox->query('//a[@data-fn-task]')->length===7 && $ox->query('//*[@class="contractor-card"]')->length===2,'bounded panels, task CTA and aligned contractor cards');
 $osSchema=json_decode($ox->query('//script[@type="application/ld+json"]')->item(0)->textContent,true);
 tehotchetRenderCheck($osSchema['@graph'][1]['offers']['priceSpecification']['minPrice']===4900 && $osSchema['@graph'][1]['areaServed']['name']==='Россия' && count($osSchema['@graph'][2]['itemListElement'])===3,'occupational safety qualified offer and breadcrumbs');
+$fsContext=new NwdRenderContext;$fsContext->_tpl=new NwdRenderTemplate;$fsContext->_site=(object)array('id'=>999);
+$fsParser=new Parser_theme($fsContext);
+$fsHtml=$fsParser->get_function_in_theme('<insert name="show_fire_safety_content" />');
+$fsDoc=new DOMDocument;$prev=libxml_use_internal_errors(true);
+$fsDoc->loadHTML('<?xml encoding="UTF-8">'.$fsHtml,LIBXML_NONET);libxml_clear_errors();libxml_use_internal_errors($prev);
+$fx=new DOMXPath($fsDoc);
+tehotchetRenderCheck($fx->query('//h1')->length===1 && nwdTehotchetHeadingText($fx->query('//h1')->item(0))==='Разработка документации по пожарной безопасности для организаций','fire safety H1');
+tehotchetRenderCheck($fx->query('//section')->length===9 && $fx->query('//div[@class="faq-list"]/details')->length===12,'fire safety sections and FAQ');
+tehotchetRenderCheck($fx->query('//button[@data-group]')->length===4 && $fx->query('//tbody[@data-doc-group]')->length===4 && $fx->query('//tbody[@data-doc-group]/tr[td]')->length===10,'fire safety interactive document table');
+tehotchetRenderCheck($fx->query('//*[@id="raschet-stoimosti"]//form[@data-fn-form]')->length===1 && $fx->query('//input[@name="nwd_service" and @value="fire-safety"]')->length===1,'fire safety native form');
+tehotchetRenderCheck($fx->query('//form//*[@data-fn-field]')->length===4 && $fx->query('//form//select')->length===0,'fire safety native fields');
+tehotchetRenderCheck($fx->query('//img[@fetchpriority="high"]')->length===1 && $fx->query('//img[@loading="lazy"]')->length===1 && $fx->query('//img[contains(@src,"/fire-safety/")]')->length===2,'fire safety local WebP');
+tehotchetRenderCheck($fx->query('//*[contains(concat(" ",normalize-space(@class)," ")," sticky ")]')->length===2,'fire safety bounded panels');
+$fsSchema=json_decode($fx->query('//script[@type="application/ld+json"]')->item(0)->textContent,true);
+tehotchetRenderCheck($fsSchema['@graph'][1]['offers']['priceSpecification']['minPrice']===4900 && $fsSchema['@graph'][1]['areaServed']['name']==='Россия' && count($fsSchema['@graph'][2]['itemListElement'])===3 && count($fsSchema['@graph'][4]['mainEntity'])===12,'fire safety qualified offer, breadcrumbs and FAQ');
 if(in_array('--html',$argv,true)){echo $html;}else{echo 'TEHOTCHET_RENDER_OK='.$checks."\n";}

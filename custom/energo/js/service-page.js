@@ -231,6 +231,17 @@
       "invalidPhone": "Проверьте правильность номера телефона.",
       "phoneGoal": "occupational_safety_phone_click",
       "scrollPrice": true
+    },
+    "fire-safety": {
+      "label": "Разработка документации по пожарной безопасности",
+      "priceGoal": "fire_safety_calc_click",
+      "submitGoal": "fire_safety_form_submit",
+      "success": "Спасибо! Заявка принята. Специалист свяжется с вами для уточнения состава документации и расчёта стоимости.",
+      "failure": "Не удалось отправить заявку. Попробуйте ещё раз или позвоните нам по номеру 8 800 201-20-69.",
+      "emptyPhone": "Укажите номер телефона для связи.",
+      "invalidPhone": "Проверьте правильность номера телефона.",
+      "phoneGoal": "fire_safety_phone_click",
+      "scrollPrice": true
     }
   };
   var script = document.currentScript;
@@ -262,7 +273,7 @@
     }
   }
   var price = document.querySelector('[data-fn-price]');
-  if (mode === 'registration-etl' || mode === 'illumination' || mode === 'industrial' || mode === 'cable-repair' || mode === 'grounding-passport' || mode === 'soil-resistivity' || mode === 'protection-operation' || mode === 'phasing-ru' || mode === 'occupational-safety') {
+  if (mode === 'registration-etl' || mode === 'illumination' || mode === 'industrial' || mode === 'cable-repair' || mode === 'grounding-passport' || mode === 'soil-resistivity' || mode === 'protection-operation' || mode === 'phasing-ru' || mode === 'occupational-safety' || mode === 'fire-safety') {
     document.querySelectorAll('[data-fn-price]').forEach(function (link) {
       link.addEventListener('click', function (event) {
         var target = document.getElementById('raschet-stoimosti');
@@ -279,9 +290,10 @@
         }
       }, true);
     });
-    var sectionId = mode === 'occupational-safety' ? 'sostav-dokumentov' : mode === 'industrial' ? 'sostav-ispytaniy' : mode === 'illumination' ? 'protokol-osveshchennosti' : mode === 'registration-etl' ? 'svidetelstvo-etl' : mode === 'grounding-passport' ? 'sostav-pasporta' : mode === 'soil-resistivity' ? 'protokol-grunta' : (mode === 'protection-operation' || mode === 'phasing-ru') ? 'sostav-proverki' : null;
+    var sectionId = (mode === 'occupational-safety' || mode === 'fire-safety') ? 'sostav-dokumentov' : mode === 'industrial' ? 'sostav-ispytaniy' : mode === 'illumination' ? 'protokol-osveshchennosti' : mode === 'registration-etl' ? 'svidetelstvo-etl' : mode === 'grounding-passport' ? 'sostav-pasporta' : mode === 'soil-resistivity' ? 'protokol-grunta' : (mode === 'protection-operation' || mode === 'phasing-ru') ? 'sostav-proverki' : null;
     if (sectionId) document.querySelectorAll('a[href="#' + sectionId + '"]').forEach(function (link) {
       link.addEventListener('click', function (event) {
+        if (mode === 'fire-safety' && event.isTrusted) { fireSafetyInterest('fire_safety_scope_click'); }
         var target = document.getElementById(sectionId);
         if (target) {
           event.preventDefault();
@@ -326,6 +338,24 @@
       window.addEventListener('resize', updateSticky);
       updateSticky();
     }
+  }
+
+  function fireSafetyInterest(name) {
+    if (navigator.globalPrivacyControl || navigator.doNotTrack === '1') { return; }
+    goal(name);
+    document.dispatchEvent(new CustomEvent('nwd:fire-safety-interest', { detail: name }));
+  }
+
+  if (mode === 'fire-safety') {
+    var started = false;
+    if (form && typeof form.addEventListener === 'function') {
+      form.addEventListener('input', function (event) {
+        if (event.isTrusted && !started) { started = true; fireSafetyInterest('fire_safety_form_start'); }
+      });
+    }
+    document.querySelectorAll('a[href^="mailto:"]').forEach(function (link) {
+      link.addEventListener('click', function (event) { if (event.isTrusted) { fireSafetyInterest('fire_safety_email_click'); } });
+    });
   }
 
   if (config.phoneGoal) {

@@ -33,6 +33,7 @@ function nwdRenderServicePageShell($mode)
         'protection-operation'=>array('po','Проверка срабатывания защиты'),
         'phasing-ru'=>array('pru','Проверка фазировки РУ и их присоединений'),
         'occupational-safety'=>array('os','Разработка документов по охране труда'),
+        'fire-safety'=>array('fs','Разработка документов по пожарной безопасности'),
     );
     if (!is_string($mode) || !array_key_exists($mode, $breadcrumbs)) {
         throw new LogicException('Unknown service page');
@@ -48,7 +49,7 @@ function nwdRenderServicePageShell($mode)
 <?php } ?>
 <body class="<?= $bodyClass ?>"><div class="page-wrapper">
 <insert name="show_include" file="header" />
-<main class="page-main"><?php if ($crumb !== null) { ?><nav class="<?= $crumb[0] ?>-breadcrumbs fn-breadcrumbs" aria-label="Хлебные крошки"><div class="container"><ol><li><a href="/">Главная</a></li><li><a href="/services/">Услуги</a></li><?php if (!in_array($mode, array('laboratory','single-line','registration-etl','cable-repair','grounding-passport','occupational-safety'), true)) { ?><li><a href="/services/elektroizmeritelnaya-laboratoriya/">Электроизмерительная лаборатория</a></li><?php } ?><li><span aria-current="page"><?= htmlspecialchars($crumb[1], ENT_QUOTES, 'UTF-8') ?></span></li></ol></div></nav><?php } ?><insert name="<?= $content ?>" /></main>
+<main class="page-main"><?php if ($crumb !== null) { ?><nav class="<?= $crumb[0] ?>-breadcrumbs fn-breadcrumbs" aria-label="Хлебные крошки"><div class="container"><ol><li><a href="/">Главная</a></li><li><a href="/services/">Услуги</a></li><?php if (!in_array($mode, array('laboratory','single-line','registration-etl','cable-repair','grounding-passport','occupational-safety','fire-safety'), true)) { ?><li><a href="/services/elektroizmeritelnaya-laboratoriya/">Электроизмерительная лаборатория</a></li><?php } ?><li><span aria-current="page"><?= htmlspecialchars($crumb[1], ENT_QUOTES, 'UTF-8') ?></span></li></ol></div></nav><?php } ?><insert name="<?= $content ?>" /></main>
 <insert name="show_include" file="footer" />
 </div><?php if ($crumb === null) { echo "\n"; } ?><insert name="show_include" file="modal" /><insert name="show_include" file="scripts" />
 <script src="/custom/energo/js/service-page.js?v=<?php echo filemtime(ABSOLUTE_PATH.'custom/energo/js/service-page.js'); ?>" data-nwd-service="<?= $mode ?>"></script>
@@ -59,6 +60,7 @@ function nwdRenderServicePageShell($mode)
 <?php if ($mode === 'protection-operation') { ?><script src="/custom/energo/js/protection-operation-interactions.js?v=<?php echo filemtime(ABSOLUTE_PATH.'custom/energo/js/protection-operation-interactions.js'); ?>"></script><?php } ?>
 <?php if ($mode === 'phasing-ru') { ?><script src="/custom/energo/js/phasing-ru-interactions.js?v=<?php echo filemtime(ABSOLUTE_PATH.'custom/energo/js/phasing-ru-interactions.js'); ?>"></script><?php } ?>
 <?php if ($mode === 'occupational-safety') { ?><script src="/custom/energo/js/occupational-safety-interactions.js?v=<?php echo filemtime(ABSOLUTE_PATH.'custom/energo/js/occupational-safety-interactions.js'); ?>"></script><?php } ?>
+<?php if ($mode === 'fire-safety') { ?><script src="/custom/energo/js/fire-safety-interactions.js?v=<?php echo filemtime(ABSOLUTE_PATH.'custom/energo/js/fire-safety-interactions.js'); ?>"></script><?php } ?>
 </body></html>
 <?php
 }

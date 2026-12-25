@@ -84,8 +84,8 @@ function feedbackContractJson(array $data) {
 }
 
 $services=feedbackBaselineServices();
-feedbackContractCheck(count($services)===27,'inventory count');
-feedbackContractCheck(count(array_unique(array_column($services,1)))===27,'unique canonical routes');
+feedbackContractCheck(count($services)===28,'inventory count');
+feedbackContractCheck(count(array_unique(array_column($services,1)))===28,'unique canonical routes');
 feedbackContractCheck(count(array_filter($services,function($spec){return $spec[2]!=='';}))===3,'native theme group');
 foreach ($services as $mode=>$spec) {
     require_once ABSOLUTE_PATH.'custom/energo/modules/feedback/'.$mode.'.php';
@@ -331,7 +331,7 @@ foreach ($services as $mode=>$spec) {
     feedbackContractCheck(json_decode(nwdHubEncode($payload),true)=== $payload,$mode.' outbox JSON serialization');
 }
 
-feedbackContractCheck($leadMatrix===216,'complete enrichment comparison matrix');
+feedbackContractCheck($leadMatrix===224,'complete enrichment comparison matrix');
 echo 'FEEDBACK_LEAD_ENRICHMENT_OK='.$leadMatrix."\n";
 
 // Stage 11.2: directly verify the extracted field helper. Error texts come
@@ -546,7 +546,7 @@ $action=feedbackContractAction($basePost+array('nwd_document_request'=>'0','nwd_
 feedbackContractCheck($action->result===array('errors'=>array(0=>'Неверная форма запроса документа.'))
     && $action->requiredChecks===0 && DB::$routeReads===array(),'action document mode rejection precedes service routing');
 ++$routingCases;
-feedbackContractCheck($routingCases===123,'complete action routing inventory');
+feedbackContractCheck($routingCases===127,'complete action routing inventory');
 echo 'FEEDBACK_SERVICE_ROUTING_OK='.$routingCases."\n";
 
 // The new optional field is validated independently and preserved in the native message.
@@ -609,7 +609,7 @@ foreach (array('unknown',array('invalid'),1) as $invalid) {
     $p=$baseParams;$post=$basePost+array('nwd_os_task'=>$invalid);$errors=array();
     feedbackContractCheck(nwdOccupationalSafetyValidate($p,$post,$errors)===null && isset($errors['nwd_os_task']),'occupational safety invalid task rejected');
 }
-feedbackContractCheck($matrix===1431,'complete comparison matrix');
+feedbackContractCheck($matrix===1484,'complete comparison matrix');
 echo 'FEEDBACK_CONTRACT_SERVICES='.count($services)."\n";
 echo 'FEEDBACK_CONTRACT_CASES_PER_SERVICE='.count($cases)."\n";
 echo 'FEEDBACK_CONTRACT_MATRIX='.$matrix."\n";

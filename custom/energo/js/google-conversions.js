@@ -47,6 +47,14 @@
     }
   });
 
+  // Fire safety interest events use the existing configuration and privacy guard.
+  document.addEventListener('nwd:fire-safety-interest', function (event) {
+    if (location.pathname !== '/services/komplekt-dokumentov-po-pozharnoy-bezopasnosti/') { return; }
+    if (['fire_safety_scope_click', 'fire_safety_email_click', 'fire_safety_form_start'].indexOf(event.detail) !== -1) {
+      record(event.detail);
+    }
+  });
+
   document.addEventListener('click', function (event) {
     if (!event.isTrusted || !event.target || !event.target.closest) { return; }
     if (event.target.closest('a[href^="tel:" i]')) {
