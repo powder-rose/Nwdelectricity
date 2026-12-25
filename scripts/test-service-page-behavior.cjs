@@ -27,6 +27,7 @@ const services = [
   ["relay", "relay", "/services/proverka-releynoy-apparatury/", "D", "Проверка релейной аппаратуры", "releynaya_apparatura_price_click", "releynaya_apparatura_form_submit", null, "Спасибо, заявка на проверку релейной аппаратуры отправлена. Специалист свяжется с вами по указанному телефону."],
   ["phasing", "phasing", "/services/proverka-fazirovki/", "D", "Проверка фазировки электрооборудования", "fazirovka_price_click", "fazirovka_form_submit", null, "Спасибо, заявка на проверку фазировки отправлена. Специалист свяжется с вами по указанному телефону."],
   ["protection-operation", "protection-operation", "/services/proverka-srabatyvaniya-zaschity/", "D", "Проверка срабатывания защиты", "protection_operation_calc_click", "protection_operation_form_submit", "protection_operation_phone_click", "Спасибо! Заявка принята. Специалист свяжется с вами для уточнения состава испытаний и расчёта стоимости."],
+  ["phasing-ru", "phasing-ru", "/services/proverka-fazirovki-ru-i-ikh-prisoedineniy/", "D", "Проверка фазировки РУ и их присоединений", "phasing_ru_calc_click", "phasing_ru_form_submit", "phasing_ru_phone_click", "Спасибо! Заявка принята. Мы свяжемся с вами для уточнения характеристик электроустановки и расчёта стоимости фазировки."],
   ["soil-resistivity", "soil-resistivity", "/services/izmerenie-udelnogo-soprotivleniya-grunta/", "D", "Измерение удельного сопротивления грунта", "soil_resistivity_calc_click", "soil_resistivity_form_submit", "soil_resistivity_phone_click", "Спасибо! Заявка принята. Специалист свяжется с вами для уточнения объёма измерений и расчёта стоимости."],
   ["grounding-passport", "grounding-passport", "/services/sostavlenie-pasporta-zazemlyayuschego-ustroystva/", "D", "Составление паспорта заземляющего устройства", "grounding_passport_calc_click", "grounding_passport_form_submit", null, "Спасибо! Заявка принята. Специалист свяжется с вами для уточнения задачи и расчёта стоимости оформления паспорта."],
   ["cable-repair", "cable-repair", "/services/remont-silovogo-kabelya-i-ustanovka-kabelnykh-muft/", "D", "Ремонт силового кабеля и монтаж кабельных муфт", "cable_repair_calc_click", "cable_repair_form_submit", null, "Спасибо! Заявка принята. Специалист свяжется с вами для уточнения обстоятельств повреждения и условий проведения ремонта."],
@@ -303,11 +304,11 @@ function expectMessage(app, text, ok = false) {
   assert.equal(app.message.getAttribute('role'), ok ? 'status' : 'alert');
 }
 
-test('frozen catalog contains all 25 distinct modes and goals in the 3/4/1/17 groups', () => {
-  assert.equal(services.length, 25);
-  for (const key of ['mode','asset','url','price','submit']) assert.equal(new Set(services.map(s => s[key])).size, 25);
-  assert.deepEqual(['A','B','C','D'].map(group => services.filter(s => s.group === group).length), [3,4,1,17]);
-  assert.equal(services.filter(s => s.tel).length, 6);
+test('frozen catalog contains all 26 distinct modes and goals in the 3/4/1/18 groups', () => {
+  assert.equal(services.length, 26);
+  for (const key of ['mode','asset','url','price','submit']) assert.equal(new Set(services.map(s => s[key])).size, 26);
+  assert.deepEqual(['A','B','C','D'].map(group => services.filter(s => s.group === group).length), [3,4,1,18]);
+  assert.equal(services.filter(s => s.tel).length, 7);
   // Unknown identifiers, prototype names and absence of a selecting script
   // must not attach handlers or modify attribution on unrelated pages.
   for (const opts of [{ noCurrentScript: true }, { serviceMode: 'constructor' }, { serviceMode: '__proto__' }, { serviceMode: 'unlisted' }]) {
@@ -321,9 +322,9 @@ test('frozen catalog contains all 25 distinct modes and goals in the 3/4/1/17 gr
 });
 
 for (const spec of services) {
-  const modeFailure = ["single-line","registration-etl","illumination","industrial","cable-repair","grounding-passport","soil-resistivity","protection-operation"].includes(spec.mode) ? "Не удалось отправить заявку. Попробуйте ещё раз или позвоните нам по номеру 8 800 201-20-69." : failure;
-  const modePhoneEmpty = ["single-line","registration-etl","illumination","industrial","cable-repair","grounding-passport","soil-resistivity","protection-operation"].includes(spec.mode) ? "Укажите номер телефона для связи." : phoneEmpty;
-  const modePhoneInvalid = ["single-line","registration-etl","illumination","industrial","cable-repair","grounding-passport","soil-resistivity","protection-operation"].includes(spec.mode) ? "Проверьте правильность номера телефона." : phoneInvalid;
+  const modeFailure = ["single-line","registration-etl","illumination","industrial","cable-repair","grounding-passport","soil-resistivity","protection-operation","phasing-ru"].includes(spec.mode) ? "Не удалось отправить заявку. Попробуйте ещё раз или позвоните нам по номеру 8 800 201-20-69." : failure;
+  const modePhoneEmpty = ["single-line","registration-etl","illumination","industrial","cable-repair","grounding-passport","soil-resistivity","protection-operation","phasing-ru"].includes(spec.mode) ? "Укажите номер телефона для связи." : phoneEmpty;
+  const modePhoneInvalid = ["single-line","registration-etl","illumination","industrial","cable-repair","grounding-passport","soil-resistivity","protection-operation","phasing-ru"].includes(spec.mode) ? "Проверьте правильность номера телефона." : phoneInvalid;
   test(spec.mode + ': click, capture, missing anchor, reduced motion and Yandex payload', () => {
     for (const opts of [{}, { reduce: true }, { noTarget: true }, { noForm: true }, { noAjax: true }, { noJquery: true }]) {
       const app = page(spec, opts);
@@ -556,6 +557,17 @@ for (const spec of services) {
     }
   });
 }
+
+test('RU equipment link selects the native choice without replacing it with invalid data', () => {
+  const app = page(services.find(s => s.mode === 'phasing-ru'));
+  app.form.elements.nwd_ru_equipment={value:'',options:[{value:'ГРЩ'},{value:'ВРУ'}]};
+  app.price.setAttribute('data-equip','ГРЩ');
+  app.click(app.price);
+  assert.equal(app.form.elements.nwd_ru_equipment.value,'ГРЩ');
+  app.price.setAttribute('data-equip','invalid');
+  app.click(app.price);
+  assert.equal(app.form.elements.nwd_ru_equipment.value,'ГРЩ');
+});
 
 test('registration link selects a permitted native task', () => {
   const app = page(services.find(s => s.mode === 'registration-etl'));
@@ -855,4 +867,34 @@ test('protection interest events share the GA4 privacy guard and never send form
   navigator.doNotTrack='1';handlers['nwd:protection-interest']({detail:'protection_email_click'});
   navigator.doNotTrack='0';location.pathname='/services/';handlers['nwd:protection-interest']({detail:'protection_scope_click'});
   assert.equal(calls.length,3);
+});
+
+test('RU scope selection, equipment preselection and bounded sticky panels', () => {
+  function node(dataset = {}, height = 0) {
+    const listeners = {}, attrs = {}, classes = new Set();
+    return {dataset, attrs, classes, textContent: '', addEventListener:(type, cb)=>{listeners[type]=cb;},
+      fire:type=>listeners[type](), setAttribute:(name,value)=>{attrs[name]=value;},
+      classList:{toggle:(name,on)=>on?classes.add(name):classes.delete(name)},
+      getBoundingClientRect:()=>({height})};
+  }
+  const buttons=[node({zones:'inlets',title:'Вводы'}),node({zones:'sections match',title:'Секции'})];
+  buttons.forEach(button=>{const row=node();row.cells=[{}, {textContent:'Соответствие фаз'}];button.closest=()=>row;});
+  const zones=['inlets','sections','match'].map(zone=>node({zone}));
+  const name=node(),description=node(),scheme=node({},510),panel=node({},630),header=node({},104),props={};
+  const link=node({equip:'ГРЩ'}),select={value:'',options:[{value:'ГРЩ'}]};
+  const form={elements:{namedItem:()=>select}};
+  const root={style:{setProperty:(name,value)=>{props[name]=value;}},
+    querySelector:s=>({'#scheme-name':name,'#scheme-description':description,'[data-fn-form]':form})[s],
+    querySelectorAll:s=>({'.scope-table button[data-zones]':buttons,'#scheme [data-zone]':zones,'[data-equip]':[link],'.sticky':[scheme,panel]})[s]};
+  let resize;
+  const window={innerWidth:1440,innerHeight:900,addEventListener:(type,cb)=>{resize=cb;},ResizeObserver:class{observe(){}}};
+  const document={querySelector:s=>({'.pru-content':root,'.page-header':header})[s]};
+  vm.runInNewContext(source('phasing-ru-interactions.js'),{window,document});
+  buttons[1].fire('click');
+  assert.equal(name.textContent,'Секции');assert.equal(description.textContent,'Соответствие фаз');
+  assert.equal(buttons[0].attrs['aria-pressed'],'false');assert(zones[1].classes.has('active') && zones[2].classes.has('active'));
+  link.fire('click');assert.equal(select.value,'ГРЩ');
+  assert.equal(props['--header'],'104px');assert(scheme.classes.has('ready') && panel.classes.has('ready'));
+  window.innerHeight=730;resize();assert(scheme.classes.has('ready') && !panel.classes.has('ready'));
+  window.innerWidth=390;resize();assert(!scheme.classes.has('ready') && !panel.classes.has('ready'));
 });

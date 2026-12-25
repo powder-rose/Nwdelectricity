@@ -34,7 +34,7 @@ foreach (array('diagnostics','db','encoding','document_identity') as $file) {
 }
 // An obsolete adapter may still exist on the server until deployment cleanup.
 $fixture->write('custom/energo/themes/functions/btr.php', '<?php $GLOBALS["legacyAdapterLoaded"] = true; throw new LogicException("Retired CRM adapter must not be loaded");');
-integrationCheck(!is_file(ABSOLUTE_PATH.'config.php') && count($services)===25,'private tree and independent inventory');
+integrationCheck(!is_file(ABSOLUTE_PATH.'config.php') && count($services)===26,'private tree and independent inventory');
 
 // No production DB class or bootstrap is loaded. Unexpected SQL is an
 // assertion failure even if production code would catch the exception.
@@ -379,6 +379,9 @@ $modes['about']['post']['nwd_about_service']='mounting';
 $modes['about']['message']="Интересующая услуга: Электромонтажные работы\n\n".$message;
 $modes['cable-repair']['post']['nwd_cable_repair_task']='Монтаж или замена концевой муфты';
 $modes['cable-repair']['message']="Вид работ: Монтаж или замена концевой муфты\n".$modes['cable-repair']['message'];
+$modes['phasing-ru']['post']['nwd_ru_equipment']='ГРЩ';
+$modes['phasing-ru']['post']['nwd_ru_voltage']='До 1 кВ';
+$modes['phasing-ru']['message']="Тип оборудования: ГРЩ\nНоминальное напряжение: До 1 кВ\n".$modes['phasing-ru']['message'];
 $docPage='https://nwdelectricity.ru/articles/feedback-integration/';
 $docPost=$basePost+array('nwd_document_request'=>'1','nwd_document_article'=>'123','nwd_document_index'=>'1');
 unset($docPost['p67']);
@@ -473,7 +476,7 @@ try {
     integrationEvents(array(),$mode);++$scenarios;
 
     $caseLabel='matrix';
-    integrationCheck(count($modes)===28 && $scenarios===220 && $actions===444,'complete integration matrix');
+    integrationCheck(count($modes)===29 && $scenarios===228 && $actions===460,'complete integration matrix');
 } finally {
     putenv($oldLocal===false?'NWD_LOCAL':'NWD_LOCAL='.$oldLocal);
     putenv($oldReferer===false?'HTTP_REFERER':'HTTP_REFERER='.$oldReferer);

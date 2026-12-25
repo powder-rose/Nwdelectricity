@@ -31,6 +31,7 @@ function nwdRenderServiceForm($result, $mode)
         'grounding-passport'=>'gp_',
         'soil-resistivity'=>'sr_',
         'protection-operation'=>'po_',
+        'phasing-ru'=>'pru_',
     );
     $service = nwdFeedbackResolveService($mode);
     if ($service === null || !isset($prefixes[$mode])) {
@@ -61,6 +62,14 @@ function nwdRenderServiceForm($result, $mode)
         echo '<div class="fn-form__field fn-form__field--task"><label for="'.$taskId.'">'.$taskLabel.'</label><select id="'.$taskId.'" name="'.$taskName.'" aria-describedby="'.$taskId.'_error"><option value="">'.$taskPrompt.'</option>';
         foreach ($copy['tasks'] as $task) { echo '<option value="'.$escape($task).'">'.$escape($task).'</option>'; }
         echo '</select><span id="'.$taskId.'_error" class="errors error_'.$taskName.'" role="alert" style="display:none"></span></div>';
+    }
+    if ($mode==='phasing-ru' && $type==='textarea') {
+        foreach (array('nwd_ru_equipment'=>array('equipment','Тип оборудования','Выберите тип'),'nwd_ru_voltage'=>array('voltages','Номинальное напряжение','Выберите')) as $name=>$spec) {
+            $choiceId=$instance.'_'.$name;
+            echo '<div class="fn-form__field fn-form__field--ru-choice"><label for="'.$choiceId.'">'.$spec[1].'</label><select id="'.$choiceId.'" name="'.$name.'" aria-describedby="'.$choiceId.'_error"><option value="">'.$spec[2].'</option>';
+            foreach ($copy[$spec[0]] as $choice) { echo '<option value="'.$escape($choice).'">'.$escape($choice).'</option>'; }
+            echo '</select><span id="'.$choiceId.'_error" class="errors error_'.$name.'" role="alert" style="display:none"></span></div>';
+        }
     }
     $param=$fields[$type];$field=$copy['fields'][$index];$id=$instance.'_p'.(int)$param['id'];$key='p'.(int)$param['id'];
     $attrs=' id="'.$id.'" name="'.$key.'" data-fn-field="'.$type.'" aria-describedby="'.$id.'_error" placeholder="'.$escape($field[3]).'"';

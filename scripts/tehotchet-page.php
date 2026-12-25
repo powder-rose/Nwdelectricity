@@ -5,7 +5,7 @@ require_once __DIR__.'/rcd-lab-link.php';
 function nwdTrpFingerprint(array $row) {
     // Public reads may increment counters. Protect the edited fields and editorial content,
     // while leaving independent traffic statistics outside the rollback comparison.
-    $values=array();foreach($row as $key=>$value){if(preg_match('/^(?:id|theme|parent_id|site_id|name\d+|title_meta\d+|descr\d+|canonical\d+|anons\d+|text\d+|act\d+|noindex|map_no_show|access|trash|timeedit)$/D',$key)){$values[$key]=$value;} elseif (in_array($row['theme']??'',array('single_line.php','registration_etl.php','illumination.php','industrial.php','cable_repair.php','grounding_passport.php','soil_resistivity.php','protection_operation.php'),true) && preg_match('/^keywords\d+$/D',$key)) { $values[$key]=$value; }}
+    $values=array();foreach($row as $key=>$value){if(preg_match('/^(?:id|theme|parent_id|site_id|name\d+|title_meta\d+|descr\d+|canonical\d+|anons\d+|text\d+|act\d+|noindex|map_no_show|access|trash|timeedit)$/D',$key)){$values[$key]=$value;} elseif (in_array($row['theme']??'',array('single_line.php','registration_etl.php','illumination.php','industrial.php','cable_repair.php','grounding_passport.php','soil_resistivity.php','protection_operation.php','phasing_ru.php'),true) && preg_match('/^keywords\d+$/D',$key)) { $values[$key]=$value; }}
     ksort($values);return hash('sha256',json_encode($values,JSON_UNESCAPED_UNICODE));
 }
 function nwdTrpRoute($path,$lock=true) {
@@ -19,12 +19,12 @@ function nwdTrpRoute($path,$lock=true) {
 }
 function nwdTrpTheme(array $copy) {
     $theme=$copy['theme'] ?? 'tehotchet.php';
-    if (!in_array($theme,array('tehotchet.php','single_line.php','registration_etl.php','illumination.php','industrial.php','cable_repair.php','grounding_passport.php','soil_resistivity.php','protection_operation.php'),true)) { throw new RuntimeException('Unsupported service theme'); }
+    if (!in_array($theme,array('tehotchet.php','single_line.php','registration_etl.php','illumination.php','industrial.php','cable_repair.php','grounding_passport.php','soil_resistivity.php','protection_operation.php','phasing_ru.php'),true)) { throw new RuntimeException('Unsupported service theme'); }
     return $theme;
 }
 function nwdTrpChanges(array $row,array $copy,$lang) {
     $values=array('theme'=>nwdTrpTheme($copy),'name'.$lang=>panelHtml($copy['name']),'title_meta'.$lang=>panelHtml($copy['seoTitle']),'descr'.$lang=>panelHtml($copy['description']),'canonical'.$lang=>$copy['path'].'/','noindex'=>'0','map_no_show'=>'0');
-    if (in_array(nwdTrpTheme($copy),array('single_line.php','registration_etl.php','illumination.php','industrial.php','cable_repair.php','grounding_passport.php','soil_resistivity.php','protection_operation.php'),true) && array_key_exists('keywords'.$lang,$row)) { $values['keywords'.$lang]=''; }
+    if (in_array(nwdTrpTheme($copy),array('single_line.php','registration_etl.php','illumination.php','industrial.php','cable_repair.php','grounding_passport.php','soil_resistivity.php','protection_operation.php','phasing_ru.php'),true) && array_key_exists('keywords'.$lang,$row)) { $values['keywords'.$lang]=''; }
     if(array_key_exists('anons'.$lang,$row)){$values['anons'.$lang]=panelHtml($copy['intro']);}
     foreach($values as $key=>$v){if(!array_key_exists($key,$row)){throw new RuntimeException('Native tehotchet schema is incomplete: '.$key);}}
     if (($row['trash']??'1')!=='0' || ($row['act'.$lang]??'0')!=='1' || ($row['access']??'1')!=='0') { throw new RuntimeException('Tehotchet must already be public'); }
@@ -44,7 +44,7 @@ function nwdTrpInstall(array $copy,$lang,$allowLocal,$check) {
         if(!$allowLocal){throw new RuntimeException('Existing tehotchet route not found; production page creation is disabled');}
         $parent=panelRow('SELECT s.id FROM '.panelTable('site')." s JOIN ".panelTable('rewrite')." r ON r.element_id=s.id AND r.module_name='site' AND r.element_type='element' WHERE r.rewrite='services' AND s.trash='0' FOR UPDATE");
         if(!$parent){throw new RuntimeException('Services parent route not found');}
-        if($check){echo (nwdTrpTheme($copy)==='protection_operation.php'?'PROTECTION_OPERATION':(nwdTrpTheme($copy)==='soil_resistivity.php'?'SOIL_RESISTIVITY':(nwdTrpTheme($copy)==='grounding_passport.php'?'GROUNDING_PASSPORT':(nwdTrpTheme($copy)==='cable_repair.php'?'CABLE_REPAIR':(nwdTrpTheme($copy)==='industrial.php'?'INDUSTRIAL':(nwdTrpTheme($copy)==='illumination.php'?'ILLUMINATION':(nwdTrpTheme($copy)==='registration_etl.php'?'REGISTRATION_ETL':(nwdTrpTheme($copy)==='single_line.php'?'SINGLE_LINE':'TEHOTCHET'))))))))."_LOCAL_BOOTSTRAP_READY\n";return null;}
+        if($check){if(nwdTrpTheme($copy)==='phasing_ru.php'){echo "PHASING_RU_LOCAL_BOOTSTRAP_READY\n";return null;}echo (nwdTrpTheme($copy)==='protection_operation.php'?'PROTECTION_OPERATION':(nwdTrpTheme($copy)==='soil_resistivity.php'?'SOIL_RESISTIVITY':(nwdTrpTheme($copy)==='grounding_passport.php'?'GROUNDING_PASSPORT':(nwdTrpTheme($copy)==='cable_repair.php'?'CABLE_REPAIR':(nwdTrpTheme($copy)==='industrial.php'?'INDUSTRIAL':(nwdTrpTheme($copy)==='illumination.php'?'ILLUMINATION':(nwdTrpTheme($copy)==='registration_etl.php'?'REGISTRATION_ETL':(nwdTrpTheme($copy)==='single_line.php'?'SINGLE_LINE':'TEHOTCHET'))))))))."_LOCAL_BOOTSTRAP_READY\n";return null;}
         panelQuery('INSERT INTO '.panelTable('site')." SET parent_id=?,theme='".nwdTrpTheme($copy)."',name$lang=?,title_meta$lang=?,descr$lang=?,text$lang='',act$lang='1',trash='0',access='0',canonical$lang=?,noindex='0',map_no_show='0',timeedit=?,changefreq='monthly'",array((int)$parent['id'],panelHtml($copy['name']),panelHtml($copy['seoTitle']),panelHtml($copy['description']),$path.'/',time()));
         $id=(int)panelDb()->insert_id;
         panelQuery('INSERT INTO '.panelTable('rewrite')." (rewrite,module_name,element_id,element_type) VALUES (?,'site',?,'element')",array($path,$id));

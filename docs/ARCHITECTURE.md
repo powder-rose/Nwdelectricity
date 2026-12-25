@@ -900,3 +900,19 @@ CSP публичной части и Permissions-Policy отложены до п
 сохранение заголовков редакции, отсутствие дублей и исходных редиректов.
 Откат .htaccess сохраняется; уже полученный браузером HSTS истекает
 не позднее чем через 300 секунд после последнего получения.
+
+### Service 024: phasing of switchgear and its connections
+
+The native route `/services/proverka-fazirovki-ru-i-ikh-prisoedineniy/` uses
+`phasing_ru.php` on desktop and its mobile adapter. The shared service shell,
+native feedback form 27, request receipts, queue, and callback are reused.
+The optional equipment and voltage selections are enumerated server-side and
+stored in the existing native message rather than new database fields.
+The scope illustration is conceptual, not a switching instruction; its
+selection and the estimate panel have content-bounded desktop sticky behavior
+when each fits the viewport. The minimum catalogue offer (9,900 RUB) covers
+switchgear up to 1 kV only; 6–10 kV is quoted separately with a specialist lab.
+The local-only installer `scripts/install-phasing-ru.php` verifies the
+existing route, price-table anchor and feedback schema and backs up the native
+route and price changes in a single transaction. No fabricated protocol is
+published.

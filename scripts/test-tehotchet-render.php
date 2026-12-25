@@ -36,7 +36,7 @@ class Model extends Diafan {
 class NwdRenderTemplate {
     public function htmleditor($value) { return $value; }
     public function get($view,$module,$result,$template) {
-        if ($view!=='form' || $module!=='feedback' || !in_array($template,array('tehotchet','popup','single_line','registration_etl','illumination','industrial','cable_repair','grounding_passport','soil_resistivity','protection_operation'),true)) { throw new RuntimeException('Unexpected native form view'); }
+        if ($view!=='form' || $module!=='feedback' || !in_array($template,array('tehotchet','popup','single_line','registration_etl','illumination','industrial','cable_repair','grounding_passport','soil_resistivity','protection_operation','phasing_ru'),true)) { throw new RuntimeException('Unexpected native form view'); }
         if($template==='popup'){$result['error']='';foreach($result['rows'] as &$row){$row['required']=$row['required']??false;$result['error_p'.$row['id']]='';}unset($row);}
         ob_start();require ABSOLUTE_PATH.'custom/energo/modules/feedback/views/feedback.view.form_'.$template.'.php';return ob_get_clean();
     }
@@ -179,4 +179,19 @@ tehotchetRenderCheck($px->query('//img[@fetchpriority="high"]')->length===1 && $
 tehotchetRenderCheck($px->query('//a[@data-fancybox="protection-operation-certificate"]')->length===2 && $px->query('//a[contains(@href,"svidetelstvo-elektrolaboratorii-specenergorazvitie-10198.pdf")]')->length===2,'existing two-page certificate and PDF');
 $poSchema=json_decode($px->query('//script[@type="application/ld+json"]')->item(0)->textContent,true);
 tehotchetRenderCheck($poSchema['@graph'][1]['offers']['priceSpecification']['minPrice']===9900 && count($poSchema['@graph'][2]['itemListElement'])===4,'protection minimum price and breadcrumbs');
+$ruContext=new NwdRenderContext;$ruContext->_tpl=new NwdRenderTemplate;$ruContext->_site=(object)array('id'=>999);
+$ruParser=new Parser_theme($ruContext);
+$ruHtml=$ruParser->get_function_in_theme('<insert name="show_phasing_ru_content" />');
+$ruDoc=new DOMDocument;$prev=libxml_use_internal_errors(true);
+$ruDoc->loadHTML('<?xml encoding="UTF-8">'.$ruHtml,LIBXML_NONET);libxml_clear_errors();libxml_use_internal_errors($prev);
+$rx=new DOMXPath($ruDoc);
+tehotchetRenderCheck($rx->query('//h1')->length===1 && nwdTehotchetHeadingText($rx->query('//h1')->item(0))==='Проверка фазировки РУ и их присоединений','RU H1');
+tehotchetRenderCheck($rx->query('//section')->length===9 && $rx->query('//div[@class="faq-list"]/details')->length===12,'RU sections and FAQ');
+tehotchetRenderCheck($rx->query('//*[@id="scheme"]//*[@data-zone]')->length>=5 && $rx->query('//button[@data-zones]')->length===8,'RU interactive scope');
+tehotchetRenderCheck($rx->query('//*[@id="raschet-stoimosti"]//form[@data-fn-form]')->length===1 && $rx->query('//input[@name="nwd_service" and @value="phasing-ru"]')->length===1,'RU native form');
+tehotchetRenderCheck($rx->query('//form//*[@data-fn-field]')->length===4 && $rx->query('//select[@name="nwd_ru_equipment"]/option')->length===9 && $rx->query('//select[@name="nwd_ru_voltage"]/option')->length===6,'RU native fields and choice lists');
+tehotchetRenderCheck($rx->query('//img[@fetchpriority="high"]')->length===1 && $rx->query('//img[contains(@src,"/phasing-ru/")]')->length===1,'RU local WebP');
+tehotchetRenderCheck($rx->query('//a[@data-fancybox="phasing-ru-certificate"]')->length===2 && $rx->query('//a[contains(@href,"svidetelstvo-elektrolaboratorii-specenergorazvitie-10198.pdf")]')->length===1,'RU actual certificate');
+$ruSchema=json_decode($rx->query('//script[@type="application/ld+json"]')->item(0)->textContent,true);
+tehotchetRenderCheck($ruSchema['@graph'][1]['offers']['priceSpecification']['minPrice']===9900 && strpos($ruSchema['@graph'][1]['offers']['name'],'до 1 кВ')!==false && count($ruSchema['@graph'][2]['itemListElement'])===4,'RU qualified offer and breadcrumbs');
 if(in_array('--html',$argv,true)){echo $html;}else{echo 'TEHOTCHET_RENDER_OK='.$checks."\n";}
