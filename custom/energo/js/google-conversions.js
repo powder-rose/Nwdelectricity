@@ -55,6 +55,15 @@
     }
   });
 
+  // Grounding inspection interest events use the existing configuration and privacy guard.
+  document.addEventListener('nwd:grounding-loop-interest', function (event) {
+    if (location.pathname !== '/services/kontur-zazemleniya/') { return; }
+    if (['grounding_loop_scope_click', 'grounding_loop_email_click', 'grounding_loop_form_start',
+         'grounding_loop_document_preview'].indexOf(event.detail) !== -1) {
+      record(event.detail);
+    }
+  });
+
   document.addEventListener('click', function (event) {
     if (!event.isTrusted || !event.target || !event.target.closest) { return; }
     if (event.target.closest('a[href^="tel:" i]')) {

@@ -36,7 +36,7 @@ class Model extends Diafan {
 class NwdRenderTemplate {
     public function htmleditor($value) { return $value; }
     public function get($view,$module,$result,$template) {
-        if ($view!=='form' || $module!=='feedback' || !in_array($template,array('tehotchet','popup','single_line','registration_etl','illumination','industrial','cable_repair','grounding_passport','soil_resistivity','protection_operation','phasing_ru','occupational_safety','fire_safety'),true)) { throw new RuntimeException('Unexpected native form view'); }
+        if ($view!=='form' || $module!=='feedback' || !in_array($template,array('tehotchet','popup','single_line','registration_etl','illumination','industrial','cable_repair','grounding_passport','soil_resistivity','protection_operation','phasing_ru','occupational_safety','fire_safety','grounding_loop'),true)) { throw new RuntimeException('Unexpected native form view'); }
         if($template==='popup'){$result['error']='';foreach($result['rows'] as &$row){$row['required']=$row['required']??false;$result['error_p'.$row['id']]='';}unset($row);}
         ob_start();require ABSOLUTE_PATH.'custom/energo/modules/feedback/views/feedback.view.form_'.$template.'.php';return ob_get_clean();
     }
@@ -224,4 +224,22 @@ tehotchetRenderCheck($fx->query('//img[@fetchpriority="high"]')->length===1 && $
 tehotchetRenderCheck($fx->query('//*[contains(concat(" ",normalize-space(@class)," ")," sticky ")]')->length===2,'fire safety bounded panels');
 $fsSchema=json_decode($fx->query('//script[@type="application/ld+json"]')->item(0)->textContent,true);
 tehotchetRenderCheck($fsSchema['@graph'][1]['offers']['priceSpecification']['minPrice']===4900 && $fsSchema['@graph'][1]['areaServed']['name']==='Россия' && count($fsSchema['@graph'][2]['itemListElement'])===3 && count($fsSchema['@graph'][4]['mainEntity'])===12,'fire safety qualified offer, breadcrumbs and FAQ');
+$glContext=new NwdRenderContext;$glContext->_tpl=new NwdRenderTemplate;$glContext->_site=(object)array('id'=>999);
+$glParser=new Parser_theme($glContext);
+$glHtml=$glParser->get_function_in_theme('<insert name="show_grounding_loop_content" />');
+$glDoc=new DOMDocument;$prev=libxml_use_internal_errors(true);
+$glDoc->loadHTML('<?xml encoding="UTF-8">'.$glHtml,LIBXML_NONET);libxml_clear_errors();libxml_use_internal_errors($prev);
+$gx=new DOMXPath($glDoc);
+tehotchetRenderCheck($gx->query('//h1')->length===1 && nwdTehotchetHeadingText($gx->query('//h1')->item(0))==='Проверка контура заземления','grounding loop H1');
+tehotchetRenderCheck($gx->query('//section')->length===9 && $gx->query('//div[@class="faq-list"]/details')->length===12,'grounding loop sections and FAQ');
+tehotchetRenderCheck($gx->query('//button[@data-stage]')->length===8 && $gx->query('//tr[@data-stage-row]')->length===8 && $gx->query('//*[@data-zone]')->length===8,'grounding loop interactive scheme');
+tehotchetRenderCheck($gx->query('//*[@id="raschet-stoimosti"]//form[@data-fn-form]')->length===1 && $gx->query('//input[@name="nwd_service" and @value="grounding-loop"]')->length===1,'grounding loop native form');
+tehotchetRenderCheck($gx->query('//form//*[@data-fn-field]')->length===4 && $gx->query('//form//input[@name="nwd_grounding_address" and @maxlength="250" and not(@required)]')->length===1,'grounding loop native fields and optional address');
+tehotchetRenderCheck($gx->query('//img[@fetchpriority="high"]')->length===1 && $gx->query('//img[@loading="lazy"]')->length===1 && $gx->query('//img[contains(@src,"/grounding-loop/")]')->length===2,'grounding loop local WebP');
+tehotchetRenderCheck($gx->query('//*[contains(concat(" ",normalize-space(@class)," ")," sticky ")]')->length===2 && $gx->query('//button[@data-document]')->length===2 && $gx->query('//dialog[@id="document-dialog"]')->length===1,'grounding loop bounded panels and previews');
+$glSchema=json_decode($gx->query('//script[@type="application/ld+json"]')->item(0)->textContent,true);
+tehotchetRenderCheck($glSchema['@graph'][1]['offers']['priceSpecification']['minPrice']===9900 && count($glSchema['@graph'][1]['areaServed'])===3 && count($glSchema['@graph'][2]['itemListElement'])===3 && count($glSchema['@graph'][4]['mainEntity'])===12,'grounding loop qualified offer, breadcrumbs and FAQ');
+foreach (array('/services/proverka-soprotivleniya-zazemliteley/','/services/zamer-metallosvyazi/','/services/sostavlenie-pasporta-zazemlyayuschego-ustroystva/') as $href) {
+    tehotchetRenderCheck($gx->query('//a[@href="'.$href.'"]')->length===1,'grounding loop related service link');
+}
 if(in_array('--html',$argv,true)){echo $html;}else{echo 'TEHOTCHET_RENDER_OK='.$checks."\n";}

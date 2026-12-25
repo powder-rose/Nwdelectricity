@@ -31,7 +31,8 @@ function nwdFeedbackServiceRegistry() {
         'protection-operation'=>array('file'=>'protection-operation.php','copy'=>'nwdProtectionOperationCopy','validate'=>'nwdProtectionOperationValidate','lead'=>'nwdProtectionOperationLead'),
         'phasing-ru'=>array('file'=>'phasing-ru.php','copy'=>'nwdPhasingRuCopy','validate'=>'nwdPhasingRuValidate','lead'=>'nwdPhasingRuLead'),
         'occupational-safety'=>array('file'=>'occupational-safety.php','copy'=>'nwdOccupationalSafetyCopy','validate'=>'nwdOccupationalSafetyValidate','lead'=>'nwdOccupationalSafetyLead'),
-        'fire-safety'=>array('file'=>'fire-safety.php','copy'=>'nwdFireSafetyCopy','validate'=>'nwdFireSafetyValidate','lead'=>'nwdFireSafetyLead')
+        'fire-safety'=>array('file'=>'fire-safety.php','copy'=>'nwdFireSafetyCopy','validate'=>'nwdFireSafetyValidate','lead'=>'nwdFireSafetyLead'),
+        'grounding-loop'=>array('file'=>'grounding-loop.php','copy'=>'nwdGroundingLoopCopy','validate'=>'nwdGroundingLoopValidate','lead'=>'nwdGroundingLoopLead')
     );
 }
 

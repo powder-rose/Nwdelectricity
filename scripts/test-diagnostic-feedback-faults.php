@@ -10,7 +10,7 @@ define('ABSOLUTE_PATH',$fixture->root.'/');
 define('EMAIL_CONFIG','sender@example.invalid');
 $fixture->copy('redaktsiya/lib/diagnostics.php');
 foreach (array('feedback.action','about-form','lead','document-request','boykov-hub','service-fields','service-attribution','service-lead','service-registry','phase-neutral','rcd','power-tools','laboratory',
-    'insulation','grounding','breakers','cables','commissioning','tehotchet','continuity','lightning','cablefault','avr','relay','phasing','thermal','single-line','registration-etl','illumination','industrial','cable-repair','grounding-passport','soil-resistivity','protection-operation','phasing-ru','occupational-safety','fire-safety') as $file) {
+    'insulation','grounding','breakers','cables','commissioning','tehotchet','continuity','lightning','cablefault','avr','relay','phasing','thermal','single-line','registration-etl','illumination','industrial','cable-repair','grounding-passport','soil-resistivity','protection-operation','phasing-ru','occupational-safety','fire-safety','grounding-loop') as $file) {
     $fixture->copy('custom/energo/modules/feedback/'.$file.'.php');
 }
 $fixture->copy('custom/energo/modules/feedback/views/feedback.mail.php');

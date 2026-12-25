@@ -82,6 +82,8 @@ if ($libraryFiltered) {
     echo 'noindex, follow';
 } elseif ($this->diafan->_site->noindex) {
 	echo 'noindex';
+} elseif ($rewrite === 'services/kontur-zazemleniya') {
+    echo 'index, follow, max-image-preview:large';
 } elseif ($rewrite === 'services/komplekt-dokumentov-po-pozharnoy-bezopasnosti') {
     echo 'index, follow, max-image-preview:large';
 } elseif (in_array($rewrite, array('services/razrabotka-odnolineynoy-shemy','services/registratsiya-elektrolaboratorii','services/izmerenie-urovnya-osveschennosti-i-drugikh-svetotehnicheskih-parametrov','services/ispytaniya-promyshlennykh-obektov','services/remont-silovogo-kabelya-i-ustanovka-kabelnykh-muft','services/sostavlenie-pasporta-zazemlyayuschego-ustroystva','services/izmerenie-udelnogo-soprotivleniya-grunta','services/proverka-srabatyvaniya-zaschity'), true)) {

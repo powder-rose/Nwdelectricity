@@ -84,8 +84,8 @@ function feedbackContractJson(array $data) {
 }
 
 $services=feedbackBaselineServices();
-feedbackContractCheck(count($services)===28,'inventory count');
-feedbackContractCheck(count(array_unique(array_column($services,1)))===28,'unique canonical routes');
+feedbackContractCheck(count($services)===29,'inventory count');
+feedbackContractCheck(count(array_unique(array_column($services,1)))===29,'unique canonical routes');
 feedbackContractCheck(count(array_filter($services,function($spec){return $spec[2]!=='';}))===3,'native theme group');
 foreach ($services as $mode=>$spec) {
     require_once ABSOLUTE_PATH.'custom/energo/modules/feedback/'.$mode.'.php';
@@ -331,7 +331,7 @@ foreach ($services as $mode=>$spec) {
     feedbackContractCheck(json_decode(nwdHubEncode($payload),true)=== $payload,$mode.' outbox JSON serialization');
 }
 
-feedbackContractCheck($leadMatrix===224,'complete enrichment comparison matrix');
+feedbackContractCheck($leadMatrix===232,'complete enrichment comparison matrix');
 echo 'FEEDBACK_LEAD_ENRICHMENT_OK='.$leadMatrix."\n";
 
 // Stage 11.2: directly verify the extracted field helper. Error texts come
@@ -546,7 +546,7 @@ $action=feedbackContractAction($basePost+array('nwd_document_request'=>'0','nwd_
 feedbackContractCheck($action->result===array('errors'=>array(0=>'Неверная форма запроса документа.'))
     && $action->requiredChecks===0 && DB::$routeReads===array(),'action document mode rejection precedes service routing');
 ++$routingCases;
-feedbackContractCheck($routingCases===127,'complete action routing inventory');
+feedbackContractCheck($routingCases===131,'complete action routing inventory');
 echo 'FEEDBACK_SERVICE_ROUTING_OK='.$routingCases."\n";
 
 // The new optional field is validated independently and preserved in the native message.
@@ -609,7 +609,18 @@ foreach (array('unknown',array('invalid'),1) as $invalid) {
     $p=$baseParams;$post=$basePost+array('nwd_os_task'=>$invalid);$errors=array();
     feedbackContractCheck(nwdOccupationalSafetyValidate($p,$post,$errors)===null && isset($errors['nwd_os_task']),'occupational safety invalid task rejected');
 }
-feedbackContractCheck($matrix===1484,'complete comparison matrix');
+// Optional address must survive the native four-field contract and reject malformed input.
+$gl=$services['grounding-loop'];
+DB::reset($gl,true);
+$p=$baseParams;$post=$basePost+array('nwd_grounding_address'=>'Москва, ул. Тестовая, 1');$errors=array();
+feedbackContractCheck(nwdGroundingLoopValidate($p,$post,$errors)!==null && !$errors && strpos($post['p67'],"Адрес объекта: Москва, ул. Тестовая, 1\n")===0,'grounding loop address retained');
+foreach (array(array('bad'),str_repeat('а',251),"Москва\nАдрес",42) as $invalid) {
+    DB::reset($gl,true);$p=$baseParams;$post=$basePost+array('nwd_grounding_address'=>$invalid);$errors=array();
+    feedbackContractCheck(nwdGroundingLoopValidate($p,$post,$errors)===null && isset($errors['nwd_grounding_address']),'grounding loop invalid address rejected');
+}
+DB::reset($gl,true);$p=$baseParams;$post=$basePost;$post['p67']=str_repeat('а',4000);$post['nwd_grounding_address']='Москва';$errors=array();
+feedbackContractCheck(nwdGroundingLoopValidate($p,$post,$errors)===null && isset($errors['p67']),'grounding loop combined message limit');
+feedbackContractCheck($matrix===1537,'complete comparison matrix');
 echo 'FEEDBACK_CONTRACT_SERVICES='.count($services)."\n";
 echo 'FEEDBACK_CONTRACT_CASES_PER_SERVICE='.count($cases)."\n";
 echo 'FEEDBACK_CONTRACT_MATRIX='.$matrix."\n";

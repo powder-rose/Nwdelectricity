@@ -933,3 +933,7 @@ transaction, with a private rollback record and native cache invalidation.
 ### Fire safety documentation service
 
 The existing `/services/komplekt-dokumentov-po-pozharnoy-bezopasnosti/` route uses the shared service shell, native feedback form 27, service attribution and delivery. The scoped layout includes bounded sticky document groups and calculation form, responsive semantic table, local WebP assets and server-rendered FAQ. The local-only installer atomically updates the existing route and the single confirmed legacy price row, with a private rollback record. No global CMS form configuration changes.
+
+### Grounding loop inspection service
+
+The existing `/services/kontur-zazemleniya/` route uses the shared service shell, native feedback form 27, service attribution and delivery. The optional bounded address is retained in the native message. The scoped layout includes the eight-stage schematic, bounded sticky form, two illustrative document previews, responsive tables, local WebP assets and server-rendered FAQ. The local-only installer atomically updates the existing route and separate price row, with a private rollback record. No global CMS form configuration changes. Replace illustrative documents with genuine anonymized samples once supplied.

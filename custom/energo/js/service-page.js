@@ -242,6 +242,17 @@
       "invalidPhone": "Проверьте правильность номера телефона.",
       "phoneGoal": "fire_safety_phone_click",
       "scrollPrice": true
+    },
+    "grounding-loop": {
+      "label": "Проверка контура заземления",
+      "priceGoal": "grounding_loop_calc_click",
+      "submitGoal": "grounding_loop_form_submit",
+      "success": "Спасибо! Заявка принята. Специалист электролаборатории свяжется с вами для уточнения объёма работ и расчёта стоимости.",
+      "failure": "Не удалось отправить заявку. Попробуйте ещё раз или позвоните нам по номеру 8 800 201-20-69.",
+      "emptyPhone": "Укажите номер телефона для связи.",
+      "invalidPhone": "Проверьте правильность номера телефона.",
+      "phoneGoal": "grounding_loop_phone_click",
+      "scrollPrice": true
     }
   };
   var script = document.currentScript;
@@ -273,7 +284,7 @@
     }
   }
   var price = document.querySelector('[data-fn-price]');
-  if (mode === 'registration-etl' || mode === 'illumination' || mode === 'industrial' || mode === 'cable-repair' || mode === 'grounding-passport' || mode === 'soil-resistivity' || mode === 'protection-operation' || mode === 'phasing-ru' || mode === 'occupational-safety' || mode === 'fire-safety') {
+  if (mode === 'registration-etl' || mode === 'illumination' || mode === 'industrial' || mode === 'cable-repair' || mode === 'grounding-passport' || mode === 'soil-resistivity' || mode === 'protection-operation' || mode === 'phasing-ru' || mode === 'occupational-safety' || mode === 'fire-safety' || mode === 'grounding-loop') {
     document.querySelectorAll('[data-fn-price]').forEach(function (link) {
       link.addEventListener('click', function (event) {
         var target = document.getElementById('raschet-stoimosti');
@@ -290,10 +301,11 @@
         }
       }, true);
     });
-    var sectionId = (mode === 'occupational-safety' || mode === 'fire-safety') ? 'sostav-dokumentov' : mode === 'industrial' ? 'sostav-ispytaniy' : mode === 'illumination' ? 'protokol-osveshchennosti' : mode === 'registration-etl' ? 'svidetelstvo-etl' : mode === 'grounding-passport' ? 'sostav-pasporta' : mode === 'soil-resistivity' ? 'protokol-grunta' : (mode === 'protection-operation' || mode === 'phasing-ru') ? 'sostav-proverki' : null;
+    var sectionId = (mode === 'occupational-safety' || mode === 'fire-safety') ? 'sostav-dokumentov' : mode === 'industrial' ? 'sostav-ispytaniy' : mode === 'illumination' ? 'protokol-osveshchennosti' : mode === 'registration-etl' ? 'svidetelstvo-etl' : mode === 'grounding-passport' ? 'sostav-pasporta' : mode === 'soil-resistivity' ? 'protokol-grunta' : (mode === 'protection-operation' || mode === 'phasing-ru' || mode === 'grounding-loop') ? 'sostav-proverki' : null;
     if (sectionId) document.querySelectorAll('a[href="#' + sectionId + '"]').forEach(function (link) {
       link.addEventListener('click', function (event) {
         if (mode === 'fire-safety' && event.isTrusted) { fireSafetyInterest('fire_safety_scope_click'); }
+        if (mode === 'grounding-loop' && event.isTrusted) { groundingLoopInterest('grounding_loop_scope_click'); }
         var target = document.getElementById(sectionId);
         if (target) {
           event.preventDefault();
@@ -355,6 +367,27 @@
     }
     document.querySelectorAll('a[href^="mailto:"]').forEach(function (link) {
       link.addEventListener('click', function (event) { if (event.isTrusted) { fireSafetyInterest('fire_safety_email_click'); } });
+    });
+  }
+
+  function groundingLoopInterest(name) {
+    if (navigator.globalPrivacyControl || navigator.doNotTrack === '1') { return; }
+    goal(name);
+    document.dispatchEvent(new CustomEvent('nwd:grounding-loop-interest', { detail: name }));
+  }
+
+  if (mode === 'grounding-loop') {
+    var loopStarted = false;
+    if (form && typeof form.addEventListener === 'function') {
+      form.addEventListener('input', function (event) {
+        if (event.isTrusted && !loopStarted) { loopStarted = true; groundingLoopInterest('grounding_loop_form_start'); }
+      });
+    }
+    document.querySelectorAll('a[href^="mailto:"]').forEach(function (link) {
+      link.addEventListener('click', function (event) { if (event.isTrusted) { groundingLoopInterest('grounding_loop_email_click'); } });
+    });
+    document.querySelectorAll('.gl-content [data-document]').forEach(function (button) {
+      button.addEventListener('click', function (event) { if (event.isTrusted) { groundingLoopInterest('grounding_loop_document_preview'); } });
     });
   }
 

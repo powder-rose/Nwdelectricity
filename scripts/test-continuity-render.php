@@ -62,6 +62,7 @@ continuityRenderCheck($x->query('//input[@name="p_name"]')->length===1,'one nati
 continuityRenderCheck($x->query('//input[@type="tel" and @required]')->length===1 && $x->query('//input[@type="email" and not(@required)]')->length===1,'only phone required');
 continuityRenderCheck($x->query('//input[@name="nwd_consent" and @required and not(@checked)]')->length===1,'unchecked consent');
 continuityRenderCheck($x->query('//li')->length>=14 && $x->query('//details')->length===5,'all groups and FAQs');
+continuityRenderCheck($x->query('//a[@href="/services/kontur-zazemleniya/"]')->length===1,'grounding loop related service link');
 continuityRenderCheck($x->query('//a[starts-with(@href,"http")]')->length===0,'internal publication links only');
 continuityRenderCheck($x->query('//a[@href="#raschet-stoimosti"]')->length===1 && $x->query('//*[@id="raschet-stoimosti"]')->length===1,'hero anchor has one destination');
 continuityRenderCheck($x->query('//p[@class="ctn-price"]')->length===2 && $x->query('//p[@class="ctn-included"]')->length===2,'price and included work occur twice');
