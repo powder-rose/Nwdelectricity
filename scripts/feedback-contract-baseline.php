@@ -5,7 +5,7 @@
 if (PHP_SAPI!=='cli') { http_response_code(404); exit; }
 
 function feedbackBaselineErrors($spec = null) {
-    if (isset($spec[0]) && in_array($spec[0],array('nwdSingleLine','nwdRegistrationEtl','nwdIllumination','nwdIndustrial','nwdCableRepair','nwdGroundingPassport','nwdSoilResistivity','nwdProtectionOperation','nwdPhasingRu','nwdOccupationalSafety','nwdFireSafety','nwdGroundingLoop','nwdTouchStepVoltage','nwdPaperInsulatedCable','nwdXlpeCable'),true)) {
+    if (isset($spec[0]) && in_array($spec[0],array('nwdSingleLine','nwdRegistrationEtl','nwdIllumination','nwdIndustrial','nwdCableRepair','nwdGroundingPassport','nwdSoilResistivity','nwdProtectionOperation','nwdPhasingRu','nwdOccupationalSafety','nwdFireSafety','nwdGroundingLoop','nwdTouchStepVoltage','nwdPaperInsulatedCable','nwdXlpeCable','nwdMobileHvLab'),true)) {
         return array('emptyPhone'=>'Укажите номер телефона для связи.','phone'=>'Проверьте правильность номера телефона.','email'=>'Проверьте адрес электронной почты.','failure'=>'Не удалось отправить заявку. Попробуйте ещё раз или позвоните нам по номеру 8 800 201-20-69.');
     }
     return array(
@@ -52,6 +52,7 @@ function feedbackBaselineServices() {
         'touch-step-voltage'=>array('nwdTouchStepVoltage','services/izmerenie-napryazheniya-prikosnoveniya-i-shaga','','Измерение напряжения прикосновения и шага','Объект и задача','Спасибо! Заявка принята. Специалист электролаборатории свяжется с вами для уточнения объёма измерений и расчёта стоимости.'),
         'paper-insulated-cable'=>array('nwdPaperInsulatedCable','services/ispytaniya-silovykh-kabeley-s-propitannoy-izolyaciei','','Испытания силовых кабелей с пропитанной бумажной изоляцией','Комментарий','Спасибо! Заявка принята. Мы свяжемся с вами для уточнения характеристик кабельной линии и расчёта стоимости испытаний.'),
         'xlpe-cable'=>array('nwdXlpeCable','services/ispytaniya-silovykh-kabeley-s-izolyatsiey-iz-polietilena','','Испытания силовых кабелей с изоляцией из сшитого полиэтилена (СПЭ)','Комментарий','Спасибо! Заявка принята. Мы свяжемся с вами для уточнения характеристик кабельной линии и расчёта стоимости испытаний.'),
+        'mobile-hv-lab'=>array('nwdMobileHvLab','services/vysokovoltnaya-laboratoriya-10-kv','','Передвижная высоковольтная лаборатория','Комментарий','Спасибо! Заявка принята. Мы свяжемся с вами для уточнения характеристик объекта, согласования условий выезда и расчёта стоимости работ.'),
     );
 }
 

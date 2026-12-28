@@ -81,6 +81,8 @@ final class NwdServicesDirectory
                     } elseif (trim($path, '/') === 'services/kontur-zazemleniya'
                         && trim($link->textContent) === 'Измерение контура заземления') {
                         $link->textContent = 'Проверка контура заземления';
+                    } elseif (trim($path, '/') === 'services/vysokovoltnaya-laboratoriya-10-kv') {
+                        $link->textContent = 'Передвижная высоковольтная лаборатория';
                     } elseif (trim($path, '/') === 'services/ispytaniya-silovykh-kabeley-s-izolyatsiey-iz-polietilena') {
                         $link->textContent = 'Испытания кабелей из сшитого полиэтилена (СПЭ)';
                     } elseif (trim($path, '/') === 'services/ispytaniya-silovykh-kabeley-s-propitannoy-izolyaciei') {

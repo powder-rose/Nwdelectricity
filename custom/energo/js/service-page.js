@@ -265,6 +265,17 @@
   "phoneGoal": "click_phone",
   "scrollPrice": true
 },
+    "mobile-hv-lab": {
+  "label": "Передвижная высоковольтная лаборатория",
+  "priceGoal": "click_calculate",
+  "submitGoal": "generate_lead",
+  "success": "Спасибо! Заявка принята. Мы свяжемся с вами для уточнения характеристик объекта, согласования условий выезда и расчёта стоимости работ.",
+  "failure": "Не удалось отправить заявку. Попробуйте ещё раз или позвоните нам по номеру 8 800 201-20-69.",
+  "emptyPhone": "Укажите номер телефона для связи.",
+  "invalidPhone": "Проверьте правильность номера телефона.",
+  "phoneGoal": "click_phone",
+  "scrollPrice": true
+},
     "paper-insulated-cable": {
   "label": "Испытания силовых кабелей с пропитанной бумажной изоляцией",
   "priceGoal": "click_calculate",
@@ -312,16 +323,17 @@
   if (navigator.globalPrivacyControl || navigator.doNotTrack === '1') { clean = {}; }
   try { if (Object.keys(clean).length) { sessionStorage.setItem('nwd_service_attribution', JSON.stringify(clean)); } } catch (ignored) { /* Storage may be disabled. */ }
   function goal(name) {
-    if (mode === 'xlpe-cable' && (navigator.globalPrivacyControl || navigator.doNotTrack === '1')) { return; }
+    if ((mode === 'xlpe-cable' || mode === 'mobile-hv-lab') && (navigator.globalPrivacyControl || navigator.doNotTrack === '1')) { return; }
     if (typeof window.ym === 'function') {
       var payload = { service: config.label, url: window.location.origin + window.location.pathname };
       if (mode === 'paper-insulated-cable') { payload.service_id = '030'; }
       if (mode === 'xlpe-cable') { payload.service_id = '031'; }
+      if (mode === 'mobile-hv-lab') { payload.service_id = '032'; }
       window.ym(114341229, 'reachGoal', name, payload);
     }
   }
   var price = document.querySelector('[data-fn-price]');
-  if (mode === 'registration-etl' || mode === 'illumination' || mode === 'industrial' || mode === 'cable-repair' || mode === 'grounding-passport' || mode === 'soil-resistivity' || mode === 'protection-operation' || mode === 'phasing-ru' || mode === 'occupational-safety' || mode === 'fire-safety' || mode === 'grounding-loop' || mode === 'touch-step-voltage' || mode === 'paper-insulated-cable' || mode === 'xlpe-cable') {
+  if (mode === 'registration-etl' || mode === 'illumination' || mode === 'industrial' || mode === 'cable-repair' || mode === 'grounding-passport' || mode === 'soil-resistivity' || mode === 'protection-operation' || mode === 'phasing-ru' || mode === 'occupational-safety' || mode === 'fire-safety' || mode === 'grounding-loop' || mode === 'touch-step-voltage' || mode === 'paper-insulated-cable' || mode === 'xlpe-cable' || mode === 'mobile-hv-lab') {
     document.querySelectorAll('[data-fn-price]').forEach(function (link) {
       link.addEventListener('click', function (event) {
         var target = document.getElementById('raschet-stoimosti');
@@ -338,14 +350,14 @@
         }
       }, true);
     });
-    var sectionId = mode === 'xlpe-cable' ? 'metody-ispytaniy' : mode === 'paper-insulated-cable' ? 'sostav-ispytaniy' : mode === 'touch-step-voltage' ? 'chto-izmeryaem' : (mode === 'occupational-safety' || mode === 'fire-safety') ? 'sostav-dokumentov' : mode === 'industrial' ? 'sostav-ispytaniy' : mode === 'illumination' ? 'protokol-osveshchennosti' : mode === 'registration-etl' ? 'svidetelstvo-etl' : mode === 'grounding-passport' ? 'sostav-pasporta' : mode === 'soil-resistivity' ? 'protokol-grunta' : (mode === 'protection-operation' || mode === 'phasing-ru' || mode === 'grounding-loop') ? 'sostav-proverki' : null;
+    var sectionId = mode === 'mobile-hv-lab' ? 'vozmozhnosti-laboratorii' : mode === 'xlpe-cable' ? 'metody-ispytaniy' : mode === 'paper-insulated-cable' ? 'sostav-ispytaniy' : mode === 'touch-step-voltage' ? 'chto-izmeryaem' : (mode === 'occupational-safety' || mode === 'fire-safety') ? 'sostav-dokumentov' : mode === 'industrial' ? 'sostav-ispytaniy' : mode === 'illumination' ? 'protokol-osveshchennosti' : mode === 'registration-etl' ? 'svidetelstvo-etl' : mode === 'grounding-passport' ? 'sostav-pasporta' : mode === 'soil-resistivity' ? 'protokol-grunta' : (mode === 'protection-operation' || mode === 'phasing-ru' || mode === 'grounding-loop') ? 'sostav-proverki' : null;
     if (sectionId) document.querySelectorAll('a[href="#' + sectionId + '"]').forEach(function (link) {
       link.addEventListener('click', function (event) {
         if (mode === 'fire-safety' && event.isTrusted) { fireSafetyInterest('fire_safety_scope_click'); }
         if (mode === 'grounding-loop' && event.isTrusted) { groundingLoopInterest('grounding_loop_scope_click'); }
         if (mode === 'touch-step-voltage' && event.isTrusted) { touchStepInterest('touch_step_voltage_scope_click'); }
         if (mode === 'paper-insulated-cable' && event.isTrusted) { goal('click_test_scope'); }
-        if (mode === 'xlpe-cable' && event.isTrusted) { goal('click_test_scope'); }
+        if ((mode === 'xlpe-cable' || mode === 'mobile-hv-lab') && event.isTrusted) { goal('click_test_scope'); }
         var target = document.getElementById(sectionId);
         if (target) {
           event.preventDefault();

@@ -36,7 +36,7 @@ class Model extends Diafan {
 class NwdRenderTemplate {
     public function htmleditor($value) { return $value; }
     public function get($view,$module,$result,$template) {
-        if ($view!=='form' || $module!=='feedback' || !in_array($template,array('tehotchet','popup','single_line','registration_etl','illumination','industrial','cable_repair','grounding_passport','soil_resistivity','protection_operation','phasing_ru','occupational_safety','fire_safety','grounding_loop','touch_step_voltage','paper_insulated_cable','xlpe_cable'),true)) { throw new RuntimeException('Unexpected native form view'); }
+        if ($view!=='form' || $module!=='feedback' || !in_array($template,array('tehotchet','popup','single_line','registration_etl','illumination','industrial','cable_repair','grounding_passport','soil_resistivity','protection_operation','phasing_ru','occupational_safety','fire_safety','grounding_loop','touch_step_voltage','paper_insulated_cable','xlpe_cable','mobile_hv_lab'),true)) { throw new RuntimeException('Unexpected native form view'); }
         if($template==='popup'){$result['error']='';foreach($result['rows'] as &$row){$row['required']=$row['required']??false;$result['error_p'.$row['id']]='';}unset($row);}
         ob_start();require ABSOLUTE_PATH.'custom/energo/modules/feedback/views/feedback.view.form_'.$template.'.php';return ob_get_clean();
     }
@@ -323,5 +323,15 @@ foreach($footerFragments[1] as $index=>$fragment){
     token_get_all('<?php '.$fragment,TOKEN_PARSE);
 }
 tehotchetRenderCheck(count($footerFragments[1])>0,'footer parser fragments');
+
+$hvContext=new NwdRenderContext;$hvContext->_tpl=new NwdRenderTemplate;$hvContext->_site=(object)array('id'=>999);
+$hvParser=new Parser_theme($hvContext);
+$hvHtml=$hvParser->get_function_in_theme('<insert name="show_mobile_hv_lab_content" />');
+$hvDoc=new DOMDocument;$prev=libxml_use_internal_errors(true);
+$hvDoc->loadHTML('<?xml encoding="UTF-8">'.$hvHtml,LIBXML_NONET);libxml_clear_errors();libxml_use_internal_errors($prev);
+$hx=new DOMXPath($hvDoc);
+tehotchetRenderCheck($hx->query('//h1')->length===1 && $hx->query('//div[@class="mobile-hv-content"]/section')->length===10,'HV ten sections and single H1');
+tehotchetRenderCheck($hx->query('//form[@data-fn-form]')->length===1 && $hx->query('//form[@data-fn-form]/input[@name="nwd_service" and @value="mobile-hv-lab"]')->length===1,'HV real native feedback');
+tehotchetRenderCheck($hx->query('//input[@name="nwd_hv_location" and not(@required)]')->length===1 && $hx->query('//select[@name="nwd_hv_object"]')->length===1 && $hx->query('//select[@name="nwd_hv_voltage"]')->length===1,'HV optional location, object and voltage');
 
 if(in_array('--html',$argv,true)){echo $html;}else{echo 'TEHOTCHET_RENDER_OK='.$checks."\n";}

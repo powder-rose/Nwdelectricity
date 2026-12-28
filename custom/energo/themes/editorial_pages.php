@@ -59,6 +59,7 @@ class NwdEditorialPages
             'services/izmerenie-napryazheniya-prikosnoveniya-v-avariynyh-rezhimah'=>'emergency-touch-voltage',
             'services/ispytaniya-silovykh-kabeley-s-propitannoy-izolyaciei'=>'paper-insulated-cable',
             'services/ispytaniya-silovykh-kabeley-s-izolyatsiey-iz-polietilena'=>'xlpe-cable',
+            'services/vysokovoltnaya-laboratoriya-10-kv'=>'mobile-hv-lab',
         );
         $link = (string) $diafan->_site->rewrite;
         if ($link === '') { $link = $diafan->_route->link((int)$diafan->_site->id); }

@@ -35,7 +35,8 @@ function nwdFeedbackServiceRegistry() {
         'grounding-loop'=>array('file'=>'grounding-loop.php','copy'=>'nwdGroundingLoopCopy','validate'=>'nwdGroundingLoopValidate','lead'=>'nwdGroundingLoopLead'),
         'touch-step-voltage'=>array('file'=>'touch-step-voltage.php','copy'=>'nwdTouchStepVoltageCopy','validate'=>'nwdTouchStepVoltageValidate','lead'=>'nwdTouchStepVoltageLead'),
         'paper-insulated-cable'=>array('file'=>'paper-insulated-cable.php','copy'=>'nwdPaperInsulatedCableCopy','validate'=>'nwdPaperInsulatedCableValidate','lead'=>'nwdPaperInsulatedCableLead'),
-        'xlpe-cable'=>array('file'=>'xlpe-cable.php','copy'=>'nwdXlpeCableCopy','validate'=>'nwdXlpeCableValidate','lead'=>'nwdXlpeCableLead')
+        'xlpe-cable'=>array('file'=>'xlpe-cable.php','copy'=>'nwdXlpeCableCopy','validate'=>'nwdXlpeCableValidate','lead'=>'nwdXlpeCableLead'),
+        'mobile-hv-lab'=>array('file'=>'mobile-hv-lab.php','copy'=>'nwdMobileHvLabCopy','validate'=>'nwdMobileHvLabValidate','lead'=>'nwdMobileHvLabLead')
     );
 }
 
