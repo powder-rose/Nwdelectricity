@@ -40,6 +40,7 @@ function nwdRenderServiceForm($result, $mode)
         'xlpe-cable'=>'xlpe_',
         'mobile-hv-lab'=>'hv_',
         'hv-testing'=>'hvtest_',
+        'power-transformer'=>'ptr_',
     );
     $service = nwdFeedbackResolveService($mode);
     if ($service === null || !isset($prefixes[$mode])) {
@@ -117,6 +118,14 @@ function nwdRenderServiceForm($result, $mode)
             echo '</select><span id="'.$choiceId.'_error" class="errors error_'.$name.'" role="alert" style="display:none"></span></div>';
         }
     }
+    if ($mode==='power-transformer' && $type==='textarea') {
+        foreach (array('nwd_ptr_type'=>array('types','Тип трансформатора',''),'nwd_ptr_power'=>array('powers','Мощность трансформатора',' fn-form__field--ptr-short'),'nwd_ptr_voltage'=>array('voltages','Номинальное напряжение',' fn-form__field--ptr-short')) as $name=>$spec) {
+            $choiceId=$instance.'_'.$name;
+            echo '<div class="fn-form__field'.$spec[2].'"><label for="'.$choiceId.'">'.$spec[1].'</label><select id="'.$choiceId.'" name="'.$name.'" aria-describedby="'.$choiceId.'_error"><option value="">Не выбрано</option>';
+            foreach ($copy[$spec[0]] as $choice) { echo '<option value="'.$escape($choice).'">'.$escape($choice).'</option>'; }
+            echo '</select><span id="'.$choiceId.'_error" class="errors error_'.$name.'" role="alert" style="display:none"></span></div>';
+        }
+    }
     if ($mode==='phasing-ru' && $type==='textarea') {
         foreach (array('nwd_ru_equipment'=>array('equipment','Тип оборудования','Выберите тип'),'nwd_ru_voltage'=>array('voltages','Номинальное напряжение','Выберите')) as $name=>$spec) {
             $choiceId=$instance.'_'.$name;
@@ -137,9 +146,10 @@ function nwdRenderServiceForm($result, $mode)
 // Render our accessible-off trap once; preserve a genuine CAPTCHA if one is configured later.
 if (!empty($result['captcha']) && !preg_match('/name=["\']p_name["\']/',$result['captcha'])) { echo $result['captcha']; }
 ?>
-<button type="submit" class="fn-button"><?= $escape($copy['submit']) ?><span aria-hidden="true"><?php if ($legacy) { ?>↗<?php } else { ?><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" focusable="false"><path d="M4 16 16 4M4 4h12v12"/></svg><?php } ?></span></button>
+<?php if ($mode!=='power-transformer') { ?><button type="submit" class="fn-button"><?= $escape($copy['submit']) ?><span aria-hidden="true"><?php if ($legacy) { ?>↗<?php } else { ?><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" focusable="false"><path d="M4 16 16 4M4 4h12v12"/></svg><?php } ?></span></button><?php } ?>
 <div class="fn-form__consent"><input id="<?= $instance ?>_consent" type="checkbox" name="nwd_consent" value="1" required aria-describedby="<?= $instance ?>_consent_error"><label for="<?= $instance ?>_consent"><?php if ($legacy) { ?>Я даю согласие на обработку персональных данных в соответствии с <a href="/privacy/" target="_blank" rel="noopener">политикой конфиденциальности</a><?php } else { ?><?= str_replace('политикой конфиденциальности','<a href="/privacy/" target="_blank" rel="noopener">политикой конфиденциальности</a>',$escape($copy['consent'])) ?><?php } ?></label></div>
 <span id="<?= $instance ?>_consent_error" class="errors error_nwd_consent" role="alert" style="display:none"></span>
+<?php if ($mode==='power-transformer') { ?><button type="submit" class="fn-button"><?= $escape($copy['submit']) ?><span aria-hidden="true"><?php if ($legacy) { ?>↗<?php } else { ?><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" focusable="false"><path d="M4 16 16 4M4 4h12v12"/></svg><?php } ?></span></button><?php } ?>
 <div class="error" role="alert" style="display:none"></div><div data-lead-error aria-live="polite"></div>
 <div class="fn-form__trap" aria-hidden="true"><label>Имя<input type="text" name="p_name" tabindex="-1" autocomplete="off"></label></div>
 </form>

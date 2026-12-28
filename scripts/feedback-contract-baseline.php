@@ -5,7 +5,7 @@
 if (PHP_SAPI!=='cli') { http_response_code(404); exit; }
 
 function feedbackBaselineErrors($spec = null) {
-    if (isset($spec[0]) && in_array($spec[0],array('nwdSingleLine','nwdRegistrationEtl','nwdIllumination','nwdIndustrial','nwdCableRepair','nwdGroundingPassport','nwdSoilResistivity','nwdProtectionOperation','nwdPhasingRu','nwdOccupationalSafety','nwdFireSafety','nwdGroundingLoop','nwdTouchStepVoltage','nwdPaperInsulatedCable','nwdXlpeCable','nwdMobileHvLab','nwdHvTesting'),true)) {
+    if (isset($spec[0]) && in_array($spec[0],array('nwdSingleLine','nwdRegistrationEtl','nwdIllumination','nwdIndustrial','nwdCableRepair','nwdGroundingPassport','nwdSoilResistivity','nwdProtectionOperation','nwdPhasingRu','nwdOccupationalSafety','nwdFireSafety','nwdGroundingLoop','nwdTouchStepVoltage','nwdPaperInsulatedCable','nwdXlpeCable','nwdMobileHvLab','nwdHvTesting','nwdPowerTransformer'),true)) {
         return array('emptyPhone'=>'Укажите номер телефона для связи.','phone'=>'Проверьте правильность номера телефона.','email'=>'Проверьте адрес электронной почты.','failure'=>'Не удалось отправить заявку. Попробуйте ещё раз или позвоните нам по номеру 8 800 201-20-69.');
     }
     return array(
@@ -54,6 +54,7 @@ function feedbackBaselineServices() {
         'xlpe-cable'=>array('nwdXlpeCable','services/ispytaniya-silovykh-kabeley-s-izolyatsiey-iz-polietilena','','Испытания силовых кабелей с изоляцией из сшитого полиэтилена (СПЭ)','Комментарий','Спасибо! Заявка принята. Мы свяжемся с вами для уточнения характеристик кабельной линии и расчёта стоимости испытаний.'),
         'mobile-hv-lab'=>array('nwdMobileHvLab','services/vysokovoltnaya-laboratoriya-10-kv','','Передвижная высоковольтная лаборатория','Комментарий','Спасибо! Заявка принята. Мы свяжемся с вами для уточнения характеристик объекта, согласования условий выезда и расчёта стоимости работ.'),
         'hv-testing'=>array('nwdHvTesting','services/vysokovoltnye-ispytaniya-6-10-kv','','Высоковольтные испытания электрооборудования 6–10 кВ','Комментарий','Спасибо! Заявка принята. Мы свяжемся с вами для уточнения состава оборудования и подготовки расчёта стоимости высоковольтных испытаний.'),
+        'power-transformer'=>array('nwdPowerTransformer','services/ispytaniya-silovykh-transformatorov','','Испытания силовых трансформаторов','Комментарий','Спасибо! Заявка принята. Мы свяжемся с вами для уточнения характеристик трансформатора и подготовки расчёта стоимости испытаний.'),
     );
 }
 

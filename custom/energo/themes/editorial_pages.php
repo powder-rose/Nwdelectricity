@@ -61,6 +61,7 @@ class NwdEditorialPages
             'services/ispytaniya-silovykh-kabeley-s-izolyatsiey-iz-polietilena'=>'xlpe-cable',
             'services/vysokovoltnaya-laboratoriya-10-kv'=>'mobile-hv-lab',
             'services/vysokovoltnye-ispytaniya-6-10-kv'=>'hv-testing',
+            'services/ispytaniya-silovykh-transformatorov'=>'power-transformer',
         );
         $link = (string) $diafan->_site->rewrite;
         if ($link === '') { $link = $diafan->_route->link((int)$diafan->_site->id); }
