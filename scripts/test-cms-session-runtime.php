@@ -326,6 +326,21 @@ verify($languages->site === 1 && $languages->admin === 1,'Lazy base language loo
 $list[0]['page_act'] = 1;
 $languages->set_page_languages($list);
 verify($languages->all === $list && DB::$languageReads === 1,'Page language cache');
+// Shop category rendering only reads the overloaded language list. PHP must
+// never attempt to obtain a reference to the by-value magic getter.
+$shopModelSource = file_get_contents(__DIR__.'/../modules/shop/shop.model.php');
+verify($shopModelSource !== false &&
+    preg_match('~foreach\s*\(\s*\$this->diafan->_languages->all\s+as\s+&~', $shopModelSource) === 0,
+    'Shop category language loops do not use references');
+$category = array('act1'=>1);
+$categoryVisibility = array();
+foreach ($languages->all as $language) {
+    $key = 'act'.$language['id'];
+    if (!empty($category[$key])) { $categoryVisibility[$key] = $category[$key]; }
+}
+verify($categoryVisibility === array('act1'=>1) && $languages->all === $list,
+    'Shop category visibility reads magic language list without mutation');
+
 // Exercise the real administrator dispatcher and real Users_inc hash
 // validation with a disposable DB. The vendor provider was never loaded;
 // no network, encoded callbacks, or live CMS configuration are used.

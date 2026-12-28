@@ -33,6 +33,7 @@ const services = [
   ["grounding-loop", "grounding-loop", "/services/kontur-zazemleniya/", "D", "Проверка контура заземления", "grounding_loop_calc_click", "grounding_loop_form_submit", "grounding_loop_phone_click", "Спасибо! Заявка принята. Специалист электролаборатории свяжется с вами для уточнения объёма работ и расчёта стоимости."],
   ["touch-step-voltage", "touch-step-voltage", "/services/izmerenie-napryazheniya-prikosnoveniya-i-shaga/", "D", "Измерение напряжения прикосновения и шага", "touch_step_voltage_calc_click", "touch_step_voltage_form_submit", "touch_step_voltage_phone_click", "Спасибо! Заявка принята. Специалист электролаборатории свяжется с вами для уточнения объёма измерений и расчёта стоимости."],
   ["paper-insulated-cable", "paper-insulated-cable", "/services/ispytaniya-silovykh-kabeley-s-propitannoy-izolyaciei/", "D", "Испытания силовых кабелей с пропитанной бумажной изоляцией", "click_calculate", "generate_lead", "click_phone", "Спасибо! Заявка принята. Мы свяжемся с вами для уточнения характеристик кабельной линии и расчёта стоимости испытаний."],
+  ["xlpe-cable", "xlpe-cable", "/services/ispytaniya-silovykh-kabeley-s-izolyatsiey-iz-polietilena/", "D", "Испытания силовых кабелей с изоляцией из сшитого полиэтилена (СПЭ)", "click_calculate", "generate_lead", "click_phone", "Спасибо! Заявка принята. Мы свяжемся с вами для уточнения характеристик кабельной линии и расчёта стоимости испытаний."],
   ["soil-resistivity", "soil-resistivity", "/services/izmerenie-udelnogo-soprotivleniya-grunta/", "D", "Измерение удельного сопротивления грунта", "soil_resistivity_calc_click", "soil_resistivity_form_submit", "soil_resistivity_phone_click", "Спасибо! Заявка принята. Специалист свяжется с вами для уточнения объёма измерений и расчёта стоимости."],
   ["grounding-passport", "grounding-passport", "/services/sostavlenie-pasporta-zazemlyayuschego-ustroystva/", "D", "Составление паспорта заземляющего устройства", "grounding_passport_calc_click", "grounding_passport_form_submit", null, "Спасибо! Заявка принята. Специалист свяжется с вами для уточнения задачи и расчёта стоимости оформления паспорта."],
   ["cable-repair", "cable-repair", "/services/remont-silovogo-kabelya-i-ustanovka-kabelnykh-muft/", "D", "Ремонт силового кабеля и монтаж кабельных муфт", "cable_repair_calc_click", "cable_repair_form_submit", null, "Спасибо! Заявка принята. Специалист свяжется с вами для уточнения обстоятельств повреждения и условий проведения ремонта."],
@@ -167,7 +168,7 @@ function page(spec, options = {}) {
       if (selector === '.tsv-content [data-document]') return [documentLink];
       if (selector === '.tsv-content a[href="/services/izmerenie-napryazheniya-prikosnoveniya-v-avariynyh-rezhimah/"]') return [emergencyLink];
       if (selector === '[data-fn-price]') return options.noPrice ? [] : [price];
-      if (selector === 'a[href="#svidetelstvo-etl"]' || selector === 'a[href="#protokol-osveshchennosti"]' || selector === 'a[href="#sostav-ispytaniy"]' || selector === 'a[href="#sostav-pasporta"]' || selector === 'a[href="#protokol-grunta"]' || selector === 'a[href="#sostav-proverki"]' || selector === 'a[href="#sostav-dokumentov"]') return [];
+      if (selector === 'a[href="#svidetelstvo-etl"]' || selector === 'a[href="#protokol-osveshchennosti"]' || selector === 'a[href="#sostav-ispytaniy"]' || selector === 'a[href="#metody-ispytaniy"]' || selector === 'a[href="#sostav-pasporta"]' || selector === 'a[href="#protokol-grunta"]' || selector === 'a[href="#sostav-proverki"]' || selector === 'a[href="#sostav-dokumentov"]') return [];
       if (selector === '[data-fn-reveal]') return sections;
       if (selector === 'form') return options.noForm ? [] : [form];
       throw new Error('Unmodelled document selector: ' + selector);
@@ -300,7 +301,7 @@ function page(spec, options = {}) {
 }
 
 function expectGoal(app, spec, goal, position = -1) {
-  assert.deepEqual(app.calls.ym.at(position), [114341229, 'reachGoal', goal, { service: spec.label, url: origin + spec.url, ...(spec.mode === "paper-insulated-cable" ? {service_id: "030"} : {}) }]);
+  assert.deepEqual(app.calls.ym.at(position), [114341229, 'reachGoal', goal, { service: spec.label, url: origin + spec.url, ...(spec.mode === "paper-insulated-cable" ? {service_id: "030"} : spec.mode === "xlpe-cable" ? {service_id: "031"} : {}) }]);
 }
 
 function expectError(app, field, text) {
@@ -316,11 +317,23 @@ function expectMessage(app, text, ok = false) {
   assert.equal(app.message.getAttribute('role'), ok ? 'status' : 'alert');
 }
 
-test('frozen catalog contains all 31 distinct modes and goals in the 3/4/1/23 groups', () => {
-  assert.equal(services.length, 31);
-  for (const key of ['mode','asset','url','price','submit']) assert.equal(new Set(services.map(s => s[key])).size, 31);
-  assert.deepEqual(['A','B','C','D'].map(group => services.filter(s => s.group === group).length), [3,4,1,23]);
-  assert.equal(services.filter(s => s.tel).length, 12);
+test('frozen catalog contains all 32 distinct modes and scoped goals in the 3/4/1/24 groups', () => {
+  assert.equal(services.length, 32);
+  for (const key of ['mode','asset','url']) assert.equal(new Set(services.map(s => s[key])).size, 32);
+  assert.deepEqual(['A','B','C','D'].map(group => services.filter(s => s.group === group).length), [3,4,1,24]);
+  // Services 030/031 intentionally share goal names; the payload checks below
+  // distinguish them by service_id. All other goals must remain unique.
+  for (const [key, count, sharedGoal] of [
+    ['price', 32, 'click_calculate'],
+    ['submit', 32, 'generate_lead'],
+    ['tel', 13, 'click_phone']
+  ]) {
+    const goals = services.map(s => s[key]).filter(Boolean);
+    assert.equal(goals.length, count, key + ': exact goal inventory');
+    assert.equal(new Set(goals).size, count - 1, key + ': no unexpected duplicates');
+    assert.deepEqual(services.filter(s => s[key] === sharedGoal).map(s => s.mode).sort(),
+      ['paper-insulated-cable', 'xlpe-cable'], key + ': only services 030/031 share the goal');
+  }
   // Unknown identifiers, prototype names and absence of a selecting script
   // must not attach handlers or modify attribution on unrelated pages.
   for (const opts of [{ noCurrentScript: true }, { serviceMode: 'constructor' }, { serviceMode: '__proto__' }, { serviceMode: 'unlisted' }]) {
@@ -334,9 +347,9 @@ test('frozen catalog contains all 31 distinct modes and goals in the 3/4/1/23 gr
 });
 
 for (const spec of services) {
-  const modeFailure = ["single-line","registration-etl","illumination","industrial","cable-repair","grounding-passport","soil-resistivity","protection-operation","phasing-ru","occupational-safety","fire-safety","grounding-loop","touch-step-voltage","paper-insulated-cable"].includes(spec.mode) ? "Не удалось отправить заявку. Попробуйте ещё раз или позвоните нам по номеру 8 800 201-20-69." : failure;
-  const modePhoneEmpty = ["single-line","registration-etl","illumination","industrial","cable-repair","grounding-passport","soil-resistivity","protection-operation","phasing-ru","occupational-safety","fire-safety","grounding-loop","touch-step-voltage","paper-insulated-cable"].includes(spec.mode) ? "Укажите номер телефона для связи." : phoneEmpty;
-  const modePhoneInvalid = ["single-line","registration-etl","illumination","industrial","cable-repair","grounding-passport","soil-resistivity","protection-operation","phasing-ru","occupational-safety","fire-safety","grounding-loop","touch-step-voltage","paper-insulated-cable"].includes(spec.mode) ? "Проверьте правильность номера телефона." : phoneInvalid;
+  const modeFailure = ["single-line","registration-etl","illumination","industrial","cable-repair","grounding-passport","soil-resistivity","protection-operation","phasing-ru","occupational-safety","fire-safety","grounding-loop","touch-step-voltage","paper-insulated-cable","xlpe-cable"].includes(spec.mode) ? "Не удалось отправить заявку. Попробуйте ещё раз или позвоните нам по номеру 8 800 201-20-69." : failure;
+  const modePhoneEmpty = ["single-line","registration-etl","illumination","industrial","cable-repair","grounding-passport","soil-resistivity","protection-operation","phasing-ru","occupational-safety","fire-safety","grounding-loop","touch-step-voltage","paper-insulated-cable","xlpe-cable"].includes(spec.mode) ? "Укажите номер телефона для связи." : phoneEmpty;
+  const modePhoneInvalid = ["single-line","registration-etl","illumination","industrial","cable-repair","grounding-passport","soil-resistivity","protection-operation","phasing-ru","occupational-safety","fire-safety","grounding-loop","touch-step-voltage","paper-insulated-cable","xlpe-cable"].includes(spec.mode) ? "Проверьте правильность номера телефона." : phoneInvalid;
   test(spec.mode + ': click, capture, missing anchor, reduced motion and Yandex payload', () => {
     for (const opts of [{}, { reduce: true }, { noTarget: true }, { noForm: true }, { noAjax: true }, { noJquery: true }]) {
       const app = page(spec, opts);
@@ -555,8 +568,8 @@ for (const spec of services) {
       assert.deepEqual(privacy.snapshot(), {});
       expectMessage(privacy, spec.success, true);
       // YM and GA4 have different existing contracts; do not silently change them.
-      expectGoal(privacy, spec, spec.price, 0);
-      expectGoal(privacy, spec, spec.submit, 1);
+      if (spec.mode === 'xlpe-cable') { assert.deepEqual(privacy.calls.ym, []); }
+      else { expectGoal(privacy, spec, spec.price, 0); expectGoal(privacy, spec, spec.submit, 1); }
     }
     for (const opts of [{ nativeValid: false }, { previousResult: false }]) {
       const blocked = page(spec, { integrated: true, ...opts });
@@ -1227,4 +1240,45 @@ test('paper-insulated-cable: drawing and native form stay bounded on short deskt
   assert.match(css,/\.diagram-sticky \.figure-panel\{max-height:var\(--bpi-available\);overflow:auto/);
   assert.match(css,/\.form-sticky \.form-card\{max-height:var\(--bpi-available\);overflow:auto/);
   assert.match(css,/@media\(max-width:900px\)\{\s*\.page-paper-insulated-cable \.bpi-content \.stick\{position:static\}/);
+});
+
+test('xlpe-cable: full-height sticky drawing and form without nested scroll', () => {
+  const panel = (kind,height) => {
+    const classes = new Set([kind]);
+    return { classes, getBoundingClientRect: () => ({height}), classList: {
+      contains: key => classes.has(key), toggle: (key,on) => on ? classes.add(key) : classes.delete(key)
+    }};
+  };
+  const drawing = panel('diagram-sticky',660), form = panel('form-sticky',740), heading = panel('faq-heading',550);
+  const props = {};
+  const root = {
+    querySelector: selector => selector === '.form-sticky' ? form : selector === '.diagram-sticky' ? drawing : null,
+    querySelectorAll: selector => selector === '.stick' ? [drawing,form,heading] : [],
+    style: {setProperty: (name,value) => { props[name]=value; }},
+    addEventListener() {}
+  };
+  const handlers = {};
+  const window = {innerHeight:900,addEventListener: (event,fn) => { handlers[event]=fn; }};
+  const document = {querySelector: selector => selector === '.xlpe-content' ? root : selector === '.page-header' ? {getBoundingClientRect:()=>({height:84})} : null,addEventListener() {}};
+  vm.runInNewContext(source('xlpe-cable-interactions.js'),{window,document});
+  assert.equal(props['--xlpe-sticky-top'],'104px');
+  assert.equal(props['--sticky-available'],'780px');
+  assert.equal(props['--xlpe-form-top'],'104px');
+  assert.equal(props['--xlpe-diagram-top'],'104px');
+  assert.equal(props['--header'],undefined);
+  window.innerHeight=640;handlers.resize();
+  assert.equal(props['--sticky-available'],'520px');
+  assert.equal(props['--xlpe-form-top'],'-116px');
+  assert.equal(props['--xlpe-diagram-top'],'-36px');
+  assert.ok(heading.classes.has('too-tall'));
+  assert.ok(!drawing.classes.has('too-tall') && !form.classes.has('too-tall'));
+  const css = fs.readFileSync(path.join(__dirname,'../custom/energo/css/xlpe-cable.css'),'utf8');
+  const diagramRules = [...css.matchAll(/\.stick\.diagram-sticky\{([^}]+)\}/g)].map(match=>match[1]);
+  assert.ok(diagramRules.length >= 2);
+  assert.ok(diagramRules.every(rule=>!/(?:overflow(?:-y)?:auto|max-height:var)/.test(rule)));
+  assert.match(css,/\.stick\.diagram-sticky\{top:var\(--xlpe-diagram-top,var\(--xlpe-sticky-top\)\);max-height:none;overflow:visible/);
+  assert.match(css,/#cable-panel \.cable-svg\{width:100%;height:auto;max-width:none;max-height:clamp\(230px,calc\(var\(--sticky-available\) - 355px\),352px\);margin-inline:0\}/);
+  assert.match(css,/#cable-panel \.cable-svg\{max-height:none\}/);
+  assert.match(css,/\.form-sticky \.form-card\{max-height:none;overflow:visible/);
+  assert.match(css,/\.jump\{position:static;top:auto/);
 });

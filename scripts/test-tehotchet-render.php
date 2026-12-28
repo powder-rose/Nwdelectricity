@@ -36,7 +36,7 @@ class Model extends Diafan {
 class NwdRenderTemplate {
     public function htmleditor($value) { return $value; }
     public function get($view,$module,$result,$template) {
-        if ($view!=='form' || $module!=='feedback' || !in_array($template,array('tehotchet','popup','single_line','registration_etl','illumination','industrial','cable_repair','grounding_passport','soil_resistivity','protection_operation','phasing_ru','occupational_safety','fire_safety','grounding_loop','touch_step_voltage','paper_insulated_cable'),true)) { throw new RuntimeException('Unexpected native form view'); }
+        if ($view!=='form' || $module!=='feedback' || !in_array($template,array('tehotchet','popup','single_line','registration_etl','illumination','industrial','cable_repair','grounding_passport','soil_resistivity','protection_operation','phasing_ru','occupational_safety','fire_safety','grounding_loop','touch_step_voltage','paper_insulated_cable','xlpe_cable'),true)) { throw new RuntimeException('Unexpected native form view'); }
         if($template==='popup'){$result['error']='';foreach($result['rows'] as &$row){$row['required']=$row['required']??false;$result['error_p'.$row['id']]='';}unset($row);}
         ob_start();require ABSOLUTE_PATH.'custom/energo/modules/feedback/views/feedback.view.form_'.$template.'.php';return ob_get_clean();
     }
@@ -287,6 +287,36 @@ tehotchetRenderCheck($bx->query('//button[contains(@class,"legend-btn")]')->leng
 tehotchetRenderCheck($bx->query('//*[contains(@class,"form-sticky")]')->length===1 && $bx->query('//form[@data-fn-form]')->length===1,'BPI sticky native form');
 tehotchetRenderCheck($bx->query('//*[@data-fn-field]')->length===4 && $bx->query('//*[@name="nwd_bpi_mark" or @name="nwd_bpi_voltage" or @name="nwd_bpi_purpose"]')->length===3,'BPI native and optional fields');
 tehotchetRenderCheck($bx->query('//*[contains(concat(" ",normalize-space(@class)," ")," doc-entry ")]')->length===4 && $bx->query('//*[contains(concat(" ",normalize-space(@class)," ")," doc-main ")]')->length===1,'BPI emphasized report and four protocols');
+$xlpeContext=new NwdRenderContext;$xlpeContext->_tpl=new NwdRenderTemplate;$xlpeContext->_site=(object)array('id'=>999);
+$xlpeParser=new Parser_theme($xlpeContext);
+$xlpeHtml=$xlpeParser->get_function_in_theme('<insert name="show_xlpe_cable_content" />');
+$xlpeDoc=new DOMDocument;$prev=libxml_use_internal_errors(true);
+$xlpeDoc->loadHTML('<?xml encoding="UTF-8">'.$xlpeHtml,LIBXML_NONET);libxml_clear_errors();libxml_use_internal_errors($prev);
+$xx=new DOMXPath($xlpeDoc);
+tehotchetRenderCheck($xx->query('//h1')->length===1 && $xx->query('//div[@class="xlpe-content"]/section')->length===12,'XLPE twelve sections and single H1');
+tehotchetRenderCheck($xx->query('//div[@class="faq-list"]/details')->length===15,'XLPE fifteen FAQ answers');
+tehotchetRenderCheck($xx->query('//button[contains(@class,"legend-btn")]')->length===7 && $xx->query('//*[contains(@class,"diagram-sticky")]')->length===1,'XLPE seven interactive layers and sticky drawing');
+$xlpeForms=$xx->query('//form[@data-fn-form]');
+$xlpeSticky=$xx->query('//*[@id="raschet-stoimosti"]//*[contains(concat(" ",normalize-space(@class)," ")," form-sticky ")]');
+tehotchetRenderCheck($xlpeSticky->length===1 && $xlpeForms->length===1
+    && $xx->query('.//form[@data-fn-form]/input[@name="nwd_service" and @value="xlpe-cable"]',$xlpeSticky->item(0))->length===1
+    && $xx->query('//insert[@module="feedback"]')->length===0,'XLPE sticky native form expanded by DIAFAN');
+$xlpeForm=$xlpeForms->item(0);
+tehotchetRenderCheck($xx->query('.//*[@data-fn-field]',$xlpeForm)->length===4
+    && $xx->query('.//input[@name="nwd_xlpe_mark" and @maxlength="120" and not(@required)]',$xlpeForm)->length===1
+    && $xx->query('.//select[@name="nwd_xlpe_voltage" and not(@required)]',$xlpeForm)->length===1
+    && $xx->query('.//select[@name="nwd_xlpe_purpose" and not(@required)]',$xlpeForm)->length===1,'XLPE native and optional fields');
+$xlpeDocuments=array();
+foreach($xx->query('//*[@id="report"]//*[contains(concat(" ",normalize-space(@class)," ")," doc-entry ")]//h4') as $node) {
+    $xlpeDocuments[]=nwdTehotchetHeadingText($node);
+}
+tehotchetRenderCheck($xlpeDocuments===array(
+    'Протокол проверки целостности и фазировки жил',
+    'Протокол измерения сопротивления изоляции',
+    'Протокол испытания основной изоляции',
+    'Протокол испытания наружной оболочки',
+    'Ведомость выявленных дефектов'
+) && $xx->query('//*[@id="report"]//*[contains(concat(" ",normalize-space(@class)," ")," doc-main ")]')->length===1,'XLPE emphasized report, four protocols and defect list');
 $footerSource=file_get_contents(ABSOLUTE_PATH.'custom/energo/themes/blocks/footer.php');
 preg_match_all('~<\?php(.*?)\?>~s',$footerSource,$footerFragments);
 foreach($footerFragments[1] as $index=>$fragment){

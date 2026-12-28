@@ -6550,7 +6550,7 @@ img + .single-article__content p {
   top: 2px;
   width: 18px;
   height: 16px;
-  background-image: url(../../images/dist/ico-menu-item--black.svg);
+  background-image: url(/custom/energo/images/dist/ico-menu-item--black.svg);
   background-position: center;
   background-repeat: no-repeat
 }
@@ -6566,7 +6566,7 @@ img + .single-article__content p {
   }
 }
 .main-menu__item--has-child .main-menu__link::before:hover::before {
-  background-image: url(../../images/dist/ico-menu-item.svg)
+  background-image: url(/custom/energo/images/dist/ico-menu-item.svg)
 }
 @media (max-width:430px) {
   .main-menu__item--has-child .main-menu__link::before:hover::before {

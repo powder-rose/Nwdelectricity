@@ -681,7 +681,7 @@ class Shop_model extends Model
 				$this->result["text"] = $row["text"];
 				$this->result["anons"] = $row["anons"];
 				$this->result["name"] = $row["name"];
-				foreach ($this->diafan->_languages->all as &$l)
+				foreach ($this->diafan->_languages->all as $l)
 				{
 					if(! empty($row["act".$l["id"]]))
 					{
