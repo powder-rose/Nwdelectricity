@@ -40,7 +40,7 @@ if ($canonical && substr($canonical, 0, 4) !== 'http') {
 if (!$canonical && $isLanding && !$this->diafan->_route->page && !$this->diafan->_route->sort) {
     $canonical = $pageUrl;
 }
-if ($rewrite === 'services/izmerenie-napryazheniya-prikosnoveniya-v-avariynyh-rezhimah' || $rewrite === 'services/elektroizmeritelnaya-laboratoriya' || $rewrite === 'services/ispytaniya-silovykh-kabeley-s-propitannoy-izolyaciei') { $canonical = $pageUrl; }
+if ($rewrite === 'services/izmerenie-napryazheniya-prikosnoveniya-v-avariynyh-rezhimah' || $rewrite === 'services/elektroizmeritelnaya-laboratoriya' || $rewrite === 'services/ispytaniya-silovykh-kabeley-s-propitannoy-izolyaciei' || $rewrite === 'services/ispytaniya-silovykh-kabeley-s-izolyatsiey-iz-polietilena') { $canonical = $pageUrl; }
 $libraryFiltered=false;
 if ($rewrite==='biblioteka') {
     $libraryFiltered=isset($_GET['q']) || isset($_GET['type']) || isset($_GET['sort']);
@@ -82,7 +82,7 @@ if ($libraryFiltered) {
     echo 'noindex, follow';
 } elseif ($this->diafan->_site->noindex) {
 	echo 'noindex';
-} elseif ($rewrite === 'services/izmerenie-napryazheniya-prikosnoveniya-v-avariynyh-rezhimah' || $rewrite === 'services/izmerenie-napryazheniya-prikosnoveniya-i-shaga' || $rewrite === 'services/kontur-zazemleniya' || $rewrite === 'services/ispytaniya-silovykh-kabeley-s-propitannoy-izolyaciei') {
+} elseif ($rewrite === 'services/izmerenie-napryazheniya-prikosnoveniya-v-avariynyh-rezhimah' || $rewrite === 'services/izmerenie-napryazheniya-prikosnoveniya-i-shaga' || $rewrite === 'services/kontur-zazemleniya' || $rewrite === 'services/ispytaniya-silovykh-kabeley-s-propitannoy-izolyaciei' || $rewrite === 'services/ispytaniya-silovykh-kabeley-s-izolyatsiey-iz-polietilena') {
     echo 'index, follow, max-image-preview:large';
 } elseif ($rewrite === 'services/komplekt-dokumentov-po-pozharnoy-bezopasnosti') {
     echo 'index, follow, max-image-preview:large';
@@ -134,7 +134,12 @@ if (in_array('visitors', $this->diafan->installed_modules)) {
 	}
 }
 
-if ($rewrite === 'services/ispytaniya-silovykh-kabeley-s-propitannoy-izolyaciei') {
+if ($rewrite === 'services/ispytaniya-silovykh-kabeley-s-izolyatsiey-iz-polietilena') {
+    $xlpe = require ABSOLUTE_PATH . 'custom/energo/themes/xlpe_cable_content.php';
+    echo '<meta property="og:title" content="' . htmlspecialchars($xlpe['ogTitle'], ENT_QUOTES, 'UTF-8') . '" />';
+    echo '<meta property="og:description" content="' . htmlspecialchars($xlpe['ogDescription'], ENT_QUOTES, 'UTF-8') . '" />';
+    echo '<meta property="og:image" content="' . htmlspecialchars(BASE_PATH_HREF . 'custom/energo/images/xlpe-cable/ispytaniya-kabelya-spe-og.webp', ENT_QUOTES, 'UTF-8') . '" />';
+} elseif ($rewrite === 'services/ispytaniya-silovykh-kabeley-s-propitannoy-izolyaciei') {
     $bpi = require ABSOLUTE_PATH . 'custom/energo/themes/paper_insulated_cable_content.php';
     echo '<meta property="og:title" content="' . htmlspecialchars($bpi['ogTitle'], ENT_QUOTES, 'UTF-8') . '" />';
     echo '<meta property="og:description" content="' . htmlspecialchars($bpi['ogDescription'], ENT_QUOTES, 'UTF-8') . '" />';

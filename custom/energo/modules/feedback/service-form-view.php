@@ -37,6 +37,7 @@ function nwdRenderServiceForm($result, $mode)
         'grounding-loop'=>'gl_',
         'touch-step-voltage'=>'tsv_',
         'paper-insulated-cable'=>'bpi_',
+        'xlpe-cable'=>'xlpe_',
     );
     $service = nwdFeedbackResolveService($mode);
     if ($service === null || !isset($prefixes[$mode])) {
@@ -80,6 +81,16 @@ function nwdRenderServiceForm($result, $mode)
         $markId=$instance.'_mark';
         echo '<div class="fn-form__field fn-form__field--bpi-short"><label for="'.$markId.'">Марка кабеля</label><input id="'.$markId.'" name="nwd_bpi_mark" type="text" maxlength="120" placeholder="Например, АСБ 3×120" aria-describedby="'.$markId.'_error"><span id="'.$markId.'_error" class="errors error_nwd_bpi_mark" role="alert" style="display:none"></span></div>';
         foreach (array('nwd_bpi_voltage'=>array('voltages','Номинальное напряжение',' fn-form__field--bpi-short'),'nwd_bpi_purpose'=>array('purposes','Цель испытаний','')) as $name=>$spec) {
+            $choiceId=$instance.'_'.$name;
+            echo '<div class="fn-form__field'.$spec[2].'"><label for="'.$choiceId.'">'.$spec[1].'</label><select id="'.$choiceId.'" name="'.$name.'" aria-describedby="'.$choiceId.'_error"><option value="">Не выбрано</option>';
+            foreach ($copy[$spec[0]] as $choice) { echo '<option value="'.$escape($choice).'">'.$escape($choice).'</option>'; }
+            echo '</select><span id="'.$choiceId.'_error" class="errors error_'.$name.'" role="alert" style="display:none"></span></div>';
+        }
+    }
+    if ($mode==='xlpe-cable' && $type==='textarea') {
+        $markId=$instance.'_mark';
+        echo '<div class="fn-form__field fn-form__field--xlpe-short"><label for="'.$markId.'">Марка кабеля</label><input id="'.$markId.'" name="nwd_xlpe_mark" type="text" maxlength="120" placeholder="Например, АПвПу 1×240/25" aria-describedby="'.$markId.'_error"><span id="'.$markId.'_error" class="errors error_nwd_xlpe_mark" role="alert" style="display:none"></span></div>';
+        foreach (array('nwd_xlpe_voltage'=>array('voltages','Номинальное напряжение',' fn-form__field--xlpe-short'),'nwd_xlpe_purpose'=>array('purposes','Вид испытаний','')) as $name=>$spec) {
             $choiceId=$instance.'_'.$name;
             echo '<div class="fn-form__field'.$spec[2].'"><label for="'.$choiceId.'">'.$spec[1].'</label><select id="'.$choiceId.'" name="'.$name.'" aria-describedby="'.$choiceId.'_error"><option value="">Не выбрано</option>';
             foreach ($copy[$spec[0]] as $choice) { echo '<option value="'.$escape($choice).'">'.$escape($choice).'</option>'; }
