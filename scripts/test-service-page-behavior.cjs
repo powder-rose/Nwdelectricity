@@ -1145,3 +1145,54 @@ test('voltage emergency referral is recognized once by delayed GA4 without UTM o
   assert.equal(page(spec, { integrated: true, referrer: referral, hash: '#raschet-stoimosti', privacy:{globalPrivacyControl:true} }).gaEvents().length,0);
   assert.equal(page(spec, { integrated: true, referrer: referral, hash: '#other' }).gaEvents().length,0);
 });
+
+test('emergency voltage expert panels, diagram zoom and main-service interest', () => {
+  function node(dataset={},height=100) {
+    const listeners={}, attrs={}, classes=new Set();
+    return {dataset,offsetHeight:height,style:{},attrs,classes,open:false,textContent:'',
+      addEventListener:(type,cb)=>{listeners[type]=cb;},
+      fire:(type,event={})=>listeners[type](event),setAttribute:(name,value)=>{attrs[name]=value;},
+      classList:{toggle:(name,on)=>on?classes.add(name):classes.delete(name)},
+      scrollIntoView:()=>{},focus:()=>{}};
+  }
+  const keys=['conditions','points','measure','calculate'];
+  const controls=keys.map(stageSelect=>node({stageSelect}));
+  const steps=keys.map(stageStep=>node({stageStep}));
+  const stages=keys.map(stage=>node({stage}));
+  const panels=[node({},480),node({},290),node({},260)];
+  const hero=node(), cta=node(), faq=node(), zoom=node(), dialog=node(), close=node(), image=node(), title=node();
+  zoom.closest=()=>({dataset:{zoomSrc:'/diagram.svg'},querySelector:()=>({textContent:'Схема'})});
+  dialog.querySelector=selector=>({'.dialog-close':close,'.dialog-title':title,img:image})[selector];
+  dialog.showModal=()=>{dialog.open=true;};
+  dialog.close=()=>{dialog.open=false;dialog.fire('close');};
+  const props={};
+  const root={style:{setProperty:(name,value)=>{props[name]=value;}},
+    querySelector:s=>({'.diagram-dialog':dialog,'.hero .actions a':hero,'.finalcta a':cta})[s],
+    querySelectorAll:s=>({'[data-stage-select]':controls,'.method-step':steps,'.method-svg [data-stage]':stages,
+      '.method-visual, .limits .limit-layout > .notice, .faq-layout > .faq-side':panels,'.zoom-btn':[zoom],
+      '.faq-list details':[faq],'.diagram-frame, #izmerenie-i-raschet':[]})[s]};
+  const header=node({},80), goals=[], custom=[], stored={};
+  let resize;
+  const window={innerWidth:1440,innerHeight:900,ym:(id,method,name)=>goals.push(name),
+    matchMedia:()=>({matches:false}),addEventListener:(type,cb)=>{resize=cb;}};
+  const document={readyState:'complete',querySelector:s=>({'.etv-content':root,'.page-header':header})[s],dispatchEvent:e=>custom.push(e.detail)};
+  const location={origin:'https://nwdelectricity.ru',pathname:'/services/izmerenie-napryazheniya-prikosnoveniya-v-avariynyh-rezhimah/',search:'?utm_source=example'};
+  const navigator={};
+  vm.runInNewContext(source('emergency-touch-voltage-interactions.js'),{window,document,location,navigator,URLSearchParams,
+    sessionStorage:{setItem:(key,val)=>{stored[key]=val;}},CustomEvent:class{constructor(type,opts){this.detail=opts.detail;}}});
+  assert.equal(props['--header'],'80px');
+  assert.equal(stored.nwd_service_attribution,'{"utm_source":"example"}');
+  panels.forEach(panel=>assert.equal(panel.style.position,'sticky'));
+  controls[1].fire('click');
+  assert.equal(controls[1].attrs['aria-pressed'],'true');
+  assert.equal(stages[1].classes.has('selected'),true);
+  assert.equal(steps[1].classes.has('active'),true);
+  zoom.fire('click');assert.equal(dialog.open,true);assert.equal(image.src,'/diagram.svg');
+  close.fire('click');assert.equal(dialog.open,false);
+  hero.fire('click');cta.fire('click');faq.open=true;faq.fire('toggle');
+  assert.deepEqual(goals,['emergency_voltage_diagram_open','emergency_voltage_hero_click','emergency_voltage_service_click','emergency_voltage_faq_open']);
+  assert.deepEqual(custom,goals);
+  navigator.globalPrivacyControl=true;cta.fire('click');assert.equal(goals.length,4);
+  window.innerWidth=390;resize();panels.forEach(panel=>assert.equal(panel.style.position,'static'));
+  window.innerWidth=1440;window.innerHeight=400;resize();assert.equal(panels[0].style.position,'static');
+});

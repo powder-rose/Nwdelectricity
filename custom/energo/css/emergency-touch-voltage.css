@@ -1,0 +1,386 @@
+/* Expert material, scoped to native DIAFAN service shell. */
+.page-emergency-touch-voltage .etv-content{--ink:#151713;--dark:#151713;--graphite:#232725;--paper:#f2f3ed;--white:#fff;--line:#d5d9cd;--lime:#a7ef43;--muted:#62695e;--sage:#e7eddf;--green:#59723e;--header:84px;--gutter:clamp(20px,4vw,48px)}
+.page-emergency-touch-voltage .etv-content *{box-sizing:border-box}
+.page-emergency-touch-voltage .etv-content h1,
+.page-emergency-touch-voltage .etv-content h2,
+.page-emergency-touch-voltage .etv-content h3,
+.page-emergency-touch-voltage .etv-content p,
+.page-emergency-touch-voltage .etv-content ul,
+.page-emergency-touch-voltage .etv-content ol,
+.page-emergency-touch-voltage .etv-content figure{margin:0}
+.page-emergency-touch-voltage .etv-content h1,
+.page-emergency-touch-voltage .etv-content h2,
+.page-emergency-touch-voltage .etv-content h3{font-weight:600;letter-spacing:-.043em;line-height:1.13}
+.page-emergency-touch-voltage .etv-content h1{font-size:clamp(41px,4.2vw,62px)}
+.page-emergency-touch-voltage .etv-content h2{font-size:clamp(34px,3.55vw,49px);max-width:1120px}
+.page-emergency-touch-voltage .etv-content h3{font-size:clamp(20px,1.8vw,27px);line-height:1.28;letter-spacing:-.03em}
+.page-emergency-touch-voltage .etv-content p+p{margin-top:14px}
+.page-emergency-touch-voltage .etv-content a{color:inherit;text-underline-offset:4px;text-decoration-color:#8ba960}
+.page-emergency-touch-voltage .etv-content button{font:inherit}
+.page-emergency-touch-voltage .etv-content button{cursor:pointer}
+.page-emergency-touch-voltage .etv-content img{max-width:100%;height:auto;display:block}
+.page-emergency-touch-voltage .etv-content button[hidden],
+.page-emergency-touch-voltage .etv-content [hidden]{display:none!important}
+.page-emergency-touch-voltage .etv-content .container{width:min(100%,1336px);margin-inline:auto;padding-inline:var(--gutter)}
+.page-emergency-touch-voltage .etv-content .section{padding:80px 0}
+.page-emergency-touch-voltage .etv-content .lead{max-width:1000px;color:var(--muted);font-size:18px;line-height:1.76;margin-top:clamp(20px,2vw,28px)}
+.page-emergency-touch-voltage .etv-content .square{list-style:none;padding:0;display:grid;gap:12px}
+.page-emergency-touch-voltage .etv-content .square li{position:relative;padding-left:22px;min-width:0}
+.page-emergency-touch-voltage .etv-content .square li:before{content:"";position:absolute;left:0;top:.67em;width:6px;height:6px;background:#a5db65}
+.page-emergency-touch-voltage .etv-content .actions{display:flex;flex-wrap:wrap;gap:12px}
+.page-emergency-touch-voltage .etv-content .btn{display:inline-flex;align-items:center;justify-content:space-between;gap:32px;min-height:54px;padding:13px 20px;background:var(--lime);border:1px solid var(--lime);color:var(--ink);font-size:14px;font-weight:600;text-align:left;text-decoration:none;line-height:1.3;transition:background .15s,border .15s}
+.page-emergency-touch-voltage .etv-content .btn:hover{background:#bdff70;border-color:#bdff70}
+.page-emergency-touch-voltage .etv-content .arrow{font-size:21px;font-weight:400;line-height:1;flex-shrink:0}
+.page-emergency-touch-voltage .etv-content .dark{background:var(--dark);color:var(--paper)}
+.page-emergency-touch-voltage .etv-content .dark .lead{color:#c6cec1}
+.page-emergency-touch-voltage .etv-content .nowrap{white-space:nowrap;overflow-wrap:normal;word-break:normal}
+.page-emergency-touch-voltage .etv-content .hero{padding:62px 0 64px}
+.page-emergency-touch-voltage .etv-content .hero-grid{display:grid;grid-template-columns:minmax(0,1.32fr) minmax(0,1fr);gap:clamp(30px,3.25vw,48px);align-items:center}
+.page-emergency-touch-voltage .etv-content .hero h1{max-width:770px}
+.page-emergency-touch-voltage .etv-content .hero h1 span{color:var(--lime)}
+.page-emergency-touch-voltage .etv-content .hero-intro+.hero-intro{margin-top:12px}
+.page-emergency-touch-voltage .etv-content .hero-intro{font-size:17px;color:#e0e5d8;line-height:1.72;margin-top:25px;max-width:740px}
+.page-emergency-touch-voltage .etv-content .hero .square{font-size:14px;color:#d4dec7;gap:9px;margin-top:23px}
+.page-emergency-touch-voltage .etv-content .hero .btn{min-width:220px}
+.page-emergency-touch-voltage .etv-content .faq{background:#f2f3ed}
+.page-emergency-touch-voltage .etv-content .faq-layout{display:grid;grid-template-columns:minmax(0,.65fr) minmax(0,1.35fr);gap:50px;align-items:start}
+.page-emergency-touch-voltage .etv-content .faq-side h2{font-size:clamp(30px,3.4vw,46px);margin-bottom:22px}
+.page-emergency-touch-voltage .etv-content .faq-side p{color:#616b5d;max-width:365px;margin-bottom:20px}
+.page-emergency-touch-voltage .etv-content .faq-side .btn{margin-top:6px}
+.page-emergency-touch-voltage .etv-content .faq-list{border-top:1px solid #cbd4c3}
+.page-emergency-touch-voltage .etv-content .faq-list details{border-bottom:1px solid #cbd4c3}
+.page-emergency-touch-voltage .etv-content .faq-list summary{display:flex;list-style:none;align-items:center;justify-content:space-between;cursor:pointer;gap:17px;padding:19px 0}
+.page-emergency-touch-voltage .etv-content .faq-list summary::-webkit-details-marker{display:none}
+.page-emergency-touch-voltage .etv-content .faq-list summary h3{font-size:19px;line-height:1.4}
+.page-emergency-touch-voltage .etv-content .faq-list summary:after{content:"+";color:#6b8c4a;font-size:24px;flex:none;font-weight:400;line-height:1}
+.page-emergency-touch-voltage .etv-content .faq-list details[open] summary:after{content:"−"}
+@media(max-width:1150px){
+.page-emergency-touch-voltage .etv-content .hero-grid{gap:30px}
+}
+@media(max-width:1000px){
+.page-emergency-touch-voltage .etv-content .hero-grid{grid-template-columns:1fr 0.8fr;align-items:start}
+.page-emergency-touch-voltage .etv-content .hero h1{font-size:clamp(34px,4.5vw,47px)}
+.page-emergency-touch-voltage .etv-content .hero .actions .btn{min-width:0}
+.page-emergency-touch-voltage .etv-content .faq-layout{grid-template-columns:1fr;gap:25px}
+.page-emergency-touch-voltage .etv-content .faq-side p{max-width:650px}
+}
+@media(max-width:640px){
+.page-emergency-touch-voltage .etv-content{--header:68px;--gutter:18px}
+.page-emergency-touch-voltage .etv-content .section{padding:46px 0}
+.page-emergency-touch-voltage .etv-content .hero{padding:33px 0 40px}
+.page-emergency-touch-voltage .etv-content .hero-grid{grid-template-columns:1fr;gap:34px}
+.page-emergency-touch-voltage .etv-content .hero h1{font-size:clamp(34px,8.7vw,46px);letter-spacing:-.04em}
+.page-emergency-touch-voltage .etv-content .hero-intro{font-size:15px;margin-top:20px}
+.page-emergency-touch-voltage .etv-content .hero .square{font-size:13px;margin-top:20px;gap:9px}
+.page-emergency-touch-voltage .etv-content .hero .actions{display:grid;grid-template-columns:1fr;gap:8px}
+.page-emergency-touch-voltage .etv-content .hero .actions .btn{width:100%}
+.page-emergency-touch-voltage .etv-content h2{font-size:clamp(29px,7.6vw,37px)}
+.page-emergency-touch-voltage .etv-content .lead{font-size:16px;margin-top:20px;line-height:1.72}
+.page-emergency-touch-voltage .etv-content .faq-layout{gap:23px}
+.page-emergency-touch-voltage .etv-content .faq-side h2{margin-bottom:15px}
+.page-emergency-touch-voltage .etv-content .faq-side p{font-size:14px}
+.page-emergency-touch-voltage .etv-content .faq-list summary{padding:15px 0}
+.page-emergency-touch-voltage .etv-content .faq-list summary h3{font-size:17px}
+}
+@media(max-width:360px){
+.page-emergency-touch-voltage .etv-content .hero h1{font-size:32px}
+}
+@media(prefers-reduced-motion:reduce){
+.page-emergency-touch-voltage .etv-content *{transition:none!important}
+}
+.page-emergency-touch-voltage .etv-content .section{padding:76px 0}
+.page-emergency-touch-voltage .etv-content .hero{padding:55px 0 57px}
+.page-emergency-touch-voltage .etv-content .hero-grid{grid-template-columns:minmax(0,1.15fr) minmax(0,.95fr);align-items:center;gap:42px}
+.page-emergency-touch-voltage .etv-content .hero h1{font-size:clamp(39px,3.55vw,55px);letter-spacing:-.047em;line-height:1.13}
+.page-emergency-touch-voltage .etv-content .hero h1 span{display:inline}
+.page-emergency-touch-voltage .etv-content .hero-intro{font-size:16px;line-height:1.73;margin-top:24px}
+.page-emergency-touch-voltage .etv-content .hero-intro+.hero-intro{margin-top:13px}
+.page-emergency-touch-voltage .etv-content .hero .actions{margin-top:25px}
+.page-emergency-touch-voltage .etv-content .hero .actions .btn{min-width:0}
+.page-emergency-touch-voltage .etv-content .diagram-frame{min-width:0;background:#232725;padding:18px;color:#e5ece0;border:1px solid #475347}
+.page-emergency-touch-voltage .etv-content .diagram-top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding-bottom:14px;line-height:1.45}
+.page-emergency-touch-voltage .etv-content .diagram-top strong{font-size:16px;font-weight:600;letter-spacing:-.015em}
+.page-emergency-touch-voltage .etv-content .diagram-top .symbol{font-size:15px;color:var(--lime);font-weight:600;white-space:nowrap}
+.page-emergency-touch-voltage .etv-content .diagram-svg{width:100%;height:auto;display:block}
+.page-emergency-touch-voltage .etv-content .diagram-frame figcaption{font-size:12px;line-height:1.5;color:#b9c9b2;margin-top:12px}
+.page-emergency-touch-voltage .etv-content .diagram-tools{display:flex;gap:10px;justify-content:space-between;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid #4d5949;color:#b9c9b2;font-size:12px;line-height:1.4}
+.page-emergency-touch-voltage .etv-content .zoom-btn{display:flex;align-items:center;gap:8px;flex-shrink:0;border:0;background:none;color:#dbe8d5;padding:3px 0;font-weight:600;font-size:12px}
+.page-emergency-touch-voltage .etv-content .zoom-btn svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.6}
+.page-emergency-touch-voltage .etv-content .hero .diagram-frame{position:relative}
+.page-emergency-touch-voltage .etv-content .hero .diagram-frame:before{content:"";position:absolute;top:-15px;left:0;width:54px;height:3px;background:var(--lime)}
+.page-emergency-touch-voltage .etv-content .toc{background:#e5e9dd;border-bottom:1px solid #d1d8c8;padding:22px 0}
+.page-emergency-touch-voltage .etv-content .toc .container{display:flex;gap:22px;align-items:center}
+.page-emergency-touch-voltage .etv-content .toc strong{font-size:13px;white-space:nowrap}
+.page-emergency-touch-voltage .etv-content .toc ul{display:flex;flex-wrap:wrap;list-style:none;padding:0;gap:7px 19px;font-size:13px;line-height:1.5}
+.page-emergency-touch-voltage .etv-content .toc a{text-decoration:none;border-bottom:1px solid #aeb9a3;padding:2px 0;color:#41503c}
+.page-emergency-touch-voltage .etv-content .toc a:hover{color:#172013;border-color:#587442}
+.page-emergency-touch-voltage .etv-content .prose{font-size:15px;line-height:1.76;color:#545f50}
+.page-emergency-touch-voltage .etv-content .dark .prose{color:#c6d1c2}
+.page-emergency-touch-voltage .etv-content .two-copy{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 40px;margin-top:26px}
+.page-emergency-touch-voltage .etv-content .two-copy p{font-size:17px;line-height:1.75;color:#566052}
+.page-emergency-touch-voltage .etv-content .two-copy p+p{margin-top:13px}
+.page-emergency-touch-voltage .etv-content .case-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:#d2d8ca;border:1px solid #d2d8ca;margin-top:33px}
+.page-emergency-touch-voltage .etv-content .case-card{display:grid;grid-template-columns:108px minmax(0,1fr);gap:22px;align-items:start;background:#fff;padding:27px 28px}
+.page-emergency-touch-voltage .etv-content .case-card h3{margin:0 0 12px;font-size:23px}
+.page-emergency-touch-voltage .etv-content .case-card p{color:#596456;font-size:15px;line-height:1.72}
+.page-emergency-touch-voltage .etv-content .case-icon{width:108px;height:110px;background:#ebefe5;display:flex;align-items:center;justify-content:center}
+.page-emergency-touch-voltage .etv-content .case-icon svg{width:91px;height:91px}
+.page-emergency-touch-voltage .etv-content .notice{display:grid;grid-template-columns:26px 1fr;gap:15px;padding:20px 24px;margin-top:27px;border-left:3px solid #8a9e71;background:#e6eadf;color:#525f4d;font-size:15px;line-height:1.72}
+.page-emergency-touch-voltage .etv-content .notice-mark{font-size:18px;line-height:24px;border:1px solid #899879;color:#677d52;width:24px;height:24px;text-align:center;display:grid;place-items:center;font-weight:600}
+.page-emergency-touch-voltage .etv-content .dark .notice{background:#303831;border-left-color:var(--lime);color:#e2ebdb}
+.page-emergency-touch-voltage .etv-content .dark .notice-mark{color:var(--lime);border-color:#97cd55}
+.page-emergency-touch-voltage .etv-content .parameters{background:#fff}
+.page-emergency-touch-voltage .etv-content .parameter-layout{display:grid;grid-template-columns:minmax(0,1.57fr) minmax(0,1fr);gap:32px;margin-top:34px;align-items:start}
+.page-emergency-touch-voltage .etv-content .data-card{background:#e8ecdf;padding:28px;min-width:0}
+.page-emergency-touch-voltage .etv-content .data-card h3{font-size:25px;margin-bottom:21px}
+.page-emergency-touch-voltage .etv-content .data-card .square{font-size:15px;line-height:1.65;gap:0}
+.page-emergency-touch-voltage .etv-content .data-card .square li{padding-top:12px;padding-bottom:12px;border-top:1px solid #c8d0bf}
+.page-emergency-touch-voltage .etv-content .data-card .square li:before{top:1.35em;background:#86b44c}
+.page-emergency-touch-voltage .etv-content .data-card .prose{margin-top:17px;padding-top:15px;border-top:1px solid #c8d0bf;font-size:14px}
+.page-emergency-touch-voltage .etv-content .expert-table{border-collapse:collapse;width:100%;table-layout:fixed;border:1px solid #d5dacd;text-align:left;background:#fff}
+.page-emergency-touch-voltage .etv-content .expert-table th,
+.page-emergency-touch-voltage .etv-content .expert-table td{padding:14px 17px;border-bottom:1px solid #d5dacd;vertical-align:top;line-height:1.55;font-size:14px;font-weight:400;color:#53604e}
+.page-emergency-touch-voltage .etv-content .expert-table thead th{background:#e7ecdf;font-size:13px;font-weight:600;color:#374631}
+.page-emergency-touch-voltage .etv-content .expert-table thead th:first-child{width:40%}
+.page-emergency-touch-voltage .etv-content .expert-table tbody th{font-weight:600;color:#253021}
+.page-emergency-touch-voltage .etv-content .expert-table tbody tr:nth-child(even){background:#f5f7f1}
+.page-emergency-touch-voltage .etv-content .method{background:#f2f3ed}
+.page-emergency-touch-voltage .etv-content .method-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:38px;align-items:start;margin-top:32px}
+.page-emergency-touch-voltage .etv-content .method-flow{border-top:1px solid #cbd4c3}
+.page-emergency-touch-voltage .etv-content .method-step{background:white;border-bottom:1px solid #cbd4c3;border-left:3px solid transparent;padding:23px 25px;transition:background .15s,border .15s}
+.page-emergency-touch-voltage .etv-content .method-step h3{margin:0 0 12px;font-size:25px}
+.page-emergency-touch-voltage .etv-content .method-step p{font-size:15px;line-height:1.7;color:#52604f}
+.page-emergency-touch-voltage .etv-content .method-step.active{border-left-color:#8aca36;background:#e7eddf}
+.page-emergency-touch-voltage .etv-content .method-visual{min-width:0;align-self:start}
+.page-emergency-touch-voltage .etv-content .stage-controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-bottom:12px}
+.page-emergency-touch-voltage .etv-content .stage-controls button{border:1px solid #68775e;color:#dbe5d6;background:#303a32;padding:8px 4px;line-height:1.4;font-size:12px;font-weight:600}
+.page-emergency-touch-voltage .etv-content .stage-controls button[aria-pressed=true]{color:#1d2718;background:var(--lime);border-color:var(--lime)}
+.page-emergency-touch-voltage .etv-content .stage-box{transition:stroke .15s,fill .15s}
+.page-emergency-touch-voltage .etv-content .method-svg .stage.selected .stage-box{stroke:var(--lime);stroke-width:2;fill:#3b4a32}
+.page-emergency-touch-voltage .etv-content .method-visual .diagram-tools{margin-top:12px}
+.page-emergency-touch-voltage .etv-content .compare{background:#fff}
+.page-emergency-touch-voltage .etv-content .compare-intro{max-width:1070px}
+.page-emergency-touch-voltage .etv-content .value-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:35px}
+.page-emergency-touch-voltage .etv-content .value-card{display:flex;flex-direction:column;min-width:0;border:1px solid #cfd7c7;background:#f1f3ea}
+.page-emergency-touch-voltage .etv-content .value-visual{background:#232725;padding:23px 25px;display:grid;grid-template-columns:1fr 132px;gap:15px;align-items:center;color:#e0e9da}
+.page-emergency-touch-voltage .etv-content .value-visual strong{display:block;color:var(--lime);font-size:36px;font-weight:600;letter-spacing:-.04em;line-height:1.15}
+.page-emergency-touch-voltage .etv-content .value-visual p{margin-top:8px;font-size:14px;color:#becbb9}
+.page-emergency-touch-voltage .etv-content .value-visual svg{width:100%;height:auto}
+.page-emergency-touch-voltage .etv-content .value-copy{padding:25px 28px 29px}
+.page-emergency-touch-voltage .etv-content .value-copy h3{font-size:28px;margin-bottom:18px}
+.page-emergency-touch-voltage .etv-content .value-copy p{color:#505e4c;font-size:15px;line-height:1.75}
+.page-emergency-touch-voltage .etv-content .compare-detail{margin-top:38px}
+.page-emergency-touch-voltage .etv-content .compare-detail h3{margin-bottom:20px;font-size:27px}
+.page-emergency-touch-voltage .etv-content .compare-detail .expert-table thead th:first-child{width:26%}
+.page-emergency-touch-voltage .etv-content .current-note{display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1.38fr);align-items:start;gap:32px;margin-top:30px}
+.page-emergency-touch-voltage .etv-content .current-note h3{font-size:26px;margin:0}
+.page-emergency-touch-voltage .etv-content .current-note p{font-size:15px;color:#566252;line-height:1.75}
+.page-emergency-touch-voltage .etv-content .limits{background:#232725}
+.page-emergency-touch-voltage .etv-content .limit-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:33px;gap:1px;background:#58644f;border:1px solid #58644f}
+.page-emergency-touch-voltage .etv-content .limit-card{background:#2c332d;padding:25px}
+.page-emergency-touch-voltage .etv-content .limit-icon{height:83px;display:flex;align-items:center;color:var(--lime);margin-bottom:18px}
+.page-emergency-touch-voltage .etv-content .limit-icon svg{height:80px;width:132px}
+.page-emergency-touch-voltage .etv-content .limit-card h3{margin-bottom:17px;color:#edf2e8;font-size:25px}
+.page-emergency-touch-voltage .etv-content .limit-card p{color:#ccd7c7;font-size:15px;line-height:1.72}
+.page-emergency-touch-voltage .etv-content .limit-layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,.85fr);gap:28px;margin-top:39px;align-items:start}
+.page-emergency-touch-voltage .etv-content .limit-layout h3{font-size:24px;margin-bottom:18px}
+.page-emergency-touch-voltage .etv-content .limits .expert-table{background:#2b332d;border-color:#52624c}
+.page-emergency-touch-voltage .etv-content .limits .expert-table th,
+.page-emergency-touch-voltage .etv-content .limits .expert-table td{border-color:#52624c;color:#c5d3bf}
+.page-emergency-touch-voltage .etv-content .limits .expert-table tbody th{color:#e4eedf}
+.page-emergency-touch-voltage .etv-content .limits .expert-table thead th{background:#3a4637;color:#e3ecde}
+.page-emergency-touch-voltage .etv-content .limits .expert-table tbody tr:nth-child(even){background:#303932}
+.page-emergency-touch-voltage .etv-content .limits .limit-layout .notice{display:block;margin:0;padding:24px}
+.page-emergency-touch-voltage .etv-content .limits .limit-layout .notice strong{display:block;font-size:40px;line-height:1;letter-spacing:-.05em;color:var(--lime);margin-bottom:18px}
+.page-emergency-touch-voltage .etv-content .results{background:#f2f3ed}
+.page-emergency-touch-voltage .etv-content .result-layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:34px;align-items:start;margin-top:31px}
+.page-emergency-touch-voltage .etv-content .result-list{background:#fff;border:1px solid #d3dbcc;padding:26px}
+.page-emergency-touch-voltage .etv-content .result-layout h3{margin-bottom:20px;font-size:26px}
+.page-emergency-touch-voltage .etv-content .result-list .square{grid-template-columns:1fr 1fr;gap:12px 19px;color:#4f5c4b;font-size:14px}
+.page-emergency-touch-voltage .etv-content .result-actions{border-top:3px solid #93bc65;padding:21px 0}
+.page-emergency-touch-voltage .etv-content .result-actions p{font-size:15px;line-height:1.72;color:#52604f}
+.page-emergency-touch-voltage .etv-content .norms{margin-top:38px;border-top:1px solid #ccd5c4;padding-top:27px}
+.page-emergency-touch-voltage .etv-content .norms h3{font-size:27px;margin-bottom:17px}
+.page-emergency-touch-voltage .etv-content .norm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:#ccd5c4;border:1px solid #ccd5c4}
+.page-emergency-touch-voltage .etv-content .norm-item{padding:17px 20px;background:#e8ede2}
+.page-emergency-touch-voltage .etv-content .norm-item strong{display:block;font-weight:600;font-size:15px;color:#2b3728}
+.page-emergency-touch-voltage .etv-content .norm-item p{margin-top:4px;font-size:14px;color:#53634f}
+.page-emergency-touch-voltage .etv-content .norm-note{font-size:14px;line-height:1.65;color:#52604f;margin-top:15px}
+.page-emergency-touch-voltage .etv-content .faq{background:#fff}
+.page-emergency-touch-voltage .etv-content .faq-layout{grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);gap:44px}
+.page-emergency-touch-voltage .etv-content .faq-list summary h3{font-size:18px;line-height:1.4;letter-spacing:-.02em}
+.page-emergency-touch-voltage .etv-content .faq-side h2{line-height:1.14}
+.page-emergency-touch-voltage .etv-content .finalcta{background:#151713;padding:57px 0}
+.page-emergency-touch-voltage .etv-content .cta-wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.6fr);gap:38px;align-items:center}
+.page-emergency-touch-voltage .etv-content .cta-wrap h2{font-size:clamp(31px,3.2vw,45px);max-width:850px;margin-bottom:23px}
+.page-emergency-touch-voltage .etv-content .cta-wrap p{color:#cbd6c7;font-size:15px;line-height:1.7}
+.page-emergency-touch-voltage .etv-content .cta-wrap .btn{width:100%;min-height:64px;gap:15px}
+.page-emergency-touch-voltage .etv-content .diagram-dialog{border:1px solid #63745d;padding:0;background:#232725;color:#e0eadb;width:min(760px,96vw);max-width:none;max-height:92vh;overflow:auto}
+.page-emergency-touch-voltage .etv-content .diagram-dialog::backdrop{background:#101612cf}
+.page-emergency-touch-voltage .etv-content .dialog-bar{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#232725;z-index:1;gap:14px;border-bottom:1px solid #54634f;padding:12px 15px}
+.page-emergency-touch-voltage .etv-content .dialog-bar strong{font-size:14px}
+.page-emergency-touch-voltage .etv-content .diagram-dialog .dialog-close{position:relative;display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;padding:0;border:1px solid #667659;background:transparent;color:#e0eadb;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+.page-emergency-touch-voltage .etv-content .diagram-dialog .dialog-close::before,
+.page-emergency-touch-voltage .etv-content .diagram-dialog .dialog-close::after{content:"";position:absolute;top:50%;left:50%;width:18px;height:2px;background:currentColor;transform:translate(-50%,-50%) rotate(45deg)}
+.page-emergency-touch-voltage .etv-content .diagram-dialog .dialog-close::after{transform:translate(-50%,-50%) rotate(-45deg)}
+.page-emergency-touch-voltage .etv-content .diagram-dialog .dialog-close:hover{background:#a7ef43;border-color:#a7ef43;color:#151713}
+.page-emergency-touch-voltage .etv-content .diagram-dialog .dialog-close:focus-visible{outline:2px solid #a7ef43;outline-offset:3px}
+.page-emergency-touch-voltage .etv-content .diagram-pan{overflow:auto;padding:14px}
+.page-emergency-touch-voltage .etv-content .diagram-pan img{width:700px;max-width:none;height:auto}
+@media(min-width:1001px) and (min-height:740px){
+.page-emergency-touch-voltage .etv-content .method-visual{position:sticky;top:calc(var(--header) + 22px)}
+}
+@media(max-width:1130px){
+.page-emergency-touch-voltage .etv-content .hero-grid{gap:27px}
+.page-emergency-touch-voltage .etv-content .hero h1{font-size:clamp(36px,4.2vw,47px)}
+.page-emergency-touch-voltage .etv-content .case-card{grid-template-columns:80px minmax(0,1fr);gap:16px;padding:22px}
+.page-emergency-touch-voltage .etv-content .case-icon{width:80px;height:84px}
+.page-emergency-touch-voltage .etv-content .case-icon svg{width:70px;height:70px}
+.page-emergency-touch-voltage .etv-content .parameter-layout{gap:20px}
+.page-emergency-touch-voltage .etv-content .data-card{padding:22px}
+.page-emergency-touch-voltage .etv-content .method-layout{gap:25px}
+.page-emergency-touch-voltage .etv-content .limit-layout{gap:20px}
+}
+@media(max-width:1000px){
+.page-emergency-touch-voltage .etv-content .section{padding:57px 0}
+.page-emergency-touch-voltage .etv-content .hero-grid,
+.page-emergency-touch-voltage .etv-content .method-layout,
+.page-emergency-touch-voltage .etv-content .parameter-layout,
+.page-emergency-touch-voltage .etv-content .limit-layout,
+.page-emergency-touch-voltage .etv-content .result-layout{grid-template-columns:1fr}
+.page-emergency-touch-voltage .etv-content .hero{padding:40px 0 44px}
+.page-emergency-touch-voltage .etv-content .hero-grid{gap:38px}
+.page-emergency-touch-voltage .etv-content .hero h1{max-width:800px;font-size:clamp(35px,5.5vw,51px)}
+.page-emergency-touch-voltage .etv-content .hero-intro{max-width:760px}
+.page-emergency-touch-voltage .etv-content .hero .diagram-frame,
+.page-emergency-touch-voltage .etv-content .method-visual{max-width:760px;margin:auto;width:100%}
+.page-emergency-touch-voltage .etv-content .method-visual{grid-row:1}
+.page-emergency-touch-voltage .etv-content .data-card .square{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
+.page-emergency-touch-voltage .etv-content .limit-grid{grid-template-columns:1fr}
+.page-emergency-touch-voltage .etv-content .limit-card{display:grid;grid-template-columns:120px 1fr;column-gap:23px}
+.page-emergency-touch-voltage .etv-content .limit-icon{grid-row:span 3}
+.page-emergency-touch-voltage .etv-content .limit-card h3{margin-bottom:12px}
+.page-emergency-touch-voltage .etv-content .limit-card p{grid-column:2}
+.page-emergency-touch-voltage .etv-content .cta-wrap{grid-template-columns:1fr;gap:24px}
+.page-emergency-touch-voltage .etv-content .cta-wrap .btn{width:auto;max-width:420px}
+.page-emergency-touch-voltage .etv-content .toc .container{align-items:flex-start}
+.page-emergency-touch-voltage .etv-content .faq-layout{gap:25px}
+.page-emergency-touch-voltage .etv-content .finalcta{padding:47px 0}
+}
+@media(max-width:700px){
+.page-emergency-touch-voltage .etv-content .section{padding:44px 0}
+.page-emergency-touch-voltage .etv-content .hero{padding:33px 0 38px}
+.page-emergency-touch-voltage .etv-content .hero h1{font-size:clamp(32px,8.3vw,43px);line-height:1.14}
+.page-emergency-touch-voltage .etv-content .hero-intro{font-size:15px}
+.page-emergency-touch-voltage .etv-content .hero .diagram-frame{padding:12px}
+.page-emergency-touch-voltage .etv-content .diagram-frame{padding:12px}
+.page-emergency-touch-voltage .etv-content .diagram-top strong{font-size:15px}
+.page-emergency-touch-voltage .etv-content .diagram-tools{gap:5px}
+.page-emergency-touch-voltage .etv-content .diagram-tools span{font-size:10px}
+.page-emergency-touch-voltage .etv-content .toc .container{display:block}
+.page-emergency-touch-voltage .etv-content .toc ul{margin-top:9px;gap:9px 14px}
+.page-emergency-touch-voltage .etv-content .toc{padding:16px 0}
+.page-emergency-touch-voltage .etv-content .two-copy,
+.page-emergency-touch-voltage .etv-content .case-grid,
+.page-emergency-touch-voltage .etv-content .value-pair,
+.page-emergency-touch-voltage .etv-content .current-note,
+.page-emergency-touch-voltage .etv-content .norm-grid{grid-template-columns:1fr;gap:16px}
+.page-emergency-touch-voltage .etv-content .case-grid,
+.page-emergency-touch-voltage .etv-content .norm-grid{gap:1px}
+.page-emergency-touch-voltage .etv-content .two-copy{margin-top:20px;gap:13px}
+.page-emergency-touch-voltage .etv-content .two-copy p{font-size:16px}
+.page-emergency-touch-voltage .etv-content .case-card{grid-template-columns:62px minmax(0,1fr);gap:14px;padding:17px 15px}
+.page-emergency-touch-voltage .etv-content .case-icon{width:62px;height:67px}
+.page-emergency-touch-voltage .etv-content .case-icon svg{width:54px;height:54px}
+.page-emergency-touch-voltage .etv-content .case-card h3{font-size:20px}
+.page-emergency-touch-voltage .etv-content .case-card p{font-size:14px}
+.page-emergency-touch-voltage .etv-content .notice{padding:15px 15px;gap:10px;font-size:14px;grid-template-columns:24px 1fr}
+.page-emergency-touch-voltage .etv-content .data-card .square,
+.page-emergency-touch-voltage .etv-content .result-list .square{grid-template-columns:1fr}
+.page-emergency-touch-voltage .etv-content .data-card,
+.page-emergency-touch-voltage .etv-content .result-list{padding:21px}
+.page-emergency-touch-voltage .etv-content .data-card h3{font-size:23px}
+.page-emergency-touch-voltage .etv-content .method-step{padding:20px 17px}
+.page-emergency-touch-voltage .etv-content .method-step h3{font-size:23px}
+.page-emergency-touch-voltage .etv-content .stage-controls{gap:4px}
+.page-emergency-touch-voltage .etv-content .stage-controls button{font-size:10px;padding:8px 2px}
+.page-emergency-touch-voltage .etv-content .method-layout{gap:23px}
+.page-emergency-touch-voltage .etv-content .value-visual{grid-template-columns:1fr 100px;padding:20px}
+.page-emergency-touch-voltage .etv-content .value-visual strong{font-size:29px}
+.page-emergency-touch-voltage .etv-content .value-copy{padding:21px}
+.page-emergency-touch-voltage .etv-content .value-copy h3{font-size:24px}
+.page-emergency-touch-voltage .etv-content .compare-detail h3,
+.page-emergency-touch-voltage .etv-content .current-note h3,
+.page-emergency-touch-voltage .etv-content .result-layout h3{font-size:23px}
+.page-emergency-touch-voltage .etv-content .limit-card{display:block;padding:21px}
+.page-emergency-touch-voltage .etv-content .limit-icon{height:65px;margin-bottom:9px}
+.page-emergency-touch-voltage .etv-content .limit-icon svg{height:65px}
+.page-emergency-touch-voltage .etv-content .limit-card h3{font-size:23px}
+.page-emergency-touch-voltage .etv-content .expert-table{display:block;border:0;background:none!important}
+.page-emergency-touch-voltage .etv-content .expert-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(100%);white-space:nowrap}
+.page-emergency-touch-voltage .etv-content .expert-table tbody,
+.page-emergency-touch-voltage .etv-content .expert-table tr{display:block}
+.page-emergency-touch-voltage .etv-content .expert-table tbody tr{background:white!important;border:1px solid #d2d9cb;margin-bottom:10px;padding:13px 15px}
+.page-emergency-touch-voltage .etv-content .expert-table th,
+.page-emergency-touch-voltage .etv-content .expert-table td{display:block;padding:0;border:0;font-size:14px}
+.page-emergency-touch-voltage .etv-content .expert-table tbody th{font-size:15px;margin-bottom:8px}
+.page-emergency-touch-voltage .etv-content .expert-table td+td{margin-top:12px;border-top:1px solid #d8ded1;padding-top:10px}
+.page-emergency-touch-voltage .etv-content .expert-table.multi td:before{content:attr(data-label);display:block;font-size:12px;font-weight:600;color:#627554;margin-bottom:4px}
+.page-emergency-touch-voltage .etv-content .limits .expert-table tbody tr{background:#303932!important;border-color:#52624c}
+.page-emergency-touch-voltage .etv-content .faq-list summary h3{font-size:16px}
+.page-emergency-touch-voltage .etv-content .faq-layout{grid-template-columns:1fr}
+.page-emergency-touch-voltage .etv-content .cta-wrap .btn{width:100%}
+.page-emergency-touch-voltage .etv-content .norm-item{padding:14px 16px}
+.page-emergency-touch-voltage .etv-content .method-visual{grid-row:auto}
+.page-emergency-touch-voltage .etv-content .diagram-pan img{width:600px}
+.page-emergency-touch-voltage .etv-content .diagram-dialog{max-height:85vh}
+}
+@media(prefers-reduced-motion:reduce){
+.page-emergency-touch-voltage .etv-content *{transition:none!important}
+}
+@media(max-width:700px){
+.page-emergency-touch-voltage .etv-content .method-visual{grid-row:1}
+.page-emergency-touch-voltage .etv-content .stage-controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.page-emergency-touch-voltage .etv-content .stage-controls button{font-size:12px;padding:8px 4px}
+.page-emergency-touch-voltage .etv-content .hero h1{overflow-wrap:normal;word-break:normal}
+.page-emergency-touch-voltage .etv-content .cta-wrap .btn{min-width:0}
+}
+@media(max-width:360px){
+.page-emergency-touch-voltage .etv-content .hero h1{font-size:29px}
+.page-emergency-touch-voltage .etv-content .container{padding-inline:16px}
+.page-emergency-touch-voltage .etv-content .case-card{grid-template-columns:1fr}
+.page-emergency-touch-voltage .etv-content .case-icon{width:62px;height:62px}
+.page-emergency-touch-voltage .etv-content .stage-controls button{font-size:12px}
+}
+.page-emergency-touch-voltage .etv-content .fault-scenarios{display:block}
+.page-emergency-touch-voltage .etv-content .fault-scenarios>.container{width:min(100%,1336px);margin-inline:auto}
+.page-emergency-touch-voltage .etv-content .fault-scenarios h2{max-width:1120px}
+.page-emergency-touch-voltage .etv-content .scenario-intro{margin-top:24px;max-width:1020px;color:#566052;font-size:17px;line-height:1.75}
+.page-emergency-touch-voltage .etv-content .fault-scenarios .two-copy{margin-top:16px;align-items:start}
+.page-emergency-touch-voltage .etv-content .norm-grid .norm-item:last-child:nth-child(odd){grid-column:1/-1}
+@media(max-width:700px){
+.page-emergency-touch-voltage .etv-content .scenario-intro{margin-top:20px;font-size:16px}
+.page-emergency-touch-voltage .etv-content .fault-scenarios .two-copy{margin-top:13px}
+}
+@media(min-width:1001px){
+.page-emergency-touch-voltage .etv-content .limits .limit-layout>.notice,
+.page-emergency-touch-voltage .etv-content .faq-layout>.faq-side{align-self:start;position:sticky;top:calc(var(--header) + 22px)}
+}
+@media(max-width:1000px){
+.page-emergency-touch-voltage .etv-content .limits .limit-layout>.notice,
+.page-emergency-touch-voltage .etv-content .faq-layout>.faq-side{position:static}
+}
+.page-emergency-touch-voltage .etv-content{font-family:"Nwd Inter",Arial,sans-serif;color:var(--ink);font-size:16px;line-height:1.55;background:var(--paper)}
+.page-emergency-touch-voltage .etv-content .section{overflow:visible}
+.page-emergency-touch-voltage .etv-content section[id]{scroll-margin-top:calc(var(--header) + 22px)}
+.page-emergency-touch-voltage .page-wrapper,.page-emergency-touch-voltage .page-main{overflow:clip}
+.page-emergency-touch-voltage .etv-content .container{width:min(100%,1336px);max-width:1336px;margin-inline:auto;padding-inline:var(--gutter)}
+.page-emergency-touch-voltage .etv-content .diagram-dialog{margin:auto;position:fixed;inset:0}
+
+.page-emergency-touch-voltage .etv-breadcrumbs{background:#f2f3ed;padding:18px 0;color:#62695e;font-size:13px}.page-emergency-touch-voltage .etv-breadcrumbs ol{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:0}.page-emergency-touch-voltage .etv-breadcrumbs li+li:before{content:"/";margin-right:8px;color:#899879}
+
+
+.page-emergency-touch-voltage .etv-content .faq-answer{font-size:15px;color:#626d59;line-height:1.7;padding:0 30px 20px 0}
+.page-emergency-touch-voltage .etv-content .diagram-dialog .diagram-pan img{max-width:none}
+.page-emergency-touch-voltage .etv-content .zoom-btn:focus-visible,.page-emergency-touch-voltage .etv-content .stage-controls button:focus-visible,.page-emergency-touch-voltage .etv-content .faq-list summary:focus-visible{outline:2px solid #86b44c;outline-offset:3px}
+@media(max-width:700px){.page-emergency-touch-voltage .etv-content .faq-answer{font-size:14px;padding-right:10px}}

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="468" viewBox="0 0 600 468" role="img" aria-labelledby="method-title method-desc" class="diagram-svg method-svg">
+<title id="method-title">Принцип измерения напряжения прикосновения при моделировании короткого замыкания на землю</title>
+<desc id="method-desc">Функциональная иллюстрация: испытательный источник, оборудование, контрольная точка, заземляющее устройство, измерительный прибор и оценка напряжения при аварийном режиме. Это не схема соединений.</desc>
+<defs><pattern id="method-grid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" stroke="#39433b" stroke-width=".65" fill="none"/></pattern><marker id="method-arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="m0 1 6 3-6 3" fill="none" stroke="#b9c9b0" stroke-width="1.2"/></marker><pattern id="method-soil" width="13" height="13" patternUnits="userSpaceOnUse"><path d="m3 9 3-2" stroke="#54644f" stroke-width=".8"/></pattern></defs>
+<rect width="600" height="468" fill="#242a27"/><rect x="1" y="1" width="598" height="466" fill="url(#method-grid)" stroke="#64725e"/>
+<g font-family="Inter,Arial,sans-serif">
+<g data-stage="conditions" class="stage">
+<rect class="stage-box" x="18" y="18" width="564" height="84" fill="#303a32" stroke="#71806b"/>
+<g transform="translate(34 33)"><rect width="102" height="53" fill="#273029" stroke="#b9c8b1" stroke-width="1.5"/><rect x="9" y="9" width="63" height="25" fill="#bac9ae"/><path d="M16 21h7l5-8 9 16 6-8h20" stroke="#65745b" stroke-width="2" fill="none"/><circle cx="86" cy="18" r="6" fill="#a8b8a1"/><path d="M80 34h12m-84 6h35" stroke="#9eaf95" stroke-width="2"/></g>
+<text x="154" y="49" font-size="17" fill="#e4ecdf" font-weight="600">Испытательный источник</text><text x="154" y="74" font-size="15" fill="#c0ceba">Контролируемые условия испытаний</text>
+</g>
+<path d="M300 107v19" stroke="#bac9b1" stroke-dasharray="4 4" stroke-width="1.6" marker-end="url(#method-arrow)"/>
+<g data-stage="points" class="stage">
+<rect class="stage-box" x="18" y="135" width="274" height="188" fill="#303a32" stroke="#71806b"/>
+<text x="32" y="158" font-size="15" font-weight="600" fill="#dde7d8">Исследуемое оборудование</text>
+<g transform="translate(37 174)"><path d="M0 12 13 0h110v89l-13 12H0Z" fill="#3c4a3e" stroke="#b5c5ad" stroke-width="1.6"/><path d="M0 12h110v89M110 12 123 0" fill="none" stroke="#b5c5ad" stroke-width="1.4"/><rect x="10" y="23" width="90" height="66" fill="#2e3b31" stroke="#9caf95"/><rect x="18" y="31" width="60" height="20" fill="#b8c9af"/><circle cx="88" cy="41" r="4.2" fill="#a6ba9e"/><path d="M19 61h51m-51 8h51m-51 8h51" stroke="#91a78a" stroke-width="1.5"/></g>
+<circle cx="148" cy="226" r="7" fill="#a7ef43" stroke="#263125" stroke-width="1.5"/><path d="M156 226h19v-12h11" stroke="#a7ef43" fill="none" stroke-width="1.4"/><text x="187" y="211" font-size="13" fill="#a7ef43" font-weight="600">Контрольная</text><text x="187" y="228" font-size="13" fill="#a7ef43" font-weight="600">точка</text>
+<rect x="19" y="280" width="272" height="42" fill="#354035"/><rect x="19" y="280" width="272" height="42" fill="url(#method-soil)"/><path d="M35 291h55m-50 0v15m45-15v15" stroke="#a7ef43" stroke-width="2.5"/><text x="100" y="299" font-size="13" fill="#c8d7c2">Заземляющее</text><text x="100" y="314" font-size="13" fill="#c8d7c2">устройство</text>
+</g>
+<path d="M298 226h20" stroke="#b9c9b0" stroke-dasharray="4 4" stroke-width="1.7" marker-end="url(#method-arrow)"/>
+<g data-stage="measure" class="stage"><rect class="stage-box" x="326" y="135" width="256" height="188" fill="#303a32" stroke="#71806b"/>
+<text x="342" y="158" font-size="15" font-weight="600" fill="#dde7d8">Измерительный прибор</text>
+<g transform="translate(376 174)"><path d="M8 0h142l8 9v74l-8 8H8l-8-8V9Z" fill="#53634d" stroke="#bccbb4" stroke-width="1.6"/><rect x="12" y="10" width="134" height="44" fill="#27332a" stroke="#b3c6a9"/><rect x="22" y="18" width="114" height="28" fill="#b7c9a9"/><text x="79" y="38" text-anchor="middle" fill="#40513a" font-size="18" font-weight="700">Uизм</text><g fill="#28342a" stroke="#b9caac"><rect x="16" y="65" width="27" height="12"/><rect x="51" y="65" width="27" height="12"/><rect x="86" y="65" width="27" height="12"/></g><circle cx="131" cy="71" r="6" fill="#aec1a3"/></g>
+<text x="454" y="289" text-anchor="middle" fill="#a7ef43" font-size="17" font-weight="600">Измеренное напряжение</text><text x="454" y="309" text-anchor="middle" fill="#c5d3bd" font-size="13">при испытательных условиях</text>
+</g>
+<path d="M454 329v15" stroke="#bac9b1" stroke-dasharray="4 4" stroke-width="1.7" marker-end="url(#method-arrow)"/>
+<g data-stage="calculate" class="stage"><rect class="stage-box" x="18" y="352" width="564" height="97" fill="#303a32" stroke="#71806b"/>
+<path d="M305 368v63" stroke="#66775d"/>
+<text x="32" y="377" fill="#d8e6d1" font-size="15" font-weight="600">Исходные данные сети</text><text x="32" y="399" fill="#bccab6" font-size="13">Ток повреждения, параметры</text><text x="32" y="416" fill="#bccab6" font-size="13">электроустановки и методика</text>
+<path d="M289 400h24" stroke="#a7ef43" fill="none" stroke-width="2" marker-end="url(#method-arrow)"/>
+<text x="326" y="380" fill="#a7ef43" font-size="23" font-weight="700">Uпр расч.</text><text x="326" y="405" fill="#e1ecdc" font-size="15">Расчётное значение</text><text x="326" y="423" fill="#becdb8" font-size="13">для аварийного режима</text></g>
+</g></svg>

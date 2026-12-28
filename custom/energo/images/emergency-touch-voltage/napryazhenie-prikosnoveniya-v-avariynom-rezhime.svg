@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="605" viewBox="0 0 600 605" role="img" aria-labelledby="fault-title fault-desc" class="diagram-svg">
+<title id="fault-title">Схема возникновения напряжения прикосновения при аварийном режиме электроустановки</title>
+<desc id="fault-desc">Источник электроснабжения, защитный аппарат, металлический корпус с условным повреждением изоляции, защитный проводник и заземляющее устройство. Точки A и B обозначают разность потенциалов между корпусом и поверхностью.</desc>
+<defs><pattern id="fault-grid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" fill="none" stroke="#39423c" stroke-width=".65"/></pattern><pattern id="fault-soil" width="14" height="12" patternUnits="userSpaceOnUse"><path d="m3 8 3-2" stroke="#5d6b58" stroke-width=".8"/></pattern><marker id="fault-arrow" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0L6 3 0 6" fill="none" stroke="#b5c5ae" stroke-width="1"/></marker></defs>
+<rect width="600" height="605" fill="#242a27"/><rect x="1" y="1" width="598" height="603" fill="url(#fault-grid)" stroke="#657362"/>
+<g font-family="Inter,Arial,sans-serif" fill="#e1eadc">
+<g transform="translate(24 24)"><rect width="242" height="82" fill="#303a32" stroke="#72836b"/><g transform="translate(12 20)" fill="none" stroke="#bdcbb7" stroke-width="2.4"><circle cx="23" cy="21" r="15"/><circle cx="40" cy="21" r="15"/></g><text x="77" y="34" font-size="16" font-weight="600">Источник</text><text x="77" y="54" font-size="16" font-weight="600">электроснабжения</text></g>
+<path d="M276 65H321" stroke="#b5c5ae" stroke-width="2" fill="none" marker-end="url(#fault-arrow)"/>
+<g transform="translate(334 24)"><rect width="242" height="82" fill="#303a32" stroke="#72836b"/><rect x="14" y="16" width="50" height="50" fill="#28312b" stroke="#b5c5ae"/><path d="M25 28v25m12-25v25m12-25v25" stroke="#b5c5ae" stroke-width="3"/><text x="79" y="35" font-size="16" font-weight="600">Защитный</text><text x="79" y="55" font-size="16" font-weight="600">аппарат</text></g>
+<path d="M455 112v24H155v23" stroke="#b5c5ae" stroke-width="1.7" fill="none" stroke-dasharray="4 4" marker-end="url(#fault-arrow)"/>
+<text x="24" y="184" font-size="17" font-weight="600">Металлический корпус</text>
+<g id="fault-case" transform="translate(0 39)">
+<path d="M41 181l18-15h219v212l-18 17H41Z" fill="#344038" stroke="#b3c2ab" stroke-width="2"/>
+<path d="M41 181h219v214M260 181l18-15" fill="none" stroke="#9eaf96" stroke-width="1.8"/>
+<rect x="53" y="193" width="195" height="178" fill="#465347" stroke="#aabca3" stroke-width="1.8"/>
+<rect x="66" y="207" width="165" height="57" fill="#28332b" stroke="#a6b69e"/>
+<rect x="76" y="218" width="95" height="25" fill="#b9c9b0"/>
+<circle cx="205" cy="226" r="8" fill="#b9c9b0"/><circle cx="205" cy="245" r="4" fill="none" stroke="#b9c9b0" stroke-width="2"/>
+<path d="M76 280h105m-105 9h105m-105 9h105m-105 9h105M76 346h146" stroke="#a4b39b" stroke-width="2"/>
+<path d="M226 312v23" stroke="#c4d2be" stroke-width="5" stroke-linecap="round"/>
+<path d="M64 383h171" stroke="#8c9f84" stroke-width="2"/>
+</g>
+<g>
+  <circle cx="241" cy="319" r="19" fill="#455734" stroke="#a7ef43" stroke-dasharray="3 3" stroke-width="1.5"/>
+  <path d="m244 304-12 17 10-1-5 14 15-19-11 1Z" fill="#a7ef43"/>
+  <path d="M261 310h35v-63h15" fill="none" stroke="#a7ef43" stroke-width="1.5"/>
+  <text x="326" y="227" font-size="17" fill="#a7ef43" font-weight="600">Повреждение</text>
+  <text x="326" y="249" font-size="17" fill="#a7ef43" font-weight="600">изоляции</text>
+</g>
+<rect x="320" y="280" width="256" height="166" fill="#2c352d" stroke="#68765f"/>
+<circle cx="278" cy="365" r="11" fill="#a7ef43" stroke="#263125" stroke-width="1.5"/>
+<text x="278" y="370" text-anchor="middle" fill="#172013" font-size="12" font-weight="700">A</text>
+<path d="M291 365h19" stroke="#a7ef43" stroke-width="1.4"/>
+<text x="336" y="307" font-size="14" fill="#c6d3be">A — потенциал корпуса φ₁</text>
+<path d="M336 322h224" stroke="#56654f"/>
+<text x="336" y="347" font-size="14">Напряжение прикосновения</text>
+<text x="336" y="376" font-size="25" fill="#a7ef43" font-weight="700">Uпр = |φ₁ − φ₂|</text>
+<path d="M336 390h224" stroke="#56654f"/>
+<text x="336" y="411" font-size="14" fill="#c6d3be">B — потенциал поверхности φ₂</text>
+<text x="336" y="430" font-size="12" fill="#a9baa2">в месте возможного прикосновения</text>
+<rect x="1" y="473" width="598" height="131" fill="#303a30"/>
+<rect x="1" y="473" width="598" height="131" fill="url(#fault-soil)"/>
+<path d="M1 473h598" stroke="#8c9c84" stroke-width="1.6"/>
+<g>
+  <path d="M158 434v108" stroke="#b9cbb0" stroke-width="3" fill="none"/>
+  <circle cx="158" cy="434" r="4.5" fill="#b9cbb0"/>
+  <path d="M67 542h204M67 542v28M169 542v28M271 542v28" fill="none" stroke="#a7ef43" stroke-width="3.3" stroke-linecap="round"/>
+  <text x="24" y="500" font-size="14" fill="#d2dec9">Защитный</text>
+  <text x="24" y="520" font-size="14" fill="#d2dec9">проводник</text>
+  <text x="24" y="590" font-size="15" font-weight="600" fill="#d2dec9">Заземляющее устройство</text>
+</g>
+<circle cx="448" cy="473" r="11" fill="#a7ef43" stroke="#263125" stroke-width="1.5"/>
+<text x="448" y="478" text-anchor="middle" fill="#172013" font-size="12" font-weight="700">B</text>
+<path d="M448 459v-13" stroke="#a7ef43" stroke-width="1.5"/>
+<text x="324" y="520" font-size="15" fill="#c6d3be">Проводящая поверхность</text>
+<text x="324" y="543" font-size="13" fill="#aab9a4">Земля / пол</text>
+</g></svg>
