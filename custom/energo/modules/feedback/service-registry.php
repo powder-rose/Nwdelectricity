@@ -33,7 +33,8 @@ function nwdFeedbackServiceRegistry() {
         'occupational-safety'=>array('file'=>'occupational-safety.php','copy'=>'nwdOccupationalSafetyCopy','validate'=>'nwdOccupationalSafetyValidate','lead'=>'nwdOccupationalSafetyLead'),
         'fire-safety'=>array('file'=>'fire-safety.php','copy'=>'nwdFireSafetyCopy','validate'=>'nwdFireSafetyValidate','lead'=>'nwdFireSafetyLead'),
         'grounding-loop'=>array('file'=>'grounding-loop.php','copy'=>'nwdGroundingLoopCopy','validate'=>'nwdGroundingLoopValidate','lead'=>'nwdGroundingLoopLead'),
-        'touch-step-voltage'=>array('file'=>'touch-step-voltage.php','copy'=>'nwdTouchStepVoltageCopy','validate'=>'nwdTouchStepVoltageValidate','lead'=>'nwdTouchStepVoltageLead')
+        'touch-step-voltage'=>array('file'=>'touch-step-voltage.php','copy'=>'nwdTouchStepVoltageCopy','validate'=>'nwdTouchStepVoltageValidate','lead'=>'nwdTouchStepVoltageLead'),
+        'paper-insulated-cable'=>array('file'=>'paper-insulated-cable.php','copy'=>'nwdPaperInsulatedCableCopy','validate'=>'nwdPaperInsulatedCableValidate','lead'=>'nwdPaperInsulatedCableLead')
     );
 }
 

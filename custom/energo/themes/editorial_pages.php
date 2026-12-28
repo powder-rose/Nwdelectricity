@@ -57,6 +57,7 @@ class NwdEditorialPages
             'services/kontur-zazemleniya'=>'grounding-loop',
             'services/izmerenie-napryazheniya-prikosnoveniya-i-shaga'=>'touch-step-voltage',
             'services/izmerenie-napryazheniya-prikosnoveniya-v-avariynyh-rezhimah'=>'emergency-touch-voltage',
+            'services/ispytaniya-silovykh-kabeley-s-propitannoy-izolyaciei'=>'paper-insulated-cable',
         );
         $link = (string) $diafan->_site->rewrite;
         if ($link === '') { $link = $diafan->_route->link((int)$diafan->_site->id); }

@@ -34,7 +34,7 @@ foreach (array('diagnostics','db','encoding','document_identity') as $file) {
 }
 // An obsolete adapter may still exist on the server until deployment cleanup.
 $fixture->write('custom/energo/themes/functions/btr.php', '<?php $GLOBALS["legacyAdapterLoaded"] = true; throw new LogicException("Retired CRM adapter must not be loaded");');
-integrationCheck(!is_file(ABSOLUTE_PATH.'config.php') && count($services)===30,'private tree and independent inventory');
+integrationCheck(!is_file(ABSOLUTE_PATH.'config.php') && count($services)===31,'private tree and independent inventory');
 
 // No production DB class or bootstrap is loaded. Unexpected SQL is an
 // assertion failure even if production code would catch the exception.
@@ -388,6 +388,10 @@ $modes['grounding-loop']['post']['nwd_grounding_address']='Москва, Тес�
 $modes['grounding-loop']['message']="Адрес объекта: Москва, Тестовая улица, 1\n".$modes['grounding-loop']['message'];
 $modes['touch-step-voltage']['post']['nwd_touch_step_address']='Москва, Тестовая улица, 1';
 $modes['touch-step-voltage']['message']="Адрес объекта: Москва, Тестовая улица, 1\n".$modes['touch-step-voltage']['message'];
+$modes['paper-insulated-cable']['post']['nwd_bpi_mark']='АСБ 3×120';
+$modes['paper-insulated-cable']['post']['nwd_bpi_voltage']='10 кВ';
+$modes['paper-insulated-cable']['post']['nwd_bpi_purpose']='Испытания после ремонта';
+$modes['paper-insulated-cable']['message']="Номер услуги: 030\nМарка кабеля: АСБ 3×120\nНоминальное напряжение: 10 кВ\nЦель испытаний: Испытания после ремонта\n".$modes['paper-insulated-cable']['message'];
 $docPage='https://nwdelectricity.ru/articles/feedback-integration/';
 $docPost=$basePost+array('nwd_document_request'=>'1','nwd_document_article'=>'123','nwd_document_index'=>'1');
 unset($docPost['p67']);
@@ -482,7 +486,7 @@ try {
     integrationEvents(array(),$mode);++$scenarios;
 
     $caseLabel='matrix';
-    integrationCheck(count($modes)===33 && $scenarios===260 && $actions===524,'complete integration matrix');
+    integrationCheck(count($modes)===34 && $scenarios===268 && $actions===540,'complete integration matrix');
 } finally {
     putenv($oldLocal===false?'NWD_LOCAL':'NWD_LOCAL='.$oldLocal);
     putenv($oldReferer===false?'HTTP_REFERER':'HTTP_REFERER='.$oldReferer);
