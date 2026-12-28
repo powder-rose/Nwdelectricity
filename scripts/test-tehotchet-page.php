@@ -29,6 +29,9 @@ function panelRow($sql,$args=array()){
 }
 function panelQuery($sql,$args=array()){
  global $state;
+ if(strpos($sql,'UPDATE fixture_map_index')===0){
+  foreach($state['maps'] as &$map){if((int)$map['id']===$args[1]){$map['timeedit']=(string)$args[0];}}unset($map);return;
+ }
  if(strpos($sql,'UPDATE fixture_shop_price')===0){foreach($state['prices'] as &$price){if((int)$price['id']===$args[1]){$price['price']=$args[0];}}unset($price);return;}
  if(strpos($sql,'UPDATE fixture_')===0){
   preg_match_all('/`(\w+)`=\?/',$sql,$m);foreach($m[1] as $i=>$key){$state['row'][$key]=(string)$args[$i];}$state['writes']++;return;
@@ -398,5 +401,31 @@ nwdTrpInstall($hvtest,1,false,true);labAssert($state===$before,'HV testing prefl
 $saved=nwdTrpInstall($hvtest,1,false,false);
 labAssert($state['row']['theme']==='hv_testing.php' && $state['row']['name1']===panelHtml($hvtest['menuName']) && $state['row']['keywords1']==='','HV testing native theme and metadata');
 nwdTrpRollback($hvtest,$saved);labAssert($state['row']===$before['row'],'HV testing route rollback');
+
+
+require_once __DIR__.'/power-transformer-price.php';
+$ptr=require dirname(__DIR__).'/custom/energo/themes/power_transformer_content.php';
+$ptrPrice=nwdPowerTransformerPriceCatalog($hvtestPrice);
+$ptrHref='/services/ispytaniya-silovykh-transformatorov/';
+$ptrRow='<a href="'.$ptrHref.'">Испытания сухих и масляных силовых трансформаторов</a>';
+labAssert(substr_count($ptrPrice,$ptrHref)===1 && strpos($ptrPrice,$ptrRow)!==false && strpos($ptrPrice,'<td>Трансформатор</td><td>По запросу</td>')!==false,'Transformer request price and unit');
+labAssert(nwdPowerTransformerPriceCatalog($ptrPrice)===$ptrPrice,'Transformer price idempotent');
+labAssert(nwdPowerTransformerPriceCatalog($xlpeLocalCatalog,true)!==$xlpeLocalCatalog,'Transformer supports legacy local snapshot');
+labAssert(labReject(function()use($xlpeLocalCatalog){nwdPowerTransformerPriceCatalog($xlpeLocalCatalog); }),'Transformer production requires exact approved anchor');
+$oldTransformer='<tr id="old-transformer"><td><a href="'.$ptrHref.'">Обслуживание силовых трансформаторов</a></td><td>шт.</td><td>9 900 руб.</td></tr>';
+$moved=nwdPowerTransformerPriceCatalog('<table>'.$unrelated.$oldTransformer.'</table>'.$hvtestPrice);
+labAssert(strpos($moved,'<table>'.$unrelated.'</table>')===0 && substr_count($moved,$ptrHref)===1 && strpos($moved,'9 900 руб.')===false,'Linked legacy transformer price moved without modifying unrelated table');
+labAssert(labReject(function()use($hvtestPrice,$oldTransformer){nwdPowerTransformerPriceCatalog('<table>'.$oldTransformer.$oldTransformer.'</table>'.$hvtestPrice); }),'Duplicate related price refused');
+labAssert(labReject(function()use($hvtestPrice){nwdPowerTransformerPriceCatalog('<table><tr><td><a href="/services/another/">Испытания силовых трансформаторов</a></td><td>шт.</td><td>50</td></tr></table>'.$hvtestPrice); }),'Conflicting unrelated offer refused');
+$d=(object)array('_site'=>(object)array('rewrite'=>$ptr['path']));
+labAssert(NwdEditorialPages::specializedService($d)==='power-transformer','Transformer native dispatch');
+fixture();$state['row']['keywords1']='obsolete';$state['maps'][0]['timeedit']='10';$before=$state;
+nwdTrpInstall($ptr,1,false,true);labAssert($state===$before,'Transformer preflight read-only');
+$saved=nwdTrpInstall($ptr,1,false,false);
+labAssert($state['row']['theme']==='power_transformer.php' && $state['row']['name1']===panelHtml($ptr['menuName']) && $state['row']['keywords1']==='','Transformer native theme and metadata');
+labAssert((int)$state['maps'][0]['timeedit']>10,'Transformer refreshed sitemap lastmod');
+nwdTrpRollback($ptr,$saved);labAssert($state['row']===$before['row'] && $state['maps']===$before['maps'],'Transformer route and sitemap rollback');
+$directoryTransformer='<section class="services"><h1>Услуги</h1><ul class="global-cats"><li><a href="#testing" data-tab="#testing">Тестирование</a></li></ul><ul id="testing"><li><a href="'.$ptrHref.'">Обслуживание силовых трансформаторов</a></li></ul></section>';
+labAssert(strpos(NwdServicesDirectory::render($directoryTransformer),'href="'.$ptrHref.'">Испытания силовых трансформаторов</a>')!==false,'Transformer directory title synchronized');
 
 echo 'TEHOTCHET_PAGE_OK='.$checks."\n";

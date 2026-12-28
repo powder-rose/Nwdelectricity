@@ -36,7 +36,7 @@ class Model extends Diafan {
 class NwdRenderTemplate {
     public function htmleditor($value) { return $value; }
     public function get($view,$module,$result,$template) {
-        if ($view!=='form' || $module!=='feedback' || !in_array($template,array('tehotchet','popup','single_line','registration_etl','illumination','industrial','cable_repair','grounding_passport','soil_resistivity','protection_operation','phasing_ru','occupational_safety','fire_safety','grounding_loop','touch_step_voltage','paper_insulated_cable','xlpe_cable','mobile_hv_lab','hv_testing'),true)) { throw new RuntimeException('Unexpected native form view'); }
+        if ($view!=='form' || $module!=='feedback' || !in_array($template,array('tehotchet','popup','single_line','registration_etl','illumination','industrial','cable_repair','grounding_passport','soil_resistivity','protection_operation','phasing_ru','occupational_safety','fire_safety','grounding_loop','touch_step_voltage','paper_insulated_cable','xlpe_cable','mobile_hv_lab','hv_testing','power_transformer'),true)) { throw new RuntimeException('Unexpected native form view'); }
         if($template==='popup'){$result['error']='';foreach($result['rows'] as &$row){$row['required']=$row['required']??false;$result['error_p'.$row['id']]='';}unset($row);}
         ob_start();require ABSOLUTE_PATH.'custom/energo/modules/feedback/views/feedback.view.form_'.$template.'.php';return ob_get_clean();
     }
@@ -345,5 +345,22 @@ tehotchetRenderCheck($tx->query('//form[@data-fn-form]/input[@name="nwd_service"
 tehotchetRenderCheck($tx->query('//select[starts-with(@name,"nwd_hvtest_") and not(@required)]')->length===3,'HV testing optional selects');
 tehotchetRenderCheck($tx->query('//*[@role="tabpanel"]')->length===11 && $tx->query('//*[@role="tab"]')->length===11,'HV testing complete scope selector');
 tehotchetRenderCheck($tx->query('//*[@id="faq"]//details')->length===14,'HV testing full FAQ');
+
+$ptrContext=new NwdRenderContext;$ptrContext->_tpl=new NwdRenderTemplate;$ptrContext->_site=(object)array('id'=>999);
+$ptrParser=new Parser_theme($ptrContext);
+$ptrHtml=$ptrParser->get_function_in_theme('<insert name="show_power_transformer_content" />');
+$dt=new DOMDocument;$prev=libxml_use_internal_errors(true);
+$dt->loadHTML('<?xml encoding="UTF-8">'.$ptrHtml,LIBXML_NONET);libxml_clear_errors();libxml_use_internal_errors($prev);
+$tx=new DOMXPath($dt);
+tehotchetRenderCheck($tx->query('//h1')->length===1 && $tx->query('//div[@class="power-transformer-content"]/section')->length===13,'Transformer thirteen sections and single H1');
+tehotchetRenderCheck($tx->query('//form[@data-fn-form]/input[@name="nwd_service" and @value="power-transformer"]')->length===1,'Transformer native form');
+tehotchetRenderCheck($tx->query('//select[starts-with(@name,"nwd_ptr_") and not(@required)]')->length===3,'Transformer optional selects');
+tehotchetRenderCheck($tx->query('//*[@role="tabpanel"]')->length===12 && $tx->query('//*[@role="tab"]')->length===12,'Transformer complete scope selector');
+tehotchetRenderCheck($tx->query('//*[@id="faq"]//details')->length===16,'Transformer full FAQ');
+
+tehotchetRenderCheck($tx->query('//*[@data-layer-select]')->length===5,'Transformer five diagram layers');
+tehotchetRenderCheck($tx->query('//dialog[@class="diagram-dialog"]')->length===1,'Transformer diagram modal');
+tehotchetRenderCheck($tx->query('//div[@class="transformer-grid"]/article')->length===4,'Transformer single gallery');
+tehotchetRenderCheck($tx->query('//select[starts-with(@name,"nwd_ptr_")]/option')->length===21,'Transformer exact optional option counts');
 
 if(in_array('--html',$argv,true)){echo $html;}else{echo 'TEHOTCHET_RENDER_OK='.$checks."\n";}

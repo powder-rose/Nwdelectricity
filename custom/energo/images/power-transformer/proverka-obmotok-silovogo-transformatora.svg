@@ -1,0 +1,27 @@
+<svg viewBox="0 0 640 410" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="tr-title tr-desc">
+<title id="tr-title">Схема обмоток высшего и низшего напряжения силового трансформатора</title>
+<desc id="tr-desc">Условный разрез одного стержня. Вокруг магнитопровода расположена внутренняя обмотка низшего напряжения, изоляционный промежуток и наружная обмотка высшего напряжения. Сверху обозначены выводы.</desc>
+<defs>
+ <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#43534a" stroke-width=".6" opacity=".6"/></pattern>
+ <pattern id="lam" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M1 0V6M4 0V6" stroke="#91a199" stroke-opacity=".42" stroke-width=".8"/></pattern>
+ <pattern id="hv-turn" width="6" height="9.5" patternUnits="userSpaceOnUse"><rect width="6" height="9.5" fill="#946345"/><path d="M0 1.5H6" stroke="#deaa78" stroke-width="1.4"/><path d="M0 8.5H6" stroke="#654834" stroke-width="1"/></pattern>
+ <pattern id="lv-turn" width="6" height="12" patternUnits="userSpaceOnUse"><rect width="6" height="12" fill="#868c61"/><path d="M0 1.5H6" stroke="#e1d8a6" stroke-width="1.4"/><path d="M0 11H6" stroke="#5b6348" stroke-width="1"/></pattern>
+ <linearGradient id="core" x1="0" x2="1"><stop stop-color="#647b72"/><stop offset="1" stop-color="#303f39"/></linearGradient>
+ <linearGradient id="coil" x1="0" x2="1"><stop stop-color="#efd6ae"/><stop offset="1" stop-color="#ac8e68"/></linearGradient>
+</defs>
+<rect width="640" height="410" fill="#202c25"/><rect width="640" height="410" fill="url(#grid)"/>
+<!-- Section through a single core limb and its concentric coils. The shown windings are not an electrical connection diagram. -->
+<g class="layer" data-layer="0"><path d="M278 40H362V65H520V345H362V371H278V345H120V65H278Z M175 112V298H278V112Z M362 112V298H465V112Z" fill="url(#core)" fill-rule="evenodd" stroke="#819b8d" stroke-width="1.5"/><path d="M278 40H362V65H520V345H362V371H278V345H120V65H278Z M175 112V298H278V112Z M362 112V298H465V112Z" fill="url(#lam)" fill-rule="evenodd" opacity=".65"/></g>
+<g class="layer" data-layer="3"><rect x="239" y="115" width="37" height="180" rx="2" fill="#c8d6a5" stroke="#badd88"/><rect x="364" y="115" width="37" height="180" rx="2" fill="#c8d6a5" stroke="#badd88"/><rect x="198" y="113" width="12" height="184" rx="2" fill="#b0bd8f"/><rect x="430" y="113" width="12" height="184" rx="2" fill="#b0bd8f"/><path d="M195 111H275M365 111H445M195 299H275M365 299H445" stroke="#d4e4b7" stroke-width="4"/></g>
+<g class="layer" data-layer="2"><rect x="247" y="121" width="22" height="168" rx="3" fill="url(#lv-turn)" stroke="#d7d4a0" stroke-width="1.5"/><rect x="371" y="121" width="22" height="168" rx="3" fill="url(#lv-turn)" stroke="#d7d4a0" stroke-width="1.5"/></g>
+<g class="layer" data-layer="1"><rect x="211" y="116" width="27" height="178" rx="3" fill="url(#hv-turn)" stroke="#deb28a" stroke-width="1.5"/><rect x="402" y="116" width="27" height="178" rx="3" fill="url(#hv-turn)" stroke="#deb28a" stroke-width="1.5"/></g>
+<g class="layer" data-layer="4" fill="none" stroke-linecap="round"><path d="M225 116V91L206 79V40" stroke="#d2a779" stroke-width="6"/><path d="M414 116V91L433 79V40" stroke="#d2a779" stroke-width="6"/><path d="M258 121V89L246 79V48" stroke="#e0d9a1" stroke-width="5"/><path d="M382 121V89L394 79V48" stroke="#e0d9a1" stroke-width="5"/><path d="M196 40H216M236 48H256M384 48H404M423 40H443" stroke="#b8c5ac" stroke-width="6"/></g>
+<g fill="none" stroke="#b7c7b2" stroke-width="1.25" opacity=".9"><path d="M56 70h36l48 30"/><path d="M56 192h91l78 12"/><path d="M584 168h-86l-116 36"/><path d="M584 277h-90l-95-17"/><path d="M584 48h-86l-65-5"/></g>
+<g fill="#a8ef43"><circle cx="140" cy="100" r="3.3"/><circle cx="225" cy="204" r="3.3"/><circle cx="382" cy="204" r="3.3"/><circle cx="399" cy="260" r="3.3"/><circle cx="433" cy="43" r="3.3"/></g>
+<g font-family="Inter, Arial, sans-serif" font-size="16" text-anchor="middle" dominant-baseline="central" fill="#edf6e6" stroke="#99ad92">
+<g class="marker" data-marker="0"><circle cx="44" cy="70" r="15" fill="#344b34"/><text x="44" y="70" stroke="none">1</text></g>
+<g class="marker" data-marker="1"><circle cx="44" cy="192" r="15" fill="#344b34"/><text x="44" y="192" stroke="none">2</text></g>
+<g class="marker" data-marker="2"><circle cx="596" cy="168" r="15" fill="#344b34"/><text x="596" y="168" stroke="none">3</text></g>
+<g class="marker" data-marker="3"><circle cx="596" cy="277" r="15" fill="#344b34"/><text x="596" y="277" stroke="none">4</text></g>
+<g class="marker" data-marker="4"><circle cx="596" cy="48" r="15" fill="#344b34"/><text x="596" y="48" stroke="none">5</text></g>
+</g></svg>

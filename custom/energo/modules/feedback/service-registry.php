@@ -37,7 +37,8 @@ function nwdFeedbackServiceRegistry() {
         'paper-insulated-cable'=>array('file'=>'paper-insulated-cable.php','copy'=>'nwdPaperInsulatedCableCopy','validate'=>'nwdPaperInsulatedCableValidate','lead'=>'nwdPaperInsulatedCableLead'),
         'xlpe-cable'=>array('file'=>'xlpe-cable.php','copy'=>'nwdXlpeCableCopy','validate'=>'nwdXlpeCableValidate','lead'=>'nwdXlpeCableLead'),
         'mobile-hv-lab'=>array('file'=>'mobile-hv-lab.php','copy'=>'nwdMobileHvLabCopy','validate'=>'nwdMobileHvLabValidate','lead'=>'nwdMobileHvLabLead'),
-        'hv-testing'=>array('file'=>'hv-testing.php','copy'=>'nwdHvTestingCopy','validate'=>'nwdHvTestingValidate','lead'=>'nwdHvTestingLead')
+        'hv-testing'=>array('file'=>'hv-testing.php','copy'=>'nwdHvTestingCopy','validate'=>'nwdHvTestingValidate','lead'=>'nwdHvTestingLead'),
+        'power-transformer'=>array('file'=>'power-transformer.php','copy'=>'nwdPowerTransformerCopy','validate'=>'nwdPowerTransformerValidate','lead'=>'nwdPowerTransformerLead')
     );
 }
 
