@@ -50,9 +50,9 @@ require_once ABSOLUTE_PATH . Custom::path('themes/editorial_pages.php');
 								</span>
 							</a>
 						</p>
-						<p class="contact-phone__request-service">
+						<?php if (NwdEditorialPages::specializedService($this->diafan) !== 'emergency-touch-voltage') { echo '<p class="contact-phone__request-service">
 							<a data-fancybox data-src="#modal" href="javascript:;" rel="nofollow">Заявка на обслуживание</a>
-						</p>
+						</p>'; } ?>
 					</div>
 					<a class="footer-contacts__item footer-contacts__item--mail" href="mailto:<insert name=" show_block" module="site" id="2" template="nohtml">" rel="nofollow">
 						<span itemprop="email">

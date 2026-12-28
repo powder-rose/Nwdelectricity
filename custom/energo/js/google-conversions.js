@@ -70,6 +70,16 @@
     if (['touch_step_voltage_scope_click', 'touch_step_voltage_email_click', 'touch_step_voltage_form_start',
          'touch_step_voltage_document_preview', 'touch_step_voltage_emergency_click'].indexOf(event.detail) !== -1) { record(event.detail); }
   });
+  // Expert reading and transition are interest events, not conversions.
+  document.addEventListener('nwd:emergency-touch-voltage-interest', function (event) {
+    if (location.pathname !== '/services/izmerenie-napryazheniya-prikosnoveniya-v-avariynyh-rezhimah/') { return; }
+    if (['emergency_voltage_hero_click', 'emergency_voltage_diagram_view',
+         'emergency_voltage_diagram_open', 'emergency_voltage_calculation_view',
+         'emergency_voltage_faq_open', 'emergency_voltage_service_click'].indexOf(event.detail) !== -1) {
+      record(event.detail);
+    }
+  });
+
   // The GA script is deferred; evaluate the landing independently rather than
   // depending on a custom event dispatched before the listener is registered.
   if (location.pathname === '/services/izmerenie-napryazheniya-prikosnoveniya-i-shaga/' && location.hash === '#raschet-stoimosti') {

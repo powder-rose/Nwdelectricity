@@ -262,4 +262,24 @@ foreach (array('/services/proverka-soprotivleniya-zazemliteley/','/services/zame
 }
 tehotchetRenderCheck($tx->query('//table')->length===3 && $tx->query('//img[contains(@src,"shema-") and @width="560" and @height="320"]')->length===2,'voltage comparison tables and SVG dimensions');
 tehotchetRenderCheck($tsvSchema['@graph'][5]['@type']==='ImageObject' && $tsvSchema['@graph'][6]['@type']==='ImageObject','voltage diagram image objects');
+$etvContext=new NwdRenderContext;$etvContext->_tpl=new NwdRenderTemplate;$etvContext->_site=(object)array('id'=>999);
+$etvParser=new Parser_theme($etvContext);
+$etvHtml=$etvParser->get_function_in_theme('<insert name="show_emergency_touch_voltage_content" />');
+$etvDoc=new DOMDocument;$prev=libxml_use_internal_errors(true);
+$etvDoc->loadHTML('<?xml encoding="UTF-8">'.$etvHtml,LIBXML_NONET);libxml_clear_errors();libxml_use_internal_errors($prev);
+$ex=new DOMXPath($etvDoc);
+tehotchetRenderCheck($ex->query('//h1')->length===1 && nwdTehotchetHeadingText($ex->query('//h1')->item(0))==='Напряжение прикосновения в аварийном режиме электроустановки','expert H1');
+tehotchetRenderCheck($ex->query('//section')->length===9 && $ex->query('//div[@class="faq-list"]/details')->length===10 && $ex->query('//table')->length===3,'expert nine sections and content');
+tehotchetRenderCheck($ex->query('//form')->length===0 && $ex->query('//a[@href="/services/izmerenie-napryazheniya-prikosnoveniya-i-shaga/#raschet-stoimosti"]')->length===1,'expert directs to existing main form');
+tehotchetRenderCheck($ex->query('//*[@data-stage-select]')->length===4 && $ex->query('//figure[@data-zoom-src]')->length===2 && $ex->query('//button[@class="dialog-close"]')->length===1,'expert interactive drawings and close control');
+tehotchetRenderCheck($ex->query('//*[@class="method-visual"]')->length===1 && $ex->query('//*[@class="limit-layout"]/aside')->length===1 && $ex->query('//*[@class="faq-side"]')->length===1,'expert bounded sticky panels');
+$etvSchema=json_decode($ex->query('//script[@type="application/ld+json"]')->item(0)->textContent,true);
+tehotchetRenderCheck($etvSchema['@graph'][1]['@type']==='TechArticle' && count($etvSchema['@graph'][3]['mainEntity'])===10 && strpos(json_encode($etvSchema),'"offers"')===false,'expert structured data without commercial offer');
+$footerSource=file_get_contents(ABSOLUTE_PATH.'custom/energo/themes/blocks/footer.php');
+preg_match_all('~<\?php(.*?)\?>~s',$footerSource,$footerFragments);
+foreach($footerFragments[1] as $index=>$fragment){
+    token_get_all('<?php '.$fragment,TOKEN_PARSE);
+}
+tehotchetRenderCheck(count($footerFragments[1])>0,'footer parser fragments');
+
 if(in_array('--html',$argv,true)){echo $html;}else{echo 'TEHOTCHET_RENDER_OK='.$checks."\n";}
