@@ -35,6 +35,7 @@ const services = [
   ["paper-insulated-cable", "paper-insulated-cable", "/services/ispytaniya-silovykh-kabeley-s-propitannoy-izolyaciei/", "D", "Испытания силовых кабелей с пропитанной бумажной изоляцией", "click_calculate", "generate_lead", "click_phone", "Спасибо! Заявка принята. Мы свяжемся с вами для уточнения характеристик кабельной линии и расчёта стоимости испытаний."],
   ["xlpe-cable", "xlpe-cable", "/services/ispytaniya-silovykh-kabeley-s-izolyatsiey-iz-polietilena/", "D", "Испытания силовых кабелей с изоляцией из сшитого полиэтилена (СПЭ)", "click_calculate", "generate_lead", "click_phone", "Спасибо! Заявка принята. Мы свяжемся с вами для уточнения характеристик кабельной линии и расчёта стоимости испытаний."],
   ["mobile-hv-lab", "mobile-hv-lab", "/services/vysokovoltnaya-laboratoriya-10-kv/", "D", "Передвижная высоковольтная лаборатория", "click_calculate", "generate_lead", "click_phone", "Спасибо! Заявка принята. Мы свяжемся с вами для уточнения характеристик объекта, согласования условий выезда и расчёта стоимости работ."],
+  ["hv-testing", "hv-testing", "/services/vysokovoltnye-ispytaniya-6-10-kv/", "D", "Высоковольтные испытания электрооборудования 6–10 кВ", "click_calculate", "generate_lead", "click_phone", "Спасибо! Заявка принята. Мы свяжемся с вами для уточнения состава оборудования и подготовки расчёта стоимости высоковольтных испытаний."],
   ["soil-resistivity", "soil-resistivity", "/services/izmerenie-udelnogo-soprotivleniya-grunta/", "D", "Измерение удельного сопротивления грунта", "soil_resistivity_calc_click", "soil_resistivity_form_submit", "soil_resistivity_phone_click", "Спасибо! Заявка принята. Специалист свяжется с вами для уточнения объёма измерений и расчёта стоимости."],
   ["grounding-passport", "grounding-passport", "/services/sostavlenie-pasporta-zazemlyayuschego-ustroystva/", "D", "Составление паспорта заземляющего устройства", "grounding_passport_calc_click", "grounding_passport_form_submit", null, "Спасибо! Заявка принята. Специалист свяжется с вами для уточнения задачи и расчёта стоимости оформления паспорта."],
   ["cable-repair", "cable-repair", "/services/remont-silovogo-kabelya-i-ustanovka-kabelnykh-muft/", "D", "Ремонт силового кабеля и монтаж кабельных муфт", "cable_repair_calc_click", "cable_repair_form_submit", null, "Спасибо! Заявка принята. Специалист свяжется с вами для уточнения обстоятельств повреждения и условий проведения ремонта."],
@@ -302,7 +303,7 @@ function page(spec, options = {}) {
 }
 
 function expectGoal(app, spec, goal, position = -1) {
-  assert.deepEqual(app.calls.ym.at(position), [114341229, 'reachGoal', goal, { service: spec.label, url: origin + spec.url, ...(spec.mode === "paper-insulated-cable" ? {service_id: "030"} : spec.mode === "xlpe-cable" ? {service_id: "031"} : spec.mode === "mobile-hv-lab" ? {service_id: "032"} : {}) }]);
+  assert.deepEqual(app.calls.ym.at(position), [114341229, 'reachGoal', goal, { service: spec.label, url: origin + spec.url, ...(spec.mode === "paper-insulated-cable" ? {service_id: "030"} : spec.mode === "xlpe-cable" ? {service_id: "031"} : spec.mode === "mobile-hv-lab" ? {service_id: "032"} : spec.mode === "hv-testing" ? {service_id: "033"} : {}) }]);
 }
 
 function expectError(app, field, text) {
@@ -318,22 +319,22 @@ function expectMessage(app, text, ok = false) {
   assert.equal(app.message.getAttribute('role'), ok ? 'status' : 'alert');
 }
 
-test('frozen catalog contains all 33 distinct modes and scoped goals in the 3/4/1/25 groups', () => {
-  assert.equal(services.length, 33);
-  for (const key of ['mode','asset','url']) assert.equal(new Set(services.map(s => s[key])).size, 33);
-  assert.deepEqual(['A','B','C','D'].map(group => services.filter(s => s.group === group).length), [3,4,1,25]);
+test('frozen catalog contains all 34 distinct modes and scoped goals in the 3/4/1/26 groups', () => {
+  assert.equal(services.length, 34);
+  for (const key of ['mode','asset','url']) assert.equal(new Set(services.map(s => s[key])).size, 34);
+  assert.deepEqual(['A','B','C','D'].map(group => services.filter(s => s.group === group).length), [3,4,1,26]);
   // Services 030/031 intentionally share goal names; the payload checks below
   // distinguish them by service_id. All other goals must remain unique.
   for (const [key, count, sharedGoal] of [
-    ['price', 33, 'click_calculate'],
-    ['submit', 33, 'generate_lead'],
-    ['tel', 14, 'click_phone']
+    ['price', 34, 'click_calculate'],
+    ['submit', 34, 'generate_lead'],
+    ['tel', 15, 'click_phone']
   ]) {
     const goals = services.map(s => s[key]).filter(Boolean);
     assert.equal(goals.length, count, key + ': exact goal inventory');
-    assert.equal(new Set(goals).size, count - 2, key + ': no unexpected duplicates');
+    assert.equal(new Set(goals).size, count - 3, key + ': no unexpected duplicates');
     assert.deepEqual(services.filter(s => s[key] === sharedGoal).map(s => s.mode).sort(),
-      ['mobile-hv-lab', 'paper-insulated-cable', 'xlpe-cable'], key + ': only services 030/031/032 share the goal');
+      ['hv-testing', 'mobile-hv-lab', 'paper-insulated-cable', 'xlpe-cable'], key + ': only services 030/031/032/033 share the goal');
   }
   // Unknown identifiers, prototype names and absence of a selecting script
   // must not attach handlers or modify attribution on unrelated pages.
@@ -348,9 +349,9 @@ test('frozen catalog contains all 33 distinct modes and scoped goals in the 3/4/
 });
 
 for (const spec of services) {
-  const modeFailure = ["single-line","registration-etl","illumination","industrial","cable-repair","grounding-passport","soil-resistivity","protection-operation","phasing-ru","occupational-safety","fire-safety","grounding-loop","touch-step-voltage","paper-insulated-cable","xlpe-cable","mobile-hv-lab"].includes(spec.mode) ? "Не удалось отправить заявку. Попробуйте ещё раз или позвоните нам по номеру 8 800 201-20-69." : failure;
-  const modePhoneEmpty = ["single-line","registration-etl","illumination","industrial","cable-repair","grounding-passport","soil-resistivity","protection-operation","phasing-ru","occupational-safety","fire-safety","grounding-loop","touch-step-voltage","paper-insulated-cable","xlpe-cable","mobile-hv-lab"].includes(spec.mode) ? "Укажите номер телефона для связи." : phoneEmpty;
-  const modePhoneInvalid = ["single-line","registration-etl","illumination","industrial","cable-repair","grounding-passport","soil-resistivity","protection-operation","phasing-ru","occupational-safety","fire-safety","grounding-loop","touch-step-voltage","paper-insulated-cable","xlpe-cable","mobile-hv-lab"].includes(spec.mode) ? "Проверьте правильность номера телефона." : phoneInvalid;
+  const modeFailure = ["single-line","registration-etl","illumination","industrial","cable-repair","grounding-passport","soil-resistivity","protection-operation","phasing-ru","occupational-safety","fire-safety","grounding-loop","touch-step-voltage","paper-insulated-cable","xlpe-cable","mobile-hv-lab","hv-testing"].includes(spec.mode) ? "Не удалось отправить заявку. Попробуйте ещё раз или позвоните нам по номеру 8 800 201-20-69." : failure;
+  const modePhoneEmpty = ["single-line","registration-etl","illumination","industrial","cable-repair","grounding-passport","soil-resistivity","protection-operation","phasing-ru","occupational-safety","fire-safety","grounding-loop","touch-step-voltage","paper-insulated-cable","xlpe-cable","mobile-hv-lab","hv-testing"].includes(spec.mode) ? "Укажите номер телефона для связи." : phoneEmpty;
+  const modePhoneInvalid = ["single-line","registration-etl","illumination","industrial","cable-repair","grounding-passport","soil-resistivity","protection-operation","phasing-ru","occupational-safety","fire-safety","grounding-loop","touch-step-voltage","paper-insulated-cable","xlpe-cable","mobile-hv-lab","hv-testing"].includes(spec.mode) ? "Проверьте правильность номера телефона." : phoneInvalid;
   test(spec.mode + ': click, capture, missing anchor, reduced motion and Yandex payload', () => {
     for (const opts of [{}, { reduce: true }, { noTarget: true }, { noForm: true }, { noAjax: true }, { noJquery: true }]) {
       const app = page(spec, opts);
@@ -569,7 +570,7 @@ for (const spec of services) {
       assert.deepEqual(privacy.snapshot(), {});
       expectMessage(privacy, spec.success, true);
       // YM and GA4 have different existing contracts; do not silently change them.
-      if (['xlpe-cable','mobile-hv-lab'].includes(spec.mode)) { assert.deepEqual(privacy.calls.ym, []); }
+      if (['xlpe-cable','mobile-hv-lab','hv-testing'].includes(spec.mode)) { assert.deepEqual(privacy.calls.ym, []); }
       else { expectGoal(privacy, spec, spec.price, 0); expectGoal(privacy, spec, spec.submit, 1); }
     }
     for (const opts of [{ nativeValid: false }, { previousResult: false }]) {
@@ -1282,4 +1283,32 @@ test('xlpe-cable: full-height sticky drawing and form without nested scroll', ()
   assert.match(css,/#cable-panel \.cable-svg\{max-height:none\}/);
   assert.match(css,/\.form-sticky \.form-card\{max-height:none;overflow:visible/);
   assert.match(css,/\.jump\{position:static;top:auto/);
+});
+
+test('hv-testing: accessible scope selection and contained sticky form', () => {
+  const elements = [];
+  function element() {
+    const listeners = {};
+    return { listeners, attrs:{}, classList:{ values:new Set(), toggle(n,on){if(on)this.values.add(n);else this.values.delete(n);}, add(n){this.values.add(n);} },
+      addEventListener(n,fn){listeners[n]=fn;}, setAttribute(n,v){this.attrs[n]=v;}, getBoundingClientRect(){return {height: this.height || 100};},
+      focus(){this.focused=true;} };
+  }
+  const tabs=Array.from({length:11},element), panels=Array.from({length:11},element);
+  const choose=element(), card=element(), picker=element(), header=element(), root=element();
+  picker.querySelectorAll=s=>s==='.scope-tab'?tabs:panels;
+  picker.querySelector=()=>choose;
+  root.querySelector=s=>s==='.scope-picker'?picker:s==='.form-sticky'?card:null;
+  root.style={values:{},setProperty(n,v){this.values[n]=v;}};
+  const document={querySelector:s=>s==='.hv-testing-content'?root:header,addEventListener(){}};
+  const window={innerWidth:1280,innerHeight:850,addEventListener(){}};
+  vm.runInNewContext(source('hv-testing-interactions.js'),{window,document});
+  assert.equal(picker.classList.values.has('is-enhanced'),true);
+  assert.equal(panels[0].hidden,false);assert.equal(panels[1].hidden,true);
+  tabs[0].listeners.keydown({key:'End',preventDefault(){}});
+  assert.equal(tabs[10].focused,true);assert.equal(tabs[10].attrs['aria-selected'],'true');
+  assert.equal(panels[10].hidden,false);assert.equal(panels[0].hidden,true);
+  choose.value='3';choose.listeners.change();assert.equal(tabs[3].attrs['aria-selected'],'true');
+  assert.equal(card.classList.values.has('can-stick'),true);
+  const css=fs.readFileSync(path.join(__dirname,'../custom/energo/css/hv-testing.css'),'utf8');
+  assert.match(css,/\.form-sticky\.can-stick\{top:var\(--hv-form-top,var\(--sticky-top\)\);max-height:none;overflow:visible\}/);
 });

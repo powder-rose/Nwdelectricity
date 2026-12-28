@@ -39,6 +39,7 @@ function nwdRenderServiceForm($result, $mode)
         'paper-insulated-cable'=>'bpi_',
         'xlpe-cable'=>'xlpe_',
         'mobile-hv-lab'=>'hv_',
+        'hv-testing'=>'hvtest_',
     );
     $service = nwdFeedbackResolveService($mode);
     if ($service === null || !isset($prefixes[$mode])) {
@@ -102,6 +103,14 @@ function nwdRenderServiceForm($result, $mode)
         $markId=$instance.'_mark';
         echo '<div class="fn-form__field fn-form__field--hv-location"><label for="'.$markId.'">Местонахождение объекта</label><input id="'.$markId.'" name="nwd_hv_location" type="text" autocomplete="street-address" maxlength="250" placeholder="Город, адрес объекта" aria-describedby="'.$markId.'_error"><span id="'.$markId.'_error" class="errors error_nwd_hv_location" role="alert" style="display:none"></span></div>';
         foreach (array('nwd_hv_object'=>array('objects','Тип объекта',' fn-form__field--hv-short'),'nwd_hv_voltage'=>array('voltages','Номинальное напряжение',' fn-form__field--hv-short')) as $name=>$spec) {
+            $choiceId=$instance.'_'.$name;
+            echo '<div class="fn-form__field'.$spec[2].'"><label for="'.$choiceId.'">'.$spec[1].'</label><select id="'.$choiceId.'" name="'.$name.'" aria-describedby="'.$choiceId.'_error"><option value="">Не выбрано</option>';
+            foreach ($copy[$spec[0]] as $choice) { echo '<option value="'.$escape($choice).'">'.$escape($choice).'</option>'; }
+            echo '</select><span id="'.$choiceId.'_error" class="errors error_'.$name.'" role="alert" style="display:none"></span></div>';
+        }
+    }
+    if ($mode==='hv-testing' && $type==='textarea') {
+        foreach (array('nwd_hvtest_equipment'=>array('equipment','Тип оборудования',''),'nwd_hvtest_voltage'=>array('voltages','Номинальное напряжение',' fn-form__field--hvtest-short'),'nwd_hvtest_purpose'=>array('purposes','Цель испытаний',' fn-form__field--hvtest-short')) as $name=>$spec) {
             $choiceId=$instance.'_'.$name;
             echo '<div class="fn-form__field'.$spec[2].'"><label for="'.$choiceId.'">'.$spec[1].'</label><select id="'.$choiceId.'" name="'.$name.'" aria-describedby="'.$choiceId.'_error"><option value="">Не выбрано</option>';
             foreach ($copy[$spec[0]] as $choice) { echo '<option value="'.$escape($choice).'">'.$escape($choice).'</option>'; }
