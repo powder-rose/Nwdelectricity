@@ -14,11 +14,13 @@
         window.gtag('config', stream, { send_page_view: false });
         configured = true;
       }
-      window.gtag('event', name, {
+      var params = {
         send_to: stream,
         page_location: location.origin + location.pathname,
         page_referrer: document.referrer.split(/[?#]/)[0]
-      });
+      };
+      if (location.pathname === '/services/ispytaniya-silovykh-kabeley-s-propitannoy-izolyaciei/') { params.service_id = '030'; }
+      window.gtag('event', name, params);
     } catch (ignored) {
       // Tracking must never interrupt feedback, dialing or navigation.
     }
@@ -27,6 +29,11 @@
   document.addEventListener('nwd:feedback-accepted', function (event) {
     if (event.detail === 'lead') { record('generate_lead'); }
     if (event.detail === 'document') { record('document_request'); }
+  });
+
+  document.addEventListener('nwd:paper-insulated-cable-interest', function (event) {
+    if (location.pathname !== '/services/ispytaniya-silovykh-kabeley-s-propitannoy-izolyaciei/') { return; }
+    if (['click_calculate','click_test_scope','click_certificate','form_start','click_phone','click_email','faq_open'].indexOf(event.detail) !== -1) { record(event.detail); }
   });
 
   // Service 022 interest events share the same GA4 configuration and privacy guard.

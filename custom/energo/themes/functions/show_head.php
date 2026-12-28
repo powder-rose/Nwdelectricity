@@ -40,7 +40,7 @@ if ($canonical && substr($canonical, 0, 4) !== 'http') {
 if (!$canonical && $isLanding && !$this->diafan->_route->page && !$this->diafan->_route->sort) {
     $canonical = $pageUrl;
 }
-if ($rewrite === 'services/izmerenie-napryazheniya-prikosnoveniya-v-avariynyh-rezhimah' || $rewrite === 'services/elektroizmeritelnaya-laboratoriya') { $canonical = $pageUrl; }
+if ($rewrite === 'services/izmerenie-napryazheniya-prikosnoveniya-v-avariynyh-rezhimah' || $rewrite === 'services/elektroizmeritelnaya-laboratoriya' || $rewrite === 'services/ispytaniya-silovykh-kabeley-s-propitannoy-izolyaciei') { $canonical = $pageUrl; }
 $libraryFiltered=false;
 if ($rewrite==='biblioteka') {
     $libraryFiltered=isset($_GET['q']) || isset($_GET['type']) || isset($_GET['sort']);
@@ -82,7 +82,7 @@ if ($libraryFiltered) {
     echo 'noindex, follow';
 } elseif ($this->diafan->_site->noindex) {
 	echo 'noindex';
-} elseif ($rewrite === 'services/izmerenie-napryazheniya-prikosnoveniya-v-avariynyh-rezhimah' || $rewrite === 'services/izmerenie-napryazheniya-prikosnoveniya-i-shaga' || $rewrite === 'services/kontur-zazemleniya') {
+} elseif ($rewrite === 'services/izmerenie-napryazheniya-prikosnoveniya-v-avariynyh-rezhimah' || $rewrite === 'services/izmerenie-napryazheniya-prikosnoveniya-i-shaga' || $rewrite === 'services/kontur-zazemleniya' || $rewrite === 'services/ispytaniya-silovykh-kabeley-s-propitannoy-izolyaciei') {
     echo 'index, follow, max-image-preview:large';
 } elseif ($rewrite === 'services/komplekt-dokumentov-po-pozharnoy-bezopasnosti') {
     echo 'index, follow, max-image-preview:large';
@@ -134,7 +134,12 @@ if (in_array('visitors', $this->diafan->installed_modules)) {
 	}
 }
 
-if ($rewrite === 'services/izmerenie-napryazheniya-prikosnoveniya-v-avariynyh-rezhimah') {
+if ($rewrite === 'services/ispytaniya-silovykh-kabeley-s-propitannoy-izolyaciei') {
+    $bpi = require ABSOLUTE_PATH . 'custom/energo/themes/paper_insulated_cable_content.php';
+    echo '<meta property="og:title" content="' . htmlspecialchars($bpi['ogTitle'], ENT_QUOTES, 'UTF-8') . '" />';
+    echo '<meta property="og:description" content="' . htmlspecialchars($bpi['ogDescription'], ENT_QUOTES, 'UTF-8') . '" />';
+    echo '<meta property="og:image" content="' . htmlspecialchars(BASE_PATH_HREF . 'custom/energo/images/paper-insulated-cable/ispytaniya-kabeley-s-bumazhnoy-izolyaciey-og.webp', ENT_QUOTES, 'UTF-8') . '" />';
+} elseif ($rewrite === 'services/izmerenie-napryazheniya-prikosnoveniya-v-avariynyh-rezhimah') {
     $etv = require ABSOLUTE_PATH . 'custom/energo/themes/emergency_touch_voltage_content.php';
     echo '<meta property="og:title" content="' . htmlspecialchars($etv['ogTitle'], ENT_QUOTES, 'UTF-8') . '" />';
     echo '<meta property="og:description" content="' . htmlspecialchars($etv['ogDescription'], ENT_QUOTES, 'UTF-8') . '" />';

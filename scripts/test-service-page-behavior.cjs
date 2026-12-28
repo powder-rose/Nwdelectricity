@@ -32,6 +32,7 @@ const services = [
   ["fire-safety", "fire-safety", "/services/komplekt-dokumentov-po-pozharnoy-bezopasnosti/", "D", "Разработка документации по пожарной безопасности", "fire_safety_calc_click", "fire_safety_form_submit", "fire_safety_phone_click", "Спасибо! Заявка принята. Специалист свяжется с вами для уточнения состава документации и расчёта стоимости."],
   ["grounding-loop", "grounding-loop", "/services/kontur-zazemleniya/", "D", "Проверка контура заземления", "grounding_loop_calc_click", "grounding_loop_form_submit", "grounding_loop_phone_click", "Спасибо! Заявка принята. Специалист электролаборатории свяжется с вами для уточнения объёма работ и расчёта стоимости."],
   ["touch-step-voltage", "touch-step-voltage", "/services/izmerenie-napryazheniya-prikosnoveniya-i-shaga/", "D", "Измерение напряжения прикосновения и шага", "touch_step_voltage_calc_click", "touch_step_voltage_form_submit", "touch_step_voltage_phone_click", "Спасибо! Заявка принята. Специалист электролаборатории свяжется с вами для уточнения объёма измерений и расчёта стоимости."],
+  ["paper-insulated-cable", "paper-insulated-cable", "/services/ispytaniya-silovykh-kabeley-s-propitannoy-izolyaciei/", "D", "Испытания силовых кабелей с пропитанной бумажной изоляцией", "click_calculate", "generate_lead", "click_phone", "Спасибо! Заявка принята. Мы свяжемся с вами для уточнения характеристик кабельной линии и расчёта стоимости испытаний."],
   ["soil-resistivity", "soil-resistivity", "/services/izmerenie-udelnogo-soprotivleniya-grunta/", "D", "Измерение удельного сопротивления грунта", "soil_resistivity_calc_click", "soil_resistivity_form_submit", "soil_resistivity_phone_click", "Спасибо! Заявка принята. Специалист свяжется с вами для уточнения объёма измерений и расчёта стоимости."],
   ["grounding-passport", "grounding-passport", "/services/sostavlenie-pasporta-zazemlyayuschego-ustroystva/", "D", "Составление паспорта заземляющего устройства", "grounding_passport_calc_click", "grounding_passport_form_submit", null, "Спасибо! Заявка принята. Специалист свяжется с вами для уточнения задачи и расчёта стоимости оформления паспорта."],
   ["cable-repair", "cable-repair", "/services/remont-silovogo-kabelya-i-ustanovka-kabelnykh-muft/", "D", "Ремонт силового кабеля и монтаж кабельных муфт", "cable_repair_calc_click", "cable_repair_form_submit", null, "Спасибо! Заявка принята. Специалист свяжется с вами для уточнения обстоятельств повреждения и условий проведения ремонта."],
@@ -299,7 +300,7 @@ function page(spec, options = {}) {
 }
 
 function expectGoal(app, spec, goal, position = -1) {
-  assert.deepEqual(app.calls.ym.at(position), [114341229, 'reachGoal', goal, { service: spec.label, url: origin + spec.url }]);
+  assert.deepEqual(app.calls.ym.at(position), [114341229, 'reachGoal', goal, { service: spec.label, url: origin + spec.url, ...(spec.mode === "paper-insulated-cable" ? {service_id: "030"} : {}) }]);
 }
 
 function expectError(app, field, text) {
@@ -315,11 +316,11 @@ function expectMessage(app, text, ok = false) {
   assert.equal(app.message.getAttribute('role'), ok ? 'status' : 'alert');
 }
 
-test('frozen catalog contains all 30 distinct modes and goals in the 3/4/1/22 groups', () => {
-  assert.equal(services.length, 30);
-  for (const key of ['mode','asset','url','price','submit']) assert.equal(new Set(services.map(s => s[key])).size, 30);
-  assert.deepEqual(['A','B','C','D'].map(group => services.filter(s => s.group === group).length), [3,4,1,22]);
-  assert.equal(services.filter(s => s.tel).length, 11);
+test('frozen catalog contains all 31 distinct modes and goals in the 3/4/1/23 groups', () => {
+  assert.equal(services.length, 31);
+  for (const key of ['mode','asset','url','price','submit']) assert.equal(new Set(services.map(s => s[key])).size, 31);
+  assert.deepEqual(['A','B','C','D'].map(group => services.filter(s => s.group === group).length), [3,4,1,23]);
+  assert.equal(services.filter(s => s.tel).length, 12);
   // Unknown identifiers, prototype names and absence of a selecting script
   // must not attach handlers or modify attribution on unrelated pages.
   for (const opts of [{ noCurrentScript: true }, { serviceMode: 'constructor' }, { serviceMode: '__proto__' }, { serviceMode: 'unlisted' }]) {
@@ -333,9 +334,9 @@ test('frozen catalog contains all 30 distinct modes and goals in the 3/4/1/22 gr
 });
 
 for (const spec of services) {
-  const modeFailure = ["single-line","registration-etl","illumination","industrial","cable-repair","grounding-passport","soil-resistivity","protection-operation","phasing-ru","occupational-safety","fire-safety","grounding-loop","touch-step-voltage"].includes(spec.mode) ? "Не удалось отправить заявку. Попробуйте ещё раз или позвоните нам по номеру 8 800 201-20-69." : failure;
-  const modePhoneEmpty = ["single-line","registration-etl","illumination","industrial","cable-repair","grounding-passport","soil-resistivity","protection-operation","phasing-ru","occupational-safety","fire-safety","grounding-loop","touch-step-voltage"].includes(spec.mode) ? "Укажите номер телефона для связи." : phoneEmpty;
-  const modePhoneInvalid = ["single-line","registration-etl","illumination","industrial","cable-repair","grounding-passport","soil-resistivity","protection-operation","phasing-ru","occupational-safety","fire-safety","grounding-loop","touch-step-voltage"].includes(spec.mode) ? "Проверьте правильность номера телефона." : phoneInvalid;
+  const modeFailure = ["single-line","registration-etl","illumination","industrial","cable-repair","grounding-passport","soil-resistivity","protection-operation","phasing-ru","occupational-safety","fire-safety","grounding-loop","touch-step-voltage","paper-insulated-cable"].includes(spec.mode) ? "Не удалось отправить заявку. Попробуйте ещё раз или позвоните нам по номеру 8 800 201-20-69." : failure;
+  const modePhoneEmpty = ["single-line","registration-etl","illumination","industrial","cable-repair","grounding-passport","soil-resistivity","protection-operation","phasing-ru","occupational-safety","fire-safety","grounding-loop","touch-step-voltage","paper-insulated-cable"].includes(spec.mode) ? "Укажите номер телефона для связи." : phoneEmpty;
+  const modePhoneInvalid = ["single-line","registration-etl","illumination","industrial","cable-repair","grounding-passport","soil-resistivity","protection-operation","phasing-ru","occupational-safety","fire-safety","grounding-loop","touch-step-voltage","paper-insulated-cable"].includes(spec.mode) ? "Проверьте правильность номера телефона." : phoneInvalid;
   test(spec.mode + ': click, capture, missing anchor, reduced motion and Yandex payload', () => {
     for (const opts of [{}, { reduce: true }, { noTarget: true }, { noForm: true }, { noAjax: true }, { noJquery: true }]) {
       const app = page(spec, opts);
@@ -1195,4 +1196,35 @@ test('emergency voltage expert panels, diagram zoom and main-service interest', 
   navigator.globalPrivacyControl=true;cta.fire('click');assert.equal(goals.length,4);
   window.innerWidth=390;resize();panels.forEach(panel=>assert.equal(panel.style.position,'static'));
   window.innerWidth=1440;window.innerHeight=400;resize();assert.equal(panels[0].style.position,'static');
+});
+
+test('paper-insulated-cable: drawing and native form stay bounded on short desktop; headings fall back', () => {
+  const panel = (kind,height) => {
+    const classes = new Set([kind]);
+    return { classes, getBoundingClientRect: () => ({height}), classList: {
+      contains: key => classes.has(key), toggle: (key,on) => on ? classes.add(key) : classes.delete(key)
+    }};
+  };
+  const drawing = panel('diagram-sticky', 660), form = panel('form-sticky', 740), heading = panel('faq-heading', 550);
+  const props = {};
+  const root = {
+    querySelector: () => null, querySelectorAll: selector => selector === '.stick' ? [drawing,form,heading] : [],
+    style: {setProperty: (name,value) => { props[name]=value; }},
+    addEventListener() {}
+  };
+  const handlers = {};
+  const window = {innerHeight:900,addEventListener: (event,fn) => { handlers[event]=fn; }};
+  const document = {querySelector: selector => selector === '.bpi-content' ? root : selector === '.page-header' ? {getBoundingClientRect:()=>({height:84})} : null,addEventListener() {}};
+  vm.runInNewContext(source('paper-insulated-cable-interactions.js'),{window,document});
+  assert.equal(props['--bpi-sticky-top'],'104px');
+  assert.equal(props['--bpi-available'],'780px');
+  assert.ok(!heading.classes.has('too-tall'));
+  window.innerHeight=640;handlers.resize();
+  assert.equal(props['--bpi-available'],'520px');
+  assert.ok(heading.classes.has('too-tall'));
+  assert.ok(!drawing.classes.has('too-tall') && !form.classes.has('too-tall'));
+  const css = fs.readFileSync(path.join(__dirname,'../custom/energo/css/paper-insulated-cable.css'),'utf8');
+  assert.match(css,/\.diagram-sticky \.figure-panel\{max-height:var\(--bpi-available\);overflow:auto/);
+  assert.match(css,/\.form-sticky \.form-card\{max-height:var\(--bpi-available\);overflow:auto/);
+  assert.match(css,/@media\(max-width:900px\)\{\s*\.page-paper-insulated-cable \.bpi-content \.stick\{position:static\}/);
 });

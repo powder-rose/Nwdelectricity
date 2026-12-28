@@ -36,7 +36,7 @@ class Model extends Diafan {
 class NwdRenderTemplate {
     public function htmleditor($value) { return $value; }
     public function get($view,$module,$result,$template) {
-        if ($view!=='form' || $module!=='feedback' || !in_array($template,array('tehotchet','popup','single_line','registration_etl','illumination','industrial','cable_repair','grounding_passport','soil_resistivity','protection_operation','phasing_ru','occupational_safety','fire_safety','grounding_loop','touch_step_voltage'),true)) { throw new RuntimeException('Unexpected native form view'); }
+        if ($view!=='form' || $module!=='feedback' || !in_array($template,array('tehotchet','popup','single_line','registration_etl','illumination','industrial','cable_repair','grounding_passport','soil_resistivity','protection_operation','phasing_ru','occupational_safety','fire_safety','grounding_loop','touch_step_voltage','paper_insulated_cable'),true)) { throw new RuntimeException('Unexpected native form view'); }
         if($template==='popup'){$result['error']='';foreach($result['rows'] as &$row){$row['required']=$row['required']??false;$result['error_p'.$row['id']]='';}unset($row);}
         ob_start();require ABSOLUTE_PATH.'custom/energo/modules/feedback/views/feedback.view.form_'.$template.'.php';return ob_get_clean();
     }
@@ -275,6 +275,18 @@ tehotchetRenderCheck($ex->query('//*[@data-stage-select]')->length===4 && $ex->q
 tehotchetRenderCheck($ex->query('//*[@class="method-visual"]')->length===1 && $ex->query('//*[@class="limit-layout"]/aside')->length===1 && $ex->query('//*[@class="faq-side"]')->length===1,'expert bounded sticky panels');
 $etvSchema=json_decode($ex->query('//script[@type="application/ld+json"]')->item(0)->textContent,true);
 tehotchetRenderCheck($etvSchema['@graph'][1]['@type']==='TechArticle' && count($etvSchema['@graph'][3]['mainEntity'])===10 && strpos(json_encode($etvSchema),'"offers"')===false,'expert structured data without commercial offer');
+$bpiContext=new NwdRenderContext;$bpiContext->_tpl=new NwdRenderTemplate;$bpiContext->_site=(object)array('id'=>999);
+$bpiParser=new Parser_theme($bpiContext);
+$bpiHtml=$bpiParser->get_function_in_theme('<insert name="show_paper_insulated_cable_content" />');
+$bpiDoc=new DOMDocument;$prev=libxml_use_internal_errors(true);
+$bpiDoc->loadHTML('<?xml encoding="UTF-8">'.$bpiHtml,LIBXML_NONET);libxml_clear_errors();libxml_use_internal_errors($prev);
+$bx=new DOMXPath($bpiDoc);
+tehotchetRenderCheck($bx->query('//h1')->length===1 && $bx->query('//section')->length===10,'BPI ten sections and single H1');
+tehotchetRenderCheck($bx->query('//div[@class="faq-list"]/details')->length===13,'BPI thirteen FAQ answers');
+tehotchetRenderCheck($bx->query('//button[contains(@class,"legend-btn")]')->length===7 && $bx->query('//*[contains(@class,"diagram-sticky")]')->length===1,'BPI seven interactive layers and sticky drawing');
+tehotchetRenderCheck($bx->query('//*[contains(@class,"form-sticky")]')->length===1 && $bx->query('//form[@data-fn-form]')->length===1,'BPI sticky native form');
+tehotchetRenderCheck($bx->query('//*[@data-fn-field]')->length===4 && $bx->query('//*[@name="nwd_bpi_mark" or @name="nwd_bpi_voltage" or @name="nwd_bpi_purpose"]')->length===3,'BPI native and optional fields');
+tehotchetRenderCheck($bx->query('//*[contains(concat(" ",normalize-space(@class)," ")," doc-entry ")]')->length===4 && $bx->query('//*[contains(concat(" ",normalize-space(@class)," ")," doc-main ")]')->length===1,'BPI emphasized report and four protocols');
 $footerSource=file_get_contents(ABSOLUTE_PATH.'custom/energo/themes/blocks/footer.php');
 preg_match_all('~<\?php(.*?)\?>~s',$footerSource,$footerFragments);
 foreach($footerFragments[1] as $index=>$fragment){

@@ -36,6 +36,7 @@ function nwdRenderServiceForm($result, $mode)
         'fire-safety'=>'fs_',
         'grounding-loop'=>'gl_',
         'touch-step-voltage'=>'tsv_',
+        'paper-insulated-cable'=>'bpi_',
     );
     $service = nwdFeedbackResolveService($mode);
     if ($service === null || !isset($prefixes[$mode])) {
@@ -74,6 +75,16 @@ function nwdRenderServiceForm($result, $mode)
     if ($mode==='touch-step-voltage' && $type==='textarea') {
         $addressId=$instance.'_address';
         echo '<div class="fn-form__field fn-form__field--address"><label for="'.$addressId.'">Адрес объекта</label><input id="'.$addressId.'" name="nwd_touch_step_address" type="text" autocomplete="street-address" maxlength="250" placeholder="Город, адрес обследуемого объекта" aria-describedby="'.$addressId.'_error"><span id="'.$addressId.'_error" class="errors error_nwd_touch_step_address" role="alert" style="display:none"></span></div>';
+    }
+    if ($mode==='paper-insulated-cable' && $type==='textarea') {
+        $markId=$instance.'_mark';
+        echo '<div class="fn-form__field fn-form__field--bpi-short"><label for="'.$markId.'">Марка кабеля</label><input id="'.$markId.'" name="nwd_bpi_mark" type="text" maxlength="120" placeholder="Например, АСБ 3×120" aria-describedby="'.$markId.'_error"><span id="'.$markId.'_error" class="errors error_nwd_bpi_mark" role="alert" style="display:none"></span></div>';
+        foreach (array('nwd_bpi_voltage'=>array('voltages','Номинальное напряжение',' fn-form__field--bpi-short'),'nwd_bpi_purpose'=>array('purposes','Цель испытаний','')) as $name=>$spec) {
+            $choiceId=$instance.'_'.$name;
+            echo '<div class="fn-form__field'.$spec[2].'"><label for="'.$choiceId.'">'.$spec[1].'</label><select id="'.$choiceId.'" name="'.$name.'" aria-describedby="'.$choiceId.'_error"><option value="">Не выбрано</option>';
+            foreach ($copy[$spec[0]] as $choice) { echo '<option value="'.$escape($choice).'">'.$escape($choice).'</option>'; }
+            echo '</select><span id="'.$choiceId.'_error" class="errors error_'.$name.'" role="alert" style="display:none"></span></div>';
+        }
     }
     if ($mode==='phasing-ru' && $type==='textarea') {
         foreach (array('nwd_ru_equipment'=>array('equipment','Тип оборудования','Выберите тип'),'nwd_ru_voltage'=>array('voltages','Номинальное напряжение','Выберите')) as $name=>$spec) {
