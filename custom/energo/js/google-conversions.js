@@ -21,6 +21,7 @@
       };
       if (location.pathname === '/services/ispytaniya-silovykh-kabeley-s-propitannoy-izolyaciei/') { params.service_id = '030'; }
       if (location.pathname === '/services/ispytaniya-silovykh-kabeley-s-izolyatsiey-iz-polietilena/') { params.service_id = '031'; }
+      if (location.pathname === '/services/vysokovoltnaya-laboratoriya-10-kv/') { params.service_id = '032'; }
       window.gtag('event', name, params);
     } catch (ignored) {
       // Tracking must never interrupt feedback, dialing or navigation.
@@ -40,6 +41,11 @@
   document.addEventListener('nwd:xlpe-cable-interest', function (event) {
     if (location.pathname !== '/services/ispytaniya-silovykh-kabeley-s-izolyatsiey-iz-polietilena/') { return; }
     if (['click_calculate','click_test_scope','click_certificate','form_start','click_phone','click_email','faq_open'].indexOf(event.detail) !== -1) { record(event.detail); }
+  });
+
+  document.addEventListener('nwd:mobile-hv-lab-interest', function (event) {
+    if (location.pathname !== '/services/vysokovoltnaya-laboratoriya-10-kv/') { return; }
+    if (['click_calculate','click_test_scope','click_related_service','form_start','click_phone','click_email','faq_open'].indexOf(event.detail) !== -1) { record(event.detail); }
   });
 
   // Service 022 interest events share the same GA4 configuration and privacy guard.

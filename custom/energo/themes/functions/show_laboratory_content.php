@@ -3,6 +3,8 @@ if (!defined('DIAFAN')) { http_response_code(404);exit; }
 $nwd=require ABSOLUTE_PATH.Custom::path('themes/laboratory_content.php');
 require_once ABSOLUTE_PATH.Custom::path('themes/laboratory_links.php');
 $paths=array();foreach($nwd['groups'] as $g){foreach($g['links'] as $l){$paths[]=$l[1];}}foreach($nwd['useful'] as $l){$paths[]=$l[1];}
+$hvPath='/services/vysokovoltnaya-laboratoriya-10-kv/';
+$paths[]=$hvPath;
 $active=nwdLaboratoryActivePaths(array_unique($paths));
 $e=function($v){return htmlspecialchars($v,ENT_QUOTES | ENT_SUBSTITUTE,'UTF-8');};
 $link=function($text,$anchor,$path)use($e,$active){return str_replace($e($anchor),isset($active[$path])?'<a href="'.$e($path).'">'.$e($anchor).'</a>':$e($anchor),$e($text));};
@@ -20,7 +22,7 @@ $pdf='/custom/energo/documents/svidetelstvo-elektrolaboratorii-specenergorazviti
 </div></section>
 <section class="etl-section etl-catalog container" aria-labelledby="etl-catalog-title"><h2 id="etl-catalog-title"><?= str_replace('лаборатории','<span class="etl-title-accent">лаборатории</span>',$heading($nwd['catalogTitle'])) ?></h2><p class="etl-section-intro"><?= $e($nwd['catalogIntro']) ?></p>
 <div class="etl-catalog__columns"><?php foreach(array(array(0,1),array(2,3)) as $column){echo '<div class="etl-catalog__column">';foreach($column as $i){$g=$nwd['groups'][$i];echo '<div class="etl-catalog__group"><div class="etl-catalog__group-head"><h3>'.$e($g['title']).'</h3></div><ul>';foreach($g['links'] as $item){echo '<li>'.(isset($active[$item[1]])?'<a href="'.$e($item[1]).'">'.$e($item[0]).'</a>':'<span>'.$e($item[0]).'</span>').'</li>';}echo '</ul></div>';}echo '</div>';} ?></div>
-<p class="etl-catalog__outro"><?= $e($nwd['catalogOutro']) ?></p></section>
+<p class="etl-catalog__outro"><?= $e($nwd['catalogOutro']) ?></p><?php if (isset($active[$hvPath])) { ?><p class="etl-catalog__outro">Для организации выездных испытаний оборудования 6–10 кВ: <a href="<?= $e($hvPath) ?>">передвижная высоковольтная лаборатория</a>.</p><?php } ?></section>
 <section class="etl-section etl-when" aria-labelledby="etl-when-title"><div class="container">
 <div class="etl-when__head"><h2 id="etl-when-title"><?= str_replace('необходимы','<span class="etl-when__highlight">необходимы</span>',$heading($nwd['whenTitle'])) ?></h2><p class="etl-when__intro"><?php $whenIntro=explode('. ',$nwd['whenIntro'],2); ?><span><?= $e($whenIntro[0]) ?>.</span> <span><?= $e($whenIntro[1]) ?></span></p></div>
 <div class="etl-when__cases"><p><?= $e($nwd['whenLead']) ?></p><ul><?php foreach($nwd['whenItems'] as $i=>$item){$text=$i===0?$link($item,'приёмо-сдаточные испытания','/services/ekspluatatsionnye-i-priemo-sdatochnye-ispytaniya/'):$e($item);$parts=explode('. ',$text,2);echo '<li><strong>'.$parts[0].'.</strong> <span>'.($parts[1]??'').'</span></li>';} ?></ul></div>

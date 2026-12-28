@@ -374,4 +374,14 @@ nwdTrpInstall($xlpe,1,false,true);labAssert($state===$before,'XLPE preflight rea
 $saved=nwdTrpInstall($xlpe,1,false,false);
 labAssert($state['row']['theme']==='xlpe_cable.php' && $state['row']['name1']===panelHtml($xlpe['menuName']) && $state['row']['keywords1']==='','XLPE native theme and metadata');
 nwdTrpRollback($xlpe,$saved);labAssert($state['row']===$before['row'],'XLPE route rollback');
+require_once __DIR__.'/mobile-hv-lab-price.php';
+$hv=require dirname(__DIR__).'/custom/energo/themes/mobile_hv_lab_content.php';
+$hvPrice=nwdMobileHvLabPriceCatalog($xlpePrice);
+labAssert(strpos($hvPrice,'<a href="/services/vysokovoltnaya-laboratoriya-10-kv/">Выезд передвижной высоковольтной лаборатории</a>')!==false && strpos($hvPrice,'<td>Выезд</td><td>По запросу</td>')!==false,'HV price on request');
+labAssert(nwdMobileHvLabPriceCatalog($hvPrice)===$hvPrice,'HV price idempotent');
+labAssert(nwdMobileHvLabPriceCatalog($xlpeLocalCatalog,true)!==$xlpeLocalCatalog,'HV legacy local catalogue supported');
+labAssert(labReject(function()use($xlpeLocalCatalog){nwdMobileHvLabPriceCatalog($xlpeLocalCatalog); }),'HV explicit local migration required');
+$d=(object)array('_site'=>(object)array('rewrite'=>$hv['path']));
+labAssert(NwdEditorialPages::specializedService($d)==='mobile-hv-lab','HV native dispatch');
+
 echo 'TEHOTCHET_PAGE_OK='.$checks."\n";

@@ -34,7 +34,7 @@ foreach (array('diagnostics','db','encoding','document_identity') as $file) {
 }
 // An obsolete adapter may still exist on the server until deployment cleanup.
 $fixture->write('custom/energo/themes/functions/btr.php', '<?php $GLOBALS["legacyAdapterLoaded"] = true; throw new LogicException("Retired CRM adapter must not be loaded");');
-integrationCheck(!is_file(ABSOLUTE_PATH.'config.php') && count($services)===32,'private tree and independent inventory');
+integrationCheck(!is_file(ABSOLUTE_PATH.'config.php') && count($services)===33,'private tree and independent inventory');
 
 // No production DB class or bootstrap is loaded. Unexpected SQL is an
 // assertion failure even if production code would catch the exception.
@@ -396,6 +396,10 @@ $modes['xlpe-cable']['post']['nwd_xlpe_mark']='АПвПу 1×240/25';
 $modes['xlpe-cable']['post']['nwd_xlpe_voltage']='10 кВ';
 $modes['xlpe-cable']['post']['nwd_xlpe_purpose']='Испытания после ремонта';
 $modes['xlpe-cable']['message']="Номер услуги: 031\nМарка кабеля: АПвПу 1×240/25\nНоминальное напряжение: 10 кВ\nВид испытаний: Испытания после ремонта\n".$modes['xlpe-cable']['message'];
+$modes['mobile-hv-lab']['post']['nwd_hv_location']='Москва, объект';
+$modes['mobile-hv-lab']['post']['nwd_hv_object']='Трансформаторная подстанция';
+$modes['mobile-hv-lab']['post']['nwd_hv_voltage']='10 кВ';
+$modes['mobile-hv-lab']['message']="Номер услуги: 032\nМестонахождение объекта: Москва, объект\nНоминальное напряжение: 10 кВ\nТип объекта: Трансформаторная подстанция\n".$modes['mobile-hv-lab']['message'];
 $docPage='https://nwdelectricity.ru/articles/feedback-integration/';
 $docPost=$basePost+array('nwd_document_request'=>'1','nwd_document_article'=>'123','nwd_document_index'=>'1');
 unset($docPost['p67']);
@@ -490,7 +494,7 @@ try {
     integrationEvents(array(),$mode);++$scenarios;
 
     $caseLabel='matrix';
-    integrationCheck(count($modes)===35 && $scenarios===276 && $actions===556,'complete integration matrix');
+    integrationCheck(count($modes)===36 && $scenarios===284 && $actions===572,'complete integration matrix');
 } finally {
     putenv($oldLocal===false?'NWD_LOCAL':'NWD_LOCAL='.$oldLocal);
     putenv($oldReferer===false?'HTTP_REFERER':'HTTP_REFERER='.$oldReferer);
