@@ -317,11 +317,23 @@ function expectMessage(app, text, ok = false) {
   assert.equal(app.message.getAttribute('role'), ok ? 'status' : 'alert');
 }
 
-test('frozen catalog contains all 31 distinct modes and goals in the 3/4/1/23 groups', () => {
-  assert.equal(services.length, 31);
-  for (const key of ['mode','asset','url','price','submit']) assert.equal(new Set(services.map(s => s[key])).size, 31);
-  assert.deepEqual(['A','B','C','D'].map(group => services.filter(s => s.group === group).length), [3,4,1,23]);
-  assert.equal(services.filter(s => s.tel).length, 12);
+test('frozen catalog contains all 32 distinct modes and scoped goals in the 3/4/1/24 groups', () => {
+  assert.equal(services.length, 32);
+  for (const key of ['mode','asset','url']) assert.equal(new Set(services.map(s => s[key])).size, 32);
+  assert.deepEqual(['A','B','C','D'].map(group => services.filter(s => s.group === group).length), [3,4,1,24]);
+  // Services 030/031 intentionally share goal names; the payload checks below
+  // distinguish them by service_id. All other goals must remain unique.
+  for (const [key, count, sharedGoal] of [
+    ['price', 32, 'click_calculate'],
+    ['submit', 32, 'generate_lead'],
+    ['tel', 13, 'click_phone']
+  ]) {
+    const goals = services.map(s => s[key]).filter(Boolean);
+    assert.equal(goals.length, count, key + ': exact goal inventory');
+    assert.equal(new Set(goals).size, count - 1, key + ': no unexpected duplicates');
+    assert.deepEqual(services.filter(s => s[key] === sharedGoal).map(s => s.mode).sort(),
+      ['paper-insulated-cable', 'xlpe-cable'], key + ': only services 030/031 share the goal');
+  }
   // Unknown identifiers, prototype names and absence of a selecting script
   // must not attach handlers or modify attribution on unrelated pages.
   for (const opts of [{ noCurrentScript: true }, { serviceMode: 'constructor' }, { serviceMode: '__proto__' }, { serviceMode: 'unlisted' }]) {
