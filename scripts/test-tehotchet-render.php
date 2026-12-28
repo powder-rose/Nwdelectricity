@@ -36,7 +36,7 @@ class Model extends Diafan {
 class NwdRenderTemplate {
     public function htmleditor($value) { return $value; }
     public function get($view,$module,$result,$template) {
-        if ($view!=='form' || $module!=='feedback' || !in_array($template,array('tehotchet','popup','single_line','registration_etl','illumination','industrial','cable_repair','grounding_passport','soil_resistivity','protection_operation','phasing_ru','occupational_safety','fire_safety','grounding_loop','touch_step_voltage','paper_insulated_cable','xlpe_cable','mobile_hv_lab'),true)) { throw new RuntimeException('Unexpected native form view'); }
+        if ($view!=='form' || $module!=='feedback' || !in_array($template,array('tehotchet','popup','single_line','registration_etl','illumination','industrial','cable_repair','grounding_passport','soil_resistivity','protection_operation','phasing_ru','occupational_safety','fire_safety','grounding_loop','touch_step_voltage','paper_insulated_cable','xlpe_cable','mobile_hv_lab','hv_testing'),true)) { throw new RuntimeException('Unexpected native form view'); }
         if($template==='popup'){$result['error']='';foreach($result['rows'] as &$row){$row['required']=$row['required']??false;$result['error_p'.$row['id']]='';}unset($row);}
         ob_start();require ABSOLUTE_PATH.'custom/energo/modules/feedback/views/feedback.view.form_'.$template.'.php';return ob_get_clean();
     }
@@ -333,5 +333,17 @@ $hx=new DOMXPath($hvDoc);
 tehotchetRenderCheck($hx->query('//h1')->length===1 && $hx->query('//div[@class="mobile-hv-content"]/section')->length===10,'HV ten sections and single H1');
 tehotchetRenderCheck($hx->query('//form[@data-fn-form]')->length===1 && $hx->query('//form[@data-fn-form]/input[@name="nwd_service" and @value="mobile-hv-lab"]')->length===1,'HV real native feedback');
 tehotchetRenderCheck($hx->query('//input[@name="nwd_hv_location" and not(@required)]')->length===1 && $hx->query('//select[@name="nwd_hv_object"]')->length===1 && $hx->query('//select[@name="nwd_hv_voltage"]')->length===1,'HV optional location, object and voltage');
+
+$hvtestContext=new NwdRenderContext;$hvtestContext->_tpl=new NwdRenderTemplate;$hvtestContext->_site=(object)array('id'=>999);
+$hvtestParser=new Parser_theme($hvtestContext);
+$hvtestHtml=$hvtestParser->get_function_in_theme('<insert name="show_hv_testing_content" />');
+$dt=new DOMDocument;$prev=libxml_use_internal_errors(true);
+$dt->loadHTML('<?xml encoding="UTF-8">'.$hvtestHtml,LIBXML_NONET);libxml_clear_errors();libxml_use_internal_errors($prev);
+$tx=new DOMXPath($dt);
+tehotchetRenderCheck($tx->query('//h1')->length===1 && $tx->query('//div[@class="hv-testing-content"]/section')->length===13,'HV testing thirteen sections and single H1');
+tehotchetRenderCheck($tx->query('//form[@data-fn-form]/input[@name="nwd_service" and @value="hv-testing"]')->length===1,'HV testing native form');
+tehotchetRenderCheck($tx->query('//select[starts-with(@name,"nwd_hvtest_") and not(@required)]')->length===3,'HV testing optional selects');
+tehotchetRenderCheck($tx->query('//*[@role="tabpanel"]')->length===11 && $tx->query('//*[@role="tab"]')->length===11,'HV testing complete scope selector');
+tehotchetRenderCheck($tx->query('//*[@id="faq"]//details')->length===14,'HV testing full FAQ');
 
 if(in_array('--html',$argv,true)){echo $html;}else{echo 'TEHOTCHET_RENDER_OK='.$checks."\n";}

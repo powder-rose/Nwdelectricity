@@ -5,7 +5,7 @@
   var configured = false;
   if (location.origin !== 'https://nwdelectricity.ru') { return; }
 
-  function record(name) {
+  function record(name, relatedId) {
     if (navigator.globalPrivacyControl || navigator.doNotTrack === '1' ||
         window['ga-disable-' + stream] || typeof window.gtag !== 'function') { return; }
     try {
@@ -22,6 +22,8 @@
       if (location.pathname === '/services/ispytaniya-silovykh-kabeley-s-propitannoy-izolyaciei/') { params.service_id = '030'; }
       if (location.pathname === '/services/ispytaniya-silovykh-kabeley-s-izolyatsiey-iz-polietilena/') { params.service_id = '031'; }
       if (location.pathname === '/services/vysokovoltnaya-laboratoriya-10-kv/') { params.service_id = '032'; }
+      if (location.pathname === '/services/vysokovoltnye-ispytaniya-6-10-kv/') { params.service_id = '033'; }
+      if (relatedId && params.service_id === '033') { params.source_service_id = '033'; params.target_service_id = relatedId; }
       window.gtag('event', name, params);
     } catch (ignored) {
       // Tracking must never interrupt feedback, dialing or navigation.
@@ -45,6 +47,14 @@
 
   document.addEventListener('nwd:mobile-hv-lab-interest', function (event) {
     if (location.pathname !== '/services/vysokovoltnaya-laboratoriya-10-kv/') { return; }
+    if (['click_calculate','click_test_scope','click_related_service','form_start','click_phone','click_email','faq_open'].indexOf(event.detail) !== -1) { record(event.detail); }
+  });
+
+  document.addEventListener('nwd:hv-testing-interest', function (event) {
+    if (location.pathname !== '/services/vysokovoltnye-ispytaniya-6-10-kv/') { return; }
+    if (event.detail && event.detail.name === 'click_related_service' && /^(007|024|030|031|032|034|035|036|037|038|039)$/.test(event.detail.target_service_id)) {
+      record('click_related_service',event.detail.target_service_id);return;
+    }
     if (['click_calculate','click_test_scope','click_related_service','form_start','click_phone','click_email','faq_open'].indexOf(event.detail) !== -1) { record(event.detail); }
   });
 

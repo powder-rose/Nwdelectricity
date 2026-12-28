@@ -384,4 +384,19 @@ labAssert(labReject(function()use($xlpeLocalCatalog){nwdMobileHvLabPriceCatalog(
 $d=(object)array('_site'=>(object)array('rewrite'=>$hv['path']));
 labAssert(NwdEditorialPages::specializedService($d)==='mobile-hv-lab','HV native dispatch');
 
+require_once __DIR__.'/hv-testing-price.php';
+$hvtest=require dirname(__DIR__).'/custom/energo/themes/hv_testing_content.php';
+$hvtestPrice=nwdHvTestingPriceCatalog($hvPrice);
+labAssert(strpos($hvtestPrice,'<a href="/services/vysokovoltnye-ispytaniya-6-10-kv/">Высоковольтные испытания электрооборудования 6–10 кВ</a>')!==false && strpos($hvtestPrice,'<td>Комплекс работ</td><td>По запросу</td>')!==false,'HV testing price on request');
+labAssert(nwdHvTestingPriceCatalog($hvtestPrice)===$hvtestPrice,'HV testing price idempotent');
+labAssert(nwdHvTestingPriceCatalog($xlpeLocalCatalog,true)!==$xlpeLocalCatalog,'HV testing legacy local price');
+labAssert(labReject(function()use($xlpeLocalCatalog){nwdHvTestingPriceCatalog($xlpeLocalCatalog); }),'HV testing explicit local migration required');
+$d=(object)array('_site'=>(object)array('rewrite'=>$hvtest['path']));
+labAssert(NwdEditorialPages::specializedService($d)==='hv-testing','HV testing native dispatch');
+fixture();$state['row']['keywords1']='obsolete';$before=$state;
+nwdTrpInstall($hvtest,1,false,true);labAssert($state===$before,'HV testing preflight read-only');
+$saved=nwdTrpInstall($hvtest,1,false,false);
+labAssert($state['row']['theme']==='hv_testing.php' && $state['row']['name1']===panelHtml($hvtest['menuName']) && $state['row']['keywords1']==='','HV testing native theme and metadata');
+nwdTrpRollback($hvtest,$saved);labAssert($state['row']===$before['row'],'HV testing route rollback');
+
 echo 'TEHOTCHET_PAGE_OK='.$checks."\n";

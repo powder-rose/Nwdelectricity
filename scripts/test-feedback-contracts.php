@@ -84,8 +84,8 @@ function feedbackContractJson(array $data) {
 }
 
 $services=feedbackBaselineServices();
-feedbackContractCheck(count($services)===33,'inventory count');
-feedbackContractCheck(count(array_unique(array_column($services,1)))===33,'unique canonical routes');
+feedbackContractCheck(count($services)===34,'inventory count');
+feedbackContractCheck(count(array_unique(array_column($services,1)))===34,'unique canonical routes');
 feedbackContractCheck(count(array_filter($services,function($spec){return $spec[2]!=='';}))===3,'native theme group');
 foreach ($services as $mode=>$spec) {
     require_once ABSOLUTE_PATH.'custom/energo/modules/feedback/'.$mode.'.php';
@@ -331,7 +331,7 @@ foreach ($services as $mode=>$spec) {
     feedbackContractCheck(json_decode(nwdHubEncode($payload),true)=== $payload,$mode.' outbox JSON serialization');
 }
 
-feedbackContractCheck($leadMatrix===264,'complete enrichment comparison matrix');
+feedbackContractCheck($leadMatrix===272,'complete enrichment comparison matrix');
 echo 'FEEDBACK_LEAD_ENRICHMENT_OK='.$leadMatrix."\n";
 
 // Stage 11.2: directly verify the extracted field helper. Error texts come
@@ -546,7 +546,7 @@ $action=feedbackContractAction($basePost+array('nwd_document_request'=>'0','nwd_
 feedbackContractCheck($action->result===array('errors'=>array(0=>'Неверная форма запроса документа.'))
     && $action->requiredChecks===0 && DB::$routeReads===array(),'action document mode rejection precedes service routing');
 ++$routingCases;
-feedbackContractCheck($routingCases===147,'complete action routing inventory');
+feedbackContractCheck($routingCases===151,'complete action routing inventory');
 echo 'FEEDBACK_SERVICE_ROUTING_OK='.$routingCases."\n";
 
 // The new optional field is validated independently and preserved in the native message.
@@ -659,7 +659,7 @@ DB::reset($xlpe,true);$p=$baseParams;$post=$basePost+array('nwd_xlpe_mark'=>'');
 feedbackContractCheck(nwdXlpeCableValidate($p,$post,$errors)!==null && strpos($post['p67'],"Номер услуги: 031\n")===0,'XLPE empty optional data accepted');
 DB::reset($xlpe,true);$p=$baseParams;$post=$basePost;$post['p67']=str_repeat('а',4000);$post['nwd_xlpe_mark']='АСБ';$errors=array();
 feedbackContractCheck(nwdXlpeCableValidate($p,$post,$errors)===null && isset($errors['p67']),'XLPE combined message limit');
-feedbackContractCheck($matrix===1749,'complete comparison matrix');
+feedbackContractCheck($matrix===1802,'complete comparison matrix');
 $hv=$services['mobile-hv-lab'];
 DB::reset($hv,true);
 $p=$baseParams;$post=$basePost+array('nwd_hv_location'=>'Москва','nwd_hv_voltage'=>'10 кВ','nwd_hv_object'=>'Трансформаторная подстанция');$errors=array();
@@ -668,6 +668,16 @@ foreach (array('nwd_hv_location'=>array(array('bad'),str_repeat('а',251),"Мо�
     foreach ($invalids as $invalid) {
         DB::reset($hv,true);$p=$baseParams;$post=$basePost+array($field=>$invalid);$errors=array();
         feedbackContractCheck(nwdMobileHvLabValidate($p,$post,$errors)===null && isset($errors[$field]),'HV invalid detail rejected');
+    }
+}
+
+$hvtest=$services['hv-testing'];DB::reset($hvtest,true);
+$p=$baseParams;$post=$basePost+array('nwd_hvtest_equipment'=>'Трансформаторная подстанция','nwd_hvtest_voltage'=>'10 кВ','nwd_hvtest_purpose'=>'Ввод в эксплуатацию');$errors=array();
+feedbackContractCheck(nwdHvTestingValidate($p,$post,$errors)!==null && !$errors && strpos($post['p67'],"Номер услуги: 033\nТип оборудования: Трансформаторная подстанция\nНоминальное напряжение: 10 кВ\nЦель испытаний: Ввод в эксплуатацию\n")===0,'HV testing optional details retained');
+foreach (array('nwd_hvtest_equipment','nwd_hvtest_voltage','nwd_hvtest_purpose') as $field) {
+    foreach (array('invalid',array('bad'),str_repeat('а',251)) as $invalid) {
+        DB::reset($hvtest,true);$p=$baseParams;$post=$basePost+array($field=>$invalid);$errors=array();
+        feedbackContractCheck(nwdHvTestingValidate($p,$post,$errors)===null && isset($errors[$field]),'HV testing invalid detail rejected');
     }
 }
 
