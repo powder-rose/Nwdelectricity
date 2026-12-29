@@ -36,7 +36,7 @@ class Model extends Diafan {
 class NwdRenderTemplate {
     public function htmleditor($value) { return $value; }
     public function get($view,$module,$result,$template) {
-        if ($view!=='form' || $module!=='feedback' || !in_array($template,array('tehotchet','popup','single_line','registration_etl','illumination','industrial','cable_repair','grounding_passport','soil_resistivity','protection_operation','phasing_ru','occupational_safety','fire_safety','grounding_loop','touch_step_voltage','paper_insulated_cable','xlpe_cable','mobile_hv_lab','hv_testing','power_transformer','instrument_transformer','hv_fuse','oil_breaker','capacitor_testing','tubular_arrester'),true)) { throw new RuntimeException('Unexpected native form view'); }
+        if ($view!=='form' || $module!=='feedback' || !in_array($template,array('tehotchet','popup','single_line','registration_etl','illumination','industrial','cable_repair','grounding_passport','soil_resistivity','protection_operation','phasing_ru','occupational_safety','fire_safety','grounding_loop','touch_step_voltage','paper_insulated_cable','xlpe_cable','mobile_hv_lab','hv_testing','power_transformer','instrument_transformer','hv_fuse','oil_breaker','capacitor_testing','tubular_arrester','power_quality'),true)) { throw new RuntimeException('Unexpected native form view'); }
         if($template==='popup'){$result['error']='';foreach($result['rows'] as &$row){$row['required']=$row['required']??false;$result['error_p'.$row['id']]='';}unset($row);}
         ob_start();require ABSOLUTE_PATH.'custom/energo/modules/feedback/views/feedback.view.form_'.$template.'.php';return ob_get_clean();
     }
@@ -474,5 +474,28 @@ foreach (array('services/ispytanie-trubchatykh-razryadnikov'=>true,'services/isp
         'DIAFAN shared callback route '.$callbackRoute
     );
 }
+
+
+$pqContext=new NwdRenderContext;$pqContext->_tpl=new NwdRenderTemplate;$pqContext->_site=(object)array('id'=>999,'rewrite'=>'services/izmerenie-pokazateley-kachestva-elektroenergii-pke');
+$pqParser=new Parser_theme($pqContext);
+$pqHtml=$pqParser->get_function_in_theme('<insert name="show_power_quality_content" />');
+$dt=new DOMDocument;$prev=libxml_use_internal_errors(true);
+$dt->loadHTML('<?xml encoding="UTF-8">'.$pqHtml,LIBXML_NONET);libxml_clear_errors();libxml_use_internal_errors($prev);
+$px=new DOMXPath($dt);
+tehotchetRenderCheck($px->query('//h1')->length===1 && $px->query('//h2')->length===10 && $px->query('//div[@class="power-quality-content"]//section')->length===10,'Power quality full 11-block heading inventory');
+tehotchetRenderCheck($px->query('//form[@data-fn-form]/input[@name="nwd_service" and @value="power-quality"]')->length===1,'Power quality native form');
+tehotchetRenderCheck($px->query('//select[starts-with(@name,"nwd_pq_") and not(@required)]')->length===3 && $px->query('//select[starts-with(@name,"nwd_pq_")]/option')->length===25,'Power quality optional fields and options');
+tehotchetRenderCheck($px->query('//*[@data-phase-line]')->length===3 && $px->query('//*[@data-event]')->length===3 && $px->query('//dialog[@class="chart-modal"]')->length===1,'Interactive three-phase chart and zoom');
+tehotchetRenderCheck($px->query('//*[@id="faq"]//details')->length===14 && $px->query('//table')->length===4,'Prescribed tables and full FAQ');
+tehotchetRenderCheck($px->query('//img[starts-with(@src,"/custom/energo/images/power-quality/")]')->length===2,'Approved illustrations');
+tehotchetRenderCheck($px->query('//a[@data-pq-related]')->length===2 && $px->query('//a[@href="/services/tekhnicheskiy-otchet-po-elektroizmereniyam/"]')->length===1 && $px->query('//a[@data-fn-price and @href="#raschet-stoimosti"]')->length===4,'Native quotes and three related links');
+tehotchetRenderCheck($px->query('//*[@id="commercial"]//aside[@class="form-block"]')->length===1 && $px->query('//*[@id="commercial"]//*[@id="raschet-stoimosti"]')->length===1 && $px->query('//*[@id="commercial"]//*[@id="stoimost"]')->length===1,'Bounded sticky form, cost and form anchor');
+tehotchetRenderCheck(strpos($pqHtml,'Материал актуализирован')===false,'No visible updated date');
+$pqSchema=json_decode($px->query('//script[@type="application/ld+json"]')->item(0)->textContent,true);
+$types=array_column($pqSchema['@graph'],'@type');
+$pqServices=array_values(array_filter($pqSchema['@graph'],function($x){return $x['@type']==='Service';}));
+tehotchetRenderCheck(in_array('WebPage',$types,true) && in_array('FAQPage',$types,true) && in_array('ImageObject',$types,true) && count($pqServices)===1 && $pqServices[0]['offers']['priceSpecification']['minPrice']===9900,'Power quality structured offer price');
+$pqCallback=$pqParser->get_function_in_theme(file_get_contents(ABSOLUTE_PATH.Custom::path('themes/blocks/callback.php')),true);
+tehotchetRenderCheck(substr_count($pqCallback,'<a ')===1 && strpos($pqCallback,'href="#modal"')!==false && strpos($pqCallback,'data-fancybox')!==false && strpos($pqCallback,'aria-label="Заказать звонок"')!==false && strpos($pqCallback,'href="#raschet-stoimosti"')===false,'Native power quality standard callback');
 
 if(in_array('--html',$argv,true)){echo $html;}else{echo 'TEHOTCHET_RENDER_OK='.$checks."\n";}

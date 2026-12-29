@@ -43,7 +43,8 @@ function nwdFeedbackServiceRegistry() {
         'hv-fuse'=>array('file'=>'hv-fuse.php','copy'=>'nwdHvFuseCopy','validate'=>'nwdHvFuseValidate','lead'=>'nwdHvFuseLead'),
         'oil-breaker'=>array('file'=>'oil-breaker.php','copy'=>'nwdOilBreakerCopy','validate'=>'nwdOilBreakerValidate','lead'=>'nwdOilBreakerLead'),
         'capacitor-testing'=>array('file'=>'capacitor-testing.php','copy'=>'nwdCapacitorTestingCopy','validate'=>'nwdCapacitorTestingValidate','lead'=>'nwdCapacitorTestingLead'),
-        'tubular-arrester'=>array('file'=>'tubular-arrester.php','copy'=>'nwdTubularArresterCopy','validate'=>'nwdTubularArresterValidate','lead'=>'nwdTubularArresterLead')
+        'tubular-arrester'=>array('file'=>'tubular-arrester.php','copy'=>'nwdTubularArresterCopy','validate'=>'nwdTubularArresterValidate','lead'=>'nwdTubularArresterLead'),
+        'power-quality'=>array('file'=>'power-quality.php','copy'=>'nwdPowerQualityCopy','validate'=>'nwdPowerQualityValidate','lead'=>'nwdPowerQualityLead')
     );
 }
 

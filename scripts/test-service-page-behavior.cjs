@@ -42,6 +42,7 @@ const services = [
   ["oil-breaker", "oil-breaker", "/services/ispytanie-maslyanykh-vyklyuchateley-v-eu-napryazheniem-do-35kv/", "D", "Испытания масляных выключателей", "click_calculate", "generate_lead", "click_phone", "Спасибо! Заявка принята. Специалист свяжется с вами для уточнения характеристик оборудования и подготовки расчёта."],
   ["capacitor-testing", "capacitor-testing", "/services/ispytanie-kondensatorov/", "D", "Испытания силовых конденсаторов и конденсаторных установок", "click_calculate", "generate_lead", "click_phone", "Спасибо! Заявка принята. Специалист свяжется с вами для уточнения характеристик оборудования и подготовки расчёта."],
   ["tubular-arrester", "tubular-arrester", "/services/ispytanie-trubchatykh-razryadnikov/", "D", "Проверка трубчатых разрядников", "click_technical_request", "generate_lead", "click_phone", "Спасибо! Заявка принята на рассмотрение. Специалист свяжется с вами для уточнения технических характеристик оборудования и условий проведения проверки."],
+  ["power-quality", "power-quality", "/services/izmerenie-pokazateley-kachestva-elektroenergii-pke/", "D", "Измерение показателей качества электроэнергии (ПКЭ)", "click_calculate", "generate_lead", "click_phone", "Спасибо! Заявка принята. Мы свяжемся с вами для уточнения характеристик электрической сети и расчёта стоимости измерений."],
   ["soil-resistivity", "soil-resistivity", "/services/izmerenie-udelnogo-soprotivleniya-grunta/", "D", "Измерение удельного сопротивления грунта", "soil_resistivity_calc_click", "soil_resistivity_form_submit", "soil_resistivity_phone_click", "Спасибо! Заявка принята. Специалист свяжется с вами для уточнения объёма измерений и расчёта стоимости."],
   ["grounding-passport", "grounding-passport", "/services/sostavlenie-pasporta-zazemlyayuschego-ustroystva/", "D", "Составление паспорта заземляющего устройства", "grounding_passport_calc_click", "grounding_passport_form_submit", null, "Спасибо! Заявка принята. Специалист свяжется с вами для уточнения задачи и расчёта стоимости оформления паспорта."],
   ["cable-repair", "cable-repair", "/services/remont-silovogo-kabelya-i-ustanovka-kabelnykh-muft/", "D", "Ремонт силового кабеля и монтаж кабельных муфт", "cable_repair_calc_click", "cable_repair_form_submit", null, "Спасибо! Заявка принята. Специалист свяжется с вами для уточнения обстоятельств повреждения и условий проведения ремонта."],
@@ -176,6 +177,7 @@ function page(spec, options = {}) {
       if (selector === '.tsv-content [data-document]') return [documentLink];
       if (selector === '.tsv-content a[href="/services/izmerenie-napryazheniya-prikosnoveniya-v-avariynyh-rezhimah/"]') return [emergencyLink];
       if (selector === '[data-fn-price]') return options.noPrice ? [] : [price];
+      if (selector === 'a[href="#pokazateli-kachestva"]' && spec.mode === 'power-quality') return [scopeLink];
       if (selector === 'a[href="#svidetelstvo-etl"]' || selector === 'a[href="#protokol-osveshchennosti"]' || selector === 'a[href="#sostav-ispytaniy"]' || selector === 'a[href="#metody-ispytaniy"]' || selector === 'a[href="#vozmozhnosti-laboratorii"]' || selector === 'a[href="#sostav-pasporta"]' || selector === 'a[href="#protokol-grunta"]' || selector === 'a[href="#sostav-proverki"]' || selector === 'a[href="#sostav-dokumentov"]') return [];
       if (selector === '[data-fn-reveal]') return sections;
       if (selector === 'form') return options.noForm ? [] : [form];
@@ -309,7 +311,7 @@ function page(spec, options = {}) {
 }
 
 function expectGoal(app, spec, goal, position = -1) {
-  assert.deepEqual(app.calls.ym.at(position), [114341229, 'reachGoal', goal, { service: spec.label, url: origin + spec.url, ...(spec.mode === "paper-insulated-cable" ? {service_id: "030"} : spec.mode === "xlpe-cable" ? {service_id: "031"} : spec.mode === "mobile-hv-lab" ? {service_id: "032"} : spec.mode === "hv-testing" ? {service_id: "033"} : spec.mode === "power-transformer" ? {service_id: "034"} : spec.mode === "instrument-transformer" ? {service_id: "035", service_name: spec.label, service_category: "Электролаборатория", service_type: "electrical_testing"} : spec.mode === "hv-fuse" ? {service_id: "036", service_name: spec.label, service_category: "Электролаборатория", service_type: "electrical_testing"} : spec.mode === "oil-breaker" ? {service_id: "037", service_name: spec.label, service_category: "Электролаборатория", service_type: "electrical_testing"} : spec.mode === "capacitor-testing" ? {service_id: "038", service_name: spec.label, service_category: "Электролаборатория", service_type: "electrical_testing"} : spec.mode === "tubular-arrester" ? {service_id: "039", service_name: spec.label, service_category: "Электролаборатория", service_type: "technical_assessment"} : {}) }]);
+  assert.deepEqual(app.calls.ym.at(position), [114341229, 'reachGoal', goal, { service: spec.label, url: origin + spec.url, ...(spec.mode === "paper-insulated-cable" ? {service_id: "030"} : spec.mode === "xlpe-cable" ? {service_id: "031"} : spec.mode === "mobile-hv-lab" ? {service_id: "032"} : spec.mode === "hv-testing" ? {service_id: "033"} : spec.mode === "power-transformer" ? {service_id: "034"} : spec.mode === "instrument-transformer" ? {service_id: "035", service_name: spec.label, service_category: "Электролаборатория", service_type: "electrical_testing"} : spec.mode === "hv-fuse" ? {service_id: "036", service_name: spec.label, service_category: "Электролаборатория", service_type: "electrical_testing"} : spec.mode === "oil-breaker" ? {service_id: "037", service_name: spec.label, service_category: "Электролаборатория", service_type: "electrical_testing"} : spec.mode === "capacitor-testing" ? {service_id: "038", service_name: spec.label, service_category: "Электролаборатория", service_type: "electrical_testing"} : spec.mode === "tubular-arrester" ? {service_id: "039", service_name: spec.label, service_category: "Электролаборатория", service_type: "technical_assessment"} : spec.mode === "power-quality" ? {service_id: "040", service_name: spec.label, service_category: "Электролаборатория", service_type: "power_quality"} : {}) }]);
 }
 
 function expectError(app, field, text) {
@@ -325,22 +327,22 @@ function expectMessage(app, text, ok = false) {
   assert.equal(app.message.getAttribute('role'), ok ? 'status' : 'alert');
 }
 
-test('frozen catalog contains all 40 distinct modes and scoped goals in the 3/4/1/32 groups', () => {
-  assert.equal(services.length, 40);
-  for (const key of ['mode','asset','url']) assert.equal(new Set(services.map(s => s[key])).size, 40);
-  assert.deepEqual(['A','B','C','D'].map(group => services.filter(s => s.group === group).length), [3,4,1,32]);
+test('frozen catalog contains all 41 distinct modes and scoped goals in the 3/4/1/33 groups', () => {
+  assert.equal(services.length, 41);
+  for (const key of ['mode','asset','url']) assert.equal(new Set(services.map(s => s[key])).size, 41);
+  assert.deepEqual(['A','B','C','D'].map(group => services.filter(s => s.group === group).length), [3,4,1,33]);
   // Services 030/031 intentionally share goal names; the payload checks below
   // distinguish them by service_id. All other goals must remain unique.
   for (const [key, count, sharedGoal] of [
-    ['price', 40, 'click_calculate'],
-    ['submit', 40, 'generate_lead'],
-    ['tel', 21, 'click_phone']
+    ['price', 41, 'click_calculate'],
+    ['submit', 41, 'generate_lead'],
+    ['tel', 22, 'click_phone']
   ]) {
     const goals = services.map(s => s[key]).filter(Boolean);
     assert.equal(goals.length, count, key + ': exact goal inventory');
-    assert.equal(new Set(goals).size, count - (key === 'price' ? 8 : 9), key + ': no unexpected duplicates');
+    assert.equal(new Set(goals).size, count - (key === 'price' ? 9 : 10), key + ': no unexpected duplicates');
     assert.deepEqual(services.filter(s => s[key] === sharedGoal).map(s => s.mode).sort(),
-      ['capacitor-testing', 'hv-fuse', 'hv-testing', 'instrument-transformer', 'mobile-hv-lab', 'oil-breaker', 'paper-insulated-cable', 'power-transformer', ...(key === 'price' ? [] : ['tubular-arrester']), 'xlpe-cable'], key + ': shared goal inventory');
+      ['capacitor-testing', 'hv-fuse', 'hv-testing', 'instrument-transformer', 'mobile-hv-lab', 'oil-breaker', 'paper-insulated-cable', 'power-quality', 'power-transformer', ...(key === 'price' ? [] : ['tubular-arrester']), 'xlpe-cable'], key + ': shared goal inventory');
   }
   // Unknown identifiers, prototype names and absence of a selecting script
   // must not attach handlers or modify attribution on unrelated pages.
@@ -355,9 +357,9 @@ test('frozen catalog contains all 40 distinct modes and scoped goals in the 3/4/
 });
 
 for (const spec of services) {
-  const modeFailure = ["single-line","registration-etl","illumination","industrial","cable-repair","grounding-passport","soil-resistivity","protection-operation","phasing-ru","occupational-safety","fire-safety","grounding-loop","touch-step-voltage","paper-insulated-cable","xlpe-cable","mobile-hv-lab","hv-testing","power-transformer","instrument-transformer","hv-fuse","oil-breaker","capacitor-testing","tubular-arrester"].includes(spec.mode) ? "Не удалось отправить заявку. Попробуйте ещё раз или позвоните нам по номеру 8 800 201-20-69." : failure;
-  const modePhoneEmpty = ["single-line","registration-etl","illumination","industrial","cable-repair","grounding-passport","soil-resistivity","protection-operation","phasing-ru","occupational-safety","fire-safety","grounding-loop","touch-step-voltage","paper-insulated-cable","xlpe-cable","mobile-hv-lab","hv-testing","power-transformer","instrument-transformer","hv-fuse","oil-breaker","capacitor-testing","tubular-arrester"].includes(spec.mode) ? "Укажите номер телефона для связи." : phoneEmpty;
-  const modePhoneInvalid = ["single-line","registration-etl","illumination","industrial","cable-repair","grounding-passport","soil-resistivity","protection-operation","phasing-ru","occupational-safety","fire-safety","grounding-loop","touch-step-voltage","paper-insulated-cable","xlpe-cable","mobile-hv-lab","hv-testing","power-transformer","instrument-transformer","hv-fuse","oil-breaker","capacitor-testing","tubular-arrester"].includes(spec.mode) ? "Проверьте правильность номера телефона." : phoneInvalid;
+  const modeFailure = ["single-line","registration-etl","illumination","industrial","cable-repair","grounding-passport","soil-resistivity","protection-operation","phasing-ru","occupational-safety","fire-safety","grounding-loop","touch-step-voltage","paper-insulated-cable","xlpe-cable","mobile-hv-lab","hv-testing","power-transformer","instrument-transformer","hv-fuse","oil-breaker","capacitor-testing","tubular-arrester","power-quality"].includes(spec.mode) ? "Не удалось отправить заявку. Попробуйте ещё раз или позвоните нам по номеру 8 800 201-20-69." : failure;
+  const modePhoneEmpty = ["single-line","registration-etl","illumination","industrial","cable-repair","grounding-passport","soil-resistivity","protection-operation","phasing-ru","occupational-safety","fire-safety","grounding-loop","touch-step-voltage","paper-insulated-cable","xlpe-cable","mobile-hv-lab","hv-testing","power-transformer","instrument-transformer","hv-fuse","oil-breaker","capacitor-testing","tubular-arrester","power-quality"].includes(spec.mode) ? "Укажите номер телефона для связи." : phoneEmpty;
+  const modePhoneInvalid = ["single-line","registration-etl","illumination","industrial","cable-repair","grounding-passport","soil-resistivity","protection-operation","phasing-ru","occupational-safety","fire-safety","grounding-loop","touch-step-voltage","paper-insulated-cable","xlpe-cable","mobile-hv-lab","hv-testing","power-transformer","instrument-transformer","hv-fuse","oil-breaker","capacitor-testing","tubular-arrester","power-quality"].includes(spec.mode) ? "Проверьте правильность номера телефона." : phoneInvalid;
   test(spec.mode + ': click, capture, missing anchor, reduced motion and Yandex payload', () => {
     for (const opts of [{}, { reduce: true }, { noTarget: true }, { noForm: true }, { noAjax: true }, { noJquery: true }]) {
       const app = page(spec, opts);
@@ -576,7 +578,7 @@ for (const spec of services) {
       assert.deepEqual(privacy.snapshot(), {});
       expectMessage(privacy, spec.success, true);
       // YM and GA4 have different existing contracts; do not silently change them.
-      if (['xlpe-cable','mobile-hv-lab','hv-testing','power-transformer','instrument-transformer','hv-fuse','oil-breaker','capacitor-testing','tubular-arrester'].includes(spec.mode)) { assert.deepEqual(privacy.calls.ym, []); }
+      if (['xlpe-cable','mobile-hv-lab','hv-testing','power-transformer','instrument-transformer','hv-fuse','oil-breaker','capacitor-testing','tubular-arrester','power-quality'].includes(spec.mode)) { assert.deepEqual(privacy.calls.ym, []); }
       else { expectGoal(privacy, spec, spec.price, 0); expectGoal(privacy, spec, spec.submit, 1); }
     }
     for (const opts of [{ nativeValid: false }, { previousResult: false }]) {
@@ -1699,4 +1701,62 @@ test('tubular-arrester: synchronized tabs, keyboard layers, bounded sticky panel
   assert.match(css,/\.diagram-card,.*\.form-block\{position:static;max-height:none;overflow:visible\}/);
   assert.match(css,/\.diagram-card\.can-stick\{position:sticky;top:var\(--ta-diagram-top/);
   assert.match(css,/\.form-block\.can-stick\{position:sticky;top:var\(--ta-form-top/);
+});
+
+test('power-quality: three-phase controls, event selection, bounded sticky panels, zoom and privacy', () => {
+  function node(dataset={},height=0) {
+    const attrs={},handlers={},classes=new Set(),props={};
+    return {dataset,attrs,handlers,classes,props,offsetHeight:height,hidden:false,
+      classList:{toggle:(k,on)=>on?classes.add(k):classes.delete(k)},
+      style:{setProperty:(k,v)=>props[k]=v},setAttribute:(k,v)=>attrs[k]=String(v),getAttribute:k=>attrs[k],
+      addEventListener:(k,fn)=>handlers[k]=fn,focus(){this.focused=true;},getBoundingClientRect:()=>({height})};
+  }
+  const phases=['1','2','3'].map(phase=>node({phase})),lines=['1','2','3'].map(phaseLine=>node({phaseLine}));
+  phases.forEach(b=>b.setAttribute('aria-pressed','true'));
+  const ev=['dip','rise','imbalance'].map(event=>node({event})),zones=['dip','rise','imbalance'].map(chartEvent=>node({chartEvent})),descs=['dip','rise','imbalance'].map(eventDescription=>node({eventDescription}));
+  const chart=node({},720),report=node({},600),formBlock=node({},860),form=node(),header=node({},100),zoom=node(),root=node(),dialog=node(),close=node(),modalGraph=node(),svg=node();
+  chart.querySelectorAll=s=>({'[data-phase]':phases,'[data-event]':ev,'[data-chart-event]':zones,'[data-event-description]':descs})[s]||[];
+  chart.querySelector=s=>s==='.zoom'?zoom:s==='svg.monitor-chart'?svg:lines.find(l=>s.includes('"'+l.dataset.phaseLine+'"'));
+  svg.cloneNode=()=>({cloned:true});modalGraph.replaceChildren=e=>modalGraph.cloned=e;
+  dialog.querySelector=s=>s==='.modal-close'?close:modalGraph;
+  dialog.showModal=()=>dialog.open=true;dialog.close=()=>dialog.open=false;
+  root.querySelector=s=>({'.chart-panel':chart,'.chart-modal':dialog,'.form-block':formBlock,'.report-visual':report,'[data-fn-form]':form})[s];
+  const handlers={},events=[],goals=[];
+  const document={querySelector:s=>s==='.power-quality-content'?root:header,addEventListener:(k,v)=>handlers[k]=v,dispatchEvent:event=>events.push(event.detail)};
+  const window={innerWidth:1280,innerHeight:650,handlers:{},addEventListener(k,v){this.handlers[k]=v;},ym:(...args)=>goals.push(args)};
+  const navigator={};
+  vm.runInNewContext(source('power-quality-interactions.js'),{window,document,navigator,location:{origin,pathname:'/services/izmerenie-pokazateley-kachestva-elektroenergii-pke/'},CustomEvent:function(n,p){this.detail=p.detail;}});
+  assert.equal(ev[0].attrs['aria-pressed'],'true');assert(zones[0].classes.has('active'));assert(descs[1].hidden);
+  ev[1].handlers.click();assert.equal(ev[1].attrs['aria-pressed'],'true');assert(!descs[1].hidden);assert(descs[0].hidden);
+  phases[1].handlers.click();assert.equal(lines[1].style.display,'none');phases[1].handlers.click();assert.equal(lines[1].style.display,'');
+  phases[0].handlers.click();phases[1].handlers.click();phases[2].handlers.click();assert.equal(phases[2].attrs['aria-pressed'],'true');
+  zoom.handlers.click();assert(dialog.open&&modalGraph.cloned.cloned);close.handlers.click();assert(!dialog.open);
+  assert(chart.classes.has('can-stick')&&report.classes.has('can-stick')&&formBlock.classes.has('can-stick'));
+  assert.equal(chart.props['--pq-chart-top'],'-86px');assert.equal(report.props['--pq-report-top'],'34px');assert.equal(formBlock.props['--pq-form-top'],'-226px');
+  window.innerWidth=390;window.handlers.resize();assert(!chart.classes.has('can-stick')&&!report.classes.has('can-stick')&&!formBlock.classes.has('can-stick'));
+  form.handlers.input({isTrusted:true});form.handlers.input({isTrusted:true});assert.deepEqual(events,['form_start']);assert.equal(goals[0][3].service_id,'040');
+  navigator.doNotTrack='1';handlers.click({isTrusted:true,target:{closest:s=>s==='a[href^="mailto:"]'?{}:null}});assert.equal(goals.length,1);
+  const css=fs.readFileSync(path.join(__dirname,'../custom/energo/css/power-quality.css'),'utf8');
+  assert.match(css,/\.chart-panel\.can-stick\{position:sticky;top:var\(--pq-chart-top/);
+  assert.match(css,/\.form-block\.can-stick\{position:sticky;top:var\(--pq-form-top/);
+});
+
+test('power-quality: standard telephone callback uses only the free side gutter', () => {
+  const css = fs.readFileSync(path.join(__dirname,'../custom/energo/css/power-quality.css'),'utf8');
+  const home = '.page-editorial.page-power-quality .nwd-service-callback';
+  assert(css.includes(home+'{display:none;box-sizing:border-box;right:12px;bottom:16px}'));
+  assert.match(css,/\.power-quality-content\{--ink:[^}]*--max:1240px\}/);
+  assert(css.includes('@media(min-width:1420px){\n'+home+'{display:inline-flex;width:52px;height:52px;'));
+  assert(css.includes(home+' .home-callback__label{display:none}'));
+  assert(css.includes('@media(min-width:1740px){\n'+home+'{width:208px;height:auto;min-height:52px;right:16px;'));
+  assert(css.includes(home+' .home-callback__label{display:flex;'));
+  for(const [width,button,right] of [[1420,52,12],[1740,208,16]]) {
+    assert((width-24-1240)/2-button-right>=12);
+  }
+  assert.match(css,/\.nwd-service-callback\.is-form-visible\{visibility:hidden;opacity:0;pointer-events:none\}/);
+  const callback=fs.readFileSync(path.join(__dirname,'../custom/energo/themes/blocks/callback.php'),'utf8');
+  assert.match(callback,/nwd-service-callback" href="#modal" data-fancybox data-src="#modal" aria-label="Заказать звонок"/);
+  assert(!callback.includes('nwd-power-quality-request'));
+  assert(!callback.includes("==='power-quality'"));
+  assert(source('power-quality-interactions.js').includes("document.querySelector('.page-power-quality .nwd-service-callback')"));
 });

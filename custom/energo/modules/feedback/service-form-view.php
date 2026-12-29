@@ -46,6 +46,7 @@ function nwdRenderServiceForm($result, $mode)
         'oil-breaker'=>'ocb_',
         'capacitor-testing'=>'cap_',
         'tubular-arrester'=>'ta_',
+        'power-quality'=>'pq_',
     );
     $service = nwdFeedbackResolveService($mode);
     if ($service === null || !isset($prefixes[$mode])) {
@@ -205,6 +206,14 @@ function nwdRenderServiceForm($result, $mode)
         $regionId=$instance.'_nwd_ta_region';
         echo '<div class="fn-form__field"><label for="'.$regionId.'">Регион расположения объекта</label><input id="'.$regionId.'" name="nwd_ta_region" type="text" maxlength="250" placeholder="Например, Московская область" aria-describedby="'.$regionId.'_error"><span id="'.$regionId.'_error" class="errors error_nwd_ta_region" role="alert" style="display:none"></span></div>';
     }
+    if ($mode==='power-quality' && $type==='textarea') {
+        foreach (array('nwd_pq_object'=>array('Тип объекта','objectTypes'),'nwd_pq_problem'=>array('Наблюдаемая проблема','problems'),'nwd_pq_duration'=>array('Продолжительность мониторинга','durations')) as $field=>$spec) {
+            $id=$instance.'_'.$field;
+            echo '<div class="fn-form__field"><label for="'.$id.'">'.$escape($spec[0]).'</label><select id="'.$id.'" name="'.$field.'" aria-describedby="'.$id.'_error"><option value="">Не выбрано</option>';
+            foreach ($copy[$spec[1]] as $choice) { echo '<option value="'.$escape($choice).'">'.$escape($choice).'</option>'; }
+            echo '</select><span id="'.$id.'_error" class="errors error_'.$field.'" role="alert" style="display:none"></span></div>';
+        }
+    }
     if ($mode==='phasing-ru' && $type==='textarea') {
         foreach (array('nwd_ru_equipment'=>array('equipment','Тип оборудования','Выберите тип'),'nwd_ru_voltage'=>array('voltages','Номинальное напряжение','Выберите')) as $name=>$spec) {
             $choiceId=$instance.'_'.$name;
@@ -225,10 +234,10 @@ function nwdRenderServiceForm($result, $mode)
 // Render our accessible-off trap once; preserve a genuine CAPTCHA if one is configured later.
 if (!empty($result['captcha']) && !preg_match('/name=["\']p_name["\']/',$result['captcha'])) { echo $result['captcha']; }
 ?>
-<?php if (!in_array($mode,array('power-transformer','instrument-transformer','hv-fuse','oil-breaker','capacitor-testing','tubular-arrester'),true)) { ?><button type="submit" class="fn-button"><?= $escape($copy['submit']) ?><span aria-hidden="true"><?php if ($legacy) { ?>↗<?php } else { ?><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" focusable="false"><path d="M4 16 16 4M4 4h12v12"/></svg><?php } ?></span></button><?php } ?>
+<?php if (!in_array($mode,array('power-transformer','instrument-transformer','hv-fuse','oil-breaker','capacitor-testing','tubular-arrester','power-quality'),true)) { ?><button type="submit" class="fn-button"><?= $escape($copy['submit']) ?><span aria-hidden="true"><?php if ($legacy) { ?>↗<?php } else { ?><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" focusable="false"><path d="M4 16 16 4M4 4h12v12"/></svg><?php } ?></span></button><?php } ?>
 <div class="fn-form__consent"><input id="<?= $instance ?>_consent" type="checkbox" name="nwd_consent" value="1" required aria-describedby="<?= $instance ?>_consent_error"><label for="<?= $instance ?>_consent"><?php if ($legacy) { ?>Я даю согласие на обработку персональных данных в соответствии с <a href="/privacy/" target="_blank" rel="noopener">политикой конфиденциальности</a><?php } else { ?><?= str_replace('политикой конфиденциальности','<a href="/privacy/" target="_blank" rel="noopener">политикой конфиденциальности</a>',$escape($copy['consent'])) ?><?php } ?></label></div>
 <span id="<?= $instance ?>_consent_error" class="errors error_nwd_consent" role="alert" style="display:none"></span>
-<?php if (in_array($mode,array('power-transformer','instrument-transformer','hv-fuse','oil-breaker','capacitor-testing','tubular-arrester'),true)) { ?><button type="submit" class="fn-button"><?= $escape($copy['submit']) ?><span aria-hidden="true"><?php if ($legacy) { ?>↗<?php } else { ?><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" focusable="false"><path d="M4 16 16 4M4 4h12v12"/></svg><?php } ?></span></button><?php } ?>
+<?php if (in_array($mode,array('power-transformer','instrument-transformer','hv-fuse','oil-breaker','capacitor-testing','tubular-arrester','power-quality'),true)) { ?><button type="submit" class="fn-button"><?= $escape($copy['submit']) ?><span aria-hidden="true"><?php if ($legacy) { ?>↗<?php } else { ?><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" focusable="false"><path d="M4 16 16 4M4 4h12v12"/></svg><?php } ?></span></button><?php } ?>
 <div class="error" role="alert" style="display:none"></div><div data-lead-error aria-live="polite"></div>
 <div class="fn-form__trap" aria-hidden="true"><label>Имя<input type="text" name="p_name" tabindex="-1" autocomplete="off"></label></div>
 </form>
