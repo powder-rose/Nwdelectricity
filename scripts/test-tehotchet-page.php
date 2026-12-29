@@ -454,4 +454,31 @@ $directoryInstrumentTransformer='<section class="services"><h1>Услуги</h1>
 labAssert(strpos(NwdServicesDirectory::render($directoryInstrumentTransformer),'href="'.$itHref.'">Испытания трансформаторов тока и напряжения</a>')!==false,'Instrument transformer directory title synchronized');
 
 
+require_once __DIR__.'/hv-fuse-price.php';
+$hvf=require dirname(__DIR__).'/custom/energo/themes/hv_fuse_content.php';
+$hvfPrice=nwdHvFusePriceCatalog($itPrice);
+$hvfHref='/services/ispytanie-predokhraniteley-napryazheniem-vyshe-1-kv/';
+$hvfRow='<a href="'.$hvfHref.'">Испытания предохранителей напряжением выше 1 кВ</a>';
+labAssert(substr_count($hvfPrice,$hvfHref)===1 && strpos($hvfPrice,$hvfRow)!==false && strpos($hvfPrice,'<td>Предохранитель</td><td>По запросу</td>')!==false,'HV fuse request price and unit');
+labAssert(nwdHvFusePriceCatalog($hvfPrice)===$hvfPrice,'HV fuse price idempotent');
+labAssert(nwdHvFusePriceCatalog($xlpeLocalCatalog,true)!==$xlpeLocalCatalog,'HV fuse supports legacy local snapshot');
+labAssert(labReject(function()use($xlpeLocalCatalog){nwdHvFusePriceCatalog($xlpeLocalCatalog); }),'HV fuse production requires exact approved anchor');
+$oldHvFuse='<tr id="old-transformer"><td><a href="'.$hvfHref.'">Испытание предохранителей напряжением выше 1 кВ</a></td><td>шт.</td><td>9 900 руб.</td></tr>';
+$moved=nwdHvFusePriceCatalog('<table>'.$unrelated.$oldHvFuse.'</table>'.$itPrice);
+labAssert(strpos($moved,'<table>'.$unrelated.'</table>')===0 && substr_count($moved,$hvfHref)===1 && strpos($moved,'9 900 руб.')===false,'Linked legacy transformer price moved without modifying unrelated table');
+labAssert(labReject(function()use($itPrice,$oldHvFuse){nwdHvFusePriceCatalog('<table>'.$oldHvFuse.$oldHvFuse.'</table>'.$itPrice); }),'Duplicate related price refused');
+labAssert(labReject(function()use($itPrice){nwdHvFusePriceCatalog('<table><tr><td><a href="/services/another/">Испытания высоковольтных предохранителей</a></td><td>шт.</td><td>50</td></tr></table>'.$itPrice); }),'Conflicting unrelated offer refused');
+$d=(object)array('_site'=>(object)array('rewrite'=>$hvf['path']));
+labAssert(NwdEditorialPages::specializedService($d)==='hv-fuse','HV fuse native dispatch');
+fixture();$state['row']['keywords1']='obsolete';$state['maps'][0]['timeedit']='10';$before=$state;
+nwdTrpInstall($hvf,1,false,true);labAssert($state===$before,'HV fuse preflight read-only');
+$saved=nwdTrpInstall($hvf,1,false,false);
+labAssert($state['row']['theme']==='hv_fuse.php' && $state['row']['name1']===panelHtml($hvf['menuName']) && $state['row']['keywords1']==='','HV fuse native theme and metadata');
+labAssert((int)$state['maps'][0]['timeedit']>10,'HV fuse refreshed sitemap lastmod');
+nwdTrpRollback($hvf,$saved);labAssert($state['row']===$before['row'] && $state['maps']===$before['maps'],'HV fuse route and sitemap rollback');
+$directoryHvFuse='<section class="services"><h1>Услуги</h1><ul class="global-cats"><li><a href="#testing" data-tab="#testing">Тестирование</a></li></ul><ul id="testing"><li><a href="'.$hvfHref.'">Испытание предохранителей напряжением выше 1 кВ</a></li></ul></section>';
+labAssert(strpos(NwdServicesDirectory::render($directoryHvFuse),'href="'.$hvfHref.'">Испытания высоковольтных предохранителей</a>')!==false,'HV fuse directory title synchronized');
+
+
+
 echo 'TEHOTCHET_PAGE_OK='.$checks."\n";

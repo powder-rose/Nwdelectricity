@@ -36,7 +36,7 @@ class Model extends Diafan {
 class NwdRenderTemplate {
     public function htmleditor($value) { return $value; }
     public function get($view,$module,$result,$template) {
-        if ($view!=='form' || $module!=='feedback' || !in_array($template,array('tehotchet','popup','single_line','registration_etl','illumination','industrial','cable_repair','grounding_passport','soil_resistivity','protection_operation','phasing_ru','occupational_safety','fire_safety','grounding_loop','touch_step_voltage','paper_insulated_cable','xlpe_cable','mobile_hv_lab','hv_testing','power_transformer','instrument_transformer'),true)) { throw new RuntimeException('Unexpected native form view'); }
+        if ($view!=='form' || $module!=='feedback' || !in_array($template,array('tehotchet','popup','single_line','registration_etl','illumination','industrial','cable_repair','grounding_passport','soil_resistivity','protection_operation','phasing_ru','occupational_safety','fire_safety','grounding_loop','touch_step_voltage','paper_insulated_cable','xlpe_cable','mobile_hv_lab','hv_testing','power_transformer','instrument_transformer','hv_fuse'),true)) { throw new RuntimeException('Unexpected native form view'); }
         if($template==='popup'){$result['error']='';foreach($result['rows'] as &$row){$row['required']=$row['required']??false;$result['error_p'.$row['id']]='';}unset($row);}
         ob_start();require ABSOLUTE_PATH.'custom/energo/modules/feedback/views/feedback.view.form_'.$template.'.php';return ob_get_clean();
     }
@@ -378,5 +378,21 @@ tehotchetRenderCheck($tx->query('//*[@role="tabpanel"]')->length===2 && $tx->que
 tehotchetRenderCheck($tx->query('//*[@id="faq"]//details')->length===12 && $tx->query('//table')->length===4,'Instrument transformer full FAQ and four meaningful tables');
 tehotchetRenderCheck($tx->query('//dialog[@class="diagram-modal"]')->length===1 && $tx->query('//img[starts-with(@src,"/custom/energo/images/instrument-transformer/")]')->length===4,'Instrument transformer modal and approved images');
 tehotchetRenderCheck($tx->query('//a[@data-it-related]')->length===2 && $tx->query('//a[@data-fn-price]')->length===2,'Instrument transformer native calculation and related links');
+
+
+$hvfContext=new NwdRenderContext;$hvfContext->_tpl=new NwdRenderTemplate;$hvfContext->_site=(object)array('id'=>999);
+$hvfParser=new Parser_theme($hvfContext);
+$hvfHtml=$hvfParser->get_function_in_theme('<insert name="show_hv_fuse_content" />');
+$dt=new DOMDocument;$prev=libxml_use_internal_errors(true);
+$dt->loadHTML('<?xml encoding="UTF-8">'.$hvfHtml,LIBXML_NONET);libxml_clear_errors();libxml_use_internal_errors($prev);
+$tx=new DOMXPath($dt);
+tehotchetRenderCheck($tx->query('//h1')->length===1 && $tx->query('//div[@class="hv-fuse-content"]//section')->length===9,'HV fuse nine sections and one H1');
+tehotchetRenderCheck($tx->query('//form[@data-fn-form]/input[@name="nwd_service" and @value="hv-fuse"]')->length===1,'HV fuse native form');
+tehotchetRenderCheck($tx->query('//select[starts-with(@name,"nwd_hvf_") and not(@required)]')->length===2 && $tx->query('//input[@name="nwd_hvf_quantity" and @type="number" and not(@required)]')->length===1 && $tx->query('//input[@name="nwd_hvf_equipment" and @type="text" and not(@required)]')->length===1,'HV fuse optional details');
+tehotchetRenderCheck($tx->query('//select[starts-with(@name,"nwd_hvf_")]/option')->length===10,'HV fuse exact options');
+tehotchetRenderCheck($tx->query('//*[@role="tabpanel"]')->length===2 && $tx->query('//*[@role="tab"]')->length===2 && $tx->query('//*[@data-part]')->length===9,'Two annotated technical drawings');
+tehotchetRenderCheck($tx->query('//*[@id="faq"]//details')->length===8 && $tx->query('//table')->length===3,'HV fuse full FAQ and three tables');
+tehotchetRenderCheck($tx->query('//dialog[@class="diagram-modal"]')->length===1 && $tx->query('//img[starts-with(@src,"/custom/energo/images/hv-fuse/")]')->length===3,'HV fuse modal and approved images');
+tehotchetRenderCheck($tx->query('//a[@data-hvf-related]')->length===1 && $tx->query('//a[@data-fn-price]')->length===2,'HV fuse native calculation and related links');
 
 if(in_array('--html',$argv,true)){echo $html;}else{echo 'TEHOTCHET_RENDER_OK='.$checks."\n";}
