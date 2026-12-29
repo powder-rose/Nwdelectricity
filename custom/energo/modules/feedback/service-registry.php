@@ -42,7 +42,8 @@ function nwdFeedbackServiceRegistry() {
         'instrument-transformer'=>array('file'=>'instrument-transformer.php','copy'=>'nwdInstrumentTransformerCopy','validate'=>'nwdInstrumentTransformerValidate','lead'=>'nwdInstrumentTransformerLead'),
         'hv-fuse'=>array('file'=>'hv-fuse.php','copy'=>'nwdHvFuseCopy','validate'=>'nwdHvFuseValidate','lead'=>'nwdHvFuseLead'),
         'oil-breaker'=>array('file'=>'oil-breaker.php','copy'=>'nwdOilBreakerCopy','validate'=>'nwdOilBreakerValidate','lead'=>'nwdOilBreakerLead'),
-        'capacitor-testing'=>array('file'=>'capacitor-testing.php','copy'=>'nwdCapacitorTestingCopy','validate'=>'nwdCapacitorTestingValidate','lead'=>'nwdCapacitorTestingLead')
+        'capacitor-testing'=>array('file'=>'capacitor-testing.php','copy'=>'nwdCapacitorTestingCopy','validate'=>'nwdCapacitorTestingValidate','lead'=>'nwdCapacitorTestingLead'),
+        'tubular-arrester'=>array('file'=>'tubular-arrester.php','copy'=>'nwdTubularArresterCopy','validate'=>'nwdTubularArresterValidate','lead'=>'nwdTubularArresterLead')
     );
 }
 

@@ -41,6 +41,7 @@ const services = [
   ["hv-fuse", "hv-fuse", "/services/ispytanie-predokhraniteley-napryazheniem-vyshe-1-kv/", "D", "Испытания высоковольтных предохранителей", "click_calculate", "generate_lead", "click_phone", "Спасибо! Заявка принята. Специалист свяжется с вами для уточнения характеристик оборудования и условий проведения испытаний."],
   ["oil-breaker", "oil-breaker", "/services/ispytanie-maslyanykh-vyklyuchateley-v-eu-napryazheniem-do-35kv/", "D", "Испытания масляных выключателей", "click_calculate", "generate_lead", "click_phone", "Спасибо! Заявка принята. Специалист свяжется с вами для уточнения характеристик оборудования и подготовки расчёта."],
   ["capacitor-testing", "capacitor-testing", "/services/ispytanie-kondensatorov/", "D", "Испытания силовых конденсаторов и конденсаторных установок", "click_calculate", "generate_lead", "click_phone", "Спасибо! Заявка принята. Специалист свяжется с вами для уточнения характеристик оборудования и подготовки расчёта."],
+  ["tubular-arrester", "tubular-arrester", "/services/ispytanie-trubchatykh-razryadnikov/", "D", "Проверка трубчатых разрядников", "click_technical_request", "generate_lead", "click_phone", "Спасибо! Заявка принята на рассмотрение. Специалист свяжется с вами для уточнения технических характеристик оборудования и условий проведения проверки."],
   ["soil-resistivity", "soil-resistivity", "/services/izmerenie-udelnogo-soprotivleniya-grunta/", "D", "Измерение удельного сопротивления грунта", "soil_resistivity_calc_click", "soil_resistivity_form_submit", "soil_resistivity_phone_click", "Спасибо! Заявка принята. Специалист свяжется с вами для уточнения объёма измерений и расчёта стоимости."],
   ["grounding-passport", "grounding-passport", "/services/sostavlenie-pasporta-zazemlyayuschego-ustroystva/", "D", "Составление паспорта заземляющего устройства", "grounding_passport_calc_click", "grounding_passport_form_submit", null, "Спасибо! Заявка принята. Специалист свяжется с вами для уточнения задачи и расчёта стоимости оформления паспорта."],
   ["cable-repair", "cable-repair", "/services/remont-silovogo-kabelya-i-ustanovka-kabelnykh-muft/", "D", "Ремонт силового кабеля и монтаж кабельных муфт", "cable_repair_calc_click", "cable_repair_form_submit", null, "Спасибо! Заявка принята. Специалист свяжется с вами для уточнения обстоятельств повреждения и условий проведения ремонта."],
@@ -180,7 +181,7 @@ function page(spec, options = {}) {
       if (selector === 'form') return options.noForm ? [] : [form];
       throw new Error('Unmodelled document selector: ' + selector);
     },
-    getElementById(id) { return id === 'raschet-stoimosti' ? (options.noTarget ? null : target) : errors[id] ?? null; },
+    getElementById(id) { return id === (spec.mode === 'tubular-arrester' ? 'tehnicheskoe-zadanie' : 'raschet-stoimosti') ? (options.noTarget ? null : target) : errors[id] ?? null; },
     addEventListener(type, fn, capture = false) {
       if (!handlers.has(type)) handlers.set(type, []);
       handlers.get(type).push({ fn, capture: capture === true });
@@ -308,7 +309,7 @@ function page(spec, options = {}) {
 }
 
 function expectGoal(app, spec, goal, position = -1) {
-  assert.deepEqual(app.calls.ym.at(position), [114341229, 'reachGoal', goal, { service: spec.label, url: origin + spec.url, ...(spec.mode === "paper-insulated-cable" ? {service_id: "030"} : spec.mode === "xlpe-cable" ? {service_id: "031"} : spec.mode === "mobile-hv-lab" ? {service_id: "032"} : spec.mode === "hv-testing" ? {service_id: "033"} : spec.mode === "power-transformer" ? {service_id: "034"} : spec.mode === "instrument-transformer" ? {service_id: "035", service_name: spec.label, service_category: "Электролаборатория", service_type: "electrical_testing"} : spec.mode === "hv-fuse" ? {service_id: "036", service_name: spec.label, service_category: "Электролаборатория", service_type: "electrical_testing"} : spec.mode === "oil-breaker" ? {service_id: "037", service_name: spec.label, service_category: "Электролаборатория", service_type: "electrical_testing"} : spec.mode === "capacitor-testing" ? {service_id: "038", service_name: spec.label, service_category: "Электролаборатория", service_type: "electrical_testing"} : {}) }]);
+  assert.deepEqual(app.calls.ym.at(position), [114341229, 'reachGoal', goal, { service: spec.label, url: origin + spec.url, ...(spec.mode === "paper-insulated-cable" ? {service_id: "030"} : spec.mode === "xlpe-cable" ? {service_id: "031"} : spec.mode === "mobile-hv-lab" ? {service_id: "032"} : spec.mode === "hv-testing" ? {service_id: "033"} : spec.mode === "power-transformer" ? {service_id: "034"} : spec.mode === "instrument-transformer" ? {service_id: "035", service_name: spec.label, service_category: "Электролаборатория", service_type: "electrical_testing"} : spec.mode === "hv-fuse" ? {service_id: "036", service_name: spec.label, service_category: "Электролаборатория", service_type: "electrical_testing"} : spec.mode === "oil-breaker" ? {service_id: "037", service_name: spec.label, service_category: "Электролаборатория", service_type: "electrical_testing"} : spec.mode === "capacitor-testing" ? {service_id: "038", service_name: spec.label, service_category: "Электролаборатория", service_type: "electrical_testing"} : spec.mode === "tubular-arrester" ? {service_id: "039", service_name: spec.label, service_category: "Электролаборатория", service_type: "technical_assessment"} : {}) }]);
 }
 
 function expectError(app, field, text) {
@@ -324,22 +325,22 @@ function expectMessage(app, text, ok = false) {
   assert.equal(app.message.getAttribute('role'), ok ? 'status' : 'alert');
 }
 
-test('frozen catalog contains all 39 distinct modes and scoped goals in the 3/4/1/31 groups', () => {
-  assert.equal(services.length, 39);
-  for (const key of ['mode','asset','url']) assert.equal(new Set(services.map(s => s[key])).size, 39);
-  assert.deepEqual(['A','B','C','D'].map(group => services.filter(s => s.group === group).length), [3,4,1,31]);
+test('frozen catalog contains all 40 distinct modes and scoped goals in the 3/4/1/32 groups', () => {
+  assert.equal(services.length, 40);
+  for (const key of ['mode','asset','url']) assert.equal(new Set(services.map(s => s[key])).size, 40);
+  assert.deepEqual(['A','B','C','D'].map(group => services.filter(s => s.group === group).length), [3,4,1,32]);
   // Services 030/031 intentionally share goal names; the payload checks below
   // distinguish them by service_id. All other goals must remain unique.
   for (const [key, count, sharedGoal] of [
-    ['price', 39, 'click_calculate'],
-    ['submit', 39, 'generate_lead'],
-    ['tel', 20, 'click_phone']
+    ['price', 40, 'click_calculate'],
+    ['submit', 40, 'generate_lead'],
+    ['tel', 21, 'click_phone']
   ]) {
     const goals = services.map(s => s[key]).filter(Boolean);
     assert.equal(goals.length, count, key + ': exact goal inventory');
-    assert.equal(new Set(goals).size, count - 8, key + ': no unexpected duplicates');
+    assert.equal(new Set(goals).size, count - (key === 'price' ? 8 : 9), key + ': no unexpected duplicates');
     assert.deepEqual(services.filter(s => s[key] === sharedGoal).map(s => s.mode).sort(),
-      ['capacitor-testing', 'hv-fuse', 'hv-testing', 'instrument-transformer', 'mobile-hv-lab', 'oil-breaker', 'paper-insulated-cable', 'power-transformer', 'xlpe-cable'], key + ': only services 030/031/032/033/034/035/036/037/038 share the goal');
+      ['capacitor-testing', 'hv-fuse', 'hv-testing', 'instrument-transformer', 'mobile-hv-lab', 'oil-breaker', 'paper-insulated-cable', 'power-transformer', ...(key === 'price' ? [] : ['tubular-arrester']), 'xlpe-cable'], key + ': shared goal inventory');
   }
   // Unknown identifiers, prototype names and absence of a selecting script
   // must not attach handlers or modify attribution on unrelated pages.
@@ -354,9 +355,9 @@ test('frozen catalog contains all 39 distinct modes and scoped goals in the 3/4/
 });
 
 for (const spec of services) {
-  const modeFailure = ["single-line","registration-etl","illumination","industrial","cable-repair","grounding-passport","soil-resistivity","protection-operation","phasing-ru","occupational-safety","fire-safety","grounding-loop","touch-step-voltage","paper-insulated-cable","xlpe-cable","mobile-hv-lab","hv-testing","power-transformer","instrument-transformer","hv-fuse","oil-breaker","capacitor-testing"].includes(spec.mode) ? "Не удалось отправить заявку. Попробуйте ещё раз или позвоните нам по номеру 8 800 201-20-69." : failure;
-  const modePhoneEmpty = ["single-line","registration-etl","illumination","industrial","cable-repair","grounding-passport","soil-resistivity","protection-operation","phasing-ru","occupational-safety","fire-safety","grounding-loop","touch-step-voltage","paper-insulated-cable","xlpe-cable","mobile-hv-lab","hv-testing","power-transformer","instrument-transformer","hv-fuse","oil-breaker","capacitor-testing"].includes(spec.mode) ? "Укажите номер телефона для связи." : phoneEmpty;
-  const modePhoneInvalid = ["single-line","registration-etl","illumination","industrial","cable-repair","grounding-passport","soil-resistivity","protection-operation","phasing-ru","occupational-safety","fire-safety","grounding-loop","touch-step-voltage","paper-insulated-cable","xlpe-cable","mobile-hv-lab","hv-testing","power-transformer","instrument-transformer","hv-fuse","oil-breaker","capacitor-testing"].includes(spec.mode) ? "Проверьте правильность номера телефона." : phoneInvalid;
+  const modeFailure = ["single-line","registration-etl","illumination","industrial","cable-repair","grounding-passport","soil-resistivity","protection-operation","phasing-ru","occupational-safety","fire-safety","grounding-loop","touch-step-voltage","paper-insulated-cable","xlpe-cable","mobile-hv-lab","hv-testing","power-transformer","instrument-transformer","hv-fuse","oil-breaker","capacitor-testing","tubular-arrester"].includes(spec.mode) ? "Не удалось отправить заявку. Попробуйте ещё раз или позвоните нам по номеру 8 800 201-20-69." : failure;
+  const modePhoneEmpty = ["single-line","registration-etl","illumination","industrial","cable-repair","grounding-passport","soil-resistivity","protection-operation","phasing-ru","occupational-safety","fire-safety","grounding-loop","touch-step-voltage","paper-insulated-cable","xlpe-cable","mobile-hv-lab","hv-testing","power-transformer","instrument-transformer","hv-fuse","oil-breaker","capacitor-testing","tubular-arrester"].includes(spec.mode) ? "Укажите номер телефона для связи." : phoneEmpty;
+  const modePhoneInvalid = ["single-line","registration-etl","illumination","industrial","cable-repair","grounding-passport","soil-resistivity","protection-operation","phasing-ru","occupational-safety","fire-safety","grounding-loop","touch-step-voltage","paper-insulated-cable","xlpe-cable","mobile-hv-lab","hv-testing","power-transformer","instrument-transformer","hv-fuse","oil-breaker","capacitor-testing","tubular-arrester"].includes(spec.mode) ? "Проверьте правильность номера телефона." : phoneInvalid;
   test(spec.mode + ': click, capture, missing anchor, reduced motion and Yandex payload', () => {
     for (const opts of [{}, { reduce: true }, { noTarget: true }, { noForm: true }, { noAjax: true }, { noJquery: true }]) {
       const app = page(spec, opts);
@@ -575,7 +576,7 @@ for (const spec of services) {
       assert.deepEqual(privacy.snapshot(), {});
       expectMessage(privacy, spec.success, true);
       // YM and GA4 have different existing contracts; do not silently change them.
-      if (['xlpe-cable','mobile-hv-lab','hv-testing','power-transformer','instrument-transformer','hv-fuse','oil-breaker','capacitor-testing'].includes(spec.mode)) { assert.deepEqual(privacy.calls.ym, []); }
+      if (['xlpe-cable','mobile-hv-lab','hv-testing','power-transformer','instrument-transformer','hv-fuse','oil-breaker','capacitor-testing','tubular-arrester'].includes(spec.mode)) { assert.deepEqual(privacy.calls.ym, []); }
       else { expectGoal(privacy, spec, spec.price, 0); expectGoal(privacy, spec, spec.submit, 1); }
     }
     for (const opts of [{ nativeValid: false }, { previousResult: false }]) {
@@ -1638,4 +1639,64 @@ test('capacitor-testing: synchronized tabs, keyboard layers, bounded sticky pane
   assert.match(css,/\.diagram-card,.*\.form-block\{position:static;max-height:none;overflow:visible\}/);
   assert.match(css,/\.diagram-card\.can-stick\{position:sticky;top:var\(--cap-diagram-top/);
   assert.match(css,/\.form-block\.can-stick\{position:sticky;top:var\(--cap-form-top/);
+});
+
+test('tubular-arrester: synchronized tabs, keyboard layers, bounded sticky panels and privacy', () => {
+  function node(dataset={},height=0) {
+    const attrs={},handlers={},classes=new Set(),props={};
+    return {dataset,attrs,handlers,classes,props,offsetHeight:height,
+      hidden:false,tabIndex:0,
+      classList:{toggle:(k,on)=>on?classes.add(k):classes.delete(k)},
+      style:{setProperty:(k,v)=>props[k]=v},
+      setAttribute:(k,v)=>attrs[k]=String(v),
+      getAttribute:k=>attrs[k],
+      addEventListener:(k,fn)=>handlers[k]=fn,
+      focus(){this.focused=true;},
+      getBoundingClientRect:()=>({height})};
+  }
+  const tabs=[node({tab:'cut'}),node({tab:'pole'})];
+  const pages=['cut','pole'].map(kind=>{
+    const p=node();p.id='drawing-'+kind;
+    const buttons=Array.from({length:5},(_,i)=>node({part:String(i+1)}));
+    const layers=Array.from({length:5},(_,i)=>node({schemPart:String(i+1)}));
+    const markers=Array.from({length:5},(_,i)=>node({marker:String(i+1)}));
+    p.querySelectorAll=s=>({'[data-part]':buttons,'[data-marker]':markers,'[data-schem-part]':layers})[s];
+    return {p,buttons,layers,markers};
+  });
+  const diagram=node({},720),formBlock=node({},860),form=node(),header=node({},100),zoom=node(),root=node();
+  diagram.querySelectorAll=s=>s==='.diagram-page'?pages.map(v=>v.p):tabs;
+  diagram.querySelector=s=>s==='.zoom'?zoom:null;
+  root.querySelector=s=>({'.diagram-card':diagram,'.diagram-modal':null,'.form-block':formBlock,'[data-fn-form]':form})[s];
+  const handlers={},events=[],goals=[];
+  const document={querySelector:s=>s==='.tubular-arrester-content'?root:header,
+    addEventListener:(k,v)=>handlers[k]=v,dispatchEvent:event=>events.push(event.detail)};
+  const window={innerWidth:1280,innerHeight:650,handlers:{},addEventListener(k,v){this.handlers[k]=v;},ym:(...args)=>goals.push(args)};
+  const navigator={};
+  vm.runInNewContext(source('tubular-arrester-interactions.js'),{window,document,navigator,location:{origin,url:origin,path:'/',pathname:'/services/ispytanie-trubchatykh-razryadnikov/'},CustomEvent:function(n,p){this.detail=p.detail;}});
+  assert.equal(tabs[0].attrs['aria-selected'],'true');
+  assert.equal(pages[1].p.hidden,true);
+  tabs[0].handlers.keydown({key:'ArrowRight',preventDefault(){}});
+  assert.equal(tabs[1].attrs['aria-selected'],'true');
+  assert.equal(tabs[1].focused,true);
+  assert.equal(pages[0].p.hidden,true);
+  pages[1].markers[3].handlers.keydown({key:'Enter',preventDefault(){}});
+  assert.equal(pages[1].buttons[3].attrs['aria-pressed'],'true');
+  assert.equal(pages[1].layers[3].classes.has('is-active'),true);
+  assert.equal(pages[1].markers[3].classes.has('is-active'),true);
+  assert.equal(pages[1].buttons[0].attrs['aria-pressed'],'false');
+  assert(diagram.classes.has('can-stick')&&formBlock.classes.has('can-stick'));
+  assert.equal(diagram.props['--ta-diagram-top'],'-86px');
+  assert.equal(formBlock.props['--ta-form-top'],'-226px');
+  window.innerWidth=390;window.handlers.resize();
+  assert(!diagram.classes.has('can-stick')&&!formBlock.classes.has('can-stick'));
+  form.handlers.input({isTrusted:true});form.handlers.input({isTrusted:true});
+  assert.deepEqual(events,['form_start']);assert.equal(goals.length,1);assert.equal(goals[0][3].service_id,'039');
+  navigator.doNotTrack='1';
+  handlers.click({isTrusted:true,target:{closest:s=>s==='a[href^="mailto:"]'?{}:null}});
+  assert.equal(goals.length,1);
+  assert.equal(zoom.hidden,true,'No broken zoom button without native dialog support');
+  const css=fs.readFileSync(path.join(__dirname,'../custom/energo/css/tubular-arrester.css'),'utf8');
+  assert.match(css,/\.diagram-card,.*\.form-block\{position:static;max-height:none;overflow:visible\}/);
+  assert.match(css,/\.diagram-card\.can-stick\{position:sticky;top:var\(--ta-diagram-top/);
+  assert.match(css,/\.form-block\.can-stick\{position:sticky;top:var\(--ta-form-top/);
 });

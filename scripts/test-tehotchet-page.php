@@ -538,4 +538,29 @@ labAssert(strpos(NwdServicesDirectory::render($directoryCapacitorTesting),'href=
 
 
 
+
+require_once __DIR__.'/tubular-arrester-price.php';
+$ta=require dirname(__DIR__).'/custom/energo/themes/tubular_arrester_content.php';
+$taHref='/services/ispytanie-trubchatykh-razryadnikov/';
+labAssert(nwdTubularArresterPriceCatalog($capPrice)===$capPrice,'Tubular arrester never adds an offer');
+labAssert(nwdTubularArresterPriceCatalog($xlpeLocalCatalog,true)===$xlpeLocalCatalog,'Tubular arrester leaves legacy absent price intact');
+$oldTa='<tr id="old-ta"><td><a href="'.$taHref.'">Испытание трубчатых разрядников</a></td><td>шт.</td><td>9 900 руб.</td></tr>';
+$legacyTa='<table>'.$unrelated.$oldTa.'</table>'.$capPrice;
+$taPrice=nwdTubularArresterPriceCatalog($legacyTa);
+$expectedTa='<tr id="old-ta"><td><a href="'.$taHref.'">Проверка трубчатых разрядников</a></td><td>шт.</td><td>По результатам рассмотрения технического задания</td></tr>';
+labAssert($taPrice==='<table>'.$unrelated.$expectedTa.'</table>'.$capPrice,'Existing price synced in place, unit and neighbors preserved');
+labAssert(nwdTubularArresterPriceCatalog($taPrice)===$taPrice,'Tubular arrester price idempotent');
+labAssert(labReject(function()use($capPrice,$oldTa){nwdTubularArresterPriceCatalog('<table>'.$oldTa.$oldTa.'</table>'.$capPrice); }),'Duplicate related price refused');
+labAssert(labReject(function()use($capPrice){nwdTubularArresterPriceCatalog('<table><tr><td><a href="/services/another/">Испытание трубчатых разрядников</a></td><td>шт.</td><td>50</td></tr></table>'.$capPrice); }),'Conflicting related link refused');
+$d=(object)array('_site'=>(object)array('rewrite'=>$ta['path']));
+labAssert(NwdEditorialPages::specializedService($d)==='tubular-arrester','Tubular arrester native dispatch');
+fixture();$state['row']['keywords1']='obsolete';$state['maps'][0]['timeedit']='10';$before=$state;
+nwdTrpInstall($ta,1,false,true);labAssert($state===$before,'Tubular arrester preflight read-only');
+$saved=nwdTrpInstall($ta,1,false,false);
+labAssert($state['row']['theme']==='tubular_arrester.php' && $state['row']['name1']===panelHtml($ta['menuName']) && $state['row']['keywords1']==='','Tubular arrester native theme and metadata');
+labAssert((int)$state['maps'][0]['timeedit']>10,'Tubular arrester refreshed sitemap lastmod');
+nwdTrpRollback($ta,$saved);labAssert($state['row']===$before['row'] && $state['maps']===$before['maps'],'Tubular arrester route and sitemap rollback');
+$directoryTa='<section class="services"><h1>Услуги</h1><ul class="global-cats"><li><a href="#testing" data-tab="#testing">Тестирование</a></li></ul><ul id="testing"><li><a href="'.$taHref.'">Испытание трубчатых разрядников</a></li></ul></section>';
+labAssert(strpos(NwdServicesDirectory::render($directoryTa),'href="'.$taHref.'">Проверка трубчатых разрядников</a>')!==false,'Tubular arrester directory title synchronized');
+
 echo 'TEHOTCHET_PAGE_OK='.$checks."\n";

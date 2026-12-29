@@ -36,7 +36,7 @@ class Model extends Diafan {
 class NwdRenderTemplate {
     public function htmleditor($value) { return $value; }
     public function get($view,$module,$result,$template) {
-        if ($view!=='form' || $module!=='feedback' || !in_array($template,array('tehotchet','popup','single_line','registration_etl','illumination','industrial','cable_repair','grounding_passport','soil_resistivity','protection_operation','phasing_ru','occupational_safety','fire_safety','grounding_loop','touch_step_voltage','paper_insulated_cable','xlpe_cable','mobile_hv_lab','hv_testing','power_transformer','instrument_transformer','hv_fuse','oil_breaker','capacitor_testing'),true)) { throw new RuntimeException('Unexpected native form view'); }
+        if ($view!=='form' || $module!=='feedback' || !in_array($template,array('tehotchet','popup','single_line','registration_etl','illumination','industrial','cable_repair','grounding_passport','soil_resistivity','protection_operation','phasing_ru','occupational_safety','fire_safety','grounding_loop','touch_step_voltage','paper_insulated_cable','xlpe_cable','mobile_hv_lab','hv_testing','power_transformer','instrument_transformer','hv_fuse','oil_breaker','capacitor_testing','tubular_arrester'),true)) { throw new RuntimeException('Unexpected native form view'); }
         if($template==='popup'){$result['error']='';foreach($result['rows'] as &$row){$row['required']=$row['required']??false;$result['error_p'.$row['id']]='';}unset($row);}
         ob_start();require ABSOLUTE_PATH.'custom/energo/modules/feedback/views/feedback.view.form_'.$template.'.php';return ob_get_clean();
     }
@@ -429,5 +429,40 @@ tehotchetRenderCheck($tx->query('//a[@data-cap-related]')->length===2 && $tx->qu
 tehotchetRenderCheck($tx->query('//*[@class="cap-checks-group"]')->length===3 && $tx->query('//*[@class="results-spread"]/table')->length===1,'Approved revision group and full-width results');
 tehotchetRenderCheck($tx->query('//*[@id="sostav-ispytaniy"]/div/table[@class="test-program"]/tbody')->length===3 && $tx->query('//*[@id="sostav-ispytaniy"]//tr[@class="test-program__item"]')->length===11,'Capacitor testing three program groups preserve all eleven tests');
 tehotchetRenderCheck($tx->query('//*[@id="sostav-ispytaniy"]//article[@class="measurement-panel"]')->length===4 && $tx->query('//*[@id="sostav-ispytaniy"]//span[@class="measurement-mark"]')->length===4,'Capacitor testing four technical measurement panels');
+
+
+$taContext=new NwdRenderContext;$taContext->_tpl=new NwdRenderTemplate;$taContext->_site=(object)array('id'=>999);
+$taParser=new Parser_theme($taContext);
+$taHtml=$taParser->get_function_in_theme('<insert name="show_tubular_arrester_content" />');
+$dt=new DOMDocument;$prev=libxml_use_internal_errors(true);
+$dt->loadHTML('<?xml encoding="UTF-8">'.$taHtml,LIBXML_NONET);libxml_clear_errors();libxml_use_internal_errors($prev);
+$tx=new DOMXPath($dt);
+tehotchetRenderCheck($tx->query('//h1')->length===1 && $tx->query('//div[@class="tubular-arrester-content"]//section')->length===9,'Tubular arrester full section and H1 inventory');
+tehotchetRenderCheck($tx->query('//form[@data-fn-form]/input[@name="nwd_service" and @value="tubular-arrester"]')->length===1,'Tubular arrester native form');
+tehotchetRenderCheck($tx->query('//select[starts-with(@name,"nwd_ta_") and not(@required)]')->length===2 && $tx->query('//input[starts-with(@name,"nwd_ta_") and not(@required)]')->length===3,'Tubular arrester optional details');
+tehotchetRenderCheck($tx->query('//select[starts-with(@name,"nwd_ta_")]/option')->length===11,'Tubular arrester exact options');
+tehotchetRenderCheck($tx->query('//*[@role="tabpanel"]')->length===2 && $tx->query('//*[@role="tab"]')->length===2 && $tx->query('//*[@data-part]')->length===10,'Two annotated technical drawings');
+tehotchetRenderCheck($tx->query('//*[@id="faq"]//details')->length===10 && $tx->query('//table')->length===2,'Two tables and full FAQ');
+tehotchetRenderCheck($tx->query('//dialog[@class="diagram-modal"]')->length===1 && $tx->query('//img[starts-with(@src,"/custom/energo/images/tubular-arrester/")]')->length===2,'Tubular arrester modal and approved images');
+tehotchetRenderCheck($tx->query('//a[@data-ta-related]')->length===1 && $tx->query('//a[@data-fn-price and @href="#tehnicheskoe-zadanie"]')->length===3,'Native technical request and related link');
+tehotchetRenderCheck($tx->query('//*[@class="overview-grid"]/article')->length===2 && $tx->query('//*[@class="series-text"]/strong')->length===2 && $tx->query('//*[@id="sostav-proverki"]')->length===1,'Approved editorial layout and anchor');
+$taSchema=json_decode($tx->query('//script[@type="application/ld+json"]')->item(0)->textContent,true);
+$types=array_column($taSchema['@graph'],'@type');
+tehotchetRenderCheck(in_array('WebPage',$types,true) && in_array('FAQPage',$types,true) && in_array('ImageObject',$types,true) && !array_intersect($types,array('Service','Offer','Product')),'Technical assessment without commercial structured data');
+
+// Exercise the shared callback through DIAFAN's actual PHP fragment evaluator,
+// not by including the template as a single native PHP file.
+$callbackTemplate=file_get_contents(ABSOLUTE_PATH.Custom::path('themes/blocks/callback.php'));
+foreach (array('services/ispytanie-trubchatykh-razryadnikov'=>true,'services/ispytanie-kondensatorov'=>false,'contacts'=>false) as $callbackRoute=>$technicalRequest) {
+    $taContext->_site->rewrite=$callbackRoute;
+    $callbackHtml=$taParser->get_function_in_theme($callbackTemplate,true);
+    tehotchetRenderCheck(
+        substr_count($callbackHtml,'<a ')===1 &&
+        (strpos($callbackHtml,'href="#tehnicheskoe-zadanie"')!==false)===$technicalRequest &&
+        (strpos($callbackHtml,'href="#modal"')!==false)===!$technicalRequest &&
+        strpos($callbackHtml,'service-callback.css')!==false,
+        'DIAFAN shared callback route '.$callbackRoute
+    );
+}
 
 if(in_array('--html',$argv,true)){echo $html;}else{echo 'TEHOTCHET_RENDER_OK='.$checks."\n";}
