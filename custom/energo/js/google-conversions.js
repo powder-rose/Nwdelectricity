@@ -25,7 +25,8 @@
       if (location.pathname === '/services/vysokovoltnye-ispytaniya-6-10-kv/') { params.service_id = '033'; }
       if (location.pathname === '/services/ispytaniya-silovykh-transformatorov/') { params.service_id = '034'; }
       if (location.pathname === '/services/ispytanie-izmeritelnykh-transformatorov-toka-i-napryazheniya/') { params.service_id = '035'; params.service_name = 'Испытания измерительных трансформаторов тока и напряжения'; params.service_category = 'Электролаборатория'; params.service_type = 'electrical_testing'; }
-      if (relatedId && (params.service_id === '033' || params.service_id === '034' || params.service_id === '035')) { params.source_service_id = params.service_id; params.target_service_id = relatedId; }
+      if (location.pathname === '/services/ispytanie-predokhraniteley-napryazheniem-vyshe-1-kv/') { params.service_id = '036'; params.service_name = 'Испытания высоковольтных предохранителей'; params.service_category = 'Электролаборатория'; params.service_type = 'electrical_testing'; }
+      if (relatedId && (params.service_id === '033' || params.service_id === '034' || params.service_id === '035' || params.service_id === '036')) { params.source_service_id = params.service_id; params.target_service_id = relatedId; }
       window.gtag('event', name, params);
     } catch (ignored) {
       // Tracking must never interrupt feedback, dialing or navigation.
@@ -71,6 +72,14 @@
   document.addEventListener('nwd:instrument-transformer-interest', function (event) {
     if (location.pathname !== '/services/ispytanie-izmeritelnykh-transformatorov-toka-i-napryazheniya/') { return; }
     if (event.detail && event.detail.name === 'click_related_service' && /^(033|034)$/.test(event.detail.target_service_id)) {
+      record('click_related_service',event.detail.target_service_id);return;
+    }
+    if (['click_calculate','click_service_details','click_related_service','form_start','click_phone','click_email','faq_open'].indexOf(event.detail) !== -1) { record(event.detail); }
+  });
+
+  document.addEventListener('nwd:hv-fuse-interest', function (event) {
+    if (location.pathname !== '/services/ispytanie-predokhraniteley-napryazheniem-vyshe-1-kv/') { return; }
+    if (event.detail && event.detail.name === 'click_related_service' && /^(033)$/.test(event.detail.target_service_id)) {
       record('click_related_service',event.detail.target_service_id);return;
     }
     if (['click_calculate','click_service_details','click_related_service','form_start','click_phone','click_email','faq_open'].indexOf(event.detail) !== -1) { record(event.detail); }
