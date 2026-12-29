@@ -36,7 +36,7 @@ class Model extends Diafan {
 class NwdRenderTemplate {
     public function htmleditor($value) { return $value; }
     public function get($view,$module,$result,$template) {
-        if ($view!=='form' || $module!=='feedback' || !in_array($template,array('tehotchet','popup','single_line','registration_etl','illumination','industrial','cable_repair','grounding_passport','soil_resistivity','protection_operation','phasing_ru','occupational_safety','fire_safety','grounding_loop','touch_step_voltage','paper_insulated_cable','xlpe_cable','mobile_hv_lab','hv_testing','power_transformer','instrument_transformer','hv_fuse'),true)) { throw new RuntimeException('Unexpected native form view'); }
+        if ($view!=='form' || $module!=='feedback' || !in_array($template,array('tehotchet','popup','single_line','registration_etl','illumination','industrial','cable_repair','grounding_passport','soil_resistivity','protection_operation','phasing_ru','occupational_safety','fire_safety','grounding_loop','touch_step_voltage','paper_insulated_cable','xlpe_cable','mobile_hv_lab','hv_testing','power_transformer','instrument_transformer','hv_fuse','oil_breaker'),true)) { throw new RuntimeException('Unexpected native form view'); }
         if($template==='popup'){$result['error']='';foreach($result['rows'] as &$row){$row['required']=$row['required']??false;$result['error_p'.$row['id']]='';}unset($row);}
         ob_start();require ABSOLUTE_PATH.'custom/energo/modules/feedback/views/feedback.view.form_'.$template.'.php';return ob_get_clean();
     }
@@ -394,5 +394,21 @@ tehotchetRenderCheck($tx->query('//*[@role="tabpanel"]')->length===2 && $tx->que
 tehotchetRenderCheck($tx->query('//*[@id="faq"]//details')->length===8 && $tx->query('//table')->length===3,'HV fuse full FAQ and three tables');
 tehotchetRenderCheck($tx->query('//dialog[@class="diagram-modal"]')->length===1 && $tx->query('//img[starts-with(@src,"/custom/energo/images/hv-fuse/")]')->length===3,'HV fuse modal and approved images');
 tehotchetRenderCheck($tx->query('//a[@data-hvf-related]')->length===1 && $tx->query('//a[@data-fn-price]')->length===2,'HV fuse native calculation and related links');
+
+
+$ocbContext=new NwdRenderContext;$ocbContext->_tpl=new NwdRenderTemplate;$ocbContext->_site=(object)array('id'=>999);
+$ocbParser=new Parser_theme($ocbContext);
+$ocbHtml=$ocbParser->get_function_in_theme('<insert name="show_oil_breaker_content" />');
+$dt=new DOMDocument;$prev=libxml_use_internal_errors(true);
+$dt->loadHTML('<?xml encoding="UTF-8">'.$ocbHtml,LIBXML_NONET);libxml_clear_errors();libxml_use_internal_errors($prev);
+$tx=new DOMXPath($dt);
+tehotchetRenderCheck($tx->query('//h1')->length===1 && $tx->query('//div[@class="oil-breaker-content"]//section')->length===11,'Oil breaker eleven sections and one H1');
+tehotchetRenderCheck($tx->query('//form[@data-fn-form]/input[@name="nwd_service" and @value="oil-breaker"]')->length===1,'Oil breaker native form');
+tehotchetRenderCheck($tx->query('//select[starts-with(@name,"nwd_ocb_") and not(@required)]')->length===3 && $tx->query('//input[@name="nwd_ocb_quantity" and @type="number" and not(@required)]')->length===1 && $tx->query('//input[@name="nwd_ocb_model" and @type="text" and not(@required)]')->length===1,'Oil breaker optional details');
+tehotchetRenderCheck($tx->query('//select[starts-with(@name,"nwd_ocb_")]/option')->length===19,'Oil breaker exact options');
+tehotchetRenderCheck($tx->query('//*[@role="tabpanel"]')->length===2 && $tx->query('//*[@role="tab"]')->length===2 && $tx->query('//*[@data-part]')->length===10,'Two annotated technical drawings');
+tehotchetRenderCheck($tx->query('//*[@id="faq"]//details')->length===12 && $tx->query('//table')->length===3,'Oil breaker full FAQ and three tables');
+tehotchetRenderCheck($tx->query('//dialog[@class="diagram-modal"]')->length===1 && $tx->query('//img[starts-with(@src,"/custom/energo/images/oil-breaker/")]')->length===5,'Oil breaker modal and approved images');
+tehotchetRenderCheck($tx->query('//a[@data-ocb-related]')->length===1 && $tx->query('//a[@data-fn-price]')->length===3,'Oil breaker native calculation and related links');
 
 if(in_array('--html',$argv,true)){echo $html;}else{echo 'TEHOTCHET_RENDER_OK='.$checks."\n";}

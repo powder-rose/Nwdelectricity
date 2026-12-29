@@ -1,0 +1,382 @@
+.page-oil-breaker .oil-breaker-content{--ink:#161b16;--muted:#4b584e;--paper:#eef1e9;--sage:#dfe8d8;--dark:#151a16;--forest:#203329;--lime:#a8ef43;--line:#cbd6c5;--max:1240px}
+.page-oil-breaker .oil-breaker-content *{box-sizing:border-box}
+.page-oil-breaker .oil-breaker-content{margin:0;font:400 16px/1.65 Inter,Arial,sans-serif;color:var(--ink);background:white;-webkit-font-smoothing:antialiased}
+.page-oil-breaker .oil-breaker-content button,.page-oil-breaker .oil-breaker-content input,.page-oil-breaker .oil-breaker-content textarea,.page-oil-breaker .oil-breaker-content select{font:inherit}
+.page-oil-breaker .oil-breaker-content button{cursor:pointer}
+.page-oil-breaker .oil-breaker-content a{color:inherit}
+.page-oil-breaker .oil-breaker-content img{display:block;width:100%;height:auto;object-fit:cover}
+.page-oil-breaker .oil-breaker-content figure,.page-oil-breaker .oil-breaker-content p,.page-oil-breaker .oil-breaker-content h1,.page-oil-breaker .oil-breaker-content h2,.page-oil-breaker .oil-breaker-content h3,.page-oil-breaker .oil-breaker-content ul,.page-oil-breaker .oil-breaker-content ol{margin:0}
+.page-oil-breaker .oil-breaker-content p+p{margin-top:15px}
+.page-oil-breaker .oil-breaker-content p{color:var(--muted)}
+.page-oil-breaker .oil-breaker-content h1,.page-oil-breaker .oil-breaker-content h2,.page-oil-breaker .oil-breaker-content h3{font-weight:700;line-height:1.13;letter-spacing:-.05em;overflow-wrap:normal}
+.page-oil-breaker .oil-breaker-content h1{font-size:clamp(35px,4.2vw,61px);text-wrap:balance;max-width:780px}
+.page-oil-breaker .oil-breaker-content h2{font-size:clamp(31px,3.55vw,50px);max-width:1070px;margin-bottom:25px;text-wrap:pretty}
+.page-oil-breaker .oil-breaker-content h3{font-size:clamp(21px,2.1vw,28px);line-height:1.19;letter-spacing:-.035em;margin-bottom:13px}
+.page-oil-breaker .oil-breaker-content p.lead{font-size:18px;line-height:1.6;max-width:1050px}
+.page-oil-breaker .oil-breaker-content .wrap{max-width:var(--max);width:calc(100% - 80px);margin-inline:auto}
+.page-oil-breaker .oil-breaker-content .section{padding:80px 0}
+.page-oil-breaker .oil-breaker-content .paper{background:var(--paper)}
+.page-oil-breaker .oil-breaker-content .white{background:white}
+.page-oil-breaker .oil-breaker-content .dark{background:var(--dark);color:white}
+.page-oil-breaker .oil-breaker-content .dark p{color:#d7e3d5}
+.page-oil-breaker .oil-breaker-content .dark h2,.page-oil-breaker .oil-breaker-content .dark h3{color:#f5f8f2}
+.page-oil-breaker .oil-breaker-content .accent{color:var(--lime)}
+.page-oil-breaker .oil-breaker-content .nowrap{white-space:nowrap}
+.page-oil-breaker .oil-breaker-content a:focus-visible,.page-oil-breaker .oil-breaker-content button:focus-visible,.page-oil-breaker .oil-breaker-content summary:focus-visible,.page-oil-breaker .oil-breaker-content input:focus-visible,.page-oil-breaker .oil-breaker-content select:focus-visible,.page-oil-breaker .oil-breaker-content textarea:focus-visible{outline:2px solid #79a644;outline-offset:3px}
+.page-oil-breaker .oil-breaker-content .dark a:focus-visible,.page-oil-breaker .oil-breaker-content .dark button:focus-visible{outline-color:var(--lime)}
+.page-oil-breaker .oil-breaker-content .hero{padding:26px 0 58px}
+.page-oil-breaker .oil-breaker-content .hero-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:46px;align-items:stretch}
+.page-oil-breaker .oil-breaker-content .hero-copy{padding:5px 0 0;min-width:0}
+.page-oil-breaker .oil-breaker-content .hero-copy p{font-size:16px;margin-top:18px;color:#dde6d8}
+.page-oil-breaker .oil-breaker-content .hero h1{margin-bottom:20px}
+.page-oil-breaker .oil-breaker-content .hero h1 .accent{display:block}
+.page-oil-breaker .oil-breaker-content .hero-media{display:grid;grid-template-rows:minmax(0,1fr) auto;min-width:0;background:#263329;border-top:3px solid var(--lime);position:relative}
+.page-oil-breaker .oil-breaker-content .hero-media img{height:100%;min-height:340px;max-height:700px;object-position:center}
+.page-oil-breaker .oil-breaker-content .hero-media figcaption{padding:18px 22px;font-size:14px;color:#d9e3d6;line-height:1.55}
+.page-oil-breaker .oil-breaker-content .hero .checklist{margin:23px 0}
+.page-oil-breaker .oil-breaker-content .checklist{list-style:none;padding:0;display:grid;gap:10px}
+.page-oil-breaker .oil-breaker-content .checklist li{position:relative;padding-left:19px;min-width:0;line-height:1.55}
+.page-oil-breaker .oil-breaker-content .checklist li:before{content:"";position:absolute;left:0;top:.62em;width:6px;height:6px;background:#87a969}
+.page-oil-breaker .oil-breaker-content .dark .checklist li:before{background:var(--lime)}
+.page-oil-breaker .oil-breaker-content .hero-price{color:var(--lime);font-weight:700;font-size:clamp(23px,2.35vw,31px);letter-spacing:-.04em;line-height:1.18;border-left:3px solid var(--lime);padding-left:12px;margin:27px 0 23px}
+.page-oil-breaker .oil-breaker-content .actions{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch}
+.page-oil-breaker .oil-breaker-content .btn{display:inline-flex;align-items:center;justify-content:space-between;gap:18px;min-height:52px;padding:14px 19px;font-weight:700;font-size:14px;line-height:1.3;text-decoration:none;border:1px solid transparent;letter-spacing:-.01em;transition:background .18s,color .18s,border .18s}
+.page-oil-breaker .oil-breaker-content .btn svg{width:18px;height:18px;flex:none}
+.page-oil-breaker .oil-breaker-content .btn.primary{background:var(--lime);color:#15200d}
+.page-oil-breaker .oil-breaker-content .btn.primary:hover{background:#c2ff76}
+.page-oil-breaker .oil-breaker-content .btn.secondary{border-color:#68736a;background:transparent;color:#fff}
+.page-oil-breaker .oil-breaker-content .btn.secondary:hover{border-color:var(--lime);color:var(--lime)}
+.page-oil-breaker .oil-breaker-content .intro-pair{display:grid;grid-template-columns:1fr 1fr;gap:30px 54px;align-items:start;margin-bottom:34px}
+.page-oil-breaker .oil-breaker-content .intro-pair p:first-child{font-weight:700;color:var(--ink);font-size:18px;letter-spacing:-.015em}
+.page-oil-breaker .oil-breaker-content .equipment-spread{display:grid;grid-template-columns:1fr 1fr;gap:27px;background:var(--paper);padding:18px 18px 0}
+.page-oil-breaker .oil-breaker-content .equipment-article{min-width:0;display:grid;grid-template-rows:auto auto 1fr;align-content:start}
+.page-oil-breaker .oil-breaker-content .equipment-article img{aspect-ratio:1.75;object-position:center}
+.page-oil-breaker .oil-breaker-content .equipment-text{padding:25px 22px 28px}
+.page-oil-breaker .oil-breaker-content .equipment-text h3{font-size:29px;min-height:2.4em}
+.page-oil-breaker .oil-breaker-content .equipment-text h4{font-size:15px;margin:23px 0 12px}
+.page-oil-breaker .oil-breaker-content .equipment-text p{font-size:15px;line-height:1.65}
+.page-oil-breaker .oil-breaker-content .series{list-style:none;padding:0;display:flex;gap:8px;flex-wrap:wrap}
+.page-oil-breaker .oil-breaker-content .series li{background:#dce7d3;padding:6px 10px;font-weight:700;font-size:13px;color:#314e29}
+.page-oil-breaker .oil-breaker-content .scenario-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:31px}
+.page-oil-breaker .oil-breaker-content .scenario{min-width:0;display:grid;grid-template-columns:42px minmax(0,1fr);gap:14px;background:white;padding:25px 23px;align-content:start}
+.page-oil-breaker .oil-breaker-content .scenario svg{width:36px;height:36px;color:#4e7540;stroke-width:1.5;margin-top:3px}
+.page-oil-breaker .oil-breaker-content .scenario h3{font-size:21px;margin:0 0 10px;letter-spacing:-.035em}
+.page-oil-breaker .oil-breaker-content .scenario p{font-size:15px;line-height:1.58}
+.page-oil-breaker .oil-breaker-content .technical-layout{display:grid;grid-template-columns:1.04fr .96fr;gap:0;align-items:start;margin:35px 0 42px;background:#203127}
+.page-oil-breaker .oil-breaker-content .technical-copy{min-width:0;padding:31px 35px 34px}
+.page-oil-breaker .oil-breaker-content .technical-copy article+article{margin-top:29px}
+.page-oil-breaker .oil-breaker-content .technical-copy h3{font-size:clamp(23px,2.15vw,30px);margin-bottom:12px}
+.page-oil-breaker .oil-breaker-content .technical-copy p{font-size:15px;color:#dce6d7;line-height:1.64}
+.page-oil-breaker .oil-breaker-content .technical-copy p+p{margin-top:10px}
+.page-oil-breaker .oil-breaker-content .technical-copy .checklist{margin:13px 0 15px;gap:6px;font-size:14px}
+.page-oil-breaker .oil-breaker-content .diagram-card{position:sticky;top:24px;min-width:0;background:#203127;padding:26px 24px 24px 0;color:#f3f6ef;--sel:#a9ef43;align-self:start}
+.page-oil-breaker .oil-breaker-content .diagram-header{display:flex;justify-content:space-between;gap:9px;flex-wrap:wrap;align-items:center;margin-bottom:14px;font-size:15px;font-weight:700}
+.page-oil-breaker .oil-breaker-content .diagram-header small{font-size:12px;font-weight:400;color:#b6c8b3}
+.page-oil-breaker .oil-breaker-content .tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:10px}
+.page-oil-breaker .oil-breaker-content .tab{background:#304237;border:0;color:#ecf4e8;padding:11px 8px;line-height:1.3;font-size:13px;font-weight:700;text-align:center}
+.page-oil-breaker .oil-breaker-content .tab[aria-selected="true"]{color:#172313;background:var(--lime)}
+.page-oil-breaker .oil-breaker-content .diagram-stage{border:1px solid #5d6d5f;background:#192a20;width:100%;margin:0}
+.page-oil-breaker .oil-breaker-content .diagram-stage>svg{display:block;width:100%;height:auto;aspect-ratio:540/338}
+.page-oil-breaker .oil-breaker-content .diagram-page[hidden]{display:none}
+.page-oil-breaker .oil-breaker-content .diagram-legend{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px;width:100%}
+.page-oil-breaker .oil-breaker-content .part{display:flex;align-items:center;gap:8px;min-height:43px;padding:7px 8px;text-align:left;background:#2c3b30;border:1px solid #4d6050;color:#eef6e9;line-height:1.3;font-size:12px;min-width:0}
+.page-oil-breaker .oil-breaker-content .part:last-child:nth-child(odd){grid-column:1/-1}
+.page-oil-breaker .oil-breaker-content .part span{flex:none;display:grid;place-items:center;width:22px;height:22px;border:1px solid #78916c;background:#3a4e3b;font-size:12px;color:#e5eddc;font-weight:700}
+.page-oil-breaker .oil-breaker-content .part[aria-pressed="true"]{border:1px solid var(--lime);background:#394e2e}
+.page-oil-breaker .oil-breaker-content .part[aria-pressed="true"] span{background:var(--lime);color:#162411;border-color:var(--lime)}
+.page-oil-breaker .oil-breaker-content .diagram-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid #4b5e4d}
+.page-oil-breaker .oil-breaker-content .diagram-bottom small{font-size:11px;color:#b7c8b2}
+.page-oil-breaker .oil-breaker-content .zoom{background:none;color:#ecf5e8;border:0;font-size:13px;font-weight:700;padding:3px;white-space:nowrap;display:flex;gap:7px;align-items:center}
+.page-oil-breaker .oil-breaker-content .zoom svg{width:17px;height:17px;color:var(--lime)}
+.page-oil-breaker .oil-breaker-content .schem-part{transition:filter .15s,opacity .15s}
+.page-oil-breaker .oil-breaker-content .schem-part.is-active{filter:drop-shadow(0 0 5px #b4f054);opacity:1}
+.page-oil-breaker .oil-breaker-content .schem-part.is-active .highlightable{stroke:#b6f769!important;stroke-width:3!important}
+.page-oil-breaker .oil-breaker-content .marker circle{fill:#334d37;stroke:#9bb592;stroke-width:1.2}
+.page-oil-breaker .oil-breaker-content .marker text{fill:#f4faef;font:700 15px Inter,Arial,sans-serif;text-anchor:middle;dominant-baseline:middle}
+.page-oil-breaker .oil-breaker-content .marker path{fill:none;stroke:#91a493;stroke-width:1.1}
+.page-oil-breaker .oil-breaker-content .marker .dot{fill:#a9ef43;stroke:none}
+.page-oil-breaker .oil-breaker-content .marker.is-active circle:not(.dot){fill:var(--lime);stroke:var(--lime)}
+.page-oil-breaker .oil-breaker-content .marker.is-active text{fill:#182314}
+.page-oil-breaker .oil-breaker-content .marker.is-active path{stroke:#c3ef8a;stroke-width:1.7}
+.page-oil-breaker .oil-breaker-content .marker{cursor:pointer}
+.page-oil-breaker .oil-breaker-content .diagram-modal{border:0;max-width:min(900px,94vw);width:100%;max-height:94dvh;padding:0;background:#203025;color:#fff;overflow:auto}
+.page-oil-breaker .oil-breaker-content .diagram-modal::backdrop{background:#111b13c9}
+.page-oil-breaker .oil-breaker-content .modal-body{padding:24px}
+.page-oil-breaker .oil-breaker-content .modal-close{margin-left:auto;display:block;background:var(--lime);border:0;color:#15200d;padding:8px 14px;font-weight:700;margin-bottom:15px}
+.page-oil-breaker .oil-breaker-content .modal-body svg{width:100%;height:auto;max-height:62dvh;display:block}
+.page-oil-breaker .oil-breaker-content .table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:15px;line-height:1.48}
+.page-oil-breaker .oil-breaker-content .table th,.page-oil-breaker .oil-breaker-content .table td{text-align:left;vertical-align:top;padding:13px 18px;overflow-wrap:break-word}
+.page-oil-breaker .oil-breaker-content .table thead th{font-weight:700;font-size:13px;background:#dce7d8;color:#27432a}
+.page-oil-breaker .oil-breaker-content .table thead th:first-child{width:40%}
+.page-oil-breaker .oil-breaker-content .table tbody th{font-weight:700;color:var(--ink)}
+.page-oil-breaker .oil-breaker-content .table tbody tr:nth-child(odd)>*{background:#f7f9f5}
+.page-oil-breaker .oil-breaker-content .table tbody tr:nth-child(even)>*{background:#e8eee4}
+.page-oil-breaker .oil-breaker-content .table tbody td{color:#344335}
+.page-oil-breaker .oil-breaker-content .table.darktable thead th{background:var(--lime);color:#172313}
+.page-oil-breaker .oil-breaker-content .table.darktable tbody tr:nth-child(odd)>*{background:#233429;color:#eef5e9}
+.page-oil-breaker .oil-breaker-content .table.darktable tbody tr:nth-child(even)>*{background:#2b3c30;color:#eef5e9}
+.page-oil-breaker .oil-breaker-content .table-note{font-size:14px;margin-top:16px;max-width:1080px}
+.page-oil-breaker .oil-breaker-content .dark .table-note{color:#c6d5c1}
+.page-oil-breaker .oil-breaker-content .drive-grid{display:grid;grid-template-columns:.94fr 1.06fr;gap:36px;align-items:center;margin:26px 0 40px}
+.page-oil-breaker .oil-breaker-content .drive-grid img{aspect-ratio:1.55}
+.page-oil-breaker .oil-breaker-content .drive-copy .lead{font-weight:700;color:var(--ink);margin-bottom:17px}
+.page-oil-breaker .oil-breaker-content .drive-copy .checklist{grid-template-columns:1fr 1fr;gap:12px 20px;margin-top:15px}
+.page-oil-breaker .oil-breaker-content .drive-bottom{display:grid;grid-template-columns:.72fr 1.28fr;gap:40px;padding:29px 30px;background:var(--sage);margin-top:26px;align-items:start}
+.page-oil-breaker .oil-breaker-content .drive-bottom h3{margin:0}
+.page-oil-breaker .oil-breaker-content .drive-bottom p{color:#344635}
+.page-oil-breaker .oil-breaker-content .subheading{margin:0 0 18px}
+.page-oil-breaker .oil-breaker-content .repair-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:42px;align-items:start;margin-top:30px}
+.page-oil-breaker .oil-breaker-content .repair-copy .checklist{grid-template-columns:1fr 1fr;gap:12px 20px;margin:22px 0}
+.page-oil-breaker .oil-breaker-content .repair-copy h3{margin-top:26px}
+.page-oil-breaker .oil-breaker-content .repair-photo{min-width:0;display:grid;gap:22px}
+.page-oil-breaker .oil-breaker-content .repair-photo img{aspect-ratio:1.23}
+.page-oil-breaker .oil-breaker-content .repair-note{padding:24px;background:#293c2d}
+.page-oil-breaker .oil-breaker-content .repair-note p{font-size:15px}
+.page-oil-breaker .oil-breaker-content .repair-note a{font-weight:700;color:var(--lime);text-underline-offset:3px}
+.page-oil-breaker .oil-breaker-content .repair-note .btn{margin-top:22px}
+.page-oil-breaker .oil-breaker-content .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));list-style:none;padding:10px 24px 12px;margin-top:31px;gap:0;background:#203127;color:#fff}
+.page-oil-breaker .oil-breaker-content .step{padding:24px 19px 25px;display:grid;grid-template-columns:51px 1fr;gap:13px;align-content:start;min-width:0}
+.page-oil-breaker .oil-breaker-content .step .step-number{font-size:43px;color:var(--lime);font-weight:700;letter-spacing:-.065em;line-height:1.1}
+.page-oil-breaker .oil-breaker-content .step h3{font-size:21px;margin:0 0 12px;color:#f5f8f2;line-height:1.24}
+.page-oil-breaker .oil-breaker-content .step p{font-size:14px;line-height:1.62;color:#dbe7d7}
+.page-oil-breaker .oil-breaker-content .step p+p{margin-top:9px}
+.page-oil-breaker .oil-breaker-content .step:nth-child(n+4){background:#293c2e}
+.page-oil-breaker .oil-breaker-content .step:nth-child(5){background:#314834}
+.page-oil-breaker .oil-breaker-content .protocol-layout{display:grid;grid-template-columns:.85fr 1.15fr;gap:42px;margin-top:29px;align-items:start}
+.page-oil-breaker .oil-breaker-content .protocol-intro .lead{font-weight:700;color:var(--ink)}
+.page-oil-breaker .oil-breaker-content .protocol-intro .doc-note{margin-top:30px; background:var(--sage);padding:26px}
+.page-oil-breaker .oil-breaker-content .doc-note p{font-size:15px}
+.page-oil-breaker .oil-breaker-content .protocol-content{padding:27px 30px;background:#f1f5ee}
+.page-oil-breaker .oil-breaker-content .protocol-content h3{margin-bottom:20px}
+.page-oil-breaker .oil-breaker-content .protocol-content .checklist{grid-template-columns:1fr 1fr;gap:13px 20px;font-size:15px}
+.page-oil-breaker .oil-breaker-content .protocol-content>p{font-size:14px;margin-top:21px;color:#4c6450}
+.page-oil-breaker .oil-breaker-content .commercial{background:#172119;color:white;padding:78px 0}
+.page-oil-breaker .oil-breaker-content .commercial .wrap{display:grid;grid-template-columns:1.06fr .94fr;gap:42px;align-items:start}
+.page-oil-breaker .oil-breaker-content .commercial h2{color:#f4f8ef;font-size:clamp(31px,3.05vw,44px);margin-bottom:20px}
+.page-oil-breaker .oil-breaker-content .commercial h3{color:#f3f7ef}
+.page-oil-breaker .oil-breaker-content .commercial p{color:#cfddcc}
+.page-oil-breaker .oil-breaker-content .price-block{min-width:0;background:transparent}
+.page-oil-breaker .oil-breaker-content .price-block .price-summary{font-size:23px;font-weight:700;color:var(--lime);letter-spacing:-.035em;line-height:1.25;margin-top:25px}
+.page-oil-breaker .oil-breaker-content .price-table{margin-top:25px;font-size:14px}
+.page-oil-breaker .oil-breaker-content .price-table thead th:first-child{width:73%}
+.page-oil-breaker .oil-breaker-content .price-table tbody th{color:#f3f6ef;font-weight:400}
+.page-oil-breaker .oil-breaker-content .price-table tbody td{color:#b6ed83;white-space:nowrap;font-weight:700}
+.page-oil-breaker .oil-breaker-content .price-table thead th{background:#354a36;color:#eef5e9}
+.page-oil-breaker .oil-breaker-content .price-table tbody tr:nth-child(odd)>*{background:#26382c}
+.page-oil-breaker .oil-breaker-content .price-table tbody tr:nth-child(even)>*{background:#2c4030}
+.page-oil-breaker .oil-breaker-content .price-table tbody th,.page-oil-breaker .oil-breaker-content .price-table tbody td{padding:13px 15px}
+.page-oil-breaker .oil-breaker-content .price-block h3{margin-top:32px}
+.page-oil-breaker .oil-breaker-content .price-factors{grid-template-columns:1fr 1fr;gap:13px 22px;font-size:15px;margin:18px 0 25px}
+.page-oil-breaker .oil-breaker-content .cta-note{font-weight:700;color:#e7f2e0!important;margin:27px 0 20px}
+.page-oil-breaker .oil-breaker-content .form-block{position:sticky;top:20px;align-self:start;background:#edf1e8;color:var(--ink);padding:29px;min-width:0}
+.page-oil-breaker .oil-breaker-content .form-block h2{font-size:clamp(25px,2.25vw,32px);line-height:1.15;color:var(--ink);margin-bottom:14px}
+.page-oil-breaker .oil-breaker-content .form-block p{color:#47584a;font-size:15px;line-height:1.55}
+.page-oil-breaker .oil-breaker-content .form-fields{margin-top:19px;display:grid;gap:13px}
+.page-oil-breaker .oil-breaker-content .field{min-width:0;display:grid;gap:5px}
+.page-oil-breaker .oil-breaker-content .field label{font-size:13px;line-height:1.4;font-weight:700;color:#202b22}
+.page-oil-breaker .oil-breaker-content .field input,.page-oil-breaker .oil-breaker-content .field select,.page-oil-breaker .oil-breaker-content .field textarea{min-width:0;width:100%;padding:11px 13px;background:#fbfcf9;border:1px solid #c3ccbd;border-radius:0;color:#171c17;font-size:14px;line-height:1.4}
+.page-oil-breaker .oil-breaker-content .field select{height:45px;padding-right:24px}
+.page-oil-breaker .oil-breaker-content .field textarea{min-height:109px;resize:vertical}
+.page-oil-breaker .oil-breaker-content .field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;min-width:0}
+.page-oil-breaker .oil-breaker-content .form-consent{display:flex;align-items:flex-start;gap:9px;font-size:12px;line-height:1.48;color:#566456}
+.page-oil-breaker .oil-breaker-content .form-consent input{accent-color:#679842;flex:none;margin-top:2px;width:16px;height:16px}
+.page-oil-breaker .oil-breaker-content .form-fields .btn{width:100%;text-align:left}
+.page-oil-breaker .oil-breaker-content .form-status{font-size:13px!important;font-weight:700;color:#25471f!important;background:#ddebd2;padding:10px}
+.page-oil-breaker .oil-breaker-content .form-contact{border-top:1px solid #c2cdbc;margin-top:21px;padding-top:18px}
+.page-oil-breaker .oil-breaker-content .form-contact p{font-size:13px}
+.page-oil-breaker .oil-breaker-content .form-links{display:flex;justify-content:space-between;gap:9px;flex-wrap:wrap;margin-top:10px}
+.page-oil-breaker .oil-breaker-content .form-links a{font-size:14px;font-weight:700;color:#294a2c;text-decoration:none}
+.page-oil-breaker .oil-breaker-content .faq{display:grid;grid-template-columns:.72fr 1.28fr;gap:45px;align-items:start}
+.page-oil-breaker .oil-breaker-content .faq h2{margin-bottom:0}
+.page-oil-breaker .oil-breaker-content .faq-list{border-top:1px solid #c8d3c4;min-width:0}
+.page-oil-breaker .oil-breaker-content .faq-list details{border-bottom:1px solid #c8d3c4}
+.page-oil-breaker .oil-breaker-content .faq-list h3{font-size:17px;margin:0;letter-spacing:-.02em;line-height:1.45;display:block;flex:1;min-width:0}
+.page-oil-breaker .oil-breaker-content .faq-list summary{display:flex;justify-content:space-between;gap:20px;align-items:center;padding:18px 0;list-style:none;cursor:pointer}
+.page-oil-breaker .oil-breaker-content .faq-list summary::-webkit-details-marker{display:none}
+.page-oil-breaker .oil-breaker-content .faq-list summary:after{content:"+";font-size:24px;line-height:1;color:#4f743a;flex:none;font-weight:400}
+.page-oil-breaker .oil-breaker-content .faq-list details[open] summary:after{content:"−"}
+.page-oil-breaker .oil-breaker-content .faq-list details[open] summary{color:#385c2e}
+.page-oil-breaker .oil-breaker-content .faq-list details p{padding:0 37px 20px 0;font-size:15px}
+@media(max-width:1210px){.page-oil-breaker .oil-breaker-content .hero-grid{gap:30px}
+.page-oil-breaker .oil-breaker-content .technical-copy{padding:26px}
+.page-oil-breaker .oil-breaker-content .scenario{padding:22px 19px}
+.page-oil-breaker .oil-breaker-content .steps{padding:8px 14px}
+.page-oil-breaker .oil-breaker-content .step{padding:21px 13px}
+.page-oil-breaker .oil-breaker-content .commercial .wrap{gap:28px}}
+@media(max-width:1050px){.page-oil-breaker .oil-breaker-content .wrap{width:calc(100% - 48px)}
+.page-oil-breaker .oil-breaker-content .hero-grid{grid-template-columns:1.24fr 1fr;gap:22px}
+.page-oil-breaker .oil-breaker-content .hero h1{font-size:clamp(34px,4.3vw,49px)}
+.page-oil-breaker .oil-breaker-content .section{padding:65px 0}
+.page-oil-breaker .oil-breaker-content .technical-copy{padding:23px}
+.page-oil-breaker .oil-breaker-content .diagram-card{padding:18px 17px 18px 0}
+.page-oil-breaker .oil-breaker-content .part{font-size:11px}
+.page-oil-breaker .oil-breaker-content .equipment-text{padding:21px 14px 23px}
+.page-oil-breaker .oil-breaker-content .equipment-text h3{font-size:25px}
+.page-oil-breaker .oil-breaker-content .scenario-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.page-oil-breaker .oil-breaker-content .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+.page-oil-breaker .oil-breaker-content .step:nth-child(n+4){background:transparent}
+.page-oil-breaker .oil-breaker-content .step:nth-child(n+5){background:#293c2e}
+.page-oil-breaker .oil-breaker-content .step h3{font-size:20px}
+.page-oil-breaker .oil-breaker-content .commercial .wrap{grid-template-columns:1fr 1fr;gap:22px}
+.page-oil-breaker .oil-breaker-content .form-block{padding:21px}
+.page-oil-breaker .oil-breaker-content .faq{gap:27px}
+.page-oil-breaker .oil-breaker-content .protocol-layout{gap:28px}
+.page-oil-breaker .oil-breaker-content .protocol-content{padding:24px}}
+@media(max-width:800px){.page-oil-breaker .oil-breaker-content .section{padding:54px 0}
+.page-oil-breaker .oil-breaker-content .wrap{width:calc(100% - 36px)}
+.page-oil-breaker .oil-breaker-content .hero-grid,.page-oil-breaker .oil-breaker-content .technical-layout,.page-oil-breaker .oil-breaker-content .intro-pair,.page-oil-breaker .oil-breaker-content .drive-grid,.page-oil-breaker .oil-breaker-content .drive-bottom,.page-oil-breaker .oil-breaker-content .repair-grid,.page-oil-breaker .oil-breaker-content .protocol-layout,.page-oil-breaker .oil-breaker-content .commercial .wrap,.page-oil-breaker .oil-breaker-content .faq{grid-template-columns:minmax(0,1fr)}
+.page-oil-breaker .oil-breaker-content .hero h1{font-size:clamp(34px,6.6vw,51px)}
+.page-oil-breaker .oil-breaker-content .hero-grid{gap:27px}
+.page-oil-breaker .oil-breaker-content .hero-media img{max-height:530px;min-height:0;aspect-ratio:1.2;object-position:center 45%}
+.page-oil-breaker .oil-breaker-content .hero-media figcaption{padding:16px 18px}
+.page-oil-breaker .oil-breaker-content .hero{padding-bottom:40px}
+.page-oil-breaker .oil-breaker-content .hero-copy{padding:0}
+.page-oil-breaker .oil-breaker-content .intro-pair{gap:15px}
+.page-oil-breaker .oil-breaker-content .equipment-spread{gap:16px;padding:12px 12px 0}
+.page-oil-breaker .oil-breaker-content .equipment-text h3{min-height:0;font-size:23px}
+.page-oil-breaker .oil-breaker-content .technical-layout{margin-top:24px}
+.page-oil-breaker .oil-breaker-content .diagram-card,.page-oil-breaker .oil-breaker-content .form-block{position:static}
+.page-oil-breaker .oil-breaker-content .diagram-card{padding:0 23px 23px}
+.page-oil-breaker .oil-breaker-content .technical-copy{padding:23px 23px 26px}
+.page-oil-breaker .oil-breaker-content .drive-grid{gap:24px;margin-bottom:27px}
+.page-oil-breaker .oil-breaker-content .drive-grid img{aspect-ratio:1.6}
+.page-oil-breaker .oil-breaker-content .drive-bottom{gap:13px;padding:23px}
+.page-oil-breaker .oil-breaker-content .repair-grid{gap:24px}
+.page-oil-breaker .oil-breaker-content .repair-photo img{aspect-ratio:1.6}
+.page-oil-breaker .oil-breaker-content .steps{margin-top:24px}
+.page-oil-breaker .oil-breaker-content .protocol-layout{gap:22px}
+.page-oil-breaker .oil-breaker-content .protocol-intro .doc-note{margin-top:20px}
+.page-oil-breaker .oil-breaker-content .commercial{padding:50px 0}
+.page-oil-breaker .oil-breaker-content .commercial .wrap{gap:32px}
+.page-oil-breaker .oil-breaker-content .form-block{padding:25px}
+.page-oil-breaker .oil-breaker-content .form-block h2{font-size:28px}
+.page-oil-breaker .oil-breaker-content .faq{gap:24px}}
+@media(max-width:540px){.page-oil-breaker .oil-breaker-content{font-size:15px}
+.page-oil-breaker .oil-breaker-content .wrap{width:calc(100% - 32px)}
+.page-oil-breaker .oil-breaker-content .hero{padding-top:20px}
+.page-oil-breaker .oil-breaker-content .hero h1{font-size:clamp(30px,8.2vw,43px);letter-spacing:-.045em;line-height:1.12}
+.page-oil-breaker .oil-breaker-content .hero-copy p{font-size:15px;margin-top:15px}
+.page-oil-breaker .oil-breaker-content .hero-price{font-size:23px}
+.page-oil-breaker .oil-breaker-content .actions .btn{width:100%}
+.page-oil-breaker .oil-breaker-content .hero-media img{aspect-ratio:1.12}
+.page-oil-breaker .oil-breaker-content .section{padding:45px 0}
+.page-oil-breaker .oil-breaker-content h2{font-size:clamp(28px,7vw,36px);margin-bottom:20px}
+.page-oil-breaker .oil-breaker-content h3{font-size:23px}
+.page-oil-breaker .oil-breaker-content p.lead{font-size:16px}
+.page-oil-breaker .oil-breaker-content .equipment-spread{grid-template-columns:1fr;gap:0;padding:12px 12px 0}
+.page-oil-breaker .oil-breaker-content .equipment-text{padding:20px 11px 25px}
+.page-oil-breaker .oil-breaker-content .equipment-text h3{font-size:25px}
+.page-oil-breaker .oil-breaker-content .scenario-grid{grid-template-columns:1fr;gap:9px}
+.page-oil-breaker .oil-breaker-content .scenario{padding:20px;grid-template-columns:34px 1fr;gap:12px}
+.page-oil-breaker .oil-breaker-content .scenario svg{width:30px;height:30px}
+.page-oil-breaker .oil-breaker-content .scenario h3{font-size:20px}
+.page-oil-breaker .oil-breaker-content .technical-copy{padding:21px 18px}
+.page-oil-breaker .oil-breaker-content .technical-copy h3{font-size:24px}
+.page-oil-breaker .oil-breaker-content .diagram-card{padding:0 12px 17px}
+.page-oil-breaker .oil-breaker-content .diagram-header{font-size:12px;gap:4px}
+.page-oil-breaker .oil-breaker-content .diagram-header small{font-size:10px}
+.page-oil-breaker .oil-breaker-content .tab{font-size:12px;padding:9px 5px}
+.page-oil-breaker .oil-breaker-content .part{font-size:11px;min-height:46px;gap:5px;padding:6px}
+.page-oil-breaker .oil-breaker-content .part span{width:18px;height:18px;font-size:10px}
+.page-oil-breaker .oil-breaker-content .diagram-bottom small{font-size:10px}
+.page-oil-breaker .oil-breaker-content .table.responsive tbody th,.page-oil-breaker .oil-breaker-content .table.responsive tbody td{padding:11px 11px;font-size:13px}
+.page-oil-breaker .oil-breaker-content .table.responsive thead th{font-size:11px;padding:11px}
+.page-oil-breaker .oil-breaker-content .table.responsive thead th:first-child{width:42%}
+.page-oil-breaker .oil-breaker-content .drive-copy .checklist,.page-oil-breaker .oil-breaker-content .repair-copy .checklist,.page-oil-breaker .oil-breaker-content .price-factors,.page-oil-breaker .oil-breaker-content .protocol-content .checklist{grid-template-columns:1fr;gap:9px}
+.page-oil-breaker .oil-breaker-content .repair-note{padding:20px}
+.page-oil-breaker .oil-breaker-content .steps{grid-template-columns:1fr;padding:8px 13px}
+.page-oil-breaker .oil-breaker-content .step{padding:19px 8px;grid-template-columns:43px 1fr;gap:10px}
+.page-oil-breaker .oil-breaker-content .step .step-number{font-size:36px}
+.page-oil-breaker .oil-breaker-content .step h3{font-size:20px}
+.page-oil-breaker .oil-breaker-content .step:nth-child(n+5){background:transparent}
+.page-oil-breaker .oil-breaker-content .protocol-content,.page-oil-breaker .oil-breaker-content .protocol-intro .doc-note{padding:20px}
+.page-oil-breaker .oil-breaker-content .price-table{font-size:13px}
+.page-oil-breaker .oil-breaker-content .price-table tbody th,.page-oil-breaker .oil-breaker-content .price-table tbody td,.page-oil-breaker .oil-breaker-content .price-table thead th{padding:10px 9px}
+.page-oil-breaker .oil-breaker-content .price-table thead th:first-child{width:67%}
+.page-oil-breaker .oil-breaker-content .field-row{grid-template-columns:1fr}
+.page-oil-breaker .oil-breaker-content .form-block{padding:19px}
+.page-oil-breaker .oil-breaker-content .form-block h2{font-size:24px}
+.page-oil-breaker .oil-breaker-content .form-fields .btn{font-size:13px;padding-inline:12px}
+.page-oil-breaker .oil-breaker-content .faq-list summary{gap:14px;padding:16px 0}
+.page-oil-breaker .oil-breaker-content .faq-list h3{font-size:16px}
+.page-oil-breaker .oil-breaker-content .faq-list details p{padding-right:8px}
+.page-oil-breaker .oil-breaker-content .modal-body{padding:12px}}
+@media(max-width:360px){.page-oil-breaker .oil-breaker-content .table.responsive tbody td,.page-oil-breaker .oil-breaker-content .table.responsive tbody th{font-size:12px;padding:10px 8px}
+.page-oil-breaker .oil-breaker-content .diagram-header{gap:5px}
+.page-oil-breaker .oil-breaker-content .diagram-bottom{gap:6px}
+.page-oil-breaker .oil-breaker-content .part{font-size:10px}
+.page-oil-breaker .oil-breaker-content .tab{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.page-oil-breaker .oil-breaker-content *{transition:none!important}}
+.page-oil-breaker .oil-breaker-content .equipment-article img{aspect-ratio:4/3}
+.page-oil-breaker .oil-breaker-content .equipment-lead{font-weight:700;color:var(--ink);font-size:19px;letter-spacing:-.02em;max-width:950px;margin-bottom:17px}
+.page-oil-breaker .oil-breaker-content .intro-pair p:first-child{font-weight:400;font-size:16px;letter-spacing:0;color:var(--muted)}
+.page-oil-breaker .oil-breaker-content .intro-pair p+p{margin:0}
+.page-oil-breaker .oil-breaker-content .equipment-text .series-title{font-size:15px;margin:23px 0 12px;font-weight:700;color:var(--ink)}
+@media(max-width:540px){.page-oil-breaker .oil-breaker-content .equipment-lead{font-size:17px}
+.page-oil-breaker .oil-breaker-content .intro-pair p:first-child{font-size:15px}}
+.page-oil-breaker .oil-breaker-content #protokoly .protocol-heading{display:grid;grid-template-columns:1.13fr .87fr;gap:40px;align-items:end;margin-bottom:33px}
+.page-oil-breaker .oil-breaker-content #protokoly .protocol-heading h2{margin:0;max-width:760px}
+.page-oil-breaker .oil-breaker-content #protokoly .protocol-heading .lead{font-size:17px;font-weight:400;color:#455549;line-height:1.63;align-self:end;max-width:560px}
+.page-oil-breaker .oil-breaker-content #protokoly .protocol-layout{grid-template-columns:minmax(0,1.42fr) minmax(0,.88fr);gap:42px;align-items:stretch;margin-top:0}
+.page-oil-breaker .oil-breaker-content #protokoly .protocol-content{padding:9px 0 0;background:none;min-width:0}
+.page-oil-breaker .oil-breaker-content #protokoly .protocol-content>h3{font-size:clamp(23px,2.1vw,28px);margin-bottom:26px;max-width:640px}
+.page-oil-breaker .oil-breaker-content #protokoly .protocol-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 33px;align-items:start}
+.page-oil-breaker .oil-breaker-content #protokoly .protocol-group-title{font-size:16px;line-height:1.4;letter-spacing:-.02em;color:#345a2d;font-weight:700;margin-bottom:12px;padding-left:9px;border-left:3px solid #95c95c}
+.page-oil-breaker .oil-breaker-content #protokoly .protocol-group .checklist{grid-template-columns:1fr;gap:8px;font-size:15px}
+.page-oil-breaker .oil-breaker-content #protokoly .protocol-group .checklist li{padding-left:16px}
+.page-oil-breaker .oil-breaker-content #protokoly .protocol-group .checklist li:before{width:5px;height:5px;background:#88ab6f}
+.page-oil-breaker .oil-breaker-content #protokoly .protocol-content .protocol-footnote{font-weight:700;color:#415945;font-size:14px;line-height:1.6;border-top:1px solid #d5dfd1;padding-top:16px;margin-top:26px}
+.page-oil-breaker .oil-breaker-content #protokoly .doc-note{margin:0;min-width:0;padding:27px 28px 30px;background:#203127;color:#f5f8f2;display:flex;flex-direction:column;justify-content:flex-start}
+.page-oil-breaker .oil-breaker-content #protokoly .doc-note h3{font-size:clamp(23px,2.1vw,29px);line-height:1.18;color:#f4f8ef;margin:0 0 19px}
+.page-oil-breaker .oil-breaker-content #protokoly .doc-note p{font-size:15px;color:#dbe7d7;line-height:1.63}
+.page-oil-breaker .oil-breaker-content #protokoly .doc-note p+p{margin-top:15px}
+.page-oil-breaker .oil-breaker-content #protokoly .protocol-figure{margin:0 0 21px;width:100%}
+.page-oil-breaker .oil-breaker-content #protokoly .protocol-figure svg{width:100%;height:auto;display:block}
+@media(min-width:1051px){.page-oil-breaker .oil-breaker-content #protokoly .protocol-heading{grid-template-columns:1fr .75fr;gap:52px}
+.page-oil-breaker .oil-breaker-content #protokoly .protocol-heading h2{font-size:clamp(33px,3.55vw,47px)}}
+@media(max-width:1050px){.page-oil-breaker .oil-breaker-content #protokoly .protocol-heading{gap:26px}
+.page-oil-breaker .oil-breaker-content #protokoly .protocol-layout{gap:25px}
+.page-oil-breaker .oil-breaker-content #protokoly .protocol-groups{gap:22px 20px}
+.page-oil-breaker .oil-breaker-content #protokoly .doc-note{padding:24px 21px}
+.page-oil-breaker .oil-breaker-content #protokoly .protocol-heading .lead{font-size:16px}}
+@media(max-width:800px){.page-oil-breaker .oil-breaker-content #protokoly .protocol-heading,.page-oil-breaker .oil-breaker-content #protokoly .protocol-layout{grid-template-columns:minmax(0,1fr);gap:23px}
+.page-oil-breaker .oil-breaker-content #protokoly .protocol-heading{margin-bottom:25px}
+.page-oil-breaker .oil-breaker-content #protokoly .protocol-heading .lead{max-width:760px}
+.page-oil-breaker .oil-breaker-content #protokoly .protocol-content{padding:0}
+.page-oil-breaker .oil-breaker-content #protokoly .protocol-figure{max-width:480px}
+.page-oil-breaker .oil-breaker-content #protokoly .doc-note{padding:26px}}
+@media(max-width:540px){.page-oil-breaker .oil-breaker-content #protokoly .protocol-groups{grid-template-columns:1fr;gap:22px}
+.page-oil-breaker .oil-breaker-content #protokoly .protocol-heading .lead{font-size:15px}
+.page-oil-breaker .oil-breaker-content #protokoly .protocol-content>h3{margin-bottom:20px}
+.page-oil-breaker .oil-breaker-content #protokoly .doc-note{padding:22px 18px}
+.page-oil-breaker .oil-breaker-content #protokoly .protocol-group .checklist{gap:7px}
+.page-oil-breaker .oil-breaker-content #protokoly .protocol-footnote{margin-top:22px}}
+.page-oil-breaker .oil-breaker-content .table th,.page-oil-breaker .oil-breaker-content .table td{border:0}
+
+.page-oil-breaker .oil-breaker-content .diagram-card,.page-oil-breaker .oil-breaker-content .form-block{position:static;max-height:none;overflow:visible}
+
+@media(min-width:901px){.page-oil-breaker .oil-breaker-content .diagram-card.can-stick{position:sticky;top:var(--ocb-diagram-top,20px)}.page-oil-breaker .oil-breaker-content .form-block.can-stick{position:sticky;top:var(--ocb-form-top,20px)}}
+
+.page-oil-breaker .oil-breaker-content .diagram-modal:not([open]){display:none}.page-oil-breaker .oil-breaker-content .diagram-modal{margin:auto;box-sizing:border-box}
+
+.page-oil-breaker .ocb-breadcrumbs{background:#161a16;color:#b9c9b6}.page-oil-breaker .ocb-breadcrumbs a{color:#b9c9b6}
+
+.page-oil-breaker .oil-breaker-content .form-block .fn-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0;padding:0;background:transparent;min-width:0}.page-oil-breaker .oil-breaker-content .form-block .fn-form>*{grid-column:1/-1}.page-oil-breaker .oil-breaker-content .form-block .fn-form .fn-form__field--ocb-short{grid-column:auto}.page-oil-breaker .oil-breaker-content .form-block .fn-form .fn-form__field{display:grid;gap:5px;margin:0;min-width:0}.page-oil-breaker .oil-breaker-content .form-block .fn-form .fn-form__field label{font-size:13px;font-weight:700;line-height:1.3;color:#171b17}.page-oil-breaker .oil-breaker-content .form-block .fn-form input:not([type=hidden]):not([type=checkbox]),.page-oil-breaker .oil-breaker-content .form-block .fn-form select,.page-oil-breaker .oil-breaker-content .form-block .fn-form textarea{font:400 14px/1.3 Inter,Arial,sans-serif;min-width:0;width:100%;max-width:100%;border:1px solid #c2cec0;background:#fff;border-radius:0;color:#171b17;padding:10px 11px;min-height:43px;box-sizing:border-box}.page-oil-breaker .oil-breaker-content .form-block .fn-form textarea{min-height:98px;resize:vertical}.page-oil-breaker .oil-breaker-content .form-block .fn-form .fn-form__consent{display:flex;align-items:flex-start;gap:8px;margin:0;color:#485748;font-size:12px;line-height:1.45}.page-oil-breaker .oil-breaker-content .form-block .fn-form .fn-form__consent input{flex:none;width:16px;height:16px;margin:2px 0 0}.page-oil-breaker .oil-breaker-content .form-block .fn-form .fn-form__consent label{font-size:12px;color:#485748}.page-oil-breaker .oil-breaker-content .form-block .fn-form .fn-button{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:14px 18px;font-size:14px;font-weight:700;background:#a9ef43;color:#15200d;border:0;border-radius:0;width:100%;text-align:left}.page-oil-breaker .oil-breaker-content .form-block .fn-form .fn-button:hover{background:#c2ff76}.page-oil-breaker .oil-breaker-content .form-block .fn-form .fn-form__trap{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}.page-oil-breaker .oil-breaker-content .form-block .fn-form .errors,.page-oil-breaker .oil-breaker-content .form-block .fn-form .nwd-lead-error{color:#963026;font-size:13px}.page-oil-breaker .oil-breaker-content .form-block .fn-form .nwd-lead-success{color:#285a1d;font-size:14px}
+@media(max-width:600px){.page-oil-breaker .oil-breaker-content .form-block .fn-form{grid-template-columns:1fr}.page-oil-breaker .oil-breaker-content .form-block .fn-form .fn-form__field--ocb-short{grid-column:1/-1}}
+
+.page-oil-breaker .oil-breaker-content .diagram-stage,.page-oil-breaker .oil-breaker-content .diagram-stage>svg{width:100%;max-width:none;margin:0}.page-oil-breaker .oil-breaker-content .diagram-stage>svg{height:auto;max-height:none}.page-oil-breaker .oil-breaker-content .diagram-page[hidden]{display:none!important}.page-oil-breaker .oil-breaker-content .commercial .wrap{overflow:visible}.page-oil-breaker .oil-breaker-content .technical-layout{overflow:visible}.page-oil-breaker .oil-breaker-content .commercial .price-block{background:transparent}.page-oil-breaker .oil-breaker-content .form-block .fn-form .fn-button span{display:inline-flex;flex:none}
+/* The native breadcrumb and all editorial sections share one responsive gutter. */
+.page-oil-breaker .ocb-breadcrumbs ol,.page-oil-breaker .ocb-breadcrumbs span{color:#b9c9b6}
+.page-oil-breaker .ocb-breadcrumbs a:hover{color:#fff}
+.page-oil-breaker .oil-breaker-content{font-family:'Nwd Inter',Inter,Arial,sans-serif}
+.page-oil-breaker .oil-breaker-content .wrap{width:calc(100% - 80px)}
+@media(max-width:880px){.page-oil-breaker .oil-breaker-content .wrap{width:calc(100% - 48px)}}
+@media(max-width:600px){.page-oil-breaker .oil-breaker-content .wrap{width:calc(100% - 36px)}}
+.page-oil-breaker .oil-breaker-content .section,.page-oil-breaker .oil-breaker-content .form-block{scroll-margin-top:var(--ocb-anchor-top,24px)}
+.page-oil-breaker .oil-breaker-content .form-block .fn-form input:not([type=hidden]):not([type=checkbox]),.page-oil-breaker .oil-breaker-content .form-block .fn-form select,.page-oil-breaker .oil-breaker-content .form-block .fn-form textarea{font-family:inherit}
+
+.page-oil-breaker .oil-breaker-content .table.darktable tbody th,.page-oil-breaker .oil-breaker-content .table.darktable tbody td{color:#eef5e9}.page-oil-breaker .oil-breaker-content .table.darktable tbody tr:nth-child(odd)>*{background:#233328}.page-oil-breaker .oil-breaker-content .table.darktable tbody tr:nth-child(even)>*{background:#2c4131}
+
+.page-oil-breaker .oil-breaker-content .price-table tbody th{color:#f3f6ef}.page-oil-breaker .oil-breaker-content .price-table tbody td{color:#b4ed83}.page-oil-breaker .oil-breaker-content .diagram-card{overflow:visible;max-height:none}.page-oil-breaker .oil-breaker-content .form-block{overflow:visible;max-height:none}.page-oil-breaker .oil-breaker-content .technical-layout,.page-oil-breaker .oil-breaker-content .commercial .wrap{overflow:visible}
+
+.page-oil-breaker .oil-breaker-content .hero{scroll-margin-top:var(--ocb-anchor-top,24px)}

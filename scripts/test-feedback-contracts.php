@@ -84,8 +84,8 @@ function feedbackContractJson(array $data) {
 }
 
 $services=feedbackBaselineServices();
-feedbackContractCheck(count($services)===37,'inventory count');
-feedbackContractCheck(count(array_unique(array_column($services,1)))===37,'unique canonical routes');
+feedbackContractCheck(count($services)===38,'inventory count');
+feedbackContractCheck(count(array_unique(array_column($services,1)))===38,'unique canonical routes');
 feedbackContractCheck(count(array_filter($services,function($spec){return $spec[2]!=='';}))===3,'native theme group');
 foreach ($services as $mode=>$spec) {
     require_once ABSOLUTE_PATH.'custom/energo/modules/feedback/'.$mode.'.php';
@@ -331,7 +331,7 @@ foreach ($services as $mode=>$spec) {
     feedbackContractCheck(json_decode(nwdHubEncode($payload),true)=== $payload,$mode.' outbox JSON serialization');
 }
 
-feedbackContractCheck($leadMatrix===296,'complete enrichment comparison matrix');
+feedbackContractCheck($leadMatrix===304,'complete enrichment comparison matrix');
 echo 'FEEDBACK_LEAD_ENRICHMENT_OK='.$leadMatrix."\n";
 
 // Stage 11.2: directly verify the extracted field helper. Error texts come
@@ -546,7 +546,7 @@ $action=feedbackContractAction($basePost+array('nwd_document_request'=>'0','nwd_
 feedbackContractCheck($action->result===array('errors'=>array(0=>'Неверная форма запроса документа.'))
     && $action->requiredChecks===0 && DB::$routeReads===array(),'action document mode rejection precedes service routing');
 ++$routingCases;
-feedbackContractCheck($routingCases===163,'complete action routing inventory');
+feedbackContractCheck($routingCases===167,'complete action routing inventory');
 echo 'FEEDBACK_SERVICE_ROUTING_OK='.$routingCases."\n";
 
 // The new optional field is validated independently and preserved in the native message.
@@ -659,7 +659,7 @@ DB::reset($xlpe,true);$p=$baseParams;$post=$basePost+array('nwd_xlpe_mark'=>'');
 feedbackContractCheck(nwdXlpeCableValidate($p,$post,$errors)!==null && strpos($post['p67'],"Номер услуги: 031\n")===0,'XLPE empty optional data accepted');
 DB::reset($xlpe,true);$p=$baseParams;$post=$basePost;$post['p67']=str_repeat('а',4000);$post['nwd_xlpe_mark']='АСБ';$errors=array();
 feedbackContractCheck(nwdXlpeCableValidate($p,$post,$errors)===null && isset($errors['p67']),'XLPE combined message limit');
-feedbackContractCheck($matrix===1961,'complete comparison matrix');
+feedbackContractCheck($matrix===2014,'complete comparison matrix');
 $hv=$services['mobile-hv-lab'];
 DB::reset($hv,true);
 $p=$baseParams;$post=$basePost+array('nwd_hv_location'=>'Москва','nwd_hv_voltage'=>'10 кВ','nwd_hv_object'=>'Трансформаторная подстанция');$errors=array();
@@ -715,6 +715,20 @@ foreach (array('nwd_hvf_equipment','nwd_hvf_voltage','nwd_hvf_quantity','nwd_hvf
     foreach ($invalids as $invalid) {
         DB::reset($hvf,true);$p=$baseParams;$post=$basePost+array($field=>$invalid);$errors=array();
         feedbackContractCheck(nwdHvFuseValidate($p,$post,$errors)===null && isset($errors[$field]),'HV fuse invalid detail rejected');
+    }
+}
+
+
+$ocb=$services['oil-breaker'];DB::reset($ocb,true);
+$p=$baseParams;$post=$basePost+array('nwd_ocb_model'=>'ВМП-10','nwd_ocb_drive'=>'Пружинный','nwd_ocb_voltage'=>'10 кВ','nwd_ocb_quantity'=>'12','nwd_ocb_reason'=>'Плановые испытания');$errors=array();
+feedbackContractCheck(nwdOilBreakerValidate($p,$post,$errors)!==null && !$errors && strpos($post['p67'],"Номер услуги: 037\nМодель выключателя: ВМП-10\nТип привода: Пружинный\nКласс напряжения: 10 кВ\nКоличество выключателей: 12\nОснование для проведения испытаний: Плановые испытания\n")===0,'Oil breaker optional details retained');
+foreach (array('nwd_ocb_model','nwd_ocb_drive','nwd_ocb_voltage','nwd_ocb_quantity','nwd_ocb_reason') as $field) {
+    $invalids=array(array('bad'),str_repeat('а',251),"test\nvalue");
+    if ($field!=='nwd_ocb_model') { $invalids[]='invalid'; }
+    if ($field==='nwd_ocb_quantity') { $invalids=array_merge($invalids,array('0','-1','1.5','1000000','1e3')); }
+    foreach ($invalids as $invalid) {
+        DB::reset($ocb,true);$p=$baseParams;$post=$basePost+array($field=>$invalid);$errors=array();
+        feedbackContractCheck(nwdOilBreakerValidate($p,$post,$errors)===null && isset($errors[$field]),'Oil breaker invalid detail rejected');
     }
 }
 

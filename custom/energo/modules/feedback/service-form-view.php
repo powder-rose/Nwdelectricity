@@ -43,6 +43,7 @@ function nwdRenderServiceForm($result, $mode)
         'power-transformer'=>'ptr_',
         'instrument-transformer'=>'it_',
         'hv-fuse'=>'hvf_',
+        'oil-breaker'=>'ocb_',
     );
     $service = nwdFeedbackResolveService($mode);
     if ($service === null || !isset($prefixes[$mode])) {
@@ -152,6 +153,24 @@ function nwdRenderServiceForm($result, $mode)
         foreach ($copy['scopes'] as $choice) { echo '<option value="'.$escape($choice).'">'.$escape($choice).'</option>'; }
         echo '</select><span id="'.$scopeId.'_error" class="errors error_nwd_hvf_scope" role="alert" style="display:none"></span></div>';
     }
+    if ($mode==='oil-breaker' && $type==='textarea') {
+        $modelId=$instance.'_nwd_ocb_model';
+        echo '<div class="fn-form__field"><label for="'.$modelId.'">Модель выключателя</label><input id="'.$modelId.'" name="nwd_ocb_model" type="text" maxlength="250" placeholder="Например, ВМП-10" aria-describedby="'.$modelId.'_error"><span id="'.$modelId.'_error" class="errors error_nwd_ocb_model" role="alert" style="display:none"></span></div>';
+        $driveId=$instance.'_nwd_ocb_drive';
+        echo '<div class="fn-form__field"><label for="'.$driveId.'">Тип привода</label><select id="'.$driveId.'" name="nwd_ocb_drive" aria-describedby="'.$driveId.'_error"><option value="">Не выбрано</option>';
+        foreach ($copy['drives'] as $choice) { echo '<option value="'.$escape($choice).'">'.$escape($choice).'</option>'; }
+        echo '</select><span id="'.$driveId.'_error" class="errors error_nwd_ocb_drive" role="alert" style="display:none"></span></div>';
+        $voltageId=$instance.'_nwd_ocb_voltage';
+        echo '<div class="fn-form__field fn-form__field--ocb-short"><label for="'.$voltageId.'">Класс напряжения</label><select id="'.$voltageId.'" name="nwd_ocb_voltage" aria-describedby="'.$voltageId.'_error"><option value="">Не выбрано</option>';
+        foreach ($copy['voltages'] as $choice) { echo '<option value="'.$escape($choice).'">'.$escape($choice).'</option>'; }
+        echo '</select><span id="'.$voltageId.'_error" class="errors error_nwd_ocb_voltage" role="alert" style="display:none"></span></div>';
+        $quantityId=$instance.'_nwd_ocb_quantity';
+        echo '<div class="fn-form__field fn-form__field--ocb-short"><label for="'.$quantityId.'">Количество выключателей</label><input id="'.$quantityId.'" name="nwd_ocb_quantity" type="number" min="1" max="999999" step="1" inputmode="numeric" placeholder="Не указано" aria-describedby="'.$quantityId.'_error"><span id="'.$quantityId.'_error" class="errors error_nwd_ocb_quantity" role="alert" style="display:none"></span></div>';
+        $reasonId=$instance.'_nwd_ocb_reason';
+        echo '<div class="fn-form__field"><label for="'.$reasonId.'">Основание для проведения испытаний</label><select id="'.$reasonId.'" name="nwd_ocb_reason" aria-describedby="'.$reasonId.'_error"><option value="">Не выбрано</option>';
+        foreach ($copy['reasons'] as $choice) { echo '<option value="'.$escape($choice).'">'.$escape($choice).'</option>'; }
+        echo '</select><span id="'.$reasonId.'_error" class="errors error_nwd_ocb_reason" role="alert" style="display:none"></span></div>';
+    }
     if ($mode==='phasing-ru' && $type==='textarea') {
         foreach (array('nwd_ru_equipment'=>array('equipment','Тип оборудования','Выберите тип'),'nwd_ru_voltage'=>array('voltages','Номинальное напряжение','Выберите')) as $name=>$spec) {
             $choiceId=$instance.'_'.$name;
@@ -172,10 +191,10 @@ function nwdRenderServiceForm($result, $mode)
 // Render our accessible-off trap once; preserve a genuine CAPTCHA if one is configured later.
 if (!empty($result['captcha']) && !preg_match('/name=["\']p_name["\']/',$result['captcha'])) { echo $result['captcha']; }
 ?>
-<?php if (!in_array($mode,array('power-transformer','instrument-transformer','hv-fuse'),true)) { ?><button type="submit" class="fn-button"><?= $escape($copy['submit']) ?><span aria-hidden="true"><?php if ($legacy) { ?>↗<?php } else { ?><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" focusable="false"><path d="M4 16 16 4M4 4h12v12"/></svg><?php } ?></span></button><?php } ?>
+<?php if (!in_array($mode,array('power-transformer','instrument-transformer','hv-fuse','oil-breaker'),true)) { ?><button type="submit" class="fn-button"><?= $escape($copy['submit']) ?><span aria-hidden="true"><?php if ($legacy) { ?>↗<?php } else { ?><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" focusable="false"><path d="M4 16 16 4M4 4h12v12"/></svg><?php } ?></span></button><?php } ?>
 <div class="fn-form__consent"><input id="<?= $instance ?>_consent" type="checkbox" name="nwd_consent" value="1" required aria-describedby="<?= $instance ?>_consent_error"><label for="<?= $instance ?>_consent"><?php if ($legacy) { ?>Я даю согласие на обработку персональных данных в соответствии с <a href="/privacy/" target="_blank" rel="noopener">политикой конфиденциальности</a><?php } else { ?><?= str_replace('политикой конфиденциальности','<a href="/privacy/" target="_blank" rel="noopener">политикой конфиденциальности</a>',$escape($copy['consent'])) ?><?php } ?></label></div>
 <span id="<?= $instance ?>_consent_error" class="errors error_nwd_consent" role="alert" style="display:none"></span>
-<?php if (in_array($mode,array('power-transformer','instrument-transformer','hv-fuse'),true)) { ?><button type="submit" class="fn-button"><?= $escape($copy['submit']) ?><span aria-hidden="true"><?php if ($legacy) { ?>↗<?php } else { ?><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" focusable="false"><path d="M4 16 16 4M4 4h12v12"/></svg><?php } ?></span></button><?php } ?>
+<?php if (in_array($mode,array('power-transformer','instrument-transformer','hv-fuse','oil-breaker'),true)) { ?><button type="submit" class="fn-button"><?= $escape($copy['submit']) ?><span aria-hidden="true"><?php if ($legacy) { ?>↗<?php } else { ?><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" focusable="false"><path d="M4 16 16 4M4 4h12v12"/></svg><?php } ?></span></button><?php } ?>
 <div class="error" role="alert" style="display:none"></div><div data-lead-error aria-live="polite"></div>
 <div class="fn-form__trap" aria-hidden="true"><label>Имя<input type="text" name="p_name" tabindex="-1" autocomplete="off"></label></div>
 </form>
