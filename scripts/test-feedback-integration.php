@@ -34,7 +34,7 @@ foreach (array('diagnostics','db','encoding','document_identity') as $file) {
 }
 // An obsolete adapter may still exist on the server until deployment cleanup.
 $fixture->write('custom/energo/themes/functions/btr.php', '<?php $GLOBALS["legacyAdapterLoaded"] = true; throw new LogicException("Retired CRM adapter must not be loaded");');
-integrationCheck(!is_file(ABSOLUTE_PATH.'config.php') && count($services)===38,'private tree and independent inventory');
+integrationCheck(!is_file(ABSOLUTE_PATH.'config.php') && count($services)===39,'private tree and independent inventory');
 
 // No production DB class or bootstrap is loaded. Unexpected SQL is an
 // assertion failure even if production code would catch the exception.
@@ -423,6 +423,12 @@ $modes['oil-breaker']['post']['nwd_ocb_voltage']='10 кВ';
 $modes['oil-breaker']['post']['nwd_ocb_quantity']='12';
 $modes['oil-breaker']['post']['nwd_ocb_reason']='Плановые испытания';
 $modes['oil-breaker']['message']="Номер услуги: 037\nМодель выключателя: ВМП-10\nТип привода: Пружинный\nКласс напряжения: 10 кВ\nКоличество выключателей: 12\nОснование для проведения испытаний: Плановые испытания\n".$modes['oil-breaker']['message'];
+$modes['capacitor-testing']['post']['nwd_cap_equipment']='Автоматическая конденсаторная установка';
+$modes['capacitor-testing']['post']['nwd_cap_voltage']='0,4 кВ';
+$modes['capacitor-testing']['post']['nwd_cap_power']='300,5';
+$modes['capacitor-testing']['post']['nwd_cap_quantity']='2';
+$modes['capacitor-testing']['post']['nwd_cap_stages']='8';
+$modes['capacitor-testing']['message']="Номер услуги: 038\nТип оборудования: Автоматическая конденсаторная установка\nНоминальное напряжение: 0,4 кВ\nМощность установки, квар: 300,5\nКоличество установок или конденсаторов: 2\nКоличество ступеней: 8\n".$modes['capacitor-testing']['message'];
 $docPage='https://nwdelectricity.ru/articles/feedback-integration/';
 $docPost=$basePost+array('nwd_document_request'=>'1','nwd_document_article'=>'123','nwd_document_index'=>'1');
 unset($docPost['p67']);
@@ -517,7 +523,7 @@ try {
     integrationEvents(array(),$mode);++$scenarios;
 
     $caseLabel='matrix';
-    integrationCheck(count($modes)===41 && $scenarios===324 && $actions===652,'complete integration matrix');
+    integrationCheck(count($modes)===42 && $scenarios===332 && $actions===668,'complete integration matrix');
 } finally {
     putenv($oldLocal===false?'NWD_LOCAL':'NWD_LOCAL='.$oldLocal);
     putenv($oldReferer===false?'HTTP_REFERER':'HTTP_REFERER='.$oldReferer);

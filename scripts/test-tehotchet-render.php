@@ -36,7 +36,7 @@ class Model extends Diafan {
 class NwdRenderTemplate {
     public function htmleditor($value) { return $value; }
     public function get($view,$module,$result,$template) {
-        if ($view!=='form' || $module!=='feedback' || !in_array($template,array('tehotchet','popup','single_line','registration_etl','illumination','industrial','cable_repair','grounding_passport','soil_resistivity','protection_operation','phasing_ru','occupational_safety','fire_safety','grounding_loop','touch_step_voltage','paper_insulated_cable','xlpe_cable','mobile_hv_lab','hv_testing','power_transformer','instrument_transformer','hv_fuse','oil_breaker'),true)) { throw new RuntimeException('Unexpected native form view'); }
+        if ($view!=='form' || $module!=='feedback' || !in_array($template,array('tehotchet','popup','single_line','registration_etl','illumination','industrial','cable_repair','grounding_passport','soil_resistivity','protection_operation','phasing_ru','occupational_safety','fire_safety','grounding_loop','touch_step_voltage','paper_insulated_cable','xlpe_cable','mobile_hv_lab','hv_testing','power_transformer','instrument_transformer','hv_fuse','oil_breaker','capacitor_testing'),true)) { throw new RuntimeException('Unexpected native form view'); }
         if($template==='popup'){$result['error']='';foreach($result['rows'] as &$row){$row['required']=$row['required']??false;$result['error_p'.$row['id']]='';}unset($row);}
         ob_start();require ABSOLUTE_PATH.'custom/energo/modules/feedback/views/feedback.view.form_'.$template.'.php';return ob_get_clean();
     }
@@ -410,5 +410,24 @@ tehotchetRenderCheck($tx->query('//*[@role="tabpanel"]')->length===2 && $tx->que
 tehotchetRenderCheck($tx->query('//*[@id="faq"]//details')->length===12 && $tx->query('//table')->length===3,'Oil breaker full FAQ and three tables');
 tehotchetRenderCheck($tx->query('//dialog[@class="diagram-modal"]')->length===1 && $tx->query('//img[starts-with(@src,"/custom/energo/images/oil-breaker/")]')->length===5,'Oil breaker modal and approved images');
 tehotchetRenderCheck($tx->query('//a[@data-ocb-related]')->length===1 && $tx->query('//a[@data-fn-price]')->length===3,'Oil breaker native calculation and related links');
+
+
+$capContext=new NwdRenderContext;$capContext->_tpl=new NwdRenderTemplate;$capContext->_site=(object)array('id'=>999);
+$capParser=new Parser_theme($capContext);
+$capHtml=$capParser->get_function_in_theme('<insert name="show_capacitor_testing_content" />');
+$dt=new DOMDocument;$prev=libxml_use_internal_errors(true);
+$dt->loadHTML('<?xml encoding="UTF-8">'.$capHtml,LIBXML_NONET);libxml_clear_errors();libxml_use_internal_errors($prev);
+$tx=new DOMXPath($dt);
+tehotchetRenderCheck($tx->query('//h1')->length===1 && $tx->query('//div[@class="capacitor-testing-content"]//section')->length===11,'Capacitor testing eleven sections and one H1');
+tehotchetRenderCheck($tx->query('//form[@data-fn-form]/input[@name="nwd_service" and @value="capacitor-testing"]')->length===1,'Capacitor testing native form');
+tehotchetRenderCheck($tx->query('//select[starts-with(@name,"nwd_cap_") and not(@required)]')->length===2 && $tx->query('//input[starts-with(@name,"nwd_cap_") and @type="number" and not(@required)]')->length===2 && $tx->query('//input[@name="nwd_cap_power" and @type="text" and @inputmode="decimal" and not(@required)]')->length===1,'Capacitor testing optional details');
+tehotchetRenderCheck($tx->query('//select[starts-with(@name,"nwd_cap_")]/option')->length===13,'Capacitor testing exact options');
+tehotchetRenderCheck($tx->query('//*[@role="tabpanel"]')->length===2 && $tx->query('//*[@role="tab"]')->length===2 && $tx->query('//*[@data-part]')->length===11,'Two annotated technical drawings');
+tehotchetRenderCheck($tx->query('//*[@id="faq"]//details')->length===12 && $tx->query('//table')->length===5,'Five tables and full FAQ');
+tehotchetRenderCheck($tx->query('//dialog[@class="diagram-modal"]')->length===1 && $tx->query('//img[starts-with(@src,"/custom/energo/images/capacitor-testing/")]')->length===4,'Capacitor testing modal and approved images');
+tehotchetRenderCheck($tx->query('//a[@data-cap-related]')->length===2 && $tx->query('//a[@data-fn-price]')->length===2,'Capacitor testing native calculation and related links');
+tehotchetRenderCheck($tx->query('//*[@class="cap-checks-group"]')->length===3 && $tx->query('//*[@class="results-spread"]/table')->length===1,'Approved revision group and full-width results');
+tehotchetRenderCheck($tx->query('//*[@id="sostav-ispytaniy"]/div/table[@class="test-program"]/tbody')->length===3 && $tx->query('//*[@id="sostav-ispytaniy"]//tr[@class="test-program__item"]')->length===11,'Capacitor testing three program groups preserve all eleven tests');
+tehotchetRenderCheck($tx->query('//*[@id="sostav-ispytaniy"]//article[@class="measurement-panel"]')->length===4 && $tx->query('//*[@id="sostav-ispytaniy"]//span[@class="measurement-mark"]')->length===4,'Capacitor testing four technical measurement panels');
 
 if(in_array('--html',$argv,true)){echo $html;}else{echo 'TEHOTCHET_RENDER_OK='.$checks."\n";}
