@@ -428,4 +428,30 @@ nwdTrpRollback($ptr,$saved);labAssert($state['row']===$before['row'] && $state['
 $directoryTransformer='<section class="services"><h1>Услуги</h1><ul class="global-cats"><li><a href="#testing" data-tab="#testing">Тестирование</a></li></ul><ul id="testing"><li><a href="'.$ptrHref.'">Обслуживание силовых трансформаторов</a></li></ul></section>';
 labAssert(strpos(NwdServicesDirectory::render($directoryTransformer),'href="'.$ptrHref.'">Испытания силовых трансформаторов</a>')!==false,'Transformer directory title synchronized');
 
+require_once __DIR__.'/instrument-transformer-price.php';
+$it=require dirname(__DIR__).'/custom/energo/themes/instrument_transformer_content.php';
+$itPrice=nwdInstrumentTransformerPriceCatalog($ptrPrice);
+$itHref='/services/ispytanie-izmeritelnykh-transformatorov-toka-i-napryazheniya/';
+$itRow='<a href="'.$itHref.'">Испытания измерительных трансформаторов тока и напряжения</a>';
+labAssert(substr_count($itPrice,$itHref)===1 && strpos($itPrice,$itRow)!==false && strpos($itPrice,'<td>Трансформатор</td><td>По запросу</td>')!==false,'Instrument transformer request price and unit');
+labAssert(nwdInstrumentTransformerPriceCatalog($itPrice)===$itPrice,'Instrument transformer price idempotent');
+labAssert(nwdInstrumentTransformerPriceCatalog($xlpeLocalCatalog,true)!==$xlpeLocalCatalog,'Instrument transformer supports legacy local snapshot');
+labAssert(labReject(function()use($xlpeLocalCatalog){nwdInstrumentTransformerPriceCatalog($xlpeLocalCatalog); }),'Instrument transformer production requires exact approved anchor');
+$oldInstrumentTransformer='<tr id="old-transformer"><td><a href="'.$itHref.'">Обслуживание трансформаторов тока и напряжения</a></td><td>шт.</td><td>9 900 руб.</td></tr>';
+$moved=nwdInstrumentTransformerPriceCatalog('<table>'.$unrelated.$oldInstrumentTransformer.'</table>'.$ptrPrice);
+labAssert(strpos($moved,'<table>'.$unrelated.'</table>')===0 && substr_count($moved,$itHref)===1 && strpos($moved,'9 900 руб.')===false,'Linked legacy transformer price moved without modifying unrelated table');
+labAssert(labReject(function()use($ptrPrice,$oldInstrumentTransformer){nwdInstrumentTransformerPriceCatalog('<table>'.$oldInstrumentTransformer.$oldInstrumentTransformer.'</table>'.$ptrPrice); }),'Duplicate related price refused');
+labAssert(labReject(function()use($ptrPrice){nwdInstrumentTransformerPriceCatalog('<table><tr><td><a href="/services/another/">Испытания трансформаторов тока и напряжения</a></td><td>шт.</td><td>50</td></tr></table>'.$ptrPrice); }),'Conflicting unrelated offer refused');
+$d=(object)array('_site'=>(object)array('rewrite'=>$it['path']));
+labAssert(NwdEditorialPages::specializedService($d)==='instrument-transformer','Instrument transformer native dispatch');
+fixture();$state['row']['keywords1']='obsolete';$state['maps'][0]['timeedit']='10';$before=$state;
+nwdTrpInstall($it,1,false,true);labAssert($state===$before,'Instrument transformer preflight read-only');
+$saved=nwdTrpInstall($it,1,false,false);
+labAssert($state['row']['theme']==='instrument_transformer.php' && $state['row']['name1']===panelHtml($it['menuName']) && $state['row']['keywords1']==='','Instrument transformer native theme and metadata');
+labAssert((int)$state['maps'][0]['timeedit']>10,'Instrument transformer refreshed sitemap lastmod');
+nwdTrpRollback($it,$saved);labAssert($state['row']===$before['row'] && $state['maps']===$before['maps'],'Instrument transformer route and sitemap rollback');
+$directoryInstrumentTransformer='<section class="services"><h1>Услуги</h1><ul class="global-cats"><li><a href="#testing" data-tab="#testing">Тестирование</a></li></ul><ul id="testing"><li><a href="'.$itHref.'">Обслуживание трансформаторов тока и напряжения</a></li></ul></section>';
+labAssert(strpos(NwdServicesDirectory::render($directoryInstrumentTransformer),'href="'.$itHref.'">Испытания трансформаторов тока и напряжения</a>')!==false,'Instrument transformer directory title synchronized');
+
+
 echo 'TEHOTCHET_PAGE_OK='.$checks."\n";
