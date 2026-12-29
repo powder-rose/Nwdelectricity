@@ -563,4 +563,28 @@ nwdTrpRollback($ta,$saved);labAssert($state['row']===$before['row'] && $state['m
 $directoryTa='<section class="services"><h1>Услуги</h1><ul class="global-cats"><li><a href="#testing" data-tab="#testing">Тестирование</a></li></ul><ul id="testing"><li><a href="'.$taHref.'">Испытание трубчатых разрядников</a></li></ul></section>';
 labAssert(strpos(NwdServicesDirectory::render($directoryTa),'href="'.$taHref.'">Проверка трубчатых разрядников</a>')!==false,'Tubular arrester directory title synchronized');
 
+
+require_once __DIR__.'/power-quality-price.php';
+$pq=require dirname(__DIR__).'/custom/energo/themes/power_quality_content.php';
+$pqHref='/services/izmerenie-pokazateley-kachestva-elektroenergii-pke/';
+$pqPrice=nwdPowerQualityPriceCatalog($capPrice);
+labAssert(substr_count($pqPrice,$pqHref)===1 && strpos($pqPrice,'Измерение показателей качества электроэнергии (ПКЭ)</a></td><td>Услуга</td><td>от 9 900 ₽')!==false,'Power quality offer added exactly once');
+labAssert(nwdPowerQualityPriceCatalog($pqPrice)===$pqPrice,'Power quality price idempotent');
+$oldPq='<tr id="old-pq"><td><a href="'.$pqHref.'">Измерение качества электроэнергии (ПКЭ)</a></td><td>шт.</td><td>1 руб.</td></tr>';
+$legacyPq='<table>'.$unrelated.$oldPq.'</table>'.$capPrice;
+labAssert(substr_count(nwdPowerQualityPriceCatalog($legacyPq),$pqHref)===1,'Linked offer moves without duplication');
+labAssert(labReject(function()use($capPrice,$oldPq){nwdPowerQualityPriceCatalog('<table>'.$oldPq.$oldPq.'</table>'.$capPrice); }),'Duplicate power quality price refused');
+labAssert(labReject(function()use($capPrice){nwdPowerQualityPriceCatalog('<table><tr><td><a href="/services/another/">Измерение качества электроэнергии (ПКЭ)</a></td><td>шт.</td><td>50</td></tr></table>'.$capPrice); }),'Conflicting related link refused');
+$d=(object)array('_site'=>(object)array('rewrite'=>$pq['path']));
+labAssert(NwdEditorialPages::specializedService($d)==='power-quality','Power quality native dispatch');
+fixture();$state['row']['keywords1']='obsolete';$state['maps'][0]['timeedit']='10';$before=$state;
+nwdTrpInstall($pq,1,false,true);labAssert($state===$before,'Power quality preflight read-only');
+$saved=nwdTrpInstall($pq,1,false,false);
+labAssert($state['row']['theme']==='power_quality.php' && $state['row']['name1']===panelHtml($pq['menuName']) && $state['row']['keywords1']==='','Power quality native theme and metadata');
+labAssert((int)$state['maps'][0]['timeedit']>10,'Power quality refreshed sitemap lastmod');
+nwdTrpRollback($pq,$saved);labAssert($state['row']===$before['row'] && $state['maps']===$before['maps'],'Power quality route and sitemap rollback');
+$directoryPq='<section class="services"><h1>Услуги</h1><ul class="global-cats"><li><a href="#testing" data-tab="#testing">Тестирование</a></li></ul><ul id="testing"><li><a class="sub-gl-cats__link" href="'.$pqHref.'">Измерение показателей качества электроэнергии (ПКЭ)</a></li></ul></section>';
+$renderedPq=NwdServicesDirectory::render($directoryPq);
+labAssert(substr_count($renderedPq,$pqHref)===1 && strpos($renderedPq,'service-directory-quality-description')!==false && strpos($renderedPq,'от 9 900 ₽')!==false,'Power quality directory title, description and price synchronized');
+
 echo 'TEHOTCHET_PAGE_OK='.$checks."\n";

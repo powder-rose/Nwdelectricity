@@ -342,6 +342,17 @@
   "phoneGoal": "click_phone",
   "scrollPrice": true
 },
+    "power-quality": {
+  "label": "Измерение показателей качества электроэнергии (ПКЭ)",
+  "priceGoal": "click_calculate",
+  "submitGoal": "generate_lead",
+  "success": "Спасибо! Заявка принята. Мы свяжемся с вами для уточнения характеристик электрической сети и расчёта стоимости измерений.",
+  "failure": "Не удалось отправить заявку. Попробуйте ещё раз или позвоните нам по номеру 8 800 201-20-69.",
+  "emptyPhone": "Укажите номер телефона для связи.",
+  "invalidPhone": "Проверьте правильность номера телефона.",
+  "phoneGoal": "click_phone",
+  "scrollPrice": true
+},
     "tubular-arrester": {
   "label": "Проверка трубчатых разрядников",
   "priceGoal": "click_technical_request",
@@ -400,7 +411,7 @@
   if (navigator.globalPrivacyControl || navigator.doNotTrack === '1') { clean = {}; }
   try { if (Object.keys(clean).length) { sessionStorage.setItem('nwd_service_attribution', JSON.stringify(clean)); } } catch (ignored) { /* Storage may be disabled. */ }
   function goal(name) {
-    if ((mode === 'xlpe-cable' || mode === 'mobile-hv-lab' || mode === 'hv-testing' || mode === 'power-transformer' || mode === 'instrument-transformer' || mode === 'hv-fuse' || mode === 'oil-breaker' || mode === 'capacitor-testing' || mode === 'tubular-arrester') && (navigator.globalPrivacyControl || navigator.doNotTrack === '1')) { return; }
+    if ((mode === 'xlpe-cable' || mode === 'mobile-hv-lab' || mode === 'hv-testing' || mode === 'power-transformer' || mode === 'instrument-transformer' || mode === 'hv-fuse' || mode === 'oil-breaker' || mode === 'capacitor-testing' || mode === 'tubular-arrester' || mode === 'power-quality') && (navigator.globalPrivacyControl || navigator.doNotTrack === '1')) { return; }
     if (typeof window.ym === 'function') {
       var payload = { service: config.label, url: window.location.origin + window.location.pathname };
       if (mode === 'paper-insulated-cable') { payload.service_id = '030'; }
@@ -412,12 +423,13 @@
       if (mode === 'hv-fuse') { payload.service_id = '036'; payload.service_name = config.label; payload.service_category = 'Электролаборатория'; payload.service_type = 'electrical_testing'; }
       if (mode === 'oil-breaker') { payload.service_id = '037'; payload.service_name = config.label; payload.service_category = 'Электролаборатория'; payload.service_type = 'electrical_testing'; }
       if (mode === 'capacitor-testing') { payload.service_id = '038'; payload.service_name = config.label; payload.service_category = 'Электролаборатория'; payload.service_type = 'electrical_testing'; }
+      if (mode === 'power-quality') { payload.service_id = '040'; payload.service_name = config.label; payload.service_category = 'Электролаборатория'; payload.service_type = 'power_quality'; }
       if (mode === 'tubular-arrester') { payload.service_id = '039'; payload.service_name = config.label; payload.service_category = 'Электролаборатория'; payload.service_type = 'technical_assessment'; }
       window.ym(114341229, 'reachGoal', name, payload);
     }
   }
   var price = document.querySelector('[data-fn-price]');
-  if (mode === 'registration-etl' || mode === 'illumination' || mode === 'industrial' || mode === 'cable-repair' || mode === 'grounding-passport' || mode === 'soil-resistivity' || mode === 'protection-operation' || mode === 'phasing-ru' || mode === 'occupational-safety' || mode === 'fire-safety' || mode === 'grounding-loop' || mode === 'touch-step-voltage' || mode === 'paper-insulated-cable' || mode === 'xlpe-cable' || mode === 'mobile-hv-lab' || mode === 'hv-testing' || mode === 'power-transformer' || mode === 'instrument-transformer' || mode === 'hv-fuse' || mode === 'oil-breaker' || mode === 'capacitor-testing' || mode === 'tubular-arrester') {
+  if (mode === 'registration-etl' || mode === 'illumination' || mode === 'industrial' || mode === 'cable-repair' || mode === 'grounding-passport' || mode === 'soil-resistivity' || mode === 'protection-operation' || mode === 'phasing-ru' || mode === 'occupational-safety' || mode === 'fire-safety' || mode === 'grounding-loop' || mode === 'touch-step-voltage' || mode === 'paper-insulated-cable' || mode === 'xlpe-cable' || mode === 'mobile-hv-lab' || mode === 'hv-testing' || mode === 'power-transformer' || mode === 'instrument-transformer' || mode === 'hv-fuse' || mode === 'oil-breaker' || mode === 'capacitor-testing' || mode === 'tubular-arrester' || mode === 'power-quality') {
     document.querySelectorAll('[data-fn-price]').forEach(function (link) {
       link.addEventListener('click', function (event) {
         var target = document.getElementById(mode === 'tubular-arrester' ? 'tehnicheskoe-zadanie' : 'raschet-stoimosti');
@@ -434,14 +446,14 @@
         }
       }, true);
     });
-    var sectionId = mode === 'tubular-arrester' ? 'sostav-proverki' : (mode === 'power-transformer' || mode === 'instrument-transformer' || mode === 'hv-fuse' || mode === 'oil-breaker' || mode === 'capacitor-testing') ? 'sostav-ispytaniy' : mode === 'hv-testing' ? 'sostav-ispytaniy' : mode === 'mobile-hv-lab' ? 'vozmozhnosti-laboratorii' : mode === 'xlpe-cable' ? 'metody-ispytaniy' : mode === 'paper-insulated-cable' ? 'sostav-ispytaniy' : mode === 'touch-step-voltage' ? 'chto-izmeryaem' : (mode === 'occupational-safety' || mode === 'fire-safety') ? 'sostav-dokumentov' : mode === 'industrial' ? 'sostav-ispytaniy' : mode === 'illumination' ? 'protokol-osveshchennosti' : mode === 'registration-etl' ? 'svidetelstvo-etl' : mode === 'grounding-passport' ? 'sostav-pasporta' : mode === 'soil-resistivity' ? 'protokol-grunta' : (mode === 'protection-operation' || mode === 'phasing-ru' || mode === 'grounding-loop') ? 'sostav-proverki' : null;
+    var sectionId = mode === 'power-quality' ? 'pokazateli-kachestva' : mode === 'tubular-arrester' ? 'sostav-proverki' : (mode === 'power-transformer' || mode === 'instrument-transformer' || mode === 'hv-fuse' || mode === 'oil-breaker' || mode === 'capacitor-testing') ? 'sostav-ispytaniy' : mode === 'hv-testing' ? 'sostav-ispytaniy' : mode === 'mobile-hv-lab' ? 'vozmozhnosti-laboratorii' : mode === 'xlpe-cable' ? 'metody-ispytaniy' : mode === 'paper-insulated-cable' ? 'sostav-ispytaniy' : mode === 'touch-step-voltage' ? 'chto-izmeryaem' : (mode === 'occupational-safety' || mode === 'fire-safety') ? 'sostav-dokumentov' : mode === 'industrial' ? 'sostav-ispytaniy' : mode === 'illumination' ? 'protokol-osveshchennosti' : mode === 'registration-etl' ? 'svidetelstvo-etl' : mode === 'grounding-passport' ? 'sostav-pasporta' : mode === 'soil-resistivity' ? 'protokol-grunta' : (mode === 'protection-operation' || mode === 'phasing-ru' || mode === 'grounding-loop') ? 'sostav-proverki' : null;
     if (sectionId) document.querySelectorAll('a[href="#' + sectionId + '"]').forEach(function (link) {
       link.addEventListener('click', function (event) {
         if (mode === 'fire-safety' && event.isTrusted) { fireSafetyInterest('fire_safety_scope_click'); }
         if (mode === 'grounding-loop' && event.isTrusted) { groundingLoopInterest('grounding_loop_scope_click'); }
         if (mode === 'touch-step-voltage' && event.isTrusted) { touchStepInterest('touch_step_voltage_scope_click'); }
         if (mode === 'paper-insulated-cable' && event.isTrusted) { goal('click_test_scope'); }
-        if ((mode === 'xlpe-cable' || mode === 'mobile-hv-lab' || mode === 'hv-testing' || mode === 'power-transformer') && event.isTrusted) { goal('click_test_scope'); }
+        if ((mode === 'xlpe-cable' || mode === 'mobile-hv-lab' || mode === 'hv-testing' || mode === 'power-transformer' || mode === 'power-quality') && event.isTrusted) { goal('click_test_scope'); }
         if ((mode === 'instrument-transformer' || mode === 'hv-fuse' || mode === 'oil-breaker' || mode === 'capacitor-testing' || mode === 'tubular-arrester') && event.isTrusted) { goal('click_service_details'); }
         var target = document.getElementById(sectionId);
         if (target) {

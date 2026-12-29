@@ -66,6 +66,7 @@ class NwdEditorialPages
             'services/ispytanie-predokhraniteley-napryazheniem-vyshe-1-kv'=>'hv-fuse',
             'services/ispytanie-maslyanykh-vyklyuchateley-v-eu-napryazheniem-do-35kv'=>'oil-breaker',
             'services/ispytanie-kondensatorov'=>'capacitor-testing',
+            'services/izmerenie-pokazateley-kachestva-elektroenergii-pke'=>'power-quality',
             'services/ispytanie-trubchatykh-razryadnikov'=>'tubular-arrester',
         );
         $link = (string) $diafan->_site->rewrite;

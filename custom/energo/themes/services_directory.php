@@ -70,6 +70,7 @@ final class NwdServicesDirectory
             $items = '';
             $count = 0;
             foreach ($xpath->query('./li', $list) as $item) {
+                $qualityLink=null;
                 foreach ($xpath->query('.//a[@href]', $item) as $link) {
                     $path = (string) parse_url(html_entity_decode($link->getAttribute('href'), ENT_QUOTES, 'UTF-8'), PHP_URL_PATH);
                     if (trim($path, '/') === 'services/ispytaniya-promyshlennykh-obektov'
@@ -81,6 +82,9 @@ final class NwdServicesDirectory
                     } elseif (trim($path, '/') === 'services/kontur-zazemleniya'
                         && trim($link->textContent) === 'Измерение контура заземления') {
                         $link->textContent = 'Проверка контура заземления';
+                    } elseif (trim($path, '/') === 'services/izmerenie-pokazateley-kachestva-elektroenergii-pke') {
+                        $link->textContent = 'Измерение качества электроэнергии (ПКЭ)';
+                        $qualityLink=$link;
                     } elseif (trim($path, '/') === 'services/ispytanie-trubchatykh-razryadnikov') {
                         $link->textContent = 'Проверка трубчатых разрядников';
                     } elseif (trim($path, '/') === 'services/ispytanie-kondensatorov') {
@@ -105,6 +109,20 @@ final class NwdServicesDirectory
                         $link->textContent = 'Напряжение прикосновения в аварийном режиме';
                     }
                     if (!isset($links[$path])) { $links[$path] = $link; }
+                }
+                // Keep the native directory link as the single clickable card.
+                if (isset($qualityLink) && $qualityLink instanceof DOMElement) {
+                    $qualityLink->setAttribute('class',trim($qualityLink->getAttribute('class').' service-directory-quality-link'));
+                    $description=$document->createElement('span');
+                    $description->setAttribute('class','service-directory-quality-description');
+                    $description->appendChild($document->createTextNode('Анализ параметров электрической сети, регистрация скачков и провалов напряжения, мониторинг в течение нескольких суток. Технический отчёт с графиками.'));
+                    $price=$document->createElement('strong');
+                    $price->setAttribute('class','service-directory-quality-price');
+                    $price->appendChild($document->createTextNode('от 9 900 ₽'));
+                    $more=$document->createElement('span');
+                    $more->setAttribute('class','service-directory-quality-more');
+                    $more->appendChild($document->createTextNode('Подробнее ↗'));
+                    $qualityLink->appendChild($description);$qualityLink->appendChild($price);$qualityLink->appendChild($more);
                 }
                 $items .= $document->saveHTML($item); $count++;
             }

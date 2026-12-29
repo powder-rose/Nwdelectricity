@@ -84,8 +84,8 @@ function feedbackContractJson(array $data) {
 }
 
 $services=feedbackBaselineServices();
-feedbackContractCheck(count($services)===40,'inventory count');
-feedbackContractCheck(count(array_unique(array_column($services,1)))===40,'unique canonical routes');
+feedbackContractCheck(count($services)===41,'inventory count');
+feedbackContractCheck(count(array_unique(array_column($services,1)))===41,'unique canonical routes');
 feedbackContractCheck(count(array_filter($services,function($spec){return $spec[2]!=='';}))===3,'native theme group');
 foreach ($services as $mode=>$spec) {
     require_once ABSOLUTE_PATH.'custom/energo/modules/feedback/'.$mode.'.php';
@@ -336,7 +336,7 @@ foreach ($services as $mode=>$spec) {
     feedbackContractCheck(json_decode(nwdHubEncode($payload),true)=== $payload,$mode.' outbox JSON serialization');
 }
 
-feedbackContractCheck($leadMatrix===320,'complete enrichment comparison matrix');
+feedbackContractCheck($leadMatrix===328,'complete enrichment comparison matrix');
 echo 'FEEDBACK_LEAD_ENRICHMENT_OK='.$leadMatrix."\n";
 
 // Stage 11.2: directly verify the extracted field helper. Error texts come
@@ -551,7 +551,7 @@ $action=feedbackContractAction($basePost+array('nwd_document_request'=>'0','nwd_
 feedbackContractCheck($action->result===array('errors'=>array(0=>'Неверная форма запроса документа.'))
     && $action->requiredChecks===0 && DB::$routeReads===array(),'action document mode rejection precedes service routing');
 ++$routingCases;
-feedbackContractCheck($routingCases===175,'complete action routing inventory');
+feedbackContractCheck($routingCases===179,'complete action routing inventory');
 echo 'FEEDBACK_SERVICE_ROUTING_OK='.$routingCases."\n";
 
 // The new optional field is validated independently and preserved in the native message.
@@ -664,7 +664,7 @@ DB::reset($xlpe,true);$p=$baseParams;$post=$basePost+array('nwd_xlpe_mark'=>'');
 feedbackContractCheck(nwdXlpeCableValidate($p,$post,$errors)!==null && strpos($post['p67'],"Номер услуги: 031\n")===0,'XLPE empty optional data accepted');
 DB::reset($xlpe,true);$p=$baseParams;$post=$basePost;$post['p67']=str_repeat('а',4000);$post['nwd_xlpe_mark']='АСБ';$errors=array();
 feedbackContractCheck(nwdXlpeCableValidate($p,$post,$errors)===null && isset($errors['p67']),'XLPE combined message limit');
-feedbackContractCheck($matrix===2120,'complete comparison matrix');
+feedbackContractCheck($matrix===2173,'complete comparison matrix');
 $hv=$services['mobile-hv-lab'];
 DB::reset($hv,true);
 $p=$baseParams;$post=$basePost+array('nwd_hv_location'=>'Москва','nwd_hv_voltage'=>'10 кВ','nwd_hv_object'=>'Трансформаторная подстанция');$errors=array();
@@ -768,6 +768,19 @@ foreach (array('nwd_ta_equipment','nwd_ta_voltage','nwd_ta_quantity','nwd_ta_loc
         feedbackContractCheck(nwdTubularArresterValidate($p,$post,$errors)===null && isset($errors[$field]),'Tubular arrester invalid detail rejected');
     }
 }
+
+
+$pq=$services['power-quality'];DB::reset($pq,true);
+$p=$baseParams;$post=$basePost+array('nwd_pq_object'=>'Производственное предприятие','nwd_pq_problem'=>'Скачки напряжения','nwd_pq_duration'=>'24 часа');$errors=array();
+feedbackContractCheck(nwdPowerQualityValidate($p,$post,$errors)!==null && !$errors && strpos($post['p67'],"Номер услуги: 040\nТип объекта: Производственное предприятие\nНаблюдаемая проблема: Скачки напряжения\nПродолжительность мониторинга: 24 часа\n")===0,'Power quality monitoring details retained');
+foreach (array('nwd_pq_object','nwd_pq_problem','nwd_pq_duration') as $field) {
+    foreach (array(array('bad'),str_repeat('а',251),"test\nvalue",'invalid') as $invalid) {
+        DB::reset($pq,true);$p=$baseParams;$post=$basePost+array($field=>$invalid);$errors=array();
+        feedbackContractCheck(nwdPowerQualityValidate($p,$post,$errors)===null && isset($errors[$field]),'Power quality invalid option rejected');
+    }
+}
+DB::reset($pq,true);$p=$baseParams;$post=$basePost+array('nwd_pq_object'=>'','nwd_pq_problem'=>'','nwd_pq_duration'=>'');$errors=array();
+feedbackContractCheck(nwdPowerQualityValidate($p,$post,$errors)!==null && !$errors && strpos($post['p67'],"Номер услуги: 040\n")===0,'Optional empty details retain service number');
 
 echo 'FEEDBACK_CONTRACT_SERVICES='.count($services)."\n";
 echo 'FEEDBACK_CONTRACT_CASES_PER_SERVICE='.count($cases)."\n";
