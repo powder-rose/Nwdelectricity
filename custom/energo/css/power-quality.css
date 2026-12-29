@@ -34,7 +34,6 @@
 .page-power-quality .power-quality-content .hero-media{display:grid;grid-template-rows:minmax(0,1fr) auto;min-width:0;background:#263329;border-top:3px solid var(--lime);position:relative}
 .page-power-quality .power-quality-content .hero-media img{height:100%;min-height:340px;max-height:720px;object-position:center 45%}
 .page-power-quality .power-quality-content .hero-media figcaption{padding:16px 21px;font-size:14px;color:#d9e3d6;line-height:1.55}
-.page-power-quality .power-quality-content .hero-media small{display:block;color:#aab8a7;font-size:11px;margin-top:3px}
 .page-power-quality .power-quality-content .hero .checklist{margin:24px 0}
 .page-power-quality .power-quality-content .checklist{list-style:none;padding:0;display:grid;gap:10px}
 .page-power-quality .power-quality-content .checklist li{position:relative;padding-left:18px;min-width:0;line-height:1.55}
@@ -82,7 +81,6 @@
 .page-power-quality .power-quality-content .monitor-intro .lead{font-size:20px;color:#eef6e9}
 .page-power-quality .power-quality-content .monitor-photo{position:relative;background:#1a241d}
 .page-power-quality .power-quality-content .monitor-photo img{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:center 48%}
-.page-power-quality .power-quality-content .monitor-photo figcaption{font-size:11px;color:#c8d6c6;padding:8px 14px}
 .page-power-quality .power-quality-content .monitor-metrics{display:flex;gap:22px;align-items:center;flex-wrap:wrap;margin-top:25px;color:#e3efdb}
 .page-power-quality .power-quality-content .monitor-metrics>span:not(.metric-note){font-size:16px;white-space:nowrap}
 .page-power-quality .power-quality-content .monitor-metrics strong{color:var(--lime);font-size:clamp(37px,4vw,60px);letter-spacing:-.055em;line-height:1}
