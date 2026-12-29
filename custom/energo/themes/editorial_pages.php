@@ -65,6 +65,7 @@ class NwdEditorialPages
             'services/ispytanie-izmeritelnykh-transformatorov-toka-i-napryazheniya'=>'instrument-transformer',
             'services/ispytanie-predokhraniteley-napryazheniem-vyshe-1-kv'=>'hv-fuse',
             'services/ispytanie-maslyanykh-vyklyuchateley-v-eu-napryazheniem-do-35kv'=>'oil-breaker',
+            'services/ispytanie-kondensatorov'=>'capacitor-testing',
         );
         $link = (string) $diafan->_site->rewrite;
         if ($link === '') { $link = $diafan->_route->link((int)$diafan->_site->id); }

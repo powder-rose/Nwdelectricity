@@ -509,4 +509,33 @@ labAssert(strpos(NwdServicesDirectory::render($directoryOilBreaker),'href="'.$oc
 
 
 
+require_once __DIR__.'/capacitor-testing-price.php';
+$cap=require dirname(__DIR__).'/custom/energo/themes/capacitor_testing_content.php';
+$capPrice=nwdCapacitorTestingPriceCatalog($ocbPrice);
+$capHref='/services/ispytanie-kondensatorov/';
+$capRow='<a href="'.$capHref.'">Испытания силовых конденсаторов и конденсаторных установок</a>';
+labAssert(substr_count($capPrice,$capHref)===1 && strpos($capPrice,$capRow)!==false && strpos($capPrice,'<td>Конденсатор / установка</td><td>По запросу</td>')!==false,'Capacitor testing request price and unit');
+labAssert(nwdCapacitorTestingPriceCatalog($capPrice)===$capPrice,'Capacitor testing price idempotent');
+labAssert(nwdCapacitorTestingPriceCatalog($xlpeLocalCatalog,true)!==$xlpeLocalCatalog,'Capacitor testing supports legacy local snapshot');
+labAssert(labReject(function()use($xlpeLocalCatalog){nwdCapacitorTestingPriceCatalog($xlpeLocalCatalog); }),'Capacitor testing production requires exact approved anchor');
+$oldCapacitorTesting='<tr id="old-capacitor"><td><a href="'.$capHref.'">Обслуживание конденсаторов</a></td><td>шт.</td><td>9 900 руб.</td></tr>';
+$moved=nwdCapacitorTestingPriceCatalog('<table>'.$unrelated.$oldCapacitorTesting.'</table>'.$ocbPrice);
+labAssert(strpos($moved,'<table>'.$unrelated.'</table>')===0 && substr_count($moved,$capHref)===1 && strpos($moved,'9 900 руб.')===false,'Linked legacy capacitor price moved without modifying unrelated table');
+labAssert(labReject(function()use($ocbPrice,$oldCapacitorTesting){nwdCapacitorTestingPriceCatalog('<table>'.$oldCapacitorTesting.$oldCapacitorTesting.'</table>'.$ocbPrice); }),'Duplicate related price refused');
+labAssert(labReject(function()use($ocbPrice){nwdCapacitorTestingPriceCatalog('<table><tr><td><a href="/services/another/">Испытания силовых конденсаторов и конденсаторных установок</a></td><td>шт.</td><td>50</td></tr></table>'.$ocbPrice); }),'Conflicting unrelated offer refused');
+$d=(object)array('_site'=>(object)array('rewrite'=>$cap['path']));
+labAssert(NwdEditorialPages::specializedService($d)==='capacitor-testing','Capacitor testing native dispatch');
+fixture();$state['row']['keywords1']='obsolete';$state['maps'][0]['timeedit']='10';$before=$state;
+nwdTrpInstall($cap,1,false,true);labAssert($state===$before,'Capacitor testing preflight read-only');
+$saved=nwdTrpInstall($cap,1,false,false);
+labAssert($state['row']['theme']==='capacitor_testing.php' && $state['row']['name1']===panelHtml($cap['menuName']) && $state['row']['keywords1']==='','Capacitor testing native theme and metadata');
+labAssert((int)$state['maps'][0]['timeedit']>10,'Capacitor testing refreshed sitemap lastmod');
+nwdTrpRollback($cap,$saved);labAssert($state['row']===$before['row'] && $state['maps']===$before['maps'],'Capacitor testing route and sitemap rollback');
+$directoryCapacitorTesting='<section class="services"><h1>Услуги</h1><ul class="global-cats"><li><a href="#testing" data-tab="#testing">Тестирование</a></li></ul><ul id="testing"><li><a href="'.$capHref.'">Обслуживание конденсаторов</a></li></ul></section>';
+labAssert(strpos(NwdServicesDirectory::render($directoryCapacitorTesting),'href="'.$capHref.'">Испытания конденсаторов и конденсаторных установок</a>')!==false,'Capacitor testing directory title synchronized');
+
+
+
+
+
 echo 'TEHOTCHET_PAGE_OK='.$checks."\n";

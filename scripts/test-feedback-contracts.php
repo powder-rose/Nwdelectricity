@@ -84,8 +84,8 @@ function feedbackContractJson(array $data) {
 }
 
 $services=feedbackBaselineServices();
-feedbackContractCheck(count($services)===38,'inventory count');
-feedbackContractCheck(count(array_unique(array_column($services,1)))===38,'unique canonical routes');
+feedbackContractCheck(count($services)===39,'inventory count');
+feedbackContractCheck(count(array_unique(array_column($services,1)))===39,'unique canonical routes');
 feedbackContractCheck(count(array_filter($services,function($spec){return $spec[2]!=='';}))===3,'native theme group');
 foreach ($services as $mode=>$spec) {
     require_once ABSOLUTE_PATH.'custom/energo/modules/feedback/'.$mode.'.php';
@@ -331,7 +331,7 @@ foreach ($services as $mode=>$spec) {
     feedbackContractCheck(json_decode(nwdHubEncode($payload),true)=== $payload,$mode.' outbox JSON serialization');
 }
 
-feedbackContractCheck($leadMatrix===304,'complete enrichment comparison matrix');
+feedbackContractCheck($leadMatrix===312,'complete enrichment comparison matrix');
 echo 'FEEDBACK_LEAD_ENRICHMENT_OK='.$leadMatrix."\n";
 
 // Stage 11.2: directly verify the extracted field helper. Error texts come
@@ -546,7 +546,7 @@ $action=feedbackContractAction($basePost+array('nwd_document_request'=>'0','nwd_
 feedbackContractCheck($action->result===array('errors'=>array(0=>'Неверная форма запроса документа.'))
     && $action->requiredChecks===0 && DB::$routeReads===array(),'action document mode rejection precedes service routing');
 ++$routingCases;
-feedbackContractCheck($routingCases===167,'complete action routing inventory');
+feedbackContractCheck($routingCases===171,'complete action routing inventory');
 echo 'FEEDBACK_SERVICE_ROUTING_OK='.$routingCases."\n";
 
 // The new optional field is validated independently and preserved in the native message.
@@ -659,7 +659,7 @@ DB::reset($xlpe,true);$p=$baseParams;$post=$basePost+array('nwd_xlpe_mark'=>'');
 feedbackContractCheck(nwdXlpeCableValidate($p,$post,$errors)!==null && strpos($post['p67'],"Номер услуги: 031\n")===0,'XLPE empty optional data accepted');
 DB::reset($xlpe,true);$p=$baseParams;$post=$basePost;$post['p67']=str_repeat('а',4000);$post['nwd_xlpe_mark']='АСБ';$errors=array();
 feedbackContractCheck(nwdXlpeCableValidate($p,$post,$errors)===null && isset($errors['p67']),'XLPE combined message limit');
-feedbackContractCheck($matrix===2014,'complete comparison matrix');
+feedbackContractCheck($matrix===2067,'complete comparison matrix');
 $hv=$services['mobile-hv-lab'];
 DB::reset($hv,true);
 $p=$baseParams;$post=$basePost+array('nwd_hv_location'=>'Москва','nwd_hv_voltage'=>'10 кВ','nwd_hv_object'=>'Трансформаторная подстанция');$errors=array();
@@ -730,6 +730,24 @@ foreach (array('nwd_ocb_model','nwd_ocb_drive','nwd_ocb_voltage','nwd_ocb_quanti
         DB::reset($ocb,true);$p=$baseParams;$post=$basePost+array($field=>$invalid);$errors=array();
         feedbackContractCheck(nwdOilBreakerValidate($p,$post,$errors)===null && isset($errors[$field]),'Oil breaker invalid detail rejected');
     }
+}
+
+
+$cap=$services['capacitor-testing'];DB::reset($cap,true);
+$p=$baseParams;$post=$basePost+array('nwd_cap_equipment'=>'Автоматическая конденсаторная установка','nwd_cap_voltage'=>'0,4 кВ','nwd_cap_power'=>'300,5','nwd_cap_quantity'=>'2','nwd_cap_stages'=>'8');$errors=array();
+feedbackContractCheck(nwdCapacitorTestingValidate($p,$post,$errors)!==null && !$errors && strpos($post['p67'],"Номер услуги: 038\nТип оборудования: Автоматическая конденсаторная установка\nНоминальное напряжение: 0,4 кВ\nМощность установки, квар: 300,5\nКоличество установок или конденсаторов: 2\nКоличество ступеней: 8\n")===0,'Capacitor testing optional details retained');
+foreach (array('nwd_cap_equipment','nwd_cap_voltage','nwd_cap_power','nwd_cap_quantity','nwd_cap_stages') as $field) {
+    $invalids=array(array('bad'),str_repeat('а',251),"test\nvalue",'invalid');
+    if ($field==='nwd_cap_quantity' || $field==='nwd_cap_stages') { $invalids=array_merge($invalids,array('0','-1','1.5','1000000','1e3')); }
+    if ($field==='nwd_cap_power') { $invalids=array_merge($invalids,array('0','-1','0,0','1e3','1,2.3','1234567890')); }
+    foreach ($invalids as $invalid) {
+        DB::reset($cap,true);$p=$baseParams;$post=$basePost+array($field=>$invalid);$errors=array();
+        feedbackContractCheck(nwdCapacitorTestingValidate($p,$post,$errors)===null && isset($errors[$field]),'Capacitor testing invalid detail rejected');
+    }
+}
+foreach (array('0,4','300.25','300') as $power) {
+    DB::reset($cap,true);$p=$baseParams;$post=$basePost+array('nwd_cap_power'=>$power);$errors=array();
+    feedbackContractCheck(nwdCapacitorTestingValidate($p,$post,$errors)!==null && !$errors,'Capacitor testing accepts positive decimal power');
 }
 
 echo 'FEEDBACK_CONTRACT_SERVICES='.count($services)."\n";

@@ -40,7 +40,7 @@ if ($canonical && substr($canonical, 0, 4) !== 'http') {
 if (!$canonical && $isLanding && !$this->diafan->_route->page && !$this->diafan->_route->sort) {
     $canonical = $pageUrl;
 }
-if ($rewrite === 'services/izmerenie-napryazheniya-prikosnoveniya-v-avariynyh-rezhimah' || $rewrite === 'services/elektroizmeritelnaya-laboratoriya' || $rewrite === 'services/ispytaniya-silovykh-kabeley-s-propitannoy-izolyaciei' || $rewrite === 'services/ispytaniya-silovykh-kabeley-s-izolyatsiey-iz-polietilena' || $rewrite === 'services/vysokovoltnaya-laboratoriya-10-kv' || $rewrite === 'services/vysokovoltnye-ispytaniya-6-10-kv' || $rewrite === 'services/ispytaniya-silovykh-transformatorov' || $rewrite === 'services/ispytanie-izmeritelnykh-transformatorov-toka-i-napryazheniya' || $rewrite === 'services/ispytanie-predokhraniteley-napryazheniem-vyshe-1-kv' || $rewrite === 'services/ispytanie-maslyanykh-vyklyuchateley-v-eu-napryazheniem-do-35kv') { $canonical = $pageUrl; }
+if ($rewrite === 'services/izmerenie-napryazheniya-prikosnoveniya-v-avariynyh-rezhimah' || $rewrite === 'services/elektroizmeritelnaya-laboratoriya' || $rewrite === 'services/ispytaniya-silovykh-kabeley-s-propitannoy-izolyaciei' || $rewrite === 'services/ispytaniya-silovykh-kabeley-s-izolyatsiey-iz-polietilena' || $rewrite === 'services/vysokovoltnaya-laboratoriya-10-kv' || $rewrite === 'services/vysokovoltnye-ispytaniya-6-10-kv' || $rewrite === 'services/ispytaniya-silovykh-transformatorov' || $rewrite === 'services/ispytanie-izmeritelnykh-transformatorov-toka-i-napryazheniya' || $rewrite === 'services/ispytanie-predokhraniteley-napryazheniem-vyshe-1-kv' || $rewrite === 'services/ispytanie-maslyanykh-vyklyuchateley-v-eu-napryazheniem-do-35kv' || $rewrite === 'services/ispytanie-kondensatorov') { $canonical = $pageUrl; }
 $libraryFiltered=false;
 if ($rewrite==='biblioteka') {
     $libraryFiltered=isset($_GET['q']) || isset($_GET['type']) || isset($_GET['sort']);
@@ -82,7 +82,7 @@ if ($libraryFiltered) {
     echo 'noindex, follow';
 } elseif ($this->diafan->_site->noindex) {
 	echo 'noindex';
-} elseif ($rewrite === 'services/izmerenie-napryazheniya-prikosnoveniya-v-avariynyh-rezhimah' || $rewrite === 'services/izmerenie-napryazheniya-prikosnoveniya-i-shaga' || $rewrite === 'services/kontur-zazemleniya' || $rewrite === 'services/ispytaniya-silovykh-kabeley-s-propitannoy-izolyaciei' || $rewrite === 'services/ispytaniya-silovykh-kabeley-s-izolyatsiey-iz-polietilena' || $rewrite === 'services/vysokovoltnaya-laboratoriya-10-kv' || $rewrite === 'services/vysokovoltnye-ispytaniya-6-10-kv' || $rewrite === 'services/ispytaniya-silovykh-transformatorov' || $rewrite === 'services/ispytanie-izmeritelnykh-transformatorov-toka-i-napryazheniya' || $rewrite === 'services/ispytanie-predokhraniteley-napryazheniem-vyshe-1-kv' || $rewrite === 'services/ispytanie-maslyanykh-vyklyuchateley-v-eu-napryazheniem-do-35kv') {
+} elseif ($rewrite === 'services/izmerenie-napryazheniya-prikosnoveniya-v-avariynyh-rezhimah' || $rewrite === 'services/izmerenie-napryazheniya-prikosnoveniya-i-shaga' || $rewrite === 'services/kontur-zazemleniya' || $rewrite === 'services/ispytaniya-silovykh-kabeley-s-propitannoy-izolyaciei' || $rewrite === 'services/ispytaniya-silovykh-kabeley-s-izolyatsiey-iz-polietilena' || $rewrite === 'services/vysokovoltnaya-laboratoriya-10-kv' || $rewrite === 'services/vysokovoltnye-ispytaniya-6-10-kv' || $rewrite === 'services/ispytaniya-silovykh-transformatorov' || $rewrite === 'services/ispytanie-izmeritelnykh-transformatorov-toka-i-napryazheniya' || $rewrite === 'services/ispytanie-predokhraniteley-napryazheniem-vyshe-1-kv' || $rewrite === 'services/ispytanie-maslyanykh-vyklyuchateley-v-eu-napryazheniem-do-35kv' || $rewrite === 'services/ispytanie-kondensatorov') {
     echo 'index, follow, max-image-preview:large';
 } elseif ($rewrite === 'services/komplekt-dokumentov-po-pozharnoy-bezopasnosti') {
     echo 'index, follow, max-image-preview:large';
@@ -134,7 +134,12 @@ if (in_array('visitors', $this->diafan->installed_modules)) {
 	}
 }
 
-if ($rewrite === 'services/ispytanie-maslyanykh-vyklyuchateley-v-eu-napryazheniem-do-35kv') {
+if ($rewrite === 'services/ispytanie-kondensatorov') {
+    $hv = require ABSOLUTE_PATH . 'custom/energo/themes/capacitor_testing_content.php';
+    echo '<meta property="og:title" content="' . htmlspecialchars($hv['ogTitle'], ENT_QUOTES, 'UTF-8') . '" />';
+    echo '<meta property="og:description" content="' . htmlspecialchars($hv['ogDescription'], ENT_QUOTES, 'UTF-8') . '" />';
+    echo '<meta property="og:image" content="' . htmlspecialchars(BASE_PATH_HREF . 'custom/energo/images/capacitor-testing/ispytaniya-kondensatornyh-ustanovok-og.webp', ENT_QUOTES, 'UTF-8') . '" />';
+} elseif ($rewrite === 'services/ispytanie-maslyanykh-vyklyuchateley-v-eu-napryazheniem-do-35kv') {
     $hv = require ABSOLUTE_PATH . 'custom/energo/themes/oil_breaker_content.php';
     echo '<meta property="og:title" content="' . htmlspecialchars($hv['ogTitle'], ENT_QUOTES, 'UTF-8') . '" />';
     echo '<meta property="og:description" content="' . htmlspecialchars($hv['ogDescription'], ENT_QUOTES, 'UTF-8') . '" />';
