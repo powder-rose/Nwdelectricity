@@ -583,8 +583,11 @@ $saved=nwdTrpInstall($pq,1,false,false);
 labAssert($state['row']['theme']==='power_quality.php' && $state['row']['name1']===panelHtml($pq['menuName']) && $state['row']['keywords1']==='','Power quality native theme and metadata');
 labAssert((int)$state['maps'][0]['timeedit']>10,'Power quality refreshed sitemap lastmod');
 nwdTrpRollback($pq,$saved);labAssert($state['row']===$before['row'] && $state['maps']===$before['maps'],'Power quality route and sitemap rollback');
-$directoryPq='<section class="services"><h1>Услуги</h1><ul class="global-cats"><li><a href="#testing" data-tab="#testing">Тестирование</a></li></ul><ul id="testing"><li><a class="sub-gl-cats__link" href="'.$pqHref.'">Измерение показателей качества электроэнергии (ПКЭ)</a></li></ul></section>';
+$directoryPq='<section class="services"><h1>Услуги</h1><ul class="global-cats"><li><a href="#testing" data-tab="#testing">Тестирование</a></li></ul><ul id="testing"><li><a class="sub-gl-cats__link" href="'.$pqHref.'">Измерение показателей качества электроэнергии (ПКЭ)</a></li><li><a class="sub-gl-cats__link" href="/services/illumination/">Замер освещенности помещений</a></li></ul></section>';
 $renderedPq=NwdServicesDirectory::render($directoryPq);
-labAssert(substr_count($renderedPq,$pqHref)===1 && strpos($renderedPq,'service-directory-quality-description')!==false && strpos($renderedPq,'от 9 900 ₽')!==false,'Power quality directory title, description and price synchronized');
+labAssert(substr_count($renderedPq,$pqHref)===1 && strpos($renderedPq,'<li><a class="sub-gl-cats__link" href="'.$pqHref.'">Измерение качества электроэнергии (ПКЭ)</a></li>')!==false
+    && strpos($renderedPq,'<li><a class="sub-gl-cats__link" href="/services/illumination/">Замер освещенности помещений</a></li>')!==false
+    && strpos($renderedPq,'service-directory-quality-')===false
+    && strpos($renderedPq,'от 9 900 ₽')===false,'Power quality directory uses the same native title-only card as neighboring services');
 
 echo 'TEHOTCHET_PAGE_OK='.$checks."\n";
