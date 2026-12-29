@@ -84,8 +84,8 @@ function feedbackContractJson(array $data) {
 }
 
 $services=feedbackBaselineServices();
-feedbackContractCheck(count($services)===39,'inventory count');
-feedbackContractCheck(count(array_unique(array_column($services,1)))===39,'unique canonical routes');
+feedbackContractCheck(count($services)===40,'inventory count');
+feedbackContractCheck(count(array_unique(array_column($services,1)))===40,'unique canonical routes');
 feedbackContractCheck(count(array_filter($services,function($spec){return $spec[2]!=='';}))===3,'native theme group');
 foreach ($services as $mode=>$spec) {
     require_once ABSOLUTE_PATH.'custom/energo/modules/feedback/'.$mode.'.php';
@@ -249,6 +249,7 @@ foreach ($services as $mode=>$spec) {
     ));
     $expectedLead=$row;$expectedLead['form']=$name;$expectedLead['fields'][3]['label']=$description;
     $expectedLead['fields'][]=array('label'=>'Услуга','type'=>'text','value'=>$name);
+    if ($mode==='tubular-arrester') { $expectedLead['fields'][]=array('label'=>'Категория обращения','type'=>'text','value'=>'Предварительная техническая оценка'); }
     feedbackContractCheck($leadFn($row)===$expectedLead,$mode.' isolated lead shape');
     foreach (array('https://example.invalid/'.$path.'/',$source.'?test=1',rtrim($source,'/'),'https://www.nwdelectricity.ru/'.$path.'/') as $other) {
         $unrelated=$row;$unrelated['url']=$other;
@@ -268,6 +269,7 @@ foreach ($services as $mode=>$spec) {
     $multipleExpected['fields'][2]['label']=$description;
     $multipleExpected['fields'][9]['label']=$description;
     $multipleExpected['fields'][12]=$serviceField;
+    if ($mode==='tubular-arrester') { $multipleExpected['fields'][]=array('label'=>'Категория обращения','type'=>'text','value'=>'Предварительная техническая оценка'); }
 
     $encoded=$row;$encoded['url']=str_replace('/','&#47;',$source);
     $encodedExpected=$expectedLead;$encodedExpected['url']=$encoded['url'];
@@ -275,10 +277,12 @@ foreach ($services as $mode=>$spec) {
     $noTextarea=$row;$noTextarea['fields']=array_slice($row['fields'],0,3);
     $noTextareaExpected=$noTextarea;$noTextareaExpected['form']=$name;
     $noTextareaExpected['fields'][]=$serviceField;
+    if ($mode==='tubular-arrester') { $noTextareaExpected['fields'][]=array('label'=>'Категория обращения','type'=>'text','value'=>'Предварительная техническая оценка'); }
 
     $empty=$row;$empty['fields']=array();
     $emptyExpected=$empty;$emptyExpected['form']=$name;
     $emptyExpected['fields'][]=$serviceField;
+    if ($mode==='tubular-arrester') { $emptyExpected['fields'][]=array('label'=>'Категория обращения','type'=>'text','value'=>'Предварительная техническая оценка'); }
 
     // Preserve the old additive behavior: this helper enriches once per
     // facade call, it does not remove a pre-existing similarly named field.
@@ -286,6 +290,7 @@ foreach ($services as $mode=>$spec) {
     $existingExpected=$existing;$existingExpected['form']=$name;
     $existingExpected['fields'][3]['label']=$description;
     $existingExpected['fields'][]=$serviceField;
+    if ($mode==='tubular-arrester') { $existingExpected['fields'][]=array('label'=>'Категория обращения','type'=>'text','value'=>'Предварительная техническая оценка'); }
 
     $fragment=$row;$fragment['url']=$source.'#test';
     $http=$row;$http['url']=str_replace('https://','http://',$source);
@@ -331,7 +336,7 @@ foreach ($services as $mode=>$spec) {
     feedbackContractCheck(json_decode(nwdHubEncode($payload),true)=== $payload,$mode.' outbox JSON serialization');
 }
 
-feedbackContractCheck($leadMatrix===312,'complete enrichment comparison matrix');
+feedbackContractCheck($leadMatrix===320,'complete enrichment comparison matrix');
 echo 'FEEDBACK_LEAD_ENRICHMENT_OK='.$leadMatrix."\n";
 
 // Stage 11.2: directly verify the extracted field helper. Error texts come
@@ -546,7 +551,7 @@ $action=feedbackContractAction($basePost+array('nwd_document_request'=>'0','nwd_
 feedbackContractCheck($action->result===array('errors'=>array(0=>'Неверная форма запроса документа.'))
     && $action->requiredChecks===0 && DB::$routeReads===array(),'action document mode rejection precedes service routing');
 ++$routingCases;
-feedbackContractCheck($routingCases===171,'complete action routing inventory');
+feedbackContractCheck($routingCases===175,'complete action routing inventory');
 echo 'FEEDBACK_SERVICE_ROUTING_OK='.$routingCases."\n";
 
 // The new optional field is validated independently and preserved in the native message.
@@ -659,7 +664,7 @@ DB::reset($xlpe,true);$p=$baseParams;$post=$basePost+array('nwd_xlpe_mark'=>'');
 feedbackContractCheck(nwdXlpeCableValidate($p,$post,$errors)!==null && strpos($post['p67'],"Номер услуги: 031\n")===0,'XLPE empty optional data accepted');
 DB::reset($xlpe,true);$p=$baseParams;$post=$basePost;$post['p67']=str_repeat('а',4000);$post['nwd_xlpe_mark']='АСБ';$errors=array();
 feedbackContractCheck(nwdXlpeCableValidate($p,$post,$errors)===null && isset($errors['p67']),'XLPE combined message limit');
-feedbackContractCheck($matrix===2067,'complete comparison matrix');
+feedbackContractCheck($matrix===2120,'complete comparison matrix');
 $hv=$services['mobile-hv-lab'];
 DB::reset($hv,true);
 $p=$baseParams;$post=$basePost+array('nwd_hv_location'=>'Москва','nwd_hv_voltage'=>'10 кВ','nwd_hv_object'=>'Трансформаторная подстанция');$errors=array();
@@ -748,6 +753,20 @@ foreach (array('nwd_cap_equipment','nwd_cap_voltage','nwd_cap_power','nwd_cap_qu
 foreach (array('0,4','300.25','300') as $power) {
     DB::reset($cap,true);$p=$baseParams;$post=$basePost+array('nwd_cap_power'=>$power);$errors=array();
     feedbackContractCheck(nwdCapacitorTestingValidate($p,$post,$errors)!==null && !$errors,'Capacitor testing accepts positive decimal power');
+}
+
+
+$ta=$services['tubular-arrester'];DB::reset($ta,true);
+$p=$baseParams;$post=$basePost+array('nwd_ta_equipment'=>'РТФ','nwd_ta_voltage'=>'10 кВ','nwd_ta_quantity'=>'6','nwd_ta_location'=>'Воздушная линия электропередачи','nwd_ta_region'=>'Московская область');$errors=array();
+feedbackContractCheck(nwdTubularArresterValidate($p,$post,$errors)!==null && !$errors && strpos($post['p67'],"Номер услуги: 039\nТип разрядников: РТФ\nКласс напряжения: 10 кВ\nКоличество разрядников: 6\nМесто установки: Воздушная линия электропередачи\nРегион расположения объекта: Московская область\n")===0,'Tubular arrester optional details retained');
+foreach (array('nwd_ta_equipment','nwd_ta_voltage','nwd_ta_quantity','nwd_ta_location','nwd_ta_region') as $field) {
+    $invalids=array(array('bad'),str_repeat('а',251),"test\nvalue");
+    if (in_array($field,array('nwd_ta_equipment','nwd_ta_location'),true)) { $invalids[]='invalid'; }
+    if ($field==='nwd_ta_quantity') { $invalids=array_merge($invalids,array('0','-1','1.5','1000000','1e3','invalid')); }
+    foreach ($invalids as $invalid) {
+        DB::reset($ta,true);$p=$baseParams;$post=$basePost+array($field=>$invalid);$errors=array();
+        feedbackContractCheck(nwdTubularArresterValidate($p,$post,$errors)===null && isset($errors[$field]),'Tubular arrester invalid detail rejected');
+    }
 }
 
 echo 'FEEDBACK_CONTRACT_SERVICES='.count($services)."\n";

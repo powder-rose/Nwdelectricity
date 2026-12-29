@@ -28,7 +28,8 @@
       if (location.pathname === '/services/ispytanie-predokhraniteley-napryazheniem-vyshe-1-kv/') { params.service_id = '036'; params.service_name = 'Испытания высоковольтных предохранителей'; params.service_category = 'Электролаборатория'; params.service_type = 'electrical_testing'; }
       if (location.pathname === '/services/ispytanie-maslyanykh-vyklyuchateley-v-eu-napryazheniem-do-35kv/') { params.service_id = '037'; params.service_name = 'Испытания масляных выключателей'; params.service_category = 'Электролаборатория'; params.service_type = 'electrical_testing'; }
       if (location.pathname === '/services/ispytanie-kondensatorov/') { params.service_id = '038'; params.service_name = 'Испытания силовых конденсаторов и конденсаторных установок'; params.service_category = 'Электролаборатория'; params.service_type = 'electrical_testing'; }
-      if (relatedId && (params.service_id === '033' || params.service_id === '034' || params.service_id === '035' || params.service_id === '036' || params.service_id === '037' || params.service_id === '038')) { params.source_service_id = params.service_id; params.target_service_id = relatedId; }
+      if (location.pathname === '/services/ispytanie-trubchatykh-razryadnikov/') { params.service_id = '039'; params.service_name = 'Проверка трубчатых разрядников'; params.service_category = 'Электролаборатория'; params.service_type = 'technical_assessment'; }
+      if (relatedId && (params.service_id === '033' || params.service_id === '034' || params.service_id === '035' || params.service_id === '036' || params.service_id === '037' || params.service_id === '038' || params.service_id === '039')) { params.source_service_id = params.service_id; params.target_service_id = relatedId; }
       window.gtag('event', name, params);
     } catch (ignored) {
       // Tracking must never interrupt feedback, dialing or navigation.
@@ -101,6 +102,14 @@
       record('click_related_service',event.detail.target_service_id);return;
     }
     if (['click_calculate','click_service_details','click_related_service','form_start','click_phone','click_email','faq_open'].indexOf(event.detail) !== -1) { record(event.detail); }
+  });
+
+  document.addEventListener('nwd:tubular-arrester-interest', function (event) {
+    if (location.pathname !== '/services/ispytanie-trubchatykh-razryadnikov/') { return; }
+    if (event.detail && event.detail.name === 'click_related_service' && /^(033)$/.test(event.detail.target_service_id)) {
+      record('click_related_service',event.detail.target_service_id);return;
+    }
+    if (['click_technical_request','click_service_details','click_related_service','form_start','click_phone','click_email','faq_open'].indexOf(event.detail) !== -1) { record(event.detail); }
   });
 
   // Service 022 interest events share the same GA4 configuration and privacy guard.
