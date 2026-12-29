@@ -481,4 +481,32 @@ labAssert(strpos(NwdServicesDirectory::render($directoryHvFuse),'href="'.$hvfHre
 
 
 
+require_once __DIR__.'/oil-breaker-price.php';
+$ocb=require dirname(__DIR__).'/custom/energo/themes/oil_breaker_content.php';
+$ocbPrice=nwdOilBreakerPriceCatalog($hvfPrice);
+$ocbHref='/services/ispytanie-maslyanykh-vyklyuchateley-v-eu-napryazheniem-do-35kv/';
+$ocbRow='<a href="'.$ocbHref.'">Испытания масляных выключателей 6–10 кВ</a>';
+labAssert(substr_count($ocbPrice,$ocbHref)===1 && strpos($ocbPrice,$ocbRow)!==false && strpos($ocbPrice,'<td>Выключатель</td><td>По запросу</td>')!==false,'Oil breaker request price and unit');
+labAssert(nwdOilBreakerPriceCatalog($ocbPrice)===$ocbPrice,'Oil breaker price idempotent');
+labAssert(nwdOilBreakerPriceCatalog($xlpeLocalCatalog,true)!==$xlpeLocalCatalog,'Oil breaker supports legacy local snapshot');
+labAssert(labReject(function()use($xlpeLocalCatalog){nwdOilBreakerPriceCatalog($xlpeLocalCatalog); }),'Oil breaker production requires exact approved anchor');
+$oldOilBreaker='<tr id="old-transformer"><td><a href="'.$ocbHref.'">Обслуживание масляных выключателей</a></td><td>шт.</td><td>9 900 руб.</td></tr>';
+$moved=nwdOilBreakerPriceCatalog('<table>'.$unrelated.$oldOilBreaker.'</table>'.$hvfPrice);
+labAssert(strpos($moved,'<table>'.$unrelated.'</table>')===0 && substr_count($moved,$ocbHref)===1 && strpos($moved,'9 900 руб.')===false,'Linked legacy breaker price moved without modifying unrelated table');
+labAssert(labReject(function()use($hvfPrice,$oldOilBreaker){nwdOilBreakerPriceCatalog('<table>'.$oldOilBreaker.$oldOilBreaker.'</table>'.$hvfPrice); }),'Duplicate related price refused');
+labAssert(labReject(function()use($hvfPrice){nwdOilBreakerPriceCatalog('<table><tr><td><a href="/services/another/">Испытания масляных выключателей</a></td><td>шт.</td><td>50</td></tr></table>'.$hvfPrice); }),'Conflicting unrelated offer refused');
+$d=(object)array('_site'=>(object)array('rewrite'=>$ocb['path']));
+labAssert(NwdEditorialPages::specializedService($d)==='oil-breaker','Oil breaker native dispatch');
+fixture();$state['row']['keywords1']='obsolete';$state['maps'][0]['timeedit']='10';$before=$state;
+nwdTrpInstall($ocb,1,false,true);labAssert($state===$before,'Oil breaker preflight read-only');
+$saved=nwdTrpInstall($ocb,1,false,false);
+labAssert($state['row']['theme']==='oil_breaker.php' && $state['row']['name1']===panelHtml($ocb['menuName']) && $state['row']['keywords1']==='','Oil breaker native theme and metadata');
+labAssert((int)$state['maps'][0]['timeedit']>10,'Oil breaker refreshed sitemap lastmod');
+nwdTrpRollback($ocb,$saved);labAssert($state['row']===$before['row'] && $state['maps']===$before['maps'],'Oil breaker route and sitemap rollback');
+$directoryOilBreaker='<section class="services"><h1>Услуги</h1><ul class="global-cats"><li><a href="#testing" data-tab="#testing">Тестирование</a></li></ul><ul id="testing"><li><a href="'.$ocbHref.'">Обслуживание масляных выключателей</a></li></ul></section>';
+labAssert(strpos(NwdServicesDirectory::render($directoryOilBreaker),'href="'.$ocbHref.'">Испытания масляных выключателей</a>')!==false,'Oil breaker directory title synchronized');
+
+
+
+
 echo 'TEHOTCHET_PAGE_OK='.$checks."\n";
