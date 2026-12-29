@@ -450,6 +450,16 @@ $taSchema=json_decode($tx->query('//script[@type="application/ld+json"]')->item(
 $types=array_column($taSchema['@graph'],'@type');
 tehotchetRenderCheck(in_array('WebPage',$types,true) && in_array('FAQPage',$types,true) && in_array('ImageObject',$types,true) && !array_intersect($types,array('Service','Offer','Product')),'Technical assessment without commercial structured data');
 
+tehotchetRenderCheck(
+    $tx->query('//*[@class="revision-date"]')->length===0 &&
+    strpos($taHtml,'Материал актуализирован:')===false,
+    'Tubular arrester public revision label removed'
+);
+$taWebPages=array_values(array_filter($taSchema['@graph'],function($node){return ($node['@type']??'')==='WebPage';}));
+$taCopy=require ABSOLUTE_PATH.'custom/energo/themes/tubular_arrester_content.php';
+tehotchetRenderCheck(count($taWebPages)===1 && ($taWebPages[0]['dateModified']??'')===$taCopy['updated'],'Tubular arrester structured revision date preserved');
+
+
 // Exercise the shared callback through DIAFAN's actual PHP fragment evaluator,
 // not by including the template as a single native PHP file.
 $callbackTemplate=file_get_contents(ABSOLUTE_PATH.Custom::path('themes/blocks/callback.php'));

@@ -546,7 +546,6 @@
 
 
 .page-tubular-arrester .tubular-arrester-content .form-block .fn-form{margin-top:19px}
-.page-tubular-arrester .tubular-arrester-content .revision-date{grid-column:1/-1;font-size:13px;color:#51604e}
 
 @media(max-width:900px){.page-tubular-arrester .tubular-arrester-content .technical-layout,.page-tubular-arrester .tubular-arrester-content .commercial .wrap{grid-template-columns:minmax(0,1fr)}.page-tubular-arrester .tubular-arrester-content .diagram-card{padding:0 24px 24px}}
 
