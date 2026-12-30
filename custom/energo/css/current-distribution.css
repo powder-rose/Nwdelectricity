@@ -34,7 +34,12 @@
 .page-current-distribution .current-distribution-content .btn.secondary{border:1px solid #657165;color:white}
 .page-current-distribution .current-distribution-content .btn.secondary:hover{background:#334638}
 .page-current-distribution .current-distribution-content .buttons{display:flex;flex-wrap:wrap;gap:12px;margin-top:27px}
-.page-current-distribution .current-distribution-content .hero{padding:0 0 55px}
+.page-current-distribution .current-distribution-content .hero{padding: clamp(28px, 4vw, 48px) 0 80px}
+@media (max-width: 560px) {
+    .page-current-distribution .current-distribution-content .hero {
+        padding: 28px 0 48px;
+    }
+}
 .page-current-distribution .current-distribution-content .hero-grid{display:grid;grid-template-columns:minmax(0,1.52fr) minmax(0,1fr);gap:clamp(25px,3.4vw,47px);align-items:stretch}
 .page-current-distribution .current-distribution-content .hero-copy{padding:6px 0 4px;display:flex;flex-direction:column;justify-content:center;min-width:0}
 .page-current-distribution .current-distribution-content .hero h1{margin-bottom:24px}
