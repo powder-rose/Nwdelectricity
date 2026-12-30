@@ -600,4 +600,25 @@ labAssert($state['row']['theme']==='current_distribution.php' && $state['row']['
 labAssert((int)$state['maps'][0]['timeedit']>10 && $state['prices']===$before['prices'],'Current distribution sitemap updated without price writes');
 nwdTrpRollback($cd,$saved);labAssert($state['row']===$before['row'] && $state['maps']===$before['maps'],'Current distribution scoped rollback');
 
+require_once __DIR__.'/sks-testing-price.php';
+$sks=require dirname(__DIR__).'/custom/energo/themes/sks_testing_content.php';
+$sksHref='/services/testirovanie-sks/';
+$sksPrice=nwdSksTestingPriceCatalog($pqPrice);
+labAssert(substr_count($sksPrice,$sksHref)===1 && strpos($sksPrice,'Тестирование структурированных кабельных систем (СКС)</a></td><td>Услуга</td><td>от 9 900 ₽')!==false,'SKS offer added exactly once');
+labAssert(nwdSksTestingPriceCatalog($sksPrice)===$sksPrice,'SKS price idempotent');
+$oldSks='<tr id="old-sks"><td><a href="'.$sksHref.'">Тестирование СКС</a></td><td>порт</td><td>1 руб.</td></tr>';
+$legacySks='<table>'.$unrelated.$oldSks.'</table>'.$pqPrice;
+$updatedSks=nwdSksTestingPriceCatalog($legacySks);
+labAssert(substr_count($updatedSks,$sksHref)===1 && strpos($updatedSks,'<table>'.$unrelated.'</table>')===0,'SKS linked offer moves without duplication or unrelated edits');
+labAssert(labReject(function()use($pqPrice,$oldSks){nwdSksTestingPriceCatalog('<table>'.$oldSks.$oldSks.'</table>'.$pqPrice); }),'Duplicate SKS price refused');
+labAssert(labReject(function()use($pqPrice){nwdSksTestingPriceCatalog('<table><tr><td><a href="/services/another/">Тестирование СКС</a></td><td>порт</td><td>1</td></tr></table>'.$pqPrice); }),'Conflicting SKS price link refused');
+$d->_site->rewrite=$sks['path'];
+labAssert(NwdEditorialPages::specializedService($d)==='sks-testing','SKS native dispatch');
+fixture();$state['row']['keywords1']='obsolete';$state['maps'][0]['timeedit']='10';$before=$state;
+nwdTrpInstall($sks,1,false,true);labAssert($state===$before,'SKS preflight read-only');
+$saved=nwdTrpInstall($sks,1,false,false);
+labAssert($state['row']['theme']==='sks_testing.php' && $state['row']['name1']===panelHtml($sks['menuName']) && $state['row']['keywords1']==='','SKS native theme and metadata');
+labAssert((int)$state['maps'][0]['timeedit']>10 && count($sks['faq'])===14,'SKS refreshed sitemap lastmod and FAQ inventory');
+nwdTrpRollback($sks,$saved);labAssert($state['row']===$before['row'] && $state['maps']===$before['maps'],'SKS route and sitemap rollback');
+
 echo 'TEHOTCHET_PAGE_OK='.$checks."\n";

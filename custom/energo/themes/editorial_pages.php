@@ -68,6 +68,7 @@ class NwdEditorialPages
             'services/ispytanie-kondensatorov'=>'capacitor-testing',
             'services/izmerenie-pokazateley-kachestva-elektroenergii-pke'=>'power-quality',
             'services/izmerenie-raspredeleniya-toka-po-odnozhilnym-kabelyam'=>'current-distribution',
+            'services/testirovanie-sks'=>'sks-testing',
             'services/ispytanie-trubchatykh-razryadnikov'=>'tubular-arrester',
         );
         $link = (string) $diafan->_site->rewrite;
