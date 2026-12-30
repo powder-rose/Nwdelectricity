@@ -40,6 +40,8 @@ if (! defined('DIAFAN'))
 		echo '<link rel="stylesheet" href="' . htmlspecialchars(BASE_PATH . Custom::path('css/home-editorial.css'), ENT_QUOTES, 'UTF-8') . '?v=' . filemtime(ABSOLUTE_PATH . Custom::path('css/home-editorial.css')) . '">';
 		echo '<link rel="stylesheet" href="' . htmlspecialchars(BASE_PATH . Custom::path('css/home-polish.css'), ENT_QUOTES, 'UTF-8') . '">';
 		echo '<link rel="stylesheet" href="' . htmlspecialchars(BASE_PATH . Custom::path('css/home-hero.css'), ENT_QUOTES, 'UTF-8') . '?v=photo-refined">';
+		$homeRedesign = Custom::path('css/home-service-redesign.css');
+		echo '<link rel="stylesheet" href="' . htmlspecialchars(BASE_PATH . $homeRedesign, ENT_QUOTES, 'UTF-8') . '?v=' . filemtime(ABSOLUTE_PATH . $homeRedesign) . '">';
 	} elseif (NwdEditorialPages::isEditorial($this->diafan)) {
 		echo '<link rel="stylesheet" href="' . htmlspecialchars(BASE_PATH . Custom::path('css/editorial-pages.css'), ENT_QUOTES, 'UTF-8') . '?v=' . filemtime(ABSOLUTE_PATH . Custom::path('css/editorial-pages.css')) . '">';
 		$editorialStyle = NwdEditorialPages::isAbout($this->diafan) ? 'about-editorial.css' : 'prices-editorial.css';

@@ -1,0 +1,785 @@
+/* Approved homepage composition. All other pages retain their existing styles.
+   CMS titles, list items, tariff cards, forms and city toggle remain native. */
+.page-home.page-home--service-redesign {
+  --home-paper: #f3f2ed;
+  --home-ink: #161b17;
+  --home-lime: #a8ef43;
+  --home-blue: #79a553;
+  --home-line: #dce3d8;
+  --home-green: #23382c;
+  --home-pale: #edf1e9;
+  --home-muted: #526553;
+}
+
+/* Sticky children must scroll with the document, not a clipped inner scroller. */
+.page-home.page-home--service-redesign .page-main,
+.page-home.page-home--service-redesign .home-redesign,
+.page-home.page-home--service-redesign .home-band,
+.page-home.page-home--service-redesign .home-band > .container,
+.page-home.page-home--service-redesign .group-content--technical-maintenance {
+  overflow: visible;
+}
+.page-home--service-redesign .home-redesign {
+  background: #fff;
+}
+.page-home--service-redesign .home-band {
+  padding: clamp(42px, 5vw, 76px) 0;
+}
+.page-home--service-redesign .home-band--advantages,
+.page-home--service-redesign .home-band--equipment,
+.page-home--service-redesign .home-band--procedure { background: var(--home-pale); }
+.page-home--service-redesign .home-band--reasons { background: var(--home-ink); }
+.page-home--service-redesign .home-band--important { padding-bottom: 52px; }
+.page-home.page-home--service-redesign .section-title {
+  max-width: 1080px;
+  margin: 0 0 30px;
+  font-size: clamp(30px, 3.55vw, 50px);
+  line-height: 1.12;
+  font-weight: 700;
+  letter-spacing: -.045em;
+  text-wrap: pretty;
+}
+
+/* Dark hero, native offer / links, existing photograph and regional caption. */
+.page-home.page-home--service-redesign .fscreen--mainBg {
+  background: var(--home-ink);
+  color: #fff;
+}
+.page-home.page-home--service-redesign .fscreen__wrap--mainBg {
+  padding: 53px 0 69px;
+  min-height: 0;
+}
+.page-home.page-home--service-redesign .fscreen__content {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  grid-template-rows: auto auto auto;
+  align-items: start;
+  align-content: center;
+  gap: 0 44px;
+}
+.page-home.page-home--service-redesign .fscreen__content::before,
+.page-home.page-home--service-redesign .fscreen__content::after { display: none; content: none; }
+.page-home.page-home--service-redesign .fscreen__heading {
+  grid-column: 1;
+  grid-row: 1;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  color: #fff;
+  font-size: clamp(34px, 4.14vw, 57px);
+  line-height: 1.1;
+  letter-spacing: -.048em;
+  font-weight: 700;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+.page-home.page-home--service-redesign .fscreen__heading .hero-brand-line {
+  color: #c3d0c0;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 19px;
+}
+.page-home--service-redesign .hero-brand-line::before { background: var(--home-lime); width: 31px; }
+.page-home.page-home--service-redesign .fscreen__text {
+  grid-column: 1;
+  grid-row: 2;
+  width: 100%;
+  margin: 24px 0 0;
+}
+.page-home.page-home--service-redesign .fscreen__text .custom-list {
+  grid-template-columns: 1fr;
+  gap: 11px;
+}
+.page-home.page-home--service-redesign .fscreen__text .custom-list__item:nth-child(n) {
+  position: relative;
+  padding: 0 0 0 18px;
+  font-size: 16px;
+  line-height: 1.6;
+  color: #eef4ea;
+}
+.page-home.page-home--service-redesign .fscreen__text .custom-list__item:nth-child(n)::before {
+  content: '';
+  position: absolute;
+  top: .65em;
+  left: 0;
+  width: 6px;
+  height: 6px;
+  margin: 0;
+  border-radius: 0;
+  background: var(--home-lime);
+}
+.page-home.page-home--service-redesign .fscreen__btnWrap {
+  grid-column: 1;
+  grid-row: 3;
+  margin: 28px 0 0;
+  padding: 0;
+  background: none;
+  gap: 12px;
+}
+.page-home.page-home--service-redesign .hero-inquiry,
+.page-home.page-home--service-redesign .fscreen__btn {
+  min-height: 54px;
+  border-radius: 0;
+  padding: 14px 20px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.page-home.page-home--service-redesign .fscreen__btn {
+  border: 1px solid #536050;
+  color: #fff;
+}
+.page-home.page-home--service-redesign .fscreen__btn::after { color: #fff; }
+.page-home.page-home--service-redesign .home-hero-visual {
+  grid-column: 2;
+  grid-row: 1 / 4;
+  align-self: center;
+  position: relative;
+  display: block;
+  background: none;
+  overflow: visible;
+  aspect-ratio: auto;
+  min-height: 0;
+  padding: 16px 0 0;
+}
+.page-home.page-home--service-redesign .home-hero-visual::before {
+  content: '';
+  display: block;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 55px;
+  height: 3px;
+  background: var(--home-lime);
+}
+.page-home--service-redesign .home-hero-frame {
+  position: relative;
+  aspect-ratio: 1.33;
+  overflow: hidden;
+  background: var(--home-green);
+}
+.page-home.page-home--service-redesign .home-hero-visual .home-hero-frame img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 90% 44%;
+  transform: scale(1.24);
+  transform-origin: 100% 34%;
+}
+.page-home--service-redesign .home-hero-region {
+  display: grid;
+  grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr);
+  align-items: center;
+  border-top: 1px solid #485347;
+  margin-top: 24px;
+  padding-top: 20px;
+}
+.page-home--service-redesign .home-hero-region strong {
+  color: var(--home-lime);
+  font-size: clamp(22px, 2.1vw, 30px);
+  line-height: 1.13;
+  letter-spacing: -.05em;
+  padding-right: 17px;
+}
+.page-home--service-redesign .home-hero-region span {
+  border-left: 1px solid #485347;
+  padding-left: 22px;
+  color: #e3eadf;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Original first form, with room for its validation and consent state. */
+.page-home.page-home--service-redesign .group-content--technical-maintenance,
+.page-home.page-home--service-redesign .advantages,
+.page-home.page-home--service-redesign .tech-price,
+.page-home.page-home--service-redesign .reasons,
+.page-home.page-home--service-redesign .group-content--block,
+.page-home.page-home--service-redesign .group-content--maintenance-steps,
+.page-home.page-home--service-redesign .representatives {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.page-home.page-home--service-redesign .group-content--technical-maintenance .group-content__row,
+.page-home.page-home--service-redesign .find-cost__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, .8fr);
+  align-items: start;
+  gap: 44px;
+  overflow: visible;
+}
+.page-home.page-home--service-redesign .group-content--technical-maintenance .group-content__text,
+.page-home.page-home--service-redesign .group-content--technical-maintenance .group-content__form,
+.page-home.page-home--service-redesign .find-cost__content,
+.page-home.page-home--service-redesign .find-cost__form {
+  min-width: 0;
+  width: auto;
+  max-width: none;
+  margin: 0;
+}
+.page-home.page-home--service-redesign .group-content--technical-maintenance .group-content__text .section-title {
+  font-size: clamp(30px, 3.55vw, 50px);
+  line-height: 1.13;
+  margin-bottom: 24px;
+}
+.page-home.page-home--service-redesign .group-content--technical-maintenance .group-content__text p,
+.page-home.page-home--service-redesign .group-content--maintenance-steps .group-content__text p {
+  color: #415543;
+  font-size: 16px;
+  line-height: 1.7;
+}
+.page-home--service-redesign .group-content--technical-maintenance .spoiler-content p:first-of-type { font-weight: 600; }
+.page-home.page-home--service-redesign .group-content--technical-maintenance .spoiler-content p:last-of-type {
+  padding: 21px 24px;
+  margin-top: 23px;
+  background: #e5edde;
+  border-left: 3px solid #78a553;
+}
+.page-home.page-home--service-redesign .group-content__form .form__wrapper {
+  background: var(--home-green);
+  padding: 27px;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.page-home.page-home--service-redesign .group-content__form .form__label,
+.page-home.page-home--service-redesign .group-content__form .form__confirm,
+.page-home.page-home--service-redesign .group-content__form .form__confirm a { color: #e3eadf; }
+.page-home.page-home--service-redesign .group-content__form .form__confirm-label { border-color: #b6c4b3; }
+.page-home.page-home--service-redesign .group-content__form .form__button {
+  background: var(--home-lime);
+  color: var(--home-ink);
+  border-color: var(--home-lime);
+}
+.page-home.page-home--service-redesign .group-content__form .form__button::after { color: var(--home-ink); }
+.page-home.page-home--service-redesign .group-content__form .form__button:hover { background: #fff; border-color: #fff; }
+.page-home.page-home--service-redesign .group-content__form textarea.form__field { height: 125px; }
+.page-home.page-home--service-redesign .group-content__form .form__field { background: #f7faf4; }
+.page-home.page-home--service-redesign .group-content__form .form__confirm-field:checked + .form__confirm-label {
+  background: var(--home-ink);
+  border-color: var(--home-lime);
+}
+
+/* Original eight vector icons (no new photographic assets). */
+.page-home.page-home--service-redesign .advantages__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px 15px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.page-home.page-home--service-redesign .advantages__item:nth-child(n) {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  align-items: center;
+  gap: 21px;
+  min-height: 126px;
+  min-width: 0;
+  width: auto;
+  margin: 0;
+  padding: 17px 23px 17px 17px;
+  border: 0;
+  border-radius: 0;
+  background: #fff;
+  box-shadow: none;
+}
+.page-home.page-home--service-redesign .advantages__icon-wrapper {
+  display: grid;
+  place-items: center;
+  width: 92px;
+  height: 92px;
+  max-width: none;
+  border: 0;
+  border-radius: 0;
+  background-color: var(--home-green);
+  background-image: linear-gradient(to right, rgba(168,226,137,.075) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(168,226,137,.075) 1px, transparent 1px);
+  background-size: 15px 15px;
+}
+.page-home.page-home--service-redesign .advantages__icon-wrapper img,
+.page-home.page-home--service-redesign .advantages__icon-wrapper svg {
+  display: block;
+  width: 53px;
+  height: 53px;
+  max-width: 53px;
+  max-height: 53px;
+  margin: 0;
+  object-fit: contain;
+  filter: brightness(0) saturate(100%) invert(83%) sepia(43%) saturate(472%) hue-rotate(35deg) brightness(105%) contrast(88%);
+}
+.page-home.page-home--service-redesign .advantages__description {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  color: #2c3e30;
+  font-size: 15.5px;
+  font-weight: 500;
+  line-height: 1.61;
+}
+
+/* The four native tariff cards preserve every price, condition and modal link. */
+.page-home.page-home--service-redesign .tech-price__carousel {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 13px;
+  overflow: visible;
+}
+.page-home.page-home--service-redesign .tech-price-item {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: auto;
+  padding: 24px 20px 20px;
+  border: 0;
+  border-radius: 0;
+  background: var(--home-pale);
+  color: var(--home-ink);
+}
+.page-home.page-home--service-redesign .tech-price-item--popular {
+  background: var(--home-green);
+  color: #fff;
+}
+.page-home.page-home--service-redesign .tech-price-item__header { min-height: 123px; }
+.page-home.page-home--service-redesign .tech-price-item__title {
+  font-size: clamp(19px, 1.9vw, 25px);
+  line-height: 1.2;
+  letter-spacing: -.045em;
+  overflow-wrap: anywhere;
+}
+.page-home.page-home--service-redesign .tech-price-item__description { color: #516851; font-size: 14px; }
+.page-home.page-home--service-redesign .tech-price-item__price-value,
+.page-home.page-home--service-redesign .tech-price-item__price-preposition { color: #284a32; font-size: clamp(27px, 2.7vw, 39px); font-weight: 700; }
+.page-home.page-home--service-redesign .tech-price-item__price-month { white-space: normal; }
+.page-home.page-home--service-redesign .tech-price-item__price-day { color: #50654f; font-size: 13px; }
+.page-home.page-home--service-redesign .tech-price-item__detail { margin: 17px 0 20px; }
+.page-home.page-home--service-redesign .tech-price-item__detail-item:nth-child(n) { color: #354d37; font-size: 13px; }
+.page-home.page-home--service-redesign .tech-price-item__detail-item--has-title { background: #dce8d7; padding: 12px; }
+.page-home.page-home--service-redesign .tech-price-item__detail-item--has-title:first-child { min-height: 112px; }
+.page-home.page-home--service-redesign .tech-price-item__detail-item--has-title:nth-child(2) { min-height: 72px; }
+.page-home.page-home--service-redesign .tech-price-item__detail-item:not(.tech-price-item__detail-item--has-title) { padding-left: 14px; position: relative; }
+.page-home.page-home--service-redesign .tech-price-item__detail-item:not(.tech-price-item__detail-item--has-title)::before {
+  content: '';
+  display: block;
+  position: absolute;
+  top: 17px;
+  left: 0;
+  width: 5px;
+  height: 5px;
+  border: 0;
+  border-radius: 0;
+  background: #82a75e;
+}
+.page-home.page-home--service-redesign .tech-price-item--popular .tech-price-item__description,
+.page-home.page-home--service-redesign .tech-price-item--popular .tech-price-item__price-day,
+.page-home.page-home--service-redesign .tech-price-item--popular .tech-price-item__detail-item:nth-child(n) { color: #e0eadc; }
+.page-home.page-home--service-redesign .tech-price-item--popular .tech-price-item__price-value,
+.page-home.page-home--service-redesign .tech-price-item--popular .tech-price-item__price-preposition { color: var(--home-lime); }
+.page-home.page-home--service-redesign .tech-price-item--popular .tech-price-item__detail-item--has-title { background: #304c38; }
+.page-home.page-home--service-redesign .tech-price-item__link { margin: auto 0 0; border-radius: 0; white-space: normal; text-align: center; }
+.page-home.page-home--service-redesign .tech-price-item__popular-labelYellow {
+  position: static;
+  align-self: flex-start;
+  display: inline-block;
+  margin: -8px 0 9px;
+  padding: 0;
+  color: var(--home-lime);
+  background: transparent;
+}
+
+/* Distinct dark reasons band, then the original informational callout. */
+.page-home.page-home--service-redesign .reasons > .section-title { color: #fff; }
+.page-home.page-home--service-redesign .reasons__list {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) repeat(2, minmax(0, 1fr));
+  gap: 13px;
+  margin: 0;
+  border: 0;
+}
+.page-home.page-home--service-redesign .reasons__item:nth-child(n) {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 14px;
+  min-height: 90px;
+  min-width: 0;
+  margin: 0;
+  padding: 23px;
+  border: 0;
+  border-radius: 0;
+  background: var(--home-green);
+}
+.page-home.page-home--service-redesign .reasons__item:first-child { grid-row: span 2; }
+.page-home.page-home--service-redesign .reasons__item::after { display: none; }
+.page-home.page-home--service-redesign .reasons__description { color: #e7f2e3; font-weight: 600; font-size: 16px; }
+.page-home.page-home--service-redesign .reasons__icon { margin: 0; flex: 0 0 30px; filter: brightness(0) saturate(100%) invert(84%) sepia(46%) saturate(547%) hue-rotate(34deg); }
+.page-home--service-redesign .home-reason--count .reasons__icon { display: none; }
+.page-home--service-redesign .home-reason-count { color: var(--home-lime); font-size: clamp(52px, 6vw, 90px); line-height: 1; letter-spacing: -.08em; font-weight: 700; }
+.page-home.page-home--service-redesign .important-know { margin: 0; background: #e2ebdc; border-left: 4px solid #7da557; }
+.page-home.page-home--service-redesign .important-know__content { grid-template-columns: minmax(0, .58fr) minmax(0, 1.42fr); gap: 33px; padding: 28px 33px; }
+.page-home.page-home--service-redesign .important-know .section-title { color: #2c482e; margin: 0; font-size: clamp(30px, 3.2vw, 45px); }
+.page-home.page-home--service-redesign .important-know__content p { color: #354c38; font-size: 16px; line-height: 1.7; }
+
+/* Equipment: the schematic is progressive enhancement of the native list. */
+.page-home.page-home--service-redesign .home-equipment--enhanced { display: block; }
+.page-home.page-home--service-redesign .home-equipment--enhanced .section-title::before { display: none; }
+.page-home.page-home--service-redesign .home-equipment--enhanced .group-content__row {
+  display: grid;
+  grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr);
+  align-items: start;
+  gap: 30px;
+  overflow: visible;
+}
+.page-home.page-home--service-redesign .home-equipment--enhanced .group-content__picture,
+.page-home.page-home--service-redesign .home-equipment--enhanced .group-content__text {
+  width: auto;
+  min-width: 0;
+  height: auto;
+  max-width: none;
+  margin: 0;
+  grid-row: 1;
+  overflow: visible;
+}
+.page-home.page-home--service-redesign .home-equipment--enhanced .group-content__picture {
+  display: block;
+  grid-column: 1;
+  padding: 24px;
+  background: var(--home-green);
+  color: #e8f4e3;
+}
+.page-home.page-home--service-redesign .home-equipment--enhanced .group-content__picture > img { display: none; }
+.page-home--service-redesign .home-equipment-diagram {
+  padding: 22px;
+  background-color: #192f23;
+  background-image: linear-gradient(to right, rgba(184,232,141,.065) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(184,232,141,.065) 1px, transparent 1px);
+  background-size: 26px 26px;
+  font-size: 15px;
+}
+.page-home--service-redesign .home-diagram-title { font-weight: 700; color: #e7f2df; margin-bottom: 24px; }
+.page-home--service-redesign .home-diagram-root,
+.page-home--service-redesign .home-diagram-children > div {
+  padding: 14px 9px;
+  border: 1px solid #779075;
+  background: #35553e;
+  color: #edf5e9;
+  text-align: center;
+  line-height: 1.45;
+  font-weight: 600;
+}
+.page-home--service-redesign .home-diagram-root { width: 76%; margin: 0 auto; }
+.page-home--service-redesign .home-diagram-branch {
+  width: calc(66.666% + 5px);
+  height: 30px;
+  position: relative;
+  margin: 0 auto;
+  background: linear-gradient(#b6e589, #b6e589) center / 1px 100% no-repeat;
+}
+.page-home--service-redesign .home-diagram-branch::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 1px;
+  background: #b6e589;
+}
+.page-home--service-redesign .home-diagram-children { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; position: relative; }
+.page-home--service-redesign .home-diagram-children > div { font-size: 14px; position: relative; overflow-wrap: anywhere; }
+.page-home--service-redesign .home-diagram-children > div::before { content: ''; position: absolute; width: 1px; height: 8px; background: #b6e589; left: 50%; top: -9px; }
+.page-home--service-redesign .home-diagram-output { color: #b8e88d; text-align: center; margin-top: 20px; font-size: 14px; }
+.page-home.page-home--service-redesign .home-equipment--enhanced .home-equipment-emphasis {
+  list-style: none;
+  margin: 16px 0 0;
+  border-left: 3px solid var(--home-lime);
+  padding: 10px 0 10px 15px;
+}
+.page-home.page-home--service-redesign .home-equipment--enhanced .group-content__text {
+  grid-column: 2;
+  background: #fff;
+  padding: 18px;
+}
+.page-home.page-home--service-redesign .home-equipment--enhanced .custom-list { margin: 0; padding: 0; list-style: none; }
+.page-home.page-home--service-redesign .home-equipment--enhanced .custom-list__item:nth-child(n) {
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 15px;
+  line-height: 1.6;
+  color: #354939;
+}
+.page-home.page-home--service-redesign .home-equipment--enhanced .custom-list__item[hidden] { display: none !important; }
+.page-home.page-home--service-redesign .home-equipment--enhanced .custom-list__item:nth-child(n)::before,
+.page-home.page-home--service-redesign .home-equipment--enhanced .custom-list__item:nth-child(n)::after { content: none; display: none; }
+.page-home.page-home--service-redesign .home-equipment--enhanced .home-equipment-emphasis .custom-list__item { color: #dce8d7; }
+.page-home.page-home--service-redesign .home-equipment--enhanced .home-equipment-primary:nth-child(n) {
+  padding: 20px 22px;
+  background: #dce8d7;
+  color: #233c2c;
+  font-weight: 400;
+}
+.page-home--service-redesign .home-equipment-primary strong { display: block; font-size: clamp(18px, 1.55vw, 22px); line-height: 1.25; letter-spacing: -.025em; margin-bottom: 8px; }
+.page-home--service-redesign .home-equipment-groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+.page-home--service-redesign .home-equipment-pair {
+  list-style: none;
+  display: grid;
+  align-content: start;
+  gap: 11px;
+  margin: 0;
+  padding: 15px 16px;
+  background: var(--home-pale);
+}
+.page-home.page-home--service-redesign .home-equipment--enhanced .home-equipment-detail:nth-child(n) { padding-left: 13px; position: relative; }
+.page-home.page-home--service-redesign .home-equipment--enhanced .home-equipment-detail:nth-child(n)::before {
+  content: '';
+  display: block;
+  position: absolute;
+  left: 0;
+  top: .65em;
+  width: 5px;
+  height: 5px;
+  background: #7da557;
+  border: 0;
+  border-radius: 0;
+}
+
+/* Native workflow steps, procedure, consultation form and city controls. */
+.page-home.page-home--service-redesign .steps {
+  padding: clamp(42px, 5vw, 76px) 0;
+  margin: 0;
+  background: #fff;
+}
+.page-home.page-home--service-redesign .steps > .section-title { max-width: 1240px; margin-inline: auto; }
+.page-home.page-home--service-redesign .steps__wrapper { background: none; }
+.page-home.page-home--service-redesign .steps__list { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; }
+.page-home.page-home--service-redesign .steps__item:nth-child(n) {
+  background: #eaf0e5;
+  border: 0;
+  min-height: 160px;
+  padding: 24px 25px;
+}
+.page-home.page-home--service-redesign .steps__item:nth-child(n) .steps__item-title {
+  color: #79a553;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -.04em;
+  margin: 0 0 15px;
+  text-transform: none;
+}
+.page-home.page-home--service-redesign .steps__item:nth-child(n) .steps__item-description { color: #29412d; font-size: 17px; font-weight: 600; line-height: 1.5; }
+.page-home.page-home--service-redesign .steps__item:last-child { background: var(--home-green); }
+.page-home.page-home--service-redesign .steps__item:last-child .steps__item-title { color: var(--home-lime); }
+.page-home.page-home--service-redesign .steps__item:last-child .steps__item-description { color: #e7f1e4; }
+.page-home.page-home--service-redesign .group-content--maintenance-steps .group-content__row {
+  display: grid;
+  grid-template-columns: minmax(0,1.18fr) minmax(0,.82fr);
+  gap: 35px;
+  align-items: stretch;
+}
+.page-home.page-home--service-redesign .group-content--maintenance-steps .group-content__picture {
+  grid-column: 2;
+  grid-row: 1;
+  position: relative;
+  width: auto;
+  min-height: 300px;
+  margin: 0;
+}
+.page-home.page-home--service-redesign .group-content--maintenance-steps .group-content__picture img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  clip-path: none;
+}
+.page-home.page-home--service-redesign .group-content--maintenance-steps .group-content__text { grid-column: 1; grid-row: 1; width: auto; min-width: 0; margin: 0; }
+.page-home.page-home--service-redesign .find-cost { padding: clamp(42px, 5vw, 76px) 0; margin: 0; background: var(--home-ink); overflow: visible; }
+.page-home.page-home--service-redesign .find-cost__form .form__wrapper {
+  padding: 27px;
+  border: 0;
+  border-radius: 0;
+  background: var(--home-green);
+}
+.page-home.page-home--service-redesign .find-cost__content .section-title { color: #fff; }
+.page-home.page-home--service-redesign .find-cost__content p a { color: var(--home-lime); font-size: clamp(21px, 2.7vw, 33px); }
+.page-home.page-home--service-redesign .representatives {
+  display: grid;
+  grid-template-columns: minmax(0,.9fr) minmax(0,1.1fr);
+  grid-template-rows: auto auto;
+  align-items: start;
+  gap: 16px 37px;
+  overflow: visible;
+}
+.page-home.page-home--service-redesign .representatives > .section-title { grid-column: 1; grid-row: 1; margin: 0; }
+.page-home.page-home--service-redesign .representatives__description { grid-column: 1; grid-row: 2; margin: 0; font-size: 16px; }
+.page-home.page-home--service-redesign .representatives__list {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 12px 15px;
+}
+.page-home.page-home--service-redesign .representatives__item:nth-child(n) { background: var(--home-pale); border: 0; padding: 11px 12px; }
+.page-home.page-home--service-redesign .representatives__spoiler { grid-column: 2; grid-row: 3; margin-top: 0; }
+.page-home.page-home--service-redesign .find-cost__list {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 10px 15px;
+}
+.page-home.page-home--service-redesign .representatives__spoiler-more { border-radius: 0; background: #fff; }
+
+/* Bounded sticky positioning is disabled on narrow or short viewports. */
+@media (min-width: 851px) and (min-height: 680px) {
+  .page-home.page-home--service-redesign .group-content--technical-maintenance .group-content__form,
+  .page-home.page-home--service-redesign .find-cost__form,
+  .page-home.page-home--service-redesign .home-equipment--enhanced .group-content__picture {
+    position: sticky;
+    top: 25px;
+    align-self: start;
+  }
+}
+@media (max-width: 1120px) {
+  .page-home.page-home--service-redesign .tech-price__carousel { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 15px; }
+  .page-home.page-home--service-redesign .tech-price-item__header { min-height: 105px; }
+  .page-home.page-home--service-redesign .advantages__item:nth-child(n) { grid-template-columns: 77px minmax(0,1fr); gap: 16px; padding: 14px; min-height: 116px; }
+  .page-home.page-home--service-redesign .advantages__icon-wrapper { width: 77px; height: 77px; }
+  .page-home.page-home--service-redesign .advantages__icon-wrapper img,
+  .page-home.page-home--service-redesign .advantages__icon-wrapper svg { width: 45px; height: 45px; }
+  .page-home--service-redesign .home-reason-count { font-size: 56px; }
+}
+@media (max-width: 850px) {
+  .page-home.page-home--service-redesign .fscreen__wrap--mainBg { padding: 34px 0 48px; }
+  .page-home.page-home--service-redesign .fscreen__content { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+  .page-home.page-home--service-redesign .fscreen__heading { order: 1; font-size: clamp(32px, 6.6vw, 48px); }
+  .page-home.page-home--service-redesign .fscreen__text { order: 2; margin-top: 22px; }
+  .page-home.page-home--service-redesign .fscreen__btnWrap { order: 3; margin-top: 24px; }
+  .page-home.page-home--service-redesign .home-hero-visual { order: 4; margin-top: 30px; }
+  .page-home.page-home--service-redesign .group-content--technical-maintenance .group-content__row,
+  .page-home.page-home--service-redesign .find-cost__row,
+  .page-home.page-home--service-redesign .home-equipment--enhanced .group-content__row,
+  .page-home.page-home--service-redesign .group-content--maintenance-steps .group-content__row,
+  .page-home.page-home--service-redesign .important-know__content { grid-template-columns: minmax(0,1fr); gap: 23px; }
+  .page-home.page-home--service-redesign .group-content--technical-maintenance .group-content__form,
+  .page-home.page-home--service-redesign .find-cost__form,
+  .page-home.page-home--service-redesign .home-equipment--enhanced .group-content__picture { position: static; top: auto; }
+  .page-home.page-home--service-redesign .home-equipment--enhanced .group-content__picture,
+  .page-home.page-home--service-redesign .group-content--maintenance-steps .group-content__text { grid-column: 1; grid-row: 1; }
+  .page-home.page-home--service-redesign .home-equipment--enhanced .group-content__text,
+  .page-home.page-home--service-redesign .group-content--maintenance-steps .group-content__picture { grid-column: 1; grid-row: 2; }
+  .page-home.page-home--service-redesign .group-content--maintenance-steps .group-content__picture { min-height: 0; }
+  .page-home.page-home--service-redesign .group-content--maintenance-steps .group-content__picture img { position: static; aspect-ratio: 1.6; height: auto; }
+  .page-home.page-home--service-redesign .representatives { display: block; }
+  .page-home.page-home--service-redesign .representatives > .section-title { margin-bottom: 18px; }
+  .page-home.page-home--service-redesign .representatives__description { margin-bottom: 23px; }
+  .page-home.page-home--service-redesign .representatives__spoiler { margin-top: 16px; }
+  .page-home.page-home--service-redesign .steps__list { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .page-home.page-home--service-redesign .reasons__list { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .page-home.page-home--service-redesign .reasons__item:first-child { grid-row: auto; grid-column: 1/-1; }
+}
+@media (max-width: 760px) {
+  .page-home.page-home--service-redesign .advantages__list { grid-template-columns: 1fr; gap: 11px; }
+  .page-home.page-home--service-redesign .advantages__item:nth-child(n) { min-height: 0; }
+}
+@media (max-width: 520px) {
+  .page-home.page-home--service-redesign .fscreen__heading { font-size: clamp(28px, 7.3vw, 37px); }
+  .page-home.page-home--service-redesign .fscreen__text .custom-list__item:nth-child(n) { font-size: 15px; }
+  .page-home--service-redesign .home-hero-region { grid-template-columns: 1fr; gap: 10px; margin-top: 17px; padding-top: 14px; }
+  .page-home--service-redesign .home-hero-region strong br { display: none; }
+  .page-home--service-redesign .home-hero-region span { border: 0; padding: 0; font-size: 13px; }
+  .page-home.page-home--service-redesign .tech-price__carousel,
+  .page-home.page-home--service-redesign .reasons__list,
+  .page-home.page-home--service-redesign .steps__list,
+  .page-home--service-redesign .home-equipment-groups { grid-template-columns: minmax(0,1fr); }
+  .page-home.page-home--service-redesign .representatives__list { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+  .page-home.page-home--service-redesign .find-cost__list { grid-template-columns: 1fr; }
+  .page-home.page-home--service-redesign .tech-price-item__header,
+  .page-home.page-home--service-redesign .tech-price-item__detail-item--has-title:nth-child(n) { min-height: 0; }
+  .page-home.page-home--service-redesign .home-equipment--enhanced .group-content__picture { padding: 14px; }
+  .page-home.page-home--service-redesign .home-equipment--enhanced .group-content__text { padding: 12px; }
+  .page-home--service-redesign .home-equipment-diagram { padding: 14px 10px; }
+  .page-home--service-redesign .home-diagram-children { gap: 4px; }
+  .page-home--service-redesign .home-diagram-children > div { font-size: 12px; padding: 10px 4px; }
+  .page-home.page-home--service-redesign .steps__item:nth-child(n) { min-height: 0; padding: 20px; }
+  .page-home.page-home--service-redesign .important-know__content { padding: 21px; }
+  .page-home.page-home--service-redesign .group-content__form .form__wrapper,
+  .page-home.page-home--service-redesign .find-cost__form .form__wrapper { padding: 20px; }
+}
+
+/* HOMEPAGE_CONSULTATION_NEUTRAL_V2 */
+
+.page-home.page-home--service-redesign .find-cost__form .form__wrapper {
+    background: #f3f2ed;
+    color: #161b17;
+}
+
+.page-home.page-home--service-redesign .find-cost__form .form__label {
+    color: #344638;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.page-home.page-home--service-redesign .find-cost__form .form__field {
+    background: #fff;
+    border: 1px solid #d2d6cf;
+    color: #161b17;
+}
+
+.page-home.page-home--service-redesign .find-cost__form .form__field:focus {
+    background: #fff;
+    border-color: #799e5d;
+    outline-color: #799e5d;
+}
+
+.page-home.page-home--service-redesign .find-cost__form .form__field::placeholder {
+    color: #798578;
+}
+
+.page-home.page-home--service-redesign .find-cost__form .form__confirm,
+.page-home.page-home--service-redesign .find-cost__form .form__confirm a {
+    color: #526553;
+}
+
+.page-home.page-home--service-redesign .find-cost__form .form__confirm-label {
+    border-color: #92a48e;
+}
+
+.page-home.page-home--service-redesign .find-cost__form .form__button:hover {
+    background: #c6f582;
+    border-color: #c6f582;
+}
+
+.page-home.page-home--service-redesign .find-cost__content p {
+    max-width: 560px;
+    margin: 28px 0 0;
+    padding: 4px 0 4px 20px;
+    border-left: 3px solid var(--home-lime);
+    color: #d3ddd0;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+.page-home.page-home--service-redesign .find-cost__content p br {
+    display: none;
+}
+
+.page-home.page-home--service-redesign .find-cost__content p a {
+    display: block;
+    width: fit-content;
+    margin: 12px 0 0;
+    color: var(--home-lime);
+    font-size: clamp(24px, 2.7vw, 36px);
+    font-weight: 650;
+    line-height: 1.15;
+}
