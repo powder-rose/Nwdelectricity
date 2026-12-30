@@ -410,6 +410,56 @@
   allowed.forEach(function (key) { if (typeof source[key] === 'string' && source[key].length <= 256) { clean[key] = source[key]; } });
   if (navigator.globalPrivacyControl || navigator.doNotTrack === '1') { clean = {}; }
   try { if (Object.keys(clean).length) { sessionStorage.setItem('nwd_service_attribution', JSON.stringify(clean)); } } catch (ignored) { /* Storage may be disabled. */ }
+  // A transition from technical page 041 is not a new advertising source.
+  // Limit the hint to the real form anchor on service 007 and a recent click/referrer.
+  var distribution = null;
+  if (mode === 'cables' && form && window.location.hash === '#raschet-stoimosti') {
+    try {
+      var hint = JSON.parse(sessionStorage.getItem('nwd_current_distribution') || 'null');
+      var fromDistribution = false;
+      if (document.referrer) {
+        var ref = new URL(document.referrer);
+        fromDistribution = ref.origin === window.location.origin &&
+          ref.pathname === '/services/izmerenie-raspredeleniya-toka-po-odnozhilnym-kabelyam/';
+      }
+      if (hint && hint.topic === 'current_distribution' && typeof hint.time === 'number' &&
+          Date.now() >= hint.time && Date.now() - hint.time < 30 * 60 * 1000 &&
+          ['hero','content','faq'].indexOf(hint.position) !== -1 &&
+          (fromDistribution || !document.referrer ||
+           (hint.active === true && ref && ref.origin === window.location.origin && ref.pathname === window.location.pathname))) {
+        distribution = hint.position;
+        hint.active = true;
+        sessionStorage.setItem('nwd_current_distribution', JSON.stringify(hint));
+      } else if (fromDistribution) { distribution = 'unknown'; }
+      else { sessionStorage.removeItem('nwd_current_distribution'); }
+    } catch (ignored) {
+      try {
+        var ref = new URL(document.referrer);
+        if (ref.origin === window.location.origin && ref.pathname === '/services/izmerenie-raspredeleniya-toka-po-odnozhilnym-kabelyam/') distribution = 'unknown';
+      } catch (ignoredReferrer) {}
+    }
+    if (distribution) {
+      clean.nwd_related_service = '041';
+      clean.nwd_cta_position = distribution;
+      var comment = form.querySelector('textarea');
+      if (comment && !comment.value.trim()) {
+        comment.value = 'Необходимо измерить распределение тока между параллельно подключёнными одножильными кабелями';
+      }
+      var distributionStarted = false;
+      form.addEventListener('input', function (event) {
+        if (event.isTrusted && !distributionStarted) {
+          distributionStarted = true;
+          distributionGoal('form_start');
+        }
+      });
+    }
+  }
+  function distributionGoal(name) {
+    if (!distribution || navigator.globalPrivacyControl || navigator.doNotTrack === '1') return;
+    var params = {source_service_id:'041',target_service_id:'007',request_topic:'current_distribution',cta_position:distribution};
+    try { if (typeof window.ym === 'function') window.ym(114341229, 'reachGoal', name, params); } catch (ignored) {}
+    if (name === 'form_start') document.dispatchEvent(new CustomEvent('nwd:current-distribution-interest', {detail:{name:name,cta_position:distribution}}));
+  }
   function goal(name) {
     if ((mode === 'xlpe-cable' || mode === 'mobile-hv-lab' || mode === 'hv-testing' || mode === 'power-transformer' || mode === 'instrument-transformer' || mode === 'hv-fuse' || mode === 'oil-breaker' || mode === 'capacitor-testing' || mode === 'tubular-arrester' || mode === 'power-quality') && (navigator.globalPrivacyControl || navigator.doNotTrack === '1')) { return; }
     if (typeof window.ym === 'function') {
@@ -631,8 +681,9 @@
     clearErrors();
     if (response && response.result === 'success') {
       var request = form.elements.nwd_request_id.value;
-      if (!sent.has(request)) { goal(config.submitGoal); sent.add(request); }
+      if (!sent.has(request)) { goal(config.submitGoal); distributionGoal('generate_lead'); sent.add(request); }
       form.reset();
+      if (distribution) { delete clean.nwd_related_service; delete clean.nwd_cta_position; distribution = null; try { sessionStorage.removeItem('nwd_current_distribution'); } catch (ignored) {} }
       var bytes = new Uint8Array(16);window.crypto.getRandomValues(bytes);
       form.elements.nwd_request_id.value = Array.from(bytes, function (n) { return ('0' + n.toString(16)).slice(-2); }).join('');
       form.elements.nwd_attribution.value = JSON.stringify(clean);

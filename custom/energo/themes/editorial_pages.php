@@ -67,6 +67,7 @@ class NwdEditorialPages
             'services/ispytanie-maslyanykh-vyklyuchateley-v-eu-napryazheniem-do-35kv'=>'oil-breaker',
             'services/ispytanie-kondensatorov'=>'capacitor-testing',
             'services/izmerenie-pokazateley-kachestva-elektroenergii-pke'=>'power-quality',
+            'services/izmerenie-raspredeleniya-toka-po-odnozhilnym-kabelyam'=>'current-distribution',
             'services/ispytanie-trubchatykh-razryadnikov'=>'tubular-arrester',
         );
         $link = (string) $diafan->_site->rewrite;

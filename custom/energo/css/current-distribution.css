@@ -1,0 +1,365 @@
+.page-current-distribution .current-distribution-content{--ink:#171d18;--muted:#4e5e50;--paper:#edf1e9;--sage:#dfe9d9;--dark:#161b17;--forest:#22352a;--lime:#a8ef43;--accent:#517b42;--line:#cbd6c5;--max:1240px}
+.page-current-distribution .current-distribution-content *{box-sizing:border-box}
+.page-current-distribution .current-distribution-content{margin:0;font:400 16px/1.65 Inter,Arial,sans-serif;color:var(--ink);background:white;-webkit-font-smoothing:antialiased}
+.page-current-distribution .current-distribution-content button{font:inherit;cursor:pointer}
+.page-current-distribution .current-distribution-content a{color:inherit}
+.page-current-distribution .current-distribution-content img{display:block;width:100%;height:auto;object-fit:cover}
+.page-current-distribution .current-distribution-content figure,.page-current-distribution .current-distribution-content p,.page-current-distribution .current-distribution-content h1,.page-current-distribution .current-distribution-content h2,.page-current-distribution .current-distribution-content h3,.page-current-distribution .current-distribution-content h4,.page-current-distribution .current-distribution-content ul,.page-current-distribution .current-distribution-content ol{margin:0}
+.page-current-distribution .current-distribution-content p+p{margin-top:15px}
+.page-current-distribution .current-distribution-content p{color:var(--muted)}
+.page-current-distribution .current-distribution-content h1,.page-current-distribution .current-distribution-content h2,.page-current-distribution .current-distribution-content h3,.page-current-distribution .current-distribution-content h4{font-weight:700;line-height:1.13;letter-spacing:-.045em;overflow-wrap:normal}
+.page-current-distribution .current-distribution-content h1{font-size:clamp(34px,4.2vw,60px);text-wrap:pretty}
+.page-current-distribution .current-distribution-content h2{font-size:clamp(31px,3.55vw,50px);max-width:1120px;margin-bottom:26px;text-wrap:pretty}
+.page-current-distribution .current-distribution-content h3{font-size:clamp(21px,2.1vw,28px);line-height:1.19;letter-spacing:-.035em;margin-bottom:13px}
+.page-current-distribution .current-distribution-content h4{font-size:18px;line-height:1.25;letter-spacing:-.02em;margin-bottom:10px}
+.page-current-distribution .current-distribution-content p.lead{font-size:18px;font-weight:700;line-height:1.55;color:var(--ink)}
+.page-current-distribution .current-distribution-content .wrap{width:min(calc(100% - 64px),var(--max));margin-inline:auto}
+.page-current-distribution .current-distribution-content .section{padding:76px 0}
+.page-current-distribution .current-distribution-content .pale{background:var(--paper)}
+.page-current-distribution .current-distribution-content .dark{background:var(--dark);color:white}
+.page-current-distribution .current-distribution-content .dark p{color:#d9e4d6}
+.page-current-distribution .current-distribution-content .dark p.lead{color:white}
+.page-current-distribution .current-distribution-content .muted{color:var(--muted)}
+.page-current-distribution .current-distribution-content .nowrap{white-space:nowrap}
+.page-current-distribution .current-distribution-content a:focus-visible,.page-current-distribution .current-distribution-content button:focus-visible,.page-current-distribution .current-distribution-content summary:focus-visible{outline:2px solid #6ea63a;outline-offset:4px}
+.page-current-distribution .current-distribution-content .checklist{display:grid;gap:8px;list-style:none;padding:0}
+.page-current-distribution .current-distribution-content .checklist li{position:relative;padding-left:17px;line-height:1.55}
+.page-current-distribution .current-distribution-content .checklist li:before{content:"";position:absolute;left:0;top:.68em;width:6px;height:6px;background:#85ae62}
+.page-current-distribution .current-distribution-content .dark .checklist li:before{background:var(--lime)}
+.page-current-distribution .current-distribution-content .cols2{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 25px}
+.page-current-distribution .current-distribution-content .btn{display:inline-flex;align-items:center;justify-content:space-between;gap:18px;min-height:54px;padding:14px 19px;font-size:14px;font-weight:700;line-height:1.35;text-decoration:none;transition:background .18s,color .18s}
+.page-current-distribution .current-distribution-content .btn svg{width:20px;height:20px;flex:none}
+.page-current-distribution .current-distribution-content .btn.primary{background:var(--lime);color:#152218;border:1px solid var(--lime)}
+.page-current-distribution .current-distribution-content .btn.primary:hover{background:#c3ff80}
+.page-current-distribution .current-distribution-content .btn.secondary{border:1px solid #657165;color:white}
+.page-current-distribution .current-distribution-content .btn.secondary:hover{background:#334638}
+.page-current-distribution .current-distribution-content .buttons{display:flex;flex-wrap:wrap;gap:12px;margin-top:27px}
+.page-current-distribution .current-distribution-content .hero{padding:0 0 55px}
+.page-current-distribution .current-distribution-content .hero-grid{display:grid;grid-template-columns:minmax(0,1.52fr) minmax(0,1fr);gap:clamp(25px,3.4vw,47px);align-items:stretch}
+.page-current-distribution .current-distribution-content .hero-copy{padding:6px 0 4px;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.page-current-distribution .current-distribution-content .hero h1{margin-bottom:24px}
+.page-current-distribution .current-distribution-content .hero h1 span{display:block;color:var(--lime)}
+.page-current-distribution .current-distribution-content .hero-copy p{font-size:16px;line-height:1.65}
+.page-current-distribution .current-distribution-content .hero-copy .checklist{margin:23px 0;color:#e5eee1;font-size:15px;gap:8px}
+.page-current-distribution .current-distribution-content .hero .hero-program{border-left:3px solid var(--lime);padding:3px 0 3px 15px;font-size:17px;font-weight:700;line-height:1.45;color:#d3ebc4;max-width:660px}
+.page-current-distribution .current-distribution-content .hero-photo{position:relative;min-width:0;border-top:3px solid var(--lime);background:#26372d;display:flex;flex-direction:column}
+.page-current-distribution .current-distribution-content .hero-photo img{flex:1;min-height:0;aspect-ratio:4/5;object-position:center;object-fit:cover;height:100%}
+.page-current-distribution .current-distribution-content .hero-photo figcaption{font-size:13px;color:#d5e0d1;background:#25342a;padding:15px 20px;line-height:1.5}
+.page-current-distribution .current-distribution-content .intro-grid,.page-current-distribution .current-distribution-content .results-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:start}
+.page-current-distribution .current-distribution-content .intro-copy .checklist{margin-top:15px}
+.page-current-distribution .current-distribution-content .intro-copy h3{margin-top:30px}
+.page-current-distribution .current-distribution-content .technical{background:var(--forest);color:#e7f2e3;padding:25px;min-width:0}
+.page-current-distribution .current-distribution-content .sticky{position:sticky;top:24px;align-self:start}
+.page-current-distribution .current-distribution-content .technical-header{display:flex;justify-content:space-between;gap:12px;align-items:baseline;margin-bottom:16px}
+.page-current-distribution .current-distribution-content .technical-header h3{color:white;font-size:20px;letter-spacing:-.025em;margin:0}
+.page-current-distribution .current-distribution-content .technical-header span{font-size:12px;color:#bdcbb7;text-align:right}
+.page-current-distribution .current-distribution-content .technical svg{display:block;width:100%;height:auto}
+.page-current-distribution .current-distribution-content .technical figcaption{color:#c6d6c2;font-size:13px;line-height:1.5;margin:15px 0 0}
+.page-current-distribution .current-distribution-content .tech-stage{background:#1b2c23}
+.page-current-distribution .current-distribution-content .legend-inline{display:flex;flex-wrap:wrap;gap:9px 16px;margin-top:14px;font-size:12px;color:#dbe9d7}
+.page-current-distribution .current-distribution-content .legend-inline span{display:flex;align-items:center;gap:7px}
+.page-current-distribution .current-distribution-content .swatch{display:inline-block;width:10px;height:10px;background:#a6d77e}
+.page-current-distribution .current-distribution-content .swatch.darkgreen{background:#6d9464}
+.page-current-distribution .current-distribution-content .swatch.amber{background:#efb76f}
+.page-current-distribution .current-distribution-content .swatch.palegreen{background:#91bb84}
+.page-current-distribution .current-distribution-content .compare-intro{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin-bottom:23px}
+.page-current-distribution .current-distribution-content .compare-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:26px}
+.page-current-distribution .current-distribution-content .compare-card{background:white;min-width:0;padding:24px}
+.page-current-distribution .current-distribution-content .compare-card h3{font-size:23px;margin-bottom:18px}
+.page-current-distribution .current-distribution-content .compare-card .technical{padding:15px}
+.page-current-distribution .current-distribution-content .compare-card figure svg{width:100%;height:auto;display:block}
+.page-current-distribution .current-distribution-content .compare-card figcaption{font-size:13px;color:#cbd9c7;margin-top:10px}
+.page-current-distribution .current-distribution-content .table-box{background:white;margin-top:14px;min-width:0}
+.page-current-distribution .current-distribution-content .data-table{width:100%;border-collapse:collapse;line-height:1.4;text-align:left;font-size:15px;table-layout:fixed}
+.page-current-distribution .current-distribution-content .data-table thead th{padding:16px 18px;font-weight:700;background:#dce7d7;color:#314b32;vertical-align:bottom;font-size:14px}
+.page-current-distribution .current-distribution-content .data-table tbody th,.page-current-distribution .current-distribution-content .data-table tbody td{padding:17px 18px;vertical-align:top}
+.page-current-distribution .current-distribution-content .data-table tbody th{font-weight:700;color:#293d2d}
+.page-current-distribution .current-distribution-content .data-table tbody tr:nth-child(even)>*{background:#f0f3ed}
+.page-current-distribution .current-distribution-content .comparison-table thead th:first-child{width:22%}
+.page-current-distribution .current-distribution-content .comparison-table thead th:nth-child(2){width:39%}
+.page-current-distribution .current-distribution-content .comparison-table thead th:nth-child(3){width:39%}
+.page-current-distribution .current-distribution-content .callout{background:#dce7d7;margin-top:28px;padding:25px 28px;display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:28px;align-items:start}
+.page-current-distribution .current-distribution-content .callout h3{margin:0;font-size:25px;color:#21392a}
+.page-current-distribution .current-distribution-content .callout p{color:#324a37}
+.page-current-distribution .current-distribution-content .calm{max-width:960px}
+.page-current-distribution .current-distribution-content .causes-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:28px}
+.page-current-distribution .current-distribution-content .cause{background:#f0f3ed;padding:23px 25px;display:grid;grid-template-rows:52px auto;gap:14px;min-width:0}
+.page-current-distribution .current-distribution-content .cause svg{width:49px;height:49px;color:#426b37}
+.page-current-distribution .current-distribution-content .cause h3{font-size:23px;margin-bottom:10px}
+.page-current-distribution .current-distribution-content .cause p{font-size:15px;line-height:1.62}
+.page-current-distribution .current-distribution-content .risk{display:grid;grid-template-columns:.75fr 1.25fr;gap:34px;background:var(--forest);color:#fff;padding:27px 30px;margin-top:28px;align-items:start}
+.page-current-distribution .current-distribution-content .risk h3{margin:0;font-size:26px}
+.page-current-distribution .current-distribution-content .risk .checklist{font-size:15px;color:#e4eedf}
+.page-current-distribution .current-distribution-content .risk .checklist li:before{background:var(--lime)}
+.page-current-distribution .current-distribution-content .norm-grid{display:grid;grid-template-columns:minmax(0,.73fr) minmax(0,1.27fr);gap:33px;align-items:stretch;margin-top:30px}
+.page-current-distribution .current-distribution-content .norm-feature{background:var(--forest);color:#dbe9d7;padding:34px;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.page-current-distribution .current-distribution-content .norm-feature span{font-size:19px;color:#ddeddb;font-weight:700}
+.page-current-distribution .current-distribution-content .norm-feature strong{display:block;font-size:clamp(80px,11vw,151px);line-height:.98;color:var(--lime);letter-spacing:-.09em;margin:13px 0 20px}
+.page-current-distribution .current-distribution-content .norm-feature strong small{font-size:.52em;letter-spacing:-.04em}
+.page-current-distribution .current-distribution-content .norm-feature p{color:#d6e5d1;font-size:15px}
+.page-current-distribution .current-distribution-content .norm-copy{padding:4px 0}
+.page-current-distribution .current-distribution-content .norm-copy p{font-size:17px;line-height:1.62}
+.page-current-distribution .current-distribution-content .norm-lower{margin-top:36px;display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start}
+.page-current-distribution .current-distribution-content .norm-lower h3{font-size:25px}
+.page-current-distribution .current-distribution-content .norm-note{padding:25px 29px;background:#dce8d7;color:#304735;font-size:17px;font-weight:700;line-height:1.55}
+.page-current-distribution .current-distribution-content .steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:24px;margin-top:31px}
+.page-current-distribution .current-distribution-content .step{min-width:0}
+.page-current-distribution .current-distribution-content .step-n{font-size:54px;font-weight:700;line-height:1;letter-spacing:-.07em;color:#7fae58;margin-bottom:17px}
+.page-current-distribution .current-distribution-content .step h3{font-size:21px;line-height:1.25;margin-bottom:12px}
+.page-current-distribution .current-distribution-content .step p{font-size:14px;line-height:1.65}
+.page-current-distribution .current-distribution-content .conditions{background:var(--paper);margin-top:38px;padding:28px 30px;display:grid;grid-template-columns:.67fr 1.33fr;gap:32px}
+.page-current-distribution .current-distribution-content .conditions h3{margin:0}
+.page-current-distribution .current-distribution-content .results-grid{grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);gap:33px;margin-top:32px}
+.page-current-distribution .current-distribution-content .results-copy h3{margin-top:0}
+.page-current-distribution .current-distribution-content .results-copy .data-table{margin-top:20px}
+.page-current-distribution .current-distribution-content .result-table th,.page-current-distribution .current-distribution-content .result-table td{padding:15px 10px!important;text-align:center;vertical-align:middle!important}
+.page-current-distribution .current-distribution-content .result-table th:first-child{width:16%}
+.page-current-distribution .current-distribution-content .result-table th:last-child{width:24%}
+.page-current-distribution .current-distribution-content .result-table thead th{font-size:12px!important}
+.page-current-distribution .current-distribution-content .result-table tbody tr:nth-child(3)>*{background:#f2e6d3}
+.page-current-distribution .current-distribution-content .result-table tbody tr:nth-child(3) td:nth-child(2),.page-current-distribution .current-distribution-content .result-table tbody tr:nth-child(3) td:nth-child(4){color:#80501a;font-weight:700}
+.page-current-distribution .current-distribution-content .result-table tbody tr>*{font-size:15px;white-space:nowrap}
+.page-current-distribution .current-distribution-content .small{font-size:13px;line-height:1.55}
+.page-current-distribution .current-distribution-content .result-note{margin-top:10px;color:#5e6f5c}
+.page-current-distribution .current-distribution-content .result-explain{margin-top:22px;padding:23px 25px;background:#fff}
+.page-current-distribution .current-distribution-content .result-explain p+p{margin-top:12px}
+.page-current-distribution .current-distribution-content .chart-panel{background:var(--forest);color:#e6f2e1;padding:24px 24px 20px;min-width:0}
+.page-current-distribution .current-distribution-content .chart-panel h3{color:#fff;font-size:24px;margin-bottom:8px}
+.page-current-distribution .current-distribution-content .chart-panel .small{color:#c4d5c0}
+.page-current-distribution .current-distribution-content .phase-controls{display:flex;flex-wrap:wrap;gap:6px;margin:17px 0 13px}
+.page-current-distribution .current-distribution-content .phase-controls button{border:1px solid #68856a;background:transparent;color:#e1eedf;padding:7px 12px;font-size:13px;font-weight:700}
+.page-current-distribution .current-distribution-content .phase-controls button:hover{background:#3d5541}
+.page-current-distribution .current-distribution-content .phase-controls button[aria-pressed=true]{background:var(--lime);border-color:var(--lime);color:#18331b}
+.page-current-distribution .current-distribution-content .chart-stage{background:#192c22;min-width:0}
+.page-current-distribution .current-distribution-content .bar-chart{width:100%;height:auto;display:block}
+.page-current-distribution .current-distribution-content .bar-chart .phase-group{transition:opacity .2s}
+.page-current-distribution .current-distribution-content .bar-chart .phase-group.is-muted{opacity:.33}
+.page-current-distribution .current-distribution-content .chart-panel .chart-footer{margin:13px 0 0;color:#d5e5d0;font-size:12px}
+.page-current-distribution .current-distribution-content .chart-status{margin:14px 0 0;padding:12px 14px;background:#344d38;font-size:14px;color:#e3efdf;font-weight:700;min-height:65px}
+.page-current-distribution .current-distribution-content .chart-legend{display:flex;gap:9px 17px;flex-wrap:wrap;color:#c7dcc3;font-size:12px;margin-top:13px}
+.page-current-distribution .current-distribution-content .chart-legend span{display:flex;gap:6px;align-items:center}
+.page-current-distribution .current-distribution-content .report{margin-top:34px;background:white;padding:28px 30px;display:grid;grid-template-columns:.7fr 1.3fr;gap:36px}
+.page-current-distribution .current-distribution-content .report h3{margin-bottom:12px}
+.page-current-distribution .current-distribution-content .report .checklist{font-size:15px}
+.page-current-distribution .current-distribution-content .commercial{background:#18241c;color:white}
+.page-current-distribution .current-distribution-content .commercial .wrap{display:grid;grid-template-columns:1.15fr .85fr;gap:45px;align-items:center}
+.page-current-distribution .current-distribution-content .commercial h2{color:#fff;margin-bottom:20px}
+.page-current-distribution .current-distribution-content .commercial .lead{color:#edf4e9}
+.page-current-distribution .current-distribution-content .commercial p{color:#d6e2d3}
+.page-current-distribution .current-distribution-content .commercial .btn{width:max-content;max-width:100%;margin-top:24px}
+.page-current-distribution .current-distribution-content .commercial-side{padding:29px 31px;background:#2c4232;min-width:0}
+.page-current-distribution .current-distribution-content .commercial-side h3{color:#c4edac;font-size:24px}
+.page-current-distribution .current-distribution-content .commercial-side .geo{margin-top:21px;font-size:14px;color:#c4d3c0}
+.page-current-distribution .current-distribution-content .commercial-side svg{width:100%;display:block;height:auto;margin-bottom:22px}
+.page-current-distribution .current-distribution-content .faq-wrap{display:grid;grid-template-columns:.58fr 1.42fr;align-items:start;gap:45px}
+.page-current-distribution .current-distribution-content .faq-wrap h2{font-size:clamp(30px,3.3vw,46px)}
+.page-current-distribution .current-distribution-content .faq-left .btn{margin-top:20px;max-width:100%}
+.page-current-distribution .current-distribution-content .faq-list{border-top:1px solid #d5ded0}
+.page-current-distribution .current-distribution-content .faq-list details{border-bottom:1px solid #d5ded0}
+.page-current-distribution .current-distribution-content .faq-list summary{display:flex;justify-content:space-between;align-items:center;gap:20px;list-style:none;cursor:pointer;padding:18px 0;color:#19251c}
+.page-current-distribution .current-distribution-content .faq-list summary::-webkit-details-marker{display:none}
+.page-current-distribution .current-distribution-content .faq-list h3{font-size:18px;line-height:1.45;margin:0;letter-spacing:-.025em}
+.page-current-distribution .current-distribution-content .faq-list summary::after{content:"+";display:grid;place-items:center;width:34px;height:34px;background:#e6eddf;color:#345a2b;flex:none;font-size:25px;font-weight:400;line-height:1}
+.page-current-distribution .current-distribution-content .faq-list details[open] summary::after{content:"−";background:var(--lime);color:#213822}
+.page-current-distribution .current-distribution-content .faq-list details p{padding:0 45px 19px 0;font-size:15px;color:var(--muted)}
+@media(min-width:851px){.page-current-distribution .current-distribution-content .hero-photo{max-height:730px}
+.page-current-distribution .current-distribution-content .hero-photo img{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto}
+.page-current-distribution .current-distribution-content .hero-photo figcaption{position:absolute;bottom:0;left:0;right:0;background:#233328e8}
+.page-current-distribution .current-distribution-content .hero-grid{min-height:590px}}
+@media(max-width:1100px){.page-current-distribution .current-distribution-content .hero-grid{gap:26px}
+.page-current-distribution .current-distribution-content .hero h1{font-size:clamp(36px,4.6vw,52px)}
+.page-current-distribution .current-distribution-content .steps{grid-template-columns:repeat(3,minmax(0,1fr));gap:27px 28px}
+.page-current-distribution .current-distribution-content .technical,.page-current-distribution .current-distribution-content .chart-panel{padding:19px}
+.page-current-distribution .current-distribution-content .compare-card{padding:19px}}
+@media(max-width:850px){.page-current-distribution .current-distribution-content .wrap{width:calc(100% - 44px)}
+.page-current-distribution .current-distribution-content .section{padding:57px 0}
+.page-current-distribution .current-distribution-content .hero-grid,.page-current-distribution .current-distribution-content .intro-grid,.page-current-distribution .current-distribution-content .results-grid,.page-current-distribution .current-distribution-content .norm-grid,.page-current-distribution .current-distribution-content .norm-lower,.page-current-distribution .current-distribution-content .commercial .wrap,.page-current-distribution .current-distribution-content .faq-wrap{grid-template-columns:1fr;gap:25px}
+.page-current-distribution .current-distribution-content .hero-photo{max-height:none;max-width:none;display:block}
+.page-current-distribution .current-distribution-content .hero-photo img{height:auto;aspect-ratio:5/3;object-position:center 45%}
+.page-current-distribution .current-distribution-content .sticky{position:static}
+.page-current-distribution .current-distribution-content .hero-copy{padding:0}
+.page-current-distribution .current-distribution-content .hero h1{max-width:720px}
+.page-current-distribution .current-distribution-content .hero h1 span{display:inline}
+.page-current-distribution .current-distribution-content .compare-intro{gap:20px}
+.page-current-distribution .current-distribution-content .compare-grid{gap:12px}
+.page-current-distribution .current-distribution-content .cause{padding:21px}
+.page-current-distribution .current-distribution-content .causes-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.page-current-distribution .current-distribution-content .risk,.page-current-distribution .current-distribution-content .callout,.page-current-distribution .current-distribution-content .conditions,.page-current-distribution .current-distribution-content .report{grid-template-columns:1fr;gap:16px}
+.page-current-distribution .current-distribution-content .norm-feature{padding:28px}
+.page-current-distribution .current-distribution-content .norm-feature strong{font-size:100px}
+.page-current-distribution .current-distribution-content .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+.page-current-distribution .current-distribution-content .comparison-table thead th,.page-current-distribution .current-distribution-content .comparison-table tbody td,.page-current-distribution .current-distribution-content .comparison-table tbody th{padding:13px 12px;font-size:13px}
+.page-current-distribution .current-distribution-content .faq-left .btn{margin-top:0}
+.page-current-distribution .current-distribution-content .commercial-side{padding:25px}
+.page-current-distribution .current-distribution-content .commercial-side svg{max-width:440px;margin-inline:auto}}
+@media(max-width:560px){.page-current-distribution .current-distribution-content .wrap{width:calc(100% - 32px)}
+.page-current-distribution .current-distribution-content .section{padding:42px 0}
+.page-current-distribution .current-distribution-content .hero{padding-bottom:36px}
+.page-current-distribution .current-distribution-content .hero h1{font-size:clamp(29px,8.7vw,39px);line-height:1.12;margin-bottom:18px}
+.page-current-distribution .current-distribution-content .hero-copy p{font-size:15px}
+.page-current-distribution .current-distribution-content .hero-copy .checklist{font-size:14px;margin:18px 0}
+.page-current-distribution .current-distribution-content .hero .hero-program{font-size:15px}
+.page-current-distribution .current-distribution-content .buttons{display:grid;gap:8px;margin-top:22px}
+.page-current-distribution .current-distribution-content .btn{font-size:14px;min-height:49px;padding:12px 14px}
+.page-current-distribution .current-distribution-content .hero-photo img{aspect-ratio:4/3}
+.page-current-distribution .current-distribution-content .hero-photo figcaption{padding:12px 14px;font-size:12px}
+.page-current-distribution .current-distribution-content .section h2{font-size:clamp(28px,7.6vw,34px);line-height:1.13;margin-bottom:19px;overflow-wrap:break-word}
+.page-current-distribution .current-distribution-content h3{font-size:23px}
+.page-current-distribution .current-distribution-content .lead{font-size:16px!important}
+.page-current-distribution .current-distribution-content .checklist{gap:9px}
+.page-current-distribution .current-distribution-content .cols2{grid-template-columns:1fr;gap:9px}
+.page-current-distribution .current-distribution-content .technical,.page-current-distribution .current-distribution-content .chart-panel{padding:15px 13px}
+.page-current-distribution .current-distribution-content .technical-header h3{font-size:19px}
+.page-current-distribution .current-distribution-content .technical-header span{font-size:11px}
+.page-current-distribution .current-distribution-content .technical figcaption{font-size:12px}
+.page-current-distribution .current-distribution-content .compare-intro,.page-current-distribution .current-distribution-content .compare-grid,.page-current-distribution .current-distribution-content .causes-grid{grid-template-columns:1fr;gap:12px}
+.page-current-distribution .current-distribution-content .compare-card{padding:17px}
+.page-current-distribution .current-distribution-content .cause{grid-template-columns:49px minmax(0,1fr);grid-template-rows:auto;gap:13px;padding:19px}
+.page-current-distribution .current-distribution-content .cause h3{font-size:20px}
+.page-current-distribution .current-distribution-content .cause svg{width:42px;height:42px}
+.page-current-distribution .current-distribution-content .cause p{font-size:14px}
+.page-current-distribution .current-distribution-content .comparison-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.page-current-distribution .current-distribution-content .comparison-table,.page-current-distribution .current-distribution-content .comparison-table tbody,.page-current-distribution .current-distribution-content .comparison-table tr,.page-current-distribution .current-distribution-content .comparison-table tbody th,.page-current-distribution .current-distribution-content .comparison-table tbody td{display:block;width:100%}
+.page-current-distribution .current-distribution-content .comparison-table tbody tr{background:#fff;margin-bottom:7px;padding:11px 14px;border:0}
+.page-current-distribution .current-distribution-content .comparison-table tbody tr>*{padding:6px 0!important;background:transparent!important}
+.page-current-distribution .current-distribution-content .comparison-table tbody th{font-size:16px}
+.page-current-distribution .current-distribution-content .comparison-table td:before{content:attr(data-label);display:block;font-weight:700;color:#648258;font-size:11px;margin:5px 0 1px}
+.page-current-distribution .current-distribution-content .callout,.page-current-distribution .current-distribution-content .risk,.page-current-distribution .current-distribution-content .conditions,.page-current-distribution .current-distribution-content .report{padding:19px 20px;margin-top:22px}
+.page-current-distribution .current-distribution-content .callout h3,.page-current-distribution .current-distribution-content .risk h3{font-size:23px}
+.page-current-distribution .current-distribution-content .norm-feature{padding:23px}
+.page-current-distribution .current-distribution-content .norm-feature strong{font-size:87px}
+.page-current-distribution .current-distribution-content .norm-copy p{font-size:16px}
+.page-current-distribution .current-distribution-content .norm-note{padding:19px;font-size:16px}
+.page-current-distribution .current-distribution-content .steps{grid-template-columns:1fr;gap:20px;margin-top:25px}
+.page-current-distribution .current-distribution-content .step{display:grid;grid-template-columns:58px minmax(0,1fr);gap:13px;align-items:start}
+.page-current-distribution .current-distribution-content .step-n{font-size:43px;margin:0}
+.page-current-distribution .current-distribution-content .step h3{font-size:21px}
+.page-current-distribution .current-distribution-content .step p{font-size:15px}
+.page-current-distribution .current-distribution-content .results-grid{gap:23px;margin-top:24px}
+.page-current-distribution .current-distribution-content .result-table th,.page-current-distribution .current-distribution-content .result-table td{padding:12px 5px!important}
+.page-current-distribution .current-distribution-content .result-table thead th{font-size:10px!important;overflow-wrap:anywhere}
+.page-current-distribution .current-distribution-content .result-table tbody tr>*{font-size:13px}
+.page-current-distribution .current-distribution-content .result-explain{padding:18px}
+.page-current-distribution .current-distribution-content .chart-panel h3{font-size:21px}
+.page-current-distribution .current-distribution-content .chart-stage{overflow:auto;scrollbar-color:#819675 #23392a}
+.page-current-distribution .current-distribution-content .chart-stage svg{min-width:440px}
+.page-current-distribution .current-distribution-content .phase-controls button{font-size:12px;padding:7px 10px}
+.page-current-distribution .current-distribution-content .chart-status{font-size:13px;min-height:0}
+.page-current-distribution .current-distribution-content .commercial .btn{width:100%}
+.page-current-distribution .current-distribution-content .commercial-side{padding:20px}
+.page-current-distribution .current-distribution-content .faq-wrap h2{font-size:30px}
+.page-current-distribution .current-distribution-content .faq-list summary{padding:13px 0;gap:11px}
+.page-current-distribution .current-distribution-content .faq-list h3{font-size:16px}
+.page-current-distribution .current-distribution-content .faq-list details p{padding:0 0 16px 0;font-size:14px}}
+@media(prefers-reduced-motion:reduce){.page-current-distribution .current-distribution-content *{scroll-behavior:auto!important;transition:none!important}}
+.page-current-distribution .current-distribution-content .hero h1{font-size:clamp(38px,4vw,54px)}
+.page-current-distribution .current-distribution-content .hero h1 .hero-title-line{display:block;color:white}
+.page-current-distribution .current-distribution-content .hero h1 .hero-title-accent{display:block;color:var(--lime)}
+.page-current-distribution .current-distribution-content .hero-photo{max-height:none}
+.page-current-distribution .current-distribution-content .tech-stage:focus-visible,.page-current-distribution .current-distribution-content .chart-stage:focus-visible{outline:2px solid #a8ef43;outline-offset:3px}
+@media(min-width:851px) and (max-width:970px){.page-current-distribution .current-distribution-content .hero-grid{grid-template-columns:1fr;gap:25px;min-height:0}
+.page-current-distribution .current-distribution-content .hero-photo{display:block}
+.page-current-distribution .current-distribution-content .hero-photo img{position:static;height:auto;aspect-ratio:5/3;object-position:center 45%}
+.page-current-distribution .current-distribution-content .hero-photo figcaption{position:static}
+.page-current-distribution .current-distribution-content .hero-copy{padding:0}}
+@media(max-width:850px){.page-current-distribution .current-distribution-content .hero h1{font-size:clamp(34px,6.5vw,47px)}
+.page-current-distribution .current-distribution-content .hero h1 .hero-title-line,.page-current-distribution .current-distribution-content .hero h1 .hero-title-accent{display:inline}}
+@media(max-width:560px){.page-current-distribution .current-distribution-content .hero h1{font-size:clamp(29px,8.7vw,39px)}
+.page-current-distribution .current-distribution-content .tech-stage{overflow:auto;scrollbar-color:#819675 #23392a}
+.page-current-distribution .current-distribution-content .tech-stage svg{min-width:420px}
+.page-current-distribution .current-distribution-content .compare-card .tech-stage svg{min-width:390px}}
+@media(max-width:360px){.page-current-distribution .current-distribution-content .hero h1{font-size:29px}
+.page-current-distribution .current-distribution-content .wrap{width:calc(100% - 28px)}}
+.page-current-distribution .current-distribution-content #kak-provoditsya .process-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:30px}
+.page-current-distribution .current-distribution-content #kak-provoditsya .process-step{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr);align-items:center;gap:22px;padding:25px 26px;background:#eef2e9;min-width:0}
+.page-current-distribution .current-distribution-content #kak-provoditsya .process-copy{min-width:0}
+.page-current-distribution .current-distribution-content #kak-provoditsya .process-step .step-n{font-size:38px;line-height:1;font-weight:700;letter-spacing:-.06em;color:#6b944d;margin:0 0 12px}
+.page-current-distribution .current-distribution-content #kak-provoditsya .process-step h3{font-size:23px;line-height:1.2;margin-bottom:12px}
+.page-current-distribution .current-distribution-content #kak-provoditsya .process-step p{font-size:15px;line-height:1.6}
+.page-current-distribution .current-distribution-content #kak-provoditsya .process-art{background:#243a2c;min-width:0;align-self:center}
+.page-current-distribution .current-distribution-content #kak-provoditsya .process-art svg{width:100%;height:auto;display:block}
+.page-current-distribution .current-distribution-content #kak-provoditsya .process-focus{grid-column:1/-1;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);gap:38px;background:#22352a;color:#fff;padding:29px 32px}
+.page-current-distribution .current-distribution-content #kak-provoditsya .process-focus .step-n{color:var(--lime);font-size:50px;margin-bottom:14px}
+.page-current-distribution .current-distribution-content #kak-provoditsya .process-focus h3{font-size:clamp(25px,2.5vw,36px);line-height:1.16;color:#fff}
+.page-current-distribution .current-distribution-content #kak-provoditsya .process-focus p{font-size:17px;color:#dce9d8;line-height:1.6;max-width:500px}
+.page-current-distribution .current-distribution-content #kak-provoditsya .process-focus .process-art{background:#1b2c22}
+.page-current-distribution .current-distribution-content #kak-provoditsya .process-focus .process-art svg{width:100%;max-height:270px;object-fit:contain}
+.page-current-distribution .current-distribution-content #kak-provoditsya .process-conditions{margin-top:24px;padding:25px 30px 28px;background:#dce8d7;border-left:4px solid #719e51}
+.page-current-distribution .current-distribution-content #kak-provoditsya .process-conditions h3{font-size:26px;margin:0 0 17px;color:#213b29}
+.page-current-distribution .current-distribution-content #kak-provoditsya .process-conditions-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:27px}
+.page-current-distribution .current-distribution-content #kak-provoditsya .process-conditions-grid p{margin:0;color:#354b38;font-size:15px;line-height:1.6}
+.page-current-distribution .current-distribution-content #kak-provoditsya .process-conditions-grid p:first-child{font-weight:700;color:#203a27}
+@media(max-width:1100px){.page-current-distribution .current-distribution-content #kak-provoditsya .process-step{padding:21px;gap:16px;grid-template-columns:minmax(0,1.55fr) minmax(0,.7fr)}
+.page-current-distribution .current-distribution-content #kak-provoditsya .process-focus{grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);gap:25px;padding:25px}}
+@media(max-width:850px){.page-current-distribution .current-distribution-content #kak-provoditsya .process-grid{grid-template-columns:1fr;gap:12px;margin-top:23px}
+.page-current-distribution .current-distribution-content #kak-provoditsya .process-step{grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);padding:22px;gap:24px}
+.page-current-distribution .current-distribution-content #kak-provoditsya .process-focus{grid-column:auto;grid-template-columns:1fr;gap:20px}
+.page-current-distribution .current-distribution-content #kak-provoditsya .process-focus .process-art svg{max-height:none}
+.page-current-distribution .current-distribution-content #kak-provoditsya .process-conditions-grid{grid-template-columns:1fr;gap:13px}}
+@media(max-width:560px){.page-current-distribution .current-distribution-content #kak-provoditsya .process-grid{gap:10px;margin-top:20px}
+.page-current-distribution .current-distribution-content #kak-provoditsya .process-step{grid-template-columns:minmax(0,1fr) minmax(0,104px);padding:18px 16px;gap:13px;align-items:start}
+.page-current-distribution .current-distribution-content #kak-provoditsya .process-step .step-n{font-size:31px;margin-bottom:8px}
+.page-current-distribution .current-distribution-content #kak-provoditsya .process-step h3{font-size:20px;line-height:1.22}
+.page-current-distribution .current-distribution-content #kak-provoditsya .process-step p{font-size:14px;line-height:1.55}
+.page-current-distribution .current-distribution-content #kak-provoditsya .process-step .process-art{align-self:start;margin-top:1px}
+.page-current-distribution .current-distribution-content #kak-provoditsya .process-focus{grid-template-columns:1fr;gap:16px}
+.page-current-distribution .current-distribution-content #kak-provoditsya .process-focus .step-n{font-size:40px}
+.page-current-distribution .current-distribution-content #kak-provoditsya .process-focus h3{font-size:25px}
+.page-current-distribution .current-distribution-content #kak-provoditsya .process-focus p{font-size:15px}
+.page-current-distribution .current-distribution-content #kak-provoditsya .process-conditions{padding:21px 18px;margin-top:18px}
+.page-current-distribution .current-distribution-content #kak-provoditsya .process-conditions h3{font-size:23px;margin-bottom:14px}
+.page-current-distribution .current-distribution-content #kak-provoditsya .process-conditions-grid p{font-size:14px}}
+@media(max-width:365px){.page-current-distribution .current-distribution-content #kak-provoditsya .process-step:not(.process-focus){grid-template-columns:1fr}
+.page-current-distribution .current-distribution-content #kak-provoditsya .process-step:not(.process-focus) .process-art{max-width:180px}}
+@media(max-width:560px){.page-current-distribution .current-distribution-content #kak-provoditsya .process-step:not(.process-focus){grid-template-columns:minmax(0,1fr) 110px;gap:10px 14px;align-items:center}
+.page-current-distribution .current-distribution-content #kak-provoditsya .process-step:not(.process-focus) .process-copy{display:contents}
+.page-current-distribution .current-distribution-content #kak-provoditsya .process-step:not(.process-focus) .step-n{grid-column:1;grid-row:1;margin:0;font-size:43px}
+.page-current-distribution .current-distribution-content #kak-provoditsya .process-step:not(.process-focus) .process-art{grid-column:2;grid-row:1;margin:0}
+.page-current-distribution .current-distribution-content #kak-provoditsya .process-step:not(.process-focus) h3{grid-column:1/-1;grid-row:2;margin:0}
+.page-current-distribution .current-distribution-content #kak-provoditsya .process-step:not(.process-focus) p{grid-column:1/-1;grid-row:3}}
+.page-current-distribution .current-distribution-content #otlichie-ot-perekosa-faz .compare-grid{gap:16px;margin-top:27px}
+.page-current-distribution .current-distribution-content #otlichie-ot-perekosa-faz .compare-card{display:grid;grid-template-rows:auto 1fr auto;align-content:start;gap:14px;padding:24px 26px;background:#fff;min-width:0}
+.page-current-distribution .current-distribution-content #otlichie-ot-perekosa-faz .compare-card h3{margin:0;color:#203a28;font-size:clamp(21px,2.1vw,27px);line-height:1.2}
+.page-current-distribution .current-distribution-content #otlichie-ot-perekosa-faz .compare-description{font-size:17px;font-weight:700;line-height:1.53;color:#243b2b;margin:0}
+.page-current-distribution .current-distribution-content #otlichie-ot-perekosa-faz .compare-diagram{background:#edf3e9;padding:5px 13px;min-width:0}
+.page-current-distribution .current-distribution-content #otlichie-ot-perekosa-faz .compare-drawing{width:100%;margin-inline:auto;max-width:470px}
+.page-current-distribution .current-distribution-content #otlichie-ot-perekosa-faz .compare-drawing svg{width:100%;height:auto;display:block}
+.page-current-distribution .current-distribution-content #otlichie-ot-perekosa-faz .compare-drawing:focus-visible{outline:2px solid #6d9d4c;outline-offset:3px}
+.page-current-distribution .current-distribution-content #otlichie-ot-perekosa-faz .table-box{margin-top:19px;background:white}
+.page-current-distribution .current-distribution-content #otlichie-ot-perekosa-faz .comparison-table{font-size:16px;color:#24352a;line-height:1.48}
+.page-current-distribution .current-distribution-content #otlichie-ot-perekosa-faz .comparison-table thead th{padding:18px 22px;background:#243b2b;color:#f0f7e9;vertical-align:middle;font-size:16px;line-height:1.35;font-weight:700}
+.page-current-distribution .current-distribution-content #otlichie-ot-perekosa-faz .comparison-table thead th:nth-child(2){background:#35543a;color:#def2cb}
+.page-current-distribution .current-distribution-content #otlichie-ot-perekosa-faz .comparison-table thead th:nth-child(3){background:#2c4632;color:#edf5e6}
+.page-current-distribution .current-distribution-content #otlichie-ot-perekosa-faz .comparison-table tbody th{color:#25422a;font-size:16px;font-weight:700;background:#e4ecdf}
+.page-current-distribution .current-distribution-content #otlichie-ot-perekosa-faz .comparison-table tbody tr:nth-child(even) th{background:#dce7d7}
+.page-current-distribution .current-distribution-content #otlichie-ot-perekosa-faz .comparison-table tbody td{font-size:16px;font-weight:400;background:#fff}
+.page-current-distribution .current-distribution-content #otlichie-ot-perekosa-faz .comparison-table tbody tr:nth-child(even) td{background:#f5f7f3}
+.page-current-distribution .current-distribution-content #otlichie-ot-perekosa-faz .comparison-table tbody th,.page-current-distribution .current-distribution-content #otlichie-ot-perekosa-faz .comparison-table tbody td{padding:17px 22px;vertical-align:middle}
+.page-current-distribution .current-distribution-content #otlichie-ot-perekosa-faz .callout{background:#dce8d7;border-left:4px solid #709a53;gap:32px;margin-top:25px;padding:24px 28px}
+.page-current-distribution .current-distribution-content #otlichie-ot-perekosa-faz .callout h3{color:#223c29}
+.page-current-distribution .current-distribution-content #otlichie-ot-perekosa-faz .callout p{color:#263d2b;font-size:16px}
+.page-current-distribution .current-distribution-content #otlichie-ot-perekosa-faz .callout p:first-child{font-weight:700}
+@media(min-width:561px) and (max-width:850px){.page-current-distribution .current-distribution-content #otlichie-ot-perekosa-faz .compare-card{padding:18px;gap:12px;grid-template-rows:minmax(2.4em,auto) 1fr auto}
+.page-current-distribution .current-distribution-content #otlichie-ot-perekosa-faz .compare-card h3{font-size:21px}
+.page-current-distribution .current-distribution-content #otlichie-ot-perekosa-faz .compare-description{font-size:15px}
+.page-current-distribution .current-distribution-content #otlichie-ot-perekosa-faz .comparison-table thead th,.page-current-distribution .current-distribution-content #otlichie-ot-perekosa-faz .comparison-table tbody td,.page-current-distribution .current-distribution-content #otlichie-ot-perekosa-faz .comparison-table tbody th{font-size:14px;padding:14px 13px}}
+@media(max-width:560px){.page-current-distribution .current-distribution-content #otlichie-ot-perekosa-faz .compare-grid{margin-top:21px;gap:10px}
+.page-current-distribution .current-distribution-content #otlichie-ot-perekosa-faz .compare-card{padding:18px 16px;gap:12px}
+.page-current-distribution .current-distribution-content #otlichie-ot-perekosa-faz .compare-card h3{font-size:22px}
+.page-current-distribution .current-distribution-content #otlichie-ot-perekosa-faz .compare-description{font-size:15px}
+.page-current-distribution .current-distribution-content #otlichie-ot-perekosa-faz .compare-diagram{padding:0 6px}
+.page-current-distribution .current-distribution-content #otlichie-ot-perekosa-faz .compare-drawing{overflow:auto;scrollbar-color:#86a97a #edf3e9}
+.page-current-distribution .current-distribution-content #otlichie-ot-perekosa-faz .compare-drawing svg{min-width:380px}
+.page-current-distribution .current-distribution-content #otlichie-ot-perekosa-faz .table-box{background:transparent;margin-top:14px}
+.page-current-distribution .current-distribution-content #otlichie-ot-perekosa-faz .comparison-table tbody tr{padding:0;margin-bottom:10px;background:#fff}
+.page-current-distribution .current-distribution-content #otlichie-ot-perekosa-faz .comparison-table tbody tr th{background:#28442f!important;color:#fff;padding:11px 15px!important;font-size:15px}
+.page-current-distribution .current-distribution-content #otlichie-ot-perekosa-faz .comparison-table tbody tr td{background:#fff!important;padding:10px 15px!important;font-size:15px}
+.page-current-distribution .current-distribution-content #otlichie-ot-perekosa-faz .comparison-table td:before{color:#4d7041;font-weight:700;font-size:12px;margin:2px 0 5px}
+.page-current-distribution .current-distribution-content #otlichie-ot-perekosa-faz .callout{padding:20px;gap:13px;margin-top:19px}
+.page-current-distribution .current-distribution-content #otlichie-ot-perekosa-faz .callout p{font-size:15px}}
+.page-current-distribution .current-distribution-content .chart-panel.sticky{position:static;align-self:start;min-width:0}
+@media(min-width:851px){.page-current-distribution .current-distribution-content .chart-panel.can-stick{position:sticky;top:var(--cd-sticky-top,24px)}}
+.page-current-distribution .current-distribution-content .results-grid{overflow:visible;align-items:start}
+.page-current-distribution .current-distribution-content .technical{position:static}
+.page-current-distribution .current-distribution-content section[id]{scroll-margin-top:var(--cd-sticky-top,24px)}
+.page-current-distribution .page-wrapper{overflow:clip}

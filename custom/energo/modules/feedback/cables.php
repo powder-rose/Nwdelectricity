@@ -24,6 +24,15 @@ function nwdCablesValidate(array &$params, array &$post, array &$errors) {
     if (empty($active['/'.$copy['path'].'/'])) { $errors[0]=$copy['errors']['failure'];return null; }
     if (!nwdFeedbackValidateServiceFields($fields,$params,$post,$errors,$copy['errors'])) { return null; }
     if (!nwdFeedbackAppendServiceAttribution($post,$errors,'p'.$fields['textarea']['id'],$copy['errors']['failure'])) { return null; }
+    // Related-service attribution is accepted only for the native form of 007.
+    // Append canonical, server-owned values so existing lead delivery keeps the
+    // topic even when the visitor edits or replaces the suggested comment.
+    $attribution=json_decode($post['nwd_attribution'] ?? '{}',true);
+    if (($attribution['nwd_related_service'] ?? '')==='041') {
+        $position=$attribution['nwd_cta_position'] ?? 'unknown';
+        if (!is_string($position) || !in_array($position,array('hero','content','faq','unknown'),true)) { $position='unknown'; }
+        $post['p'.$fields['textarea']['id']].="\n\nТема обращения: current_distribution\nОсновная услуга: 007 — Испытания силовых кабельных линий\nИсходная услуга: 041 — Измерение распределения тока по одножильным кабелям\nИсходная страница: https://nwdelectricity.ru/services/izmerenie-raspredeleniya-toka-po-odnozhilnym-kabelyam/\nСтраница заявки: https://nwdelectricity.ru/services/ispytanie-silovykh-kabelnykh-liniy-napryazheniem/\nПозиция перехода: ".$position;
+    }
     return array('source'=>'https://nwdelectricity.ru/'.$copy['path'].'/');
 }
 

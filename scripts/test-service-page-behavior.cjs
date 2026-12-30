@@ -72,6 +72,7 @@ function page(spec, options = {}) {
   const calls = { ym: [], ga: [], previous: [], foreignSuccess: [], storage: [], observes: [], unobserves: [], scroll: [], focus: [], validity: [], timers: [] };
   const handlers = new Map(), jqHandlers = new Map();
   let stored = options.stored ?? null;
+  let distributionHint = options.distributionHint ?? null;
   let resets = 0, random = 0, observer;
   const makeNode = (id, value = '') => {
     const attrs = new Map(), classes = new Set(), listeners = [];
@@ -99,6 +100,7 @@ function page(spec, options = {}) {
     inputs[key] = input;
     errors[name + '_error'] = makeNode(name + '_error');
   }
+  inputs.textarea.value = options.comment ?? '';
   inputs.phone.value = '+7 (999) 000-00-00';
   inputs.consent.checked = true;
   const message = makeNode('message');
@@ -112,6 +114,7 @@ function page(spec, options = {}) {
     namedItem(name) { return this[name] ?? null; }
   };
   form.querySelector = selector => {
+    if (selector === 'textarea') return inputs.textarea;
     if (selector === '[data-lead-error]') return message;
     if (selector === '[data-fn-field="phone"]') return inputs.phone;
     if (selector === '[data-fn-field="email"]') return inputs.email;
@@ -212,8 +215,9 @@ function page(spec, options = {}) {
     document, navigator: { ...options.privacy }, URL, URLSearchParams, jQuery: jquery, $: jquery,
     location: { origin, pathname: spec.url, search: options.search ?? '', hash: options.hash ?? '#PRIVATE' },
     sessionStorage: {
-      getItem(key) { assert.equal(key, storageKey); if (options.storageReadError) throw Error('denied'); return stored; },
-      setItem(key, value) { assert.equal(key, storageKey); if (options.storageWriteError) throw Error('denied'); stored = value; calls.storage.push(JSON.parse(value)); }
+      getItem(key) { if (key === 'nwd_current_distribution') return distributionHint; assert.equal(key, storageKey); if (options.storageReadError) throw Error('denied'); return stored; },
+      setItem(key, value) { if (key === 'nwd_current_distribution') { distributionHint = value; return; } assert.equal(key, storageKey); if (options.storageWriteError) throw Error('denied'); stored = value; calls.storage.push(JSON.parse(value)); },
+      removeItem(key) { if (key === 'nwd_current_distribution') { distributionHint = null; return; } throw Error('Unexpected storage key'); }
     },
     crypto: { getRandomValues(bytes) { bytes.fill(++random); return bytes; } },
     matchMedia(query) { assert.equal(query, '(prefers-reduced-motion: reduce)'); return { matches: !!options.reduce }; },
@@ -1759,4 +1763,55 @@ test('power-quality: standard telephone callback uses only the free side gutter'
   assert(!callback.includes('nwd-power-quality-request'));
   assert(!callback.includes("==='power-quality'"));
   assert(source('power-quality-interactions.js').includes("document.querySelector('.page-power-quality .nwd-service-callback')"));
+});
+
+test('041 to 007 retains referral, preserves manual comment and sends conversion only after server acceptance', () => {
+  const spec = services.find(s => s.mode === 'cables');
+  const referral = origin + '/services/izmerenie-raspredeleniya-toka-po-odnozhilnym-kabelyam/';
+  const hint = JSON.stringify({topic:'current_distribution',position:'hero',time:Date.now()});
+  const app = page(spec,{integrated:true,referrer:referral,hash:'#raschet-stoimosti',distributionHint:hint,stored:'{"utm_source":"fixture"}'});
+  assert.equal(app.inputs.textarea.value,'Необходимо измерить распределение тока между параллельно подключёнными одножильными кабелями');
+  assert.deepEqual(app.snapshot(),{utm_source:'fixture',nwd_related_service:'041',nwd_cta_position:'hero'});
+  assert(!app.gaEvents().includes('generate_lead'));
+  for (const listener of app.form.listeners.filter(l => l.type === 'input')) listener.fn({isTrusted:true});
+  assert.equal(app.gaEvents().filter(e => e === 'form_start').length,1);
+  app.respond({result:'error',errors:{0:'fixture'}});
+  assert(!app.gaEvents().includes('generate_lead'));
+  app.respond({result:'success',nwd_submission:'lead'});
+  assert.equal(app.gaEvents().filter(e => e === 'generate_lead').length,1);
+  const event = app.calls.ga.find(e=>e[0] === 'event' && e[1] === 'generate_lead');
+  assert.equal(event[2].source_service_id,'041');
+  assert.equal(event[2].target_service_id,'007');
+  assert.equal(event[2].cta_position,'hero');
+  assert.equal(app.snapshot().nwd_related_service,undefined);
+  const edited = page(spec,{referrer:referral,hash:'#raschet-stoimosti',distributionHint:hint,comment:'Свой комментарий'});
+  assert.equal(edited.inputs.textarea.value,'Свой комментарий');
+  const direct = page(spec,{hash:'#raschet-stoimosti',distributionHint:hint});
+  assert.equal(direct.inputs.textarea.value,'');
+  assert.equal(direct.snapshot().nwd_related_service,undefined);
+});
+
+test('041 chart switches phases and is pinned only when the panel fits', () => {
+  const buttons = ['all','L1','L2','L3'].map(phase=>({dataset:{phase},listeners:{},setAttribute(k,v){this[k]=v;},addEventListener(k,v){this.listeners[k]=v;}}));
+  const groups = ['L1','L2','L3'].map(chartPhase=>({dataset:{chartPhase},classList:{toggle(k,v){this[k]=v;}}}));
+  const status = {};
+  const panel = {offsetHeight:400,classList:{toggle(k,v){this[k]=v;}},querySelectorAll:s=>s.includes('button')?buttons:groups,querySelector:()=>status};
+  const link = {getAttribute:()=> 'hero',addEventListener(k,v){this[k]=v;}};
+  const root = {style:{setProperty(){}},querySelector:()=>panel,querySelectorAll:s=>s==='[data-cd-cta]'?[link]:[]};
+  const stored = {}, events = []; let resize;
+  const context = vm.createContext({document:{querySelector:s=>s==='.current-distribution-content'?root:null,dispatchEvent:e=>events.push(e)},navigator:{},location:{search:'?utm_source=fixture'},URLSearchParams,sessionStorage:{setItem:(k,v)=>stored[k]=v},innerWidth:1280,innerHeight:900,addEventListener:(k,fn)=>{if(k==='resize')resize=fn;},CustomEvent:class{constructor(type,opts){this.type=type;this.detail=opts.detail;}}});
+  context.window=context;
+  vm.runInContext(source('current-distribution-interactions.js'),context);
+  assert(panel.classList['can-stick']);
+  buttons[3].listeners.click();
+  assert.equal(buttons[3]['aria-pressed'],'true');
+  assert.equal(groups[0].classList['is-muted'],true);
+  assert.match(status.textContent,/125 А, 95 А, 80 А/);
+  buttons[0].listeners.click();assert.equal(groups[0].classList['is-muted'],false);
+  context.innerHeight=350;resize();assert.equal(panel.classList['can-stick'],false);
+  context.innerHeight=900;context.innerWidth=600;resize();assert.equal(panel.classList['can-stick'],false);
+  link.click();
+  assert.equal(JSON.parse(stored.nwd_current_distribution).position,'hero');
+  assert.equal(JSON.parse(stored.nwd_service_attribution).utm_source,'fixture');
+  assert.equal(events[0].detail.name,'click_related_service');
 });
