@@ -34,7 +34,7 @@ foreach (array('diagnostics','db','encoding','document_identity') as $file) {
 }
 // An obsolete adapter may still exist on the server until deployment cleanup.
 $fixture->write('custom/energo/themes/functions/btr.php', '<?php $GLOBALS["legacyAdapterLoaded"] = true; throw new LogicException("Retired CRM adapter must not be loaded");');
-integrationCheck(!is_file(ABSOLUTE_PATH.'config.php') && count($services)===41,'private tree and independent inventory');
+integrationCheck(!is_file(ABSOLUTE_PATH.'config.php') && count($services)===42,'private tree and independent inventory');
 
 // No production DB class or bootstrap is loaded. Unexpected SQL is an
 // assertion failure even if production code would catch the exception.
@@ -440,6 +440,10 @@ $modes['power-quality']['post']['nwd_pq_object']='Производственно
 $modes['power-quality']['post']['nwd_pq_problem']='Скачки напряжения';
 $modes['power-quality']['post']['nwd_pq_duration']='24 часа';
 $modes['power-quality']['message']="Номер услуги: 040\nТип объекта: Производственное предприятие\nНаблюдаемая проблема: Скачки напряжения\nПродолжительность мониторинга: 24 часа\n".$modes['power-quality']['message'];
+$modes['sks-testing']['post']['nwd_sks_type']='Витая пара Cat 6';
+$modes['sks-testing']['post']['nwd_sks_count']='240';
+$modes['sks-testing']['post']['nwd_sks_goal']='Сдача объекта заказчику';
+$modes['sks-testing']['message']="Номер услуги: 042\nТип кабельной системы: Витая пара Cat 6\nКоличество линий: 240\nЦель проверки: Сдача объекта заказчику\n".$modes['sks-testing']['message'];
 $docPage='https://nwdelectricity.ru/articles/feedback-integration/';
 $docPost=$basePost+array('nwd_document_request'=>'1','nwd_document_article'=>'123','nwd_document_index'=>'1');
 unset($docPost['p67']);
@@ -534,7 +538,7 @@ try {
     integrationEvents(array(),$mode);++$scenarios;
 
     $caseLabel='matrix';
-    integrationCheck(count($modes)===44 && $scenarios===348 && $actions===700,'complete integration matrix');
+    integrationCheck(count($modes)===45 && $scenarios===356 && $actions===716,'complete integration matrix');
 } finally {
     putenv($oldLocal===false?'NWD_LOCAL':'NWD_LOCAL='.$oldLocal);
     putenv($oldReferer===false?'HTTP_REFERER':'HTTP_REFERER='.$oldReferer);

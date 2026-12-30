@@ -5,7 +5,7 @@
 if (PHP_SAPI!=='cli') { http_response_code(404); exit; }
 
 function feedbackBaselineErrors($spec = null) {
-    if (isset($spec[0]) && in_array($spec[0],array('nwdSingleLine','nwdRegistrationEtl','nwdIllumination','nwdIndustrial','nwdCableRepair','nwdGroundingPassport','nwdSoilResistivity','nwdProtectionOperation','nwdPhasingRu','nwdOccupationalSafety','nwdFireSafety','nwdGroundingLoop','nwdTouchStepVoltage','nwdPaperInsulatedCable','nwdXlpeCable','nwdMobileHvLab','nwdHvTesting','nwdPowerTransformer','nwdInstrumentTransformer','nwdHvFuse','nwdOilBreaker','nwdCapacitorTesting','nwdTubularArrester','nwdPowerQuality'),true)) {
+    if (isset($spec[0]) && in_array($spec[0],array('nwdSingleLine','nwdRegistrationEtl','nwdIllumination','nwdIndustrial','nwdCableRepair','nwdGroundingPassport','nwdSoilResistivity','nwdProtectionOperation','nwdPhasingRu','nwdOccupationalSafety','nwdFireSafety','nwdGroundingLoop','nwdTouchStepVoltage','nwdPaperInsulatedCable','nwdXlpeCable','nwdMobileHvLab','nwdHvTesting','nwdPowerTransformer','nwdInstrumentTransformer','nwdHvFuse','nwdOilBreaker','nwdCapacitorTesting','nwdTubularArrester','nwdPowerQuality','nwdSksTesting'),true)) {
         return array('emptyPhone'=>'Укажите номер телефона для связи.','phone'=>'Проверьте правильность номера телефона.','email'=>'Проверьте адрес электронной почты.','failure'=>'Не удалось отправить заявку. Попробуйте ещё раз или позвоните нам по номеру 8 800 201-20-69.');
     }
     return array(
@@ -61,6 +61,7 @@ function feedbackBaselineServices() {
         'capacitor-testing'=>array('nwdCapacitorTesting','services/ispytanie-kondensatorov','','Испытания силовых конденсаторов и конденсаторных установок','Комментарий','Спасибо! Заявка принята. Специалист свяжется с вами для уточнения характеристик оборудования и подготовки расчёта.'),
         'tubular-arrester'=>array('nwdTubularArrester','services/ispytanie-trubchatykh-razryadnikov','','Проверка трубчатых разрядников','Техническое задание и комментарий','Спасибо! Заявка принята на рассмотрение. Специалист свяжется с вами для уточнения технических характеристик оборудования и условий проведения проверки.'),
         'power-quality'=>array('nwdPowerQuality','services/izmerenie-pokazateley-kachestva-elektroenergii-pke','','Измерение показателей качества электроэнергии (ПКЭ)','Комментарий','Спасибо! Заявка принята. Мы свяжемся с вами для уточнения характеристик электрической сети и расчёта стоимости измерений.'),
+        'sks-testing'=>array('nwdSksTesting','services/testirovanie-sks','','Тестирование структурированных кабельных систем (СКС)','Комментарий','Спасибо! Заявка принята. Мы свяжемся с вами для уточнения характеристик кабельной системы и расчёта стоимости тестирования.'),
     );
 }
 

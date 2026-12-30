@@ -40,7 +40,7 @@ if ($canonical && substr($canonical, 0, 4) !== 'http') {
 if (!$canonical && $isLanding && !$this->diafan->_route->page && !$this->diafan->_route->sort) {
     $canonical = $pageUrl;
 }
-if ($rewrite === 'services/izmerenie-napryazheniya-prikosnoveniya-v-avariynyh-rezhimah' || $rewrite === 'services/elektroizmeritelnaya-laboratoriya' || $rewrite === 'services/ispytaniya-silovykh-kabeley-s-propitannoy-izolyaciei' || $rewrite === 'services/ispytaniya-silovykh-kabeley-s-izolyatsiey-iz-polietilena' || $rewrite === 'services/vysokovoltnaya-laboratoriya-10-kv' || $rewrite === 'services/vysokovoltnye-ispytaniya-6-10-kv' || $rewrite === 'services/ispytaniya-silovykh-transformatorov' || $rewrite === 'services/ispytanie-izmeritelnykh-transformatorov-toka-i-napryazheniya' || $rewrite === 'services/ispytanie-predokhraniteley-napryazheniem-vyshe-1-kv' || $rewrite === 'services/ispytanie-maslyanykh-vyklyuchateley-v-eu-napryazheniem-do-35kv' || $rewrite === 'services/ispytanie-kondensatorov' || $rewrite === 'services/ispytanie-trubchatykh-razryadnikov' || $rewrite === 'services/izmerenie-pokazateley-kachestva-elektroenergii-pke' || $rewrite === 'services/izmerenie-raspredeleniya-toka-po-odnozhilnym-kabelyam') { $canonical = $pageUrl; }
+if ($rewrite === 'services/izmerenie-napryazheniya-prikosnoveniya-v-avariynyh-rezhimah' || $rewrite === 'services/elektroizmeritelnaya-laboratoriya' || $rewrite === 'services/ispytaniya-silovykh-kabeley-s-propitannoy-izolyaciei' || $rewrite === 'services/ispytaniya-silovykh-kabeley-s-izolyatsiey-iz-polietilena' || $rewrite === 'services/vysokovoltnaya-laboratoriya-10-kv' || $rewrite === 'services/vysokovoltnye-ispytaniya-6-10-kv' || $rewrite === 'services/ispytaniya-silovykh-transformatorov' || $rewrite === 'services/ispytanie-izmeritelnykh-transformatorov-toka-i-napryazheniya' || $rewrite === 'services/ispytanie-predokhraniteley-napryazheniem-vyshe-1-kv' || $rewrite === 'services/ispytanie-maslyanykh-vyklyuchateley-v-eu-napryazheniem-do-35kv' || $rewrite === 'services/ispytanie-kondensatorov' || $rewrite === 'services/ispytanie-trubchatykh-razryadnikov' || $rewrite === 'services/izmerenie-pokazateley-kachestva-elektroenergii-pke' || $rewrite === 'services/izmerenie-raspredeleniya-toka-po-odnozhilnym-kabelyam' || $rewrite === 'services/testirovanie-sks') { $canonical = $pageUrl; }
 $libraryFiltered=false;
 if ($rewrite==='biblioteka') {
     $libraryFiltered=isset($_GET['q']) || isset($_GET['type']) || isset($_GET['sort']);
@@ -82,7 +82,7 @@ if ($libraryFiltered) {
     echo 'noindex, follow';
 } elseif ($this->diafan->_site->noindex) {
 	echo 'noindex';
-} elseif ($rewrite === 'services/izmerenie-napryazheniya-prikosnoveniya-v-avariynyh-rezhimah' || $rewrite === 'services/izmerenie-napryazheniya-prikosnoveniya-i-shaga' || $rewrite === 'services/kontur-zazemleniya' || $rewrite === 'services/ispytaniya-silovykh-kabeley-s-propitannoy-izolyaciei' || $rewrite === 'services/ispytaniya-silovykh-kabeley-s-izolyatsiey-iz-polietilena' || $rewrite === 'services/vysokovoltnaya-laboratoriya-10-kv' || $rewrite === 'services/vysokovoltnye-ispytaniya-6-10-kv' || $rewrite === 'services/ispytaniya-silovykh-transformatorov' || $rewrite === 'services/ispytanie-izmeritelnykh-transformatorov-toka-i-napryazheniya' || $rewrite === 'services/ispytanie-predokhraniteley-napryazheniem-vyshe-1-kv' || $rewrite === 'services/ispytanie-maslyanykh-vyklyuchateley-v-eu-napryazheniem-do-35kv' || $rewrite === 'services/ispytanie-kondensatorov' || $rewrite === 'services/ispytanie-trubchatykh-razryadnikov' || $rewrite === 'services/izmerenie-pokazateley-kachestva-elektroenergii-pke' || $rewrite === 'services/izmerenie-raspredeleniya-toka-po-odnozhilnym-kabelyam') {
+} elseif ($rewrite === 'services/izmerenie-napryazheniya-prikosnoveniya-v-avariynyh-rezhimah' || $rewrite === 'services/izmerenie-napryazheniya-prikosnoveniya-i-shaga' || $rewrite === 'services/kontur-zazemleniya' || $rewrite === 'services/ispytaniya-silovykh-kabeley-s-propitannoy-izolyaciei' || $rewrite === 'services/ispytaniya-silovykh-kabeley-s-izolyatsiey-iz-polietilena' || $rewrite === 'services/vysokovoltnaya-laboratoriya-10-kv' || $rewrite === 'services/vysokovoltnye-ispytaniya-6-10-kv' || $rewrite === 'services/ispytaniya-silovykh-transformatorov' || $rewrite === 'services/ispytanie-izmeritelnykh-transformatorov-toka-i-napryazheniya' || $rewrite === 'services/ispytanie-predokhraniteley-napryazheniem-vyshe-1-kv' || $rewrite === 'services/ispytanie-maslyanykh-vyklyuchateley-v-eu-napryazheniem-do-35kv' || $rewrite === 'services/ispytanie-kondensatorov' || $rewrite === 'services/ispytanie-trubchatykh-razryadnikov' || $rewrite === 'services/izmerenie-pokazateley-kachestva-elektroenergii-pke' || $rewrite === 'services/izmerenie-raspredeleniya-toka-po-odnozhilnym-kabelyam' || $rewrite === 'services/testirovanie-sks') {
     echo 'index, follow, max-image-preview:large';
 } elseif ($rewrite === 'services/komplekt-dokumentov-po-pozharnoy-bezopasnosti') {
     echo 'index, follow, max-image-preview:large';
@@ -134,7 +134,13 @@ if (in_array('visitors', $this->diafan->installed_modules)) {
 	}
 }
 
-if ($rewrite === 'services/izmerenie-raspredeleniya-toka-po-odnozhilnym-kabelyam') {
+if ($rewrite === 'services/testirovanie-sks') {
+    $sks = require ABSOLUTE_PATH . 'custom/energo/themes/sks_testing_content.php';
+    echo '<meta property="og:title" content="' . htmlspecialchars($sks['ogTitle'], ENT_QUOTES, 'UTF-8') . '" />';
+    echo '<meta property="og:description" content="' . htmlspecialchars($sks['ogDescription'], ENT_QUOTES, 'UTF-8') . '" />';
+    echo '<meta property="og:image" content="' . htmlspecialchars(BASE_PATH_HREF . 'custom/energo/images/sks-testing/testirovanie-sks-og.webp', ENT_QUOTES, 'UTF-8') . '" />';
+    echo '<meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" />';
+} elseif ($rewrite === 'services/izmerenie-raspredeleniya-toka-po-odnozhilnym-kabelyam') {
     $cd = require ABSOLUTE_PATH . 'custom/energo/themes/current_distribution_content.php';
     echo '<meta property="og:title" content="' . htmlspecialchars($cd['ogTitle'], ENT_QUOTES, 'UTF-8') . '" />';
     echo '<meta property="og:description" content="' . htmlspecialchars($cd['ogDescription'], ENT_QUOTES, 'UTF-8') . '" />';
@@ -288,7 +294,7 @@ else
 
 echo '<meta property="og:type" content="'.($rewrite === 'services/izmerenie-napryazheniya-prikosnoveniya-v-avariynyh-rezhimah' ? 'article' : 'website').'"/>';
 
-$ogUrl = ($isLanding || $rewrite === 'services/izmerenie-napryazheniya-prikosnoveniya-v-avariynyh-rezhimah' || $rewrite === 'services/izmerenie-napryazheniya-prikosnoveniya-i-shaga' || in_array($rewrite,array('services/razrabotka-odnolineynoy-shemy','services/registratsiya-elektrolaboratorii','services/izmerenie-urovnya-osveschennosti-i-drugikh-svetotehnicheskih-parametrov','services/ispytaniya-promyshlennykh-obektov','services/remont-silovogo-kabelya-i-ustanovka-kabelnykh-muft','services/sostavlenie-pasporta-zazemlyayuschego-ustroystva','services/izmerenie-udelnogo-soprotivleniya-grunta','services/proverka-srabatyvaniya-zaschity'),true)) ? ($canonical ?: $pageUrl) : BASE_PATH_HREF . $site->rewrite;
+$ogUrl = ($isLanding || $rewrite === 'services/testirovanie-sks' || $rewrite === 'services/izmerenie-napryazheniya-prikosnoveniya-v-avariynyh-rezhimah' || $rewrite === 'services/izmerenie-napryazheniya-prikosnoveniya-i-shaga' || in_array($rewrite,array('services/razrabotka-odnolineynoy-shemy','services/registratsiya-elektrolaboratorii','services/izmerenie-urovnya-osveschennosti-i-drugikh-svetotehnicheskih-parametrov','services/ispytaniya-promyshlennykh-obektov','services/remont-silovogo-kabelya-i-ustanovka-kabelnykh-muft','services/sostavlenie-pasporta-zazemlyayuschego-ustroystva','services/izmerenie-udelnogo-soprotivleniya-grunta','services/proverka-srabatyvaniya-zaschity'),true)) ? ($canonical ?: $pageUrl) : BASE_PATH_HREF . $site->rewrite;
 echo '<meta property="og:url" content="' . htmlspecialchars($ogUrl, ENT_QUOTES, 'UTF-8') . '" />';
 
 echo '<meta property="og:locale" content="ru_RU" />';
