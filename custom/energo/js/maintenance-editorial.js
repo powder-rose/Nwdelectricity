@@ -2,16 +2,16 @@
   'use strict';
   function init() {
     var page = document.querySelector('.page-maintenance');
-    if (!page || window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) { return; }
-    // Content is visible by default, including without JavaScript or if the observer fails.
+    if (!page || !('IntersectionObserver' in window)) { return; }
+    var callback = page.querySelector('.home-callback');
+    var form = page.querySelector('#maintenance-cost .find-cost__form');
+    if (!callback || !form) { return; }
     var observer = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
-        if (!entry.isIntersecting) { return; }
-        entry.target.classList.add('maintenance-reveal', 'is-entering');
-        observer.unobserve(entry.target);
+        callback.classList.toggle('home-callback--paused', entry.isIntersecting);
       });
-    }, { threshold: 0.08 });
-    Array.prototype.forEach.call(page.querySelectorAll('[data-maintenance-reveal]'), function (section) { observer.observe(section); });
+    }, { threshold: 0 });
+    observer.observe(form);
   }
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', init); } else { init(); }
 }());

@@ -55,7 +55,7 @@ if (! defined('DIAFAN'))
 		if (NwdEditorialPages::isServices($this->diafan)) { $editorialStyle = 'services-directory.css'; }
         if (NwdEditorialPages::isLibrary($this->diafan)) { $editorialStyle = 'document-library.css'; }
         if (NwdEditorialPages::isBlog($this->diafan)) { echo '<link rel="stylesheet" href="/custom/energo/css/document-library.css?v='.filemtime(ABSOLUTE_PATH.'custom/energo/css/document-library.css').'">'; }
-		echo '<link rel="stylesheet" href="' . htmlspecialchars(BASE_PATH . Custom::path('css/' . $editorialStyle), ENT_QUOTES, 'UTF-8') . (in_array($editorialStyle,array('about-editorial.css','author-profile.css','author-blog.css','responsible-editorial.css','phase-neutral.css','document-library.css','services-directory.css'),true) ? '?v=' . filemtime(ABSOLUTE_PATH . Custom::path('css/' . $editorialStyle)) : '') . '">';
+		echo '<link rel="stylesheet" href="' . htmlspecialchars(BASE_PATH . Custom::path('css/' . $editorialStyle), ENT_QUOTES, 'UTF-8') . (in_array($editorialStyle,array('about-editorial.css','author-profile.css','author-blog.css','responsible-editorial.css','maintenance-editorial.css','phase-neutral.css','document-library.css','services-directory.css'),true) ? '?v=' . filemtime(ABSOLUTE_PATH . Custom::path('css/' . $editorialStyle)) : '') . '">';
         if ($nwdSpecializedService !== null && !in_array($nwdSpecializedService, array('phase-neutral','rcd','tehotchet'), true)) {
             $overlay = Custom::path('css/'.$nwdSpecializedService.'.css');
             echo '<link rel="stylesheet" href="'.htmlspecialchars(BASE_PATH.$overlay, ENT_QUOTES, 'UTF-8').'?v='.filemtime(ABSOLUTE_PATH.$overlay).'">';

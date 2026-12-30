@@ -88,7 +88,8 @@ $nwdMaintenancePage = NwdEditorialPages::isMaintenance($this->diafan);
    <insert name="show_include" file="scripts" />
    <?php if ($nwdMaintenancePage) {
       echo '<script src="/custom/energo/js/editorial-pages.js" defer></script>';
-      echo '<script src="/custom/energo/js/maintenance-editorial.js" defer></script>';
+      $maintenanceScript = Custom::path('js/maintenance-editorial.js');
+      echo '<script src="' . htmlspecialchars(BASE_PATH . $maintenanceScript, ENT_QUOTES, 'UTF-8') . '?v=' . filemtime(ABSOLUTE_PATH . $maintenanceScript) . '" defer></script>';
    } ?>
    <script src="//cdn.callibri.ru/callibri.js" type="text/javascript" charset="utf-8"></script>
 </body>
