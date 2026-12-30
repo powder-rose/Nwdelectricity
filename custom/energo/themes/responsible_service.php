@@ -1,5 +1,5 @@
 <?php
-/** Presentation only. All copy, links, tariffs and photograph sources come from the CMS. */
+/** Presentation only. CMS copy, links and tariffs remain authoritative. */
 if (!defined('DIAFAN')) { exit; }
 
 class NwdResponsibleService
@@ -74,6 +74,41 @@ class NwdResponsibleService
             . ($priority ? 'fetchpriority="high"' : 'loading="lazy"') . '>', $tag);
     }
 
+    public static function title($title)
+    {
+        return preg_replace('~(электрохозяйство)(\s*)$~iu', '<span class="service-hero__accent">$1</span>$2', $title, 1);
+    }
+
+    /** Replace only the old approved photograph, not a future CMS-selected asset. */
+    private static function trustPhoto($image)
+    {
+        if (!$image || !preg_match('~\bsrc\s*=\s*(["\'])([^"\']+)\1~i', $image, $match)) {
+            return self::photo($image);
+        }
+        $path = (string) parse_url($match[2], PHP_URL_PATH);
+        if (ltrim($path, '/') !== 'custom/energo/images/dist/nwd-electrooborudovanie.jpg') {
+            return self::photo($image);
+        }
+        return '<img src="/custom/energo/images/responsible-trust-team.webp"'
+            . ' srcset="/custom/energo/images/responsible-trust-team-w768.webp 768w, /custom/energo/images/responsible-trust-team.webp 1254w"'
+            . ' sizes="(max-width: 850px) calc(100vw - 36px), (max-width: 1320px) 38vw, 456px"'
+            . ' width="1254" height="1254" alt="Иллюстрация: инженеры изучают техническую схему у электрооборудования"'
+            . ' class="service-photo service-photo--trust-illustration" decoding="async" loading="lazy">';
+    }
+
+    private static function scopeDiagram($lead)
+    {
+        // The illustration repeats the three object types in the existing introduction.
+        $text = strip_tags($lead);
+        if (!preg_match('~магазин~iu', $text) || !preg_match('~офис~iu', $text) || !preg_match('~производство~iu', $text)) {
+            return '';
+        }
+        return '<div class="service-scope__diagram" aria-hidden="true">'
+            . '<div class="service-scope__diagram-root">Ответственный за<br>электрохозяйство</div>'
+            . '<div class="service-scope__diagram-branch"></div>'
+            . '<div class="service-scope__diagram-children"><span>Магазин</span><span>Офис</span><span>Производство</span></div></div>';
+    }
+
     public static function hero($html)
     {
         $data = array('intro' => '', 'benefits' => '', 'actions' => '', 'extra' => '');
@@ -106,10 +141,11 @@ class NwdResponsibleService
         $heading = preg_replace('~(ответственность\s+наша)(\s*</h2>)~iu', '<span class="service-promise__accent">$1</span>$2', $heading);
         $lead = self::take($inner, '~<p\b[^>]*>.*?</p>~is');
         $list = self::take($inner, '~<ul\b[^>]*>.*?</ul>~is');
-        return '<section class="service-promise"><div class="service-promise__panel"><header class="service-promise__header">'
-            . '<div class="service-promise__heading">' . $heading . '<div class="service-promise__lead">' . $lead . '</div></div>'
+        return '<section class="service-promise">' . $heading
+            . '<div class="service-promise__panel' . ($image ? '' : ' service-promise__panel--text-only') . '">'
             . ($image ? '<figure class="service-promise__photo">' . self::photo($image) . '</figure>' : '')
-            . '</header><div class="service-promise__points">' . $list . '</div></div>'
+            . '<div class="service-promise__body"><div class="service-promise__lead">' . $lead . '</div>'
+            . '<div class="service-promise__points">' . $list . '</div></div></div>'
             . '<div class="service-promise__foot">' . $inner . '</div></section>';
     }
 
@@ -129,7 +165,7 @@ class NwdResponsibleService
         if ($hasTariffs && $note !== '' && !preg_match('~<a\b~i', $note)) {
             $note = preg_replace('~(>\s*)(Стоимость\s+услуг)(?=\s)~iu', '$1<a href="#tarify">$2</a>', $note, 1);
         }
-        return '<section class="service-expertise"><div class="service-expertise__copy">' . $heading . $inner
+        return '<section class="service-expertise' . ($image ? '' : ' service-expertise--text-only') . '"><div class="service-expertise__copy">' . $heading . $inner
             . ($note ? '<div class="service-expertise__note">' . $note . '</div>' : '') . '</div>'
             . ($image ? '<figure class="service-expertise__photo">' . self::photo($image) . '</figure>' : '')
             . '</section>';
@@ -147,14 +183,14 @@ class NwdResponsibleService
         $list = preg_replace('~(?<=>)(\s*Более\s+)([^<>]+?)(\s+на\s+рынке[.!]?\s*)(?=</li>)~iu', $fact, $list, 1);
         return '<section class="service-trust"><header class="service-trust__header">'
             . $heading . '<div class="service-trust__lead">' . $lead . '</div></header>'
-            . '<div class="service-trust__main">'
-            . ($image ? '<figure class="service-trust__photo">' . self::photo($image) . '</figure>' : '')
+            . '<div class="service-trust__main' . ($image ? '' : ' service-trust__main--text-only') . '">'
+            . ($image ? '<figure class="service-trust__photo">' . self::trustPhoto($image) . '</figure>' : '')
             . '<div class="service-trust__points">' . $list . $inner . '</div></div></section>';
     }
 
     public static function content($html)
     {
-        $data = array('photo' => '', 'html' => '');
+        $data = array('photo' => '', 'html' => '', 'note' => '');
         $story = 0;
         $hasTariffs = (bool) preg_match('~\bid\s*=\s*(["\'])tarify\1~i', $html);
         foreach (self::blocks($html, array('gearText__wrap', 'textBlock', 'tech-price')) as $block) {
@@ -163,7 +199,13 @@ class NwdResponsibleService
                 continue;
             }
             if ($block['kind'] === 'gearText__wrap') {
-                $data['html'] .= '<aside class="service-note">' . $block['inner'] . '</aside>';
+                $note = '<aside class="service-note">' . $block['inner'] . '</aside>';
+                // Keep the introductory service cross-link in the dark hero.
+                if ($story === 0 && $data['html'] === '') {
+                    $data['note'] .= $note;
+                } else {
+                    $data['html'] .= $note;
+                }
                 continue;
             }
             if ($block['kind'] === 'tech-price') {
@@ -176,7 +218,8 @@ class NwdResponsibleService
             if (self::hasClass($block['html'], 'textBlock--wrap')) {
                 $document = preg_replace('~(<h2\b[^>]*>\s*)(ОБРАЗЕЦ\s+ПРИКАЗА)(?=\s)~iu',
                     '$1<span class="service-document__name">$2</span>', $block['inner'], 1);
-                $data['html'] .= '<section class="service-document">' . $document . '</section>';
+                $data['html'] .= '<section class="service-document"><div class="service-document__icon" aria-hidden="true"><div class="service-document__sheet"><i></i><i></i><i></i><strong>PDF</strong></div></div>'
+                    . '<div class="service-document__body">' . $document . '</div></section>';
                 continue;
             }
             $inner = $block['inner'];
@@ -185,7 +228,6 @@ class NwdResponsibleService
             if ($story === 1) {
                 $data['photo'] = self::photo($image, true);
                 $heading = self::take($inner, '~<h2\b[^>]*>.*?</h2>~is');
-                $heading = preg_replace('~(>\s*)(Аутсорсинг)(?=\s)~iu', '$1<span class="service-underline">$2</span>', $heading, 1);
                 $lead = self::take($inner, '~<p\b[^>]*>.*?</p>~is');
                 $tasks = '';
                 $taskLead = '';
@@ -202,10 +244,13 @@ class NwdResponsibleService
                     }
                 }
                 $background = $beforeTasks . $afterTasks;
-                $data['html'] .= '<section class="service-scope"><header class="service-scope__intro">'
-                    . $heading . '<div class="service-scope__lead">' . $lead . '</div></header>'
-                    . ($tasks ? '<div class="service-scope__tasks">' . $taskLead . $tasks . '</div>' : '')
-                    . (trim($background) !== '' ? '<details class="service-scope__details"><summary>Квалификация и требования</summary>'
+                $data['html'] .= '<section class="service-scope' . ($tasks ? '' : ' service-scope--text-only') . '">'
+                    . '<header class="service-scope__intro">' . $heading . '</header>'
+                    . '<div class="service-scope__overview"><div class="service-scope__lead">' . $lead . '</div>'
+                    . $taskLead . self::scopeDiagram($lead) . '</div>'
+                    . ($tasks ? '<div class="service-scope__tasks">' . $tasks . '</div>' : '')
+                    . (trim($background) !== ''
+                        ? '<details class="service-scope__details"><summary>Квалификация и требования</summary>'
                         . '<div class="service-scope__copy">' . $background . '</div></details>' : '')
                     . '</section>';
                 continue;
