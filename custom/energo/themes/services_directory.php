@@ -34,17 +34,32 @@ final class NwdServicesDirectory
             if (!isset($links[$path])) { continue; }
             $link = $links[$path]->cloneNode(true);
             $link->setAttribute('class', 'service-directory-featured__link');
-            $items .= '<div class="service-directory-featured__item"><span>' . $label . '</span>' . $link->ownerDocument->saveHTML($link) . '</div>';
+            $document = $link->ownerDocument;
+            $title = $document->createElement('strong');
+            while ($link->firstChild) {
+                $title->appendChild($link->firstChild);
+            }
+            $caption = $document->createElement('span');
+            $caption->setAttribute('class', 'service-directory-featured__label');
+            $caption->appendChild($document->createTextNode($label));
+            $link->appendChild($caption);
+            $link->appendChild($title);
+            $items .= $document->saveHTML($link);
         }
         if (!$items) { return ''; }
+        return '<section class="service-directory-featured"><div class="service-directory-featured__copy">'
+            . '<p class="service-directory-eyebrow">Обслуживание и ответственность</p><h2>Электрохозяйство <span>под контролем.</span></h2></div>'
+            . '<div class="service-directory-featured__links">' . $items . '</div></section>';
+    }
+
+    private static function photo()
+    {
         $image = self::escape(BASE_PATH . Custom::path('images/maintenance/electrical-maintenance.webp'));
         $small = self::escape(BASE_PATH . Custom::path('images/maintenance/electrical-maintenance-small.webp'));
-        return '<section class="service-directory-featured"><div class="service-directory-featured__copy">'
-            . '<p class="service-directory-eyebrow">Обслуживание и ответственность</p><h2>Электрохозяйство<br><span>под контролем.</span></h2>'
-            . '<div class="service-directory-featured__links">' . $items . '</div></div>'
-            . '<figure class="service-directory-featured__photo"><img src="' . $image . '" srcset="' . $small . ' 800w, ' . $image . ' 1448w" '
-            . 'sizes="(max-width: 800px) calc(100vw - 40px), 600px" width="1448" height="1086" '
-            . 'alt="Обслуживание распределительного щита" decoding="async" fetchpriority="high"></figure></section>';
+        return '<figure class="service-directory-featured__photo"><picture>'
+            . '<source media="(max-width: 580px)" srcset="' . $small . ' 800w, ' . $image . ' 1448w" sizes="calc(100vw - 32px)">'
+            . '<img src="' . $image . '" width="1448" height="1086" alt="Обслуживание распределительного щита" decoding="async" fetchpriority="high">'
+            . '</picture></figure>';
     }
 
     public static function render($html)
@@ -106,7 +121,8 @@ final class NwdServicesDirectory
                     } elseif (trim($path, '/') === 'services/izmerenie-napryazheniya-prikosnoveniya-v-avariynyh-rezhimah') {
                         $link->textContent = 'Напряжение прикосновения в аварийном режиме';
                     }
-                    if (!isset($links[$path])) { $links[$path] = $link; }
+                    $featuredPath = '/' . trim($path, '/') . '/';
+                    if (!isset($links[$featuredPath])) { $links[$featuredPath] = $link; }
                 }
                 $items .= $document->saveHTML($item); $count++;
             }
@@ -124,33 +140,38 @@ final class NwdServicesDirectory
         $anchors = ''; $catalog = '';
         foreach ($groups as $group) {
             $id = self::escape($group['id']); $name = self::escape($group['name']);
-            $tabs .= '<button type="button" id="' . $id . '-tab" data-service-tab="' . $id . '" role="tab" aria-controls="' . $id . '" aria-selected="false" tabindex="-1">' . $name . '<span>' . $group['count'] . '</span></button>';
+            $tabs .= '<button type="button" id="' . $id . '-tab" data-service-tab="' . $id . '" role="tab" aria-controls="' . $id . '" aria-selected="false" tabindex="-1"><span class="service-directory-tab-name">' . $name . '</span><span class="service-directory-tab-count">' . $group['count'] . '</span></button>';
             $anchors .= '<a href="#' . $id . '">' . $name . '</a>';
             $catalog .= '<section class="service-directory-group" id="' . $id . '" data-service-group="' . $id . '">'
-                . '<header><h2>' . $name . '</h2><p data-service-group-count>' . self::plural($group['count']) . '</p></header>'
+                . '<header><h2 data-service-group-title>' . $name . '</h2><p data-service-group-count>' . self::plural($group['count']) . '</p></header>'
                 . '<ul class="service-directory-list">' . $group['items'] . '</ul></section>';
         }
-        $markup = '<div class="service-directory"><header class="service-directory-hero">'
-            . '<div><p class="service-directory-eyebrow">Спецэнергоразвитие</p><h1>' . $title . '</h1></div>'
-            . '<div class="service-directory-hero__copy"><p>Обслуживание, испытания и документация<br> для вашего объекта.</p>'
+        $featured = self::featured($links);
+        $markup = '<div class="service-directory"><section class="service-directory-hero"><div class="service-directory-hero__row">'
+            . '<div class="service-directory-hero__copy"><p class="service-directory-eyebrow">Спецэнергоразвитие</p><h1>' . $title . '</h1>'
+            . '<p class="service-directory-hero__lead">Обслуживание, испытания и документация для вашего объекта.</p>'
             . '<div class="service-directory-actions"><a class="service-directory-button" href="#services-catalog">Выбрать услугу</a>'
-            . '<a class="service-directory-text-link" href="#modal" data-fancybox data-src="#modal">Обсудить задачу</a></div></div></header>'
-            . self::featured($links) . '<section class="service-directory-catalog" id="services-catalog">'
-            . '<header class="service-directory-catalog__head"><div><p class="service-directory-eyebrow">От задачи — к решению</p><h2>Выберите <span>направление</span></h2></div>'
-            . '<p class="service-directory-status" data-service-status aria-live="polite" aria-atomic="true">' . self::plural($total) . '</p></header>'
-            . '<div class="service-directory-tools" data-service-tools hidden><div class="service-directory-tabs" role="tablist" aria-label="Направления услуг">' . $tabs . '</div>'
+            . '<a class="service-directory-text-link" href="#modal" data-fancybox data-src="#modal">Обсудить задачу</a></div></div>'
+            . ($featured !== '' ? self::photo() : '') . '</div>' . $featured . '</section>'
+            . '<section class="service-directory-catalog" id="services-catalog">'
+            . '<header class="service-directory-catalog__head"><p class="service-directory-eyebrow">От задачи — к решению</p><h2>Выберите направление</h2></header>'
+            . '<div class="service-directory-layout"><div class="service-directory-tools" data-service-tools hidden>'
+            . '<div class="service-directory-tabs" role="tablist" aria-label="Направления услуг" aria-orientation="vertical">' . $tabs . '</div></div>'
+            . '<div class="service-directory-content"><div class="service-directory-toolbar" data-service-toolbar hidden>'
+            . '<div class="service-directory-active"><h3 data-service-active-title>' . self::escape($groups[0]['name']) . '</h3>'
+            . '<p class="service-directory-status" data-service-status aria-live="polite" aria-atomic="true">' . self::plural($total) . '</p></div>'
             . '<form class="service-directory-search" role="search"><label for="service-directory-search">Поиск в разделе</label>'
             . '<div><input id="service-directory-search" type="search" autocomplete="off" placeholder="Например, заземление" aria-controls="service-directory-results">'
             . '<button type="button" data-service-clear hidden aria-label="Очистить поиск">×</button></div></form></div>'
             . '<nav class="service-directory-anchors" aria-label="Направления услуг">' . $anchors . '</nav>'
             . '<div id="service-directory-results">' . $catalog . '</div>'
             . '<div class="service-directory-empty" data-service-empty hidden><h3>Услуга не найдена</h3><p>Попробуйте другое название или выберите другое направление.</p>'
-            . '<button type="button" data-service-reset>Сбросить поиск</button></div></section>'
+            . '<button type="button" data-service-reset>Сбросить поиск</button></div></div></div></section>'
             . (trim($extras) !== '' ? '<div class="service-directory-extra">' . $extras . '</div>' : '')
-            . '<section class="service-directory-contact"><div><p class="service-directory-eyebrow">Поможем разобраться</p><h2>Нужна помощь<br>с выбором услуги?</h2>'
+            . '<section class="service-directory-contact"><div><p class="service-directory-eyebrow">Поможем разобраться</p><h2>Нужна помощь с выбором услуги?</h2>'
             . '<p>Расскажите об объекте и задаче — обсудим, какие работы необходимы.</p></div>'
-            . '<div class="service-directory-contact__actions"><a class="service-directory-button" href="#modal" data-fancybox data-src="#modal">Получить консультацию</a>'
-            . '<a href="tel:+78002012069">8 800 201-20-69</a></div></section></div>';
+            . '<div class="service-directory-contact__actions"><a class="service-directory-phone" href="tel:+78002012069">8 800 201-20-69</a>'
+            . '<a class="service-directory-button" href="#modal" data-fancybox data-src="#modal">Получить консультацию</a></div></section></div>';
         // Preserve any CMS content outside the known directory section as well.
         $placeholder = $document->createComment('NWD_SERVICES_DIRECTORY');
         $section->parentNode->replaceChild($placeholder, $section);

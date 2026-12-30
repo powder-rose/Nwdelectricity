@@ -102,7 +102,10 @@ if ($nwdPricesPage || $nwdServicesPage) {
 if ($nwdPricesPage || $nwdServicesPage) {
    echo '<script src="/custom/energo/js/editorial-pages.js" defer></script>';
    if ($nwdPricesPage) { echo '<script src="/custom/energo/js/prices-editorial.js" defer></script>'; }
-   if ($nwdServicesPage) { echo '<script src="/custom/energo/js/services-directory.js" defer></script>'; }
+   if ($nwdServicesPage) {
+      $nwdDirectoryScript = Custom::path('js/services-directory.js');
+      echo '<script src="' . htmlspecialchars(BASE_PATH . $nwdDirectoryScript, ENT_QUOTES, 'UTF-8') . '?v=' . filemtime(ABSOLUTE_PATH . $nwdDirectoryScript) . '" defer></script>';
+   }
 }
 ?>
    <script src="//cdn.callibri.ru/callibri.js" type="text/javascript" charset="utf-8"></script>
