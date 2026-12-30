@@ -16,7 +16,7 @@ if (!defined("DIAFAN")) {
 
 <insert name="show_include" file="head" />
 
-<body class="page-home">
+<body class="page-home page-home--service-redesign">
    <!-- Rating Mail.ru counter -->
    <script type="text/javascript">
    var _tmr = window._tmr || (window._tmr = []);
@@ -63,8 +63,14 @@ if (!defined("DIAFAN")) {
 
                      <insert name="show_home_hero">
 
-                     <figure class="home-hero-visual" aria-hidden="true">
-                        <img src="/custom/energo/images/home-hero-service-refined.webp" srcset="/custom/energo/images/home-hero-service-refined-w480.webp 480w, /custom/energo/images/home-hero-service-refined-w768.webp 768w, /custom/energo/images/home-hero-service-refined-w1200.webp 1200w, /custom/energo/images/home-hero-service-refined.webp 1505w" sizes="(max-width: 600px) calc(131vw - 47px), (max-width: 880px) calc(131vw - 63px), 960px" width="1505" height="1045" alt="" fetchpriority="high" decoding="async">
+                     <figure class="home-hero-visual">
+                        <div class="home-hero-frame">
+                           <img src="/custom/energo/images/home-hero-service-refined.webp" srcset="/custom/energo/images/home-hero-service-refined-w480.webp 480w, /custom/energo/images/home-hero-service-refined-w768.webp 768w, /custom/energo/images/home-hero-service-refined-w1200.webp 1200w, /custom/energo/images/home-hero-service-refined.webp 1505w" sizes="(max-width: 850px) calc(124vw - 45px), 1505px" width="1505" height="1045" alt="" fetchpriority="high" decoding="async">
+                        </div>
+                        <figcaption class="home-hero-region">
+                           <strong>Москва, МО<br> и регионы</strong>
+                           <span>Москва и Московская область. Выезд в другие регионы — по согласованию.</span>
+                        </figcaption>
                      </figure>
 
                   </div>
@@ -72,9 +78,9 @@ if (!defined("DIAFAN")) {
             </div>
          </div>
 
-         <div class="custom-bg">
+         <div class="custom-bg home-redesign">
 
-            <div class="container">
+            <div class="home-band home-band--intro"><div class="container">
 
                <section class="group-content group-content--technical-maintenance">
                   <div class="group-content__row">
@@ -94,34 +100,40 @@ if (!defined("DIAFAN")) {
                   </div>
                </section>
 
+            </div></div>
+
+            <div class="home-band home-band--advantages"><div class="container">
                <insert name="show_block" module="site" id="5" />
+            </div></div>
 
+            <div class="home-band home-band--prices"><div class="container">
                <insert name="show_block" module="site" id="8" />
+            </div></div>
 
+            <div class="home-band home-band--reasons"><div class="container">
                <insert name="show_block" module="site" id="10" />
+            </div></div>
 
+            <div class="home-band home-band--important"><div class="container">
                <insert name="show_block" module="site" id="11" />
+            </div></div>
 
+            <div class="home-band home-band--equipment"><div class="container">
                <insert name="show_block" module="site" id="12" />
-
-            </div>
+            </div></div>
 
             <insert name="show_block" module="site" id="13" />
 
-            <div class="container">
-
+            <div class="home-band home-band--procedure"><div class="container">
                <insert name="show_block" module="site" id="14" />
-
-            </div>
+            </div></div>
 
             <insert name="show_block" module="site" id="15" />
 
             <!--noindex-->
-            <div class="container">
-
+            <div class="home-band home-band--cities"><div class="container">
                <insert name="show_block" module="site" id="9" />
-
-            </div>
+            </div></div>
             <!--/noindex-->
 
          </div>
@@ -142,7 +154,7 @@ if (!defined("DIAFAN")) {
    <insert name="show_include" file="modal" />
 
    <insert name="show_include" file="scripts" />
-   <script src="/custom/energo/js/home-editorial.js" defer></script>
+   <script src="/custom/energo/js/home-editorial.js?v=service-redesign" defer></script>
    <script src="//cdn.callibri.ru/callibri.js" type="text/javascript" charset="utf-8"></script>
 </body>
 
