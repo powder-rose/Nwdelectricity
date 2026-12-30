@@ -87,9 +87,20 @@ var diafan_ajax = {
 		// Service callbacks may reset the form and return false.
 		if (response && response.result === 'success' && response.nwd_submission &&
 			typeof window.CustomEvent === 'function') {
-			document.dispatchEvent(new CustomEvent('nwd:feedback-accepted', {
-				detail: response.nwd_submission
-			}));
+			var accepted = new CustomEvent('nwd:feedback-accepted', {detail: response.nwd_submission});
+			// Preserve the existing string detail; attach only whitelisted
+			// technical referral context from the actual accepted native form.
+			if (location.pathname === '/services/ispytanie-silovykh-kabelnykh-liniy-napryazheniem/') {
+				try {
+					var el = form && form.jquery ? form[0] : form;
+					var attrs = JSON.parse(el.elements.nwd_attribution.value);
+					if (attrs.nwd_related_service === '041' &&
+						['hero','content','faq','unknown'].indexOf(attrs.nwd_cta_position) !== -1) {
+						accepted.nwdCurrentDistribution = attrs.nwd_cta_position;
+					}
+				} catch (ignored) {}
+			}
+			document.dispatchEvent(accepted);
 		}
 		if (this.success[this.tag] && this.success[this.tag](form, response) === false)
 		{

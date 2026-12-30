@@ -47,6 +47,7 @@ function nwdRenderServicePageShell($mode)
         'oil-breaker'=>array('ocb','Испытания масляных выключателей'),
         'capacitor-testing'=>array('cap','Испытания силовых конденсаторов и конденсаторных установок'),
         'power-quality'=>array('pq','Измерение качества электроэнергии'),
+        'current-distribution'=>array('cd','Распределение тока по одножильным кабелям'),
         'tubular-arrester'=>array('ta','Проверка трубчатых разрядников'),
     );
     if (!is_string($mode) || !array_key_exists($mode, $breadcrumbs)) {
@@ -63,10 +64,10 @@ function nwdRenderServicePageShell($mode)
 <?php } ?>
 <body class="<?= $bodyClass ?>"><div class="page-wrapper">
 <insert name="show_include" file="header" />
-<main class="page-main"><?php if ($crumb !== null) { ?><nav class="<?= $crumb[0] ?>-breadcrumbs fn-breadcrumbs" aria-label="Хлебные крошки"><div class="container"><ol><li><a href="/">Главная</a></li><li><a href="/services/">Услуги</a></li><?php if (!in_array($mode, array('laboratory','single-line','registration-etl','cable-repair','grounding-passport','occupational-safety','fire-safety','grounding-loop','touch-step-voltage','emergency-touch-voltage','paper-insulated-cable','xlpe-cable','mobile-hv-lab','hv-testing','power-transformer','instrument-transformer','hv-fuse','oil-breaker','capacitor-testing','tubular-arrester','power-quality'), true)) { ?><li><a href="/services/elektroizmeritelnaya-laboratoriya/">Электроизмерительная лаборатория</a></li><?php } ?><li><span aria-current="page"><?= htmlspecialchars($crumb[1], ENT_QUOTES, 'UTF-8') ?></span></li></ol></div></nav><?php } ?><insert name="<?= $content ?>" /></main>
+<main class="page-main"><?php if ($crumb !== null) { ?><nav class="<?= $crumb[0] ?>-breadcrumbs fn-breadcrumbs" aria-label="Хлебные крошки"><div class="container"><ol><li><a href="/">Главная</a></li><li><a href="/services/">Услуги</a></li><?php if (!in_array($mode, array('laboratory','single-line','registration-etl','cable-repair','grounding-passport','occupational-safety','fire-safety','grounding-loop','touch-step-voltage','emergency-touch-voltage','paper-insulated-cable','xlpe-cable','mobile-hv-lab','hv-testing','power-transformer','instrument-transformer','hv-fuse','oil-breaker','capacitor-testing','tubular-arrester','power-quality','current-distribution'), true)) { ?><li><a href="/services/elektroizmeritelnaya-laboratoriya/">Электроизмерительная лаборатория</a></li><?php } ?><li><span aria-current="page"><?= htmlspecialchars($crumb[1], ENT_QUOTES, 'UTF-8') ?></span></li></ol></div></nav><?php } ?><insert name="<?= $content ?>" /></main>
 <insert name="show_include" file="footer" />
-</div><?php if ($crumb === null) { echo "\n"; } ?><?php if ($mode !== 'emergency-touch-voltage') { ?><insert name="show_include" file="modal" /><?php } ?><insert name="show_include" file="scripts" />
-<?php if ($mode !== 'emergency-touch-voltage') { ?><script src="/custom/energo/js/service-page.js?v=<?php echo filemtime(ABSOLUTE_PATH.'custom/energo/js/service-page.js'); ?>" data-nwd-service="<?= $mode ?>"></script><?php } ?>
+</div><?php if ($crumb === null) { echo "\n"; } ?><?php if (!in_array($mode, array('emergency-touch-voltage','current-distribution'), true)) { ?><insert name="show_include" file="modal" /><?php } ?><insert name="show_include" file="scripts" />
+<?php if (!in_array($mode, array('emergency-touch-voltage','current-distribution'), true)) { ?><script src="/custom/energo/js/service-page.js?v=<?php echo filemtime(ABSOLUTE_PATH.'custom/energo/js/service-page.js'); ?>" data-nwd-service="<?= $mode ?>"></script><?php } ?>
 <?php if ($mode === 'industrial') { ?><script src="/custom/energo/js/industrial-interactions.js?v=<?php echo filemtime(ABSOLUTE_PATH.'custom/energo/js/industrial-interactions.js'); ?>"></script><?php } ?>
 <?php if ($mode === 'cable-repair') { ?><script src="/custom/energo/js/cable-repair-interactions.js?v=<?php echo filemtime(ABSOLUTE_PATH.'custom/energo/js/cable-repair-interactions.js'); ?>"></script><?php } ?>
 <?php if ($mode === 'grounding-passport') { ?><script src="/custom/energo/js/grounding-passport-interactions.js?v=<?php echo filemtime(ABSOLUTE_PATH.'custom/energo/js/grounding-passport-interactions.js'); ?>"></script><?php } ?>
@@ -89,6 +90,7 @@ function nwdRenderServicePageShell($mode)
 <?php if ($mode === 'power-quality') { ?><script src="/custom/energo/js/power-quality-interactions.js?v=<?php echo filemtime(ABSOLUTE_PATH.'custom/energo/js/power-quality-interactions.js'); ?>"></script><?php } ?>
 <?php if ($mode === 'tubular-arrester') { ?><script src="/custom/energo/js/tubular-arrester-interactions.js?v=<?php echo filemtime(ABSOLUTE_PATH.'custom/energo/js/tubular-arrester-interactions.js'); ?>"></script><?php } ?>
 <?php if ($mode === 'emergency-touch-voltage') { ?><script src="/custom/energo/js/emergency-touch-voltage-interactions.js?v=<?php echo filemtime(ABSOLUTE_PATH.'custom/energo/js/emergency-touch-voltage-interactions.js'); ?>"></script><?php } ?>
+<?php if ($mode === 'current-distribution') { ?><script src="/custom/energo/js/current-distribution-interactions.js?v=<?php echo filemtime(ABSOLUTE_PATH.'custom/energo/js/current-distribution-interactions.js'); ?>"></script><?php } ?>
 </body></html>
 <?php
 }

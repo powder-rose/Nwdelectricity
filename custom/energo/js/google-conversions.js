@@ -5,7 +5,7 @@
   var configured = false;
   if (location.origin !== 'https://nwdelectricity.ru') { return; }
 
-  function record(name, relatedId) {
+  function record(name, relatedId, distributionPosition) {
     if (navigator.globalPrivacyControl || navigator.doNotTrack === '1' ||
         window['ga-disable-' + stream] || typeof window.gtag !== 'function') { return; }
     try {
@@ -31,6 +31,10 @@
       if (location.pathname === '/services/izmerenie-pokazateley-kachestva-elektroenergii-pke/') { params.service_id = '040'; params.service_name = 'Измерение показателей качества электроэнергии (ПКЭ)'; params.service_category = 'Электролаборатория'; params.service_type = 'power_quality'; }
       if (location.pathname === '/services/ispytanie-trubchatykh-razryadnikov/') { params.service_id = '039'; params.service_name = 'Проверка трубчатых разрядников'; params.service_category = 'Электролаборатория'; params.service_type = 'technical_assessment'; }
       if (relatedId && (params.service_id === '033' || params.service_id === '034' || params.service_id === '035' || params.service_id === '036' || params.service_id === '037' || params.service_id === '038' || params.service_id === '039' || params.service_id === '040')) { params.source_service_id = params.service_id; params.target_service_id = relatedId; }
+      if (distributionPosition !== undefined) {
+        params.source_service_id = '041'; params.target_service_id = '007'; params.request_topic = 'current_distribution';
+        if (['hero','content','faq','unknown'].indexOf(distributionPosition) !== -1) params.cta_position = distributionPosition;
+      }
       window.gtag('event', name, params);
     } catch (ignored) {
       // Tracking must never interrupt feedback, dialing or navigation.
@@ -38,8 +42,18 @@
   }
 
   document.addEventListener('nwd:feedback-accepted', function (event) {
-    if (event.detail === 'lead') { record('generate_lead'); }
+    if (event.detail === 'lead') { record('generate_lead',null,event.nwdCurrentDistribution); }
     if (event.detail === 'document') { record('document_request'); }
+  });
+
+  document.addEventListener('nwd:current-distribution-interest', function (event) {
+    var detail = event.detail || {};
+    if (location.pathname === '/services/izmerenie-raspredeleniya-toka-po-odnozhilnym-kabelyam/' &&
+        ['click_current_standards','click_related_service','faq_open'].indexOf(detail.name) !== -1) {
+      record(detail.name,null,detail.cta_position || '');
+    } else if (location.pathname === '/services/ispytanie-silovykh-kabelnykh-liniy-napryazheniem/' && detail.name === 'form_start') {
+      record('form_start',null,detail.cta_position || 'unknown');
+    }
   });
 
   document.addEventListener('nwd:paper-insulated-cable-interest', function (event) {

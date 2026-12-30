@@ -499,4 +499,19 @@ tehotchetRenderCheck(in_array('WebPage',$types,true) && in_array('FAQPage',$type
 $pqCallback=$pqParser->get_function_in_theme(file_get_contents(ABSOLUTE_PATH.Custom::path('themes/blocks/callback.php')),true);
 tehotchetRenderCheck(substr_count($pqCallback,'<a ')===1 && strpos($pqCallback,'href="#modal"')!==false && strpos($pqCallback,'data-fancybox')!==false && strpos($pqCallback,'aria-label="Заказать звонок"')!==false && strpos($pqCallback,'href="#raschet-stoimosti"')===false,'Native power quality standard callback');
 
+$cdContext=new NwdRenderContext;$cdContext->_tpl=new NwdRenderTemplate;$cdContext->_site=(object)array('id'=>999);
+$cdParser=new Parser_theme($cdContext);
+$cdHtml=$cdParser->get_function_in_theme('<insert name="show_current_distribution_content" />');
+$cdDoc=new DOMDocument;$prev=libxml_use_internal_errors(true);$cdDoc->loadHTML('<?xml encoding="UTF-8">'.$cdHtml,LIBXML_NONET);libxml_clear_errors();libxml_use_internal_errors($prev);
+$cdx=new DOMXPath($cdDoc);
+$cdCopy=require ABSOLUTE_PATH.'custom/energo/themes/current_distribution_content.php';
+tehotchetRenderCheck($cdx->query('//h1')->length===1 && nwdTehotchetHeadingText($cdx->query('//h1')->item(0))===$cdCopy['name'],'current distribution exact H1');
+tehotchetRenderCheck($cdx->query('//section')->length===9 && $cdx->query('//details')->length===10 && $cdx->query('//form')->length===0,'technical content without independent form');
+tehotchetRenderCheck($cdx->query('//a[@data-cd-cta and @href="'.$cdCopy['target'].'"]')->length===3 && $cdx->query('//a[@data-cd-standards and @href="#normy-raspredeleniya-toka"]')->length===1,'native cable form link and standards anchor');
+tehotchetRenderCheck($cdx->query('//*[contains(concat(" ",@class," ")," sticky ")]')->length===1 && $cdx->query('//*[@id="rezultaty"]//figure[contains(@class,"chart-panel")]')->length===1,'only results chart sticky candidate');
+$cdSchema=json_decode($cdx->query('//script[@type="application/ld+json"]')->item(0)->textContent,true);
+$cdTypes=array_column($cdSchema['@graph'],'@type');
+tehotchetRenderCheck(in_array('TechArticle',$cdTypes,true) && in_array('FAQPage',$cdTypes,true) && !array_intersect(array('Service','Offer','Product','AggregateOffer'),$cdTypes),'technical not commercial schema');
+tehotchetRenderCheck(strpos($cdHtml,'Материал актуализирован')===false && $cdx->query('//table')->length===2,'no date caption, two readable tables');
+
 if(in_array('--html',$argv,true)){echo $html;}else{echo 'TEHOTCHET_RENDER_OK='.$checks."\n";}

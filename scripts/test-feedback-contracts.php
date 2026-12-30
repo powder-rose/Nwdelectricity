@@ -782,6 +782,21 @@ foreach (array('nwd_pq_object','nwd_pq_problem','nwd_pq_duration') as $field) {
 DB::reset($pq,true);$p=$baseParams;$post=$basePost+array('nwd_pq_object'=>'','nwd_pq_problem'=>'','nwd_pq_duration'=>'');$errors=array();
 feedbackContractCheck(nwdPowerQualityValidate($p,$post,$errors)!==null && !$errors && strpos($post['p67'],"Номер услуги: 040\n")===0,'Optional empty details retain service number');
 
+// The technical page's referral belongs to the existing cable testing lead,
+ // not a new independent service or a new form contract.
+DB::reset($services['cables'],true);$p=$baseParams;$post=$basePost;
+$post['nwd_attribution']=json_encode(array('utm_source'=>'fixture-ad','nwd_related_service'=>'041','nwd_cta_position'=>'hero'));
+$errors=array();
+feedbackContractCheck(nwdCablesValidate($p,$post,$errors)!==null && !$errors
+    && strpos($post['p67'],'utm_source: fixture-ad')!==false
+    && strpos($post['p67'],'Основная услуга: 007')!==false
+    && strpos($post['p67'],'Исходная услуга: 041')!==false
+    && strpos($post['p67'],'Позиция перехода: hero')!==false,
+    'Cable lead retains advertising source and technical referral');
+DB::reset($services['rcd'],true);$p=$baseParams;$post=$basePost;
+$post['nwd_attribution']=json_encode(array('nwd_related_service'=>'041','nwd_cta_position'=>'hero'));$errors=array();
+feedbackContractCheck(nwdRcdValidate($p,$post,$errors)!==null && !$errors && strpos($post['p67'],'Исходная услуга: 041')===false,
+    'Technical referral cannot annotate unrelated service');
 echo 'FEEDBACK_CONTRACT_SERVICES='.count($services)."\n";
 echo 'FEEDBACK_CONTRACT_CASES_PER_SERVICE='.count($cases)."\n";
 echo 'FEEDBACK_CONTRACT_MATRIX='.$matrix."\n";

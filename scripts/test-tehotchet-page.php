@@ -590,4 +590,14 @@ labAssert(substr_count($renderedPq,$pqHref)===1 && strpos($renderedPq,'<li><a cl
     && strpos($renderedPq,'service-directory-quality-')===false
     && strpos($renderedPq,'от 9 900 ₽')===false,'Power quality directory uses the same native title-only card as neighboring services');
 
+$cd=require dirname(__DIR__).'/custom/energo/themes/current_distribution_content.php';
+$d->_site->rewrite=$cd['path'];
+labAssert(NwdEditorialPages::specializedService($d)==='current-distribution','Technical current distribution native dispatch');
+fixture();$state['row']['keywords1']='obsolete';$state['maps'][0]['timeedit']='10';$before=$state;
+nwdTrpInstall($cd,1,false,true);labAssert($state===$before,'Current distribution preflight read-only');
+$saved=nwdTrpInstall($cd,1,false,false);
+labAssert($state['row']['theme']==='current_distribution.php' && $state['row']['canonical1']===$cd['path'].'/' && $state['row']['keywords1']==='','Current distribution native theme and canonical');
+labAssert((int)$state['maps'][0]['timeedit']>10 && $state['prices']===$before['prices'],'Current distribution sitemap updated without price writes');
+nwdTrpRollback($cd,$saved);labAssert($state['row']===$before['row'] && $state['maps']===$before['maps'],'Current distribution scoped rollback');
+
 echo 'TEHOTCHET_PAGE_OK='.$checks."\n";
